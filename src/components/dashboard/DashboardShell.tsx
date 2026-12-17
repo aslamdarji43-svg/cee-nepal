@@ -13,6 +13,7 @@ import {
   Menu,
   Shield,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -103,6 +104,18 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
             >
               <ClipboardCheck className="h-4 w-4 shrink-0" />
               <span>Question Bank &amp; Exams</span>
+            </Link>
+            <Link
+              href="/admin/students"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                pathname.startsWith("/admin/students")
+                  ? "bg-amber-500 text-slate-950"
+                  : "text-amber-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Users className="h-4 w-4 shrink-0" />
+              <span>Students</span>
             </Link>
           </div>
         )}

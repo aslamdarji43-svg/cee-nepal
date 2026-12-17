@@ -43,6 +43,11 @@ export async function requireAuthenticatedProfile(
   }
 
   if (existingProfile) {
+    if (existingProfile.is_suspended) {
+      await supabase.auth.signOut();
+      redirect("/login?error=suspended");
+    }
+
     return {
       userId: user.id,
       email: user.email ?? existingProfile.email,

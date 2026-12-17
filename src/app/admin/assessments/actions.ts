@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { logAdminAction } from "@/lib/admin/audit";
+import type { ParsedCsvQuestionRow } from "@/lib/exams/csv";
 import type {
   ExamType,
   OptionLabel,
@@ -23,13 +25,13 @@ const VALID_EXAM_TYPES: ExamType[] = [
   "full_mock",
 ];
 
-async function getAdminSupabase() {
-  const { profile } = await requireAdminProfile();
+async function getAdminContext() {
+  const { userId, profile } = await requireAdminProfile();
   const supabase = await createServerSupabaseClient();
   if (!supabase || profile.role !== "admin") {
     throw new Error("Unauthorized: Administrator access is required.");
   }
-  return supabase;
+  return { supabase, adminId: userId };
 }
 
 function revalidateAssessmentPaths() {
@@ -44,7 +46,7 @@ export async function saveQuestionAction(
   formData: FormData
 ): Promise<AdminActionResult> {
   try {
-    const supabase = await getAdminSupabase();
+    const { supabase, adminId } = await getAdminContext();
 
     const id = String(formData.get("id") ?? "").trim();
     const pathwayId = String(formData.get("pathwayId") ?? "").trim();
@@ -93,7 +95,6 @@ export async function saveQuestionAction(
       return { error: "All four answer options (A, B, C, D) are required." };
     }
 
-    // Optional question diagram image upload
     const imageFile = formData.get("imageFile");
     if (imageFile instanceof File && imageFile.size > 0) {
       if (imageFile.size > 5 * 1024 * 1024) {
@@ -198,6 +199,15 @@ export async function saveQuestionAction(
       );
     if (solError) return { error: solError.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "question.updated" : "question.created",
+      resourceType: "question",
+      resourceId: questionId,
+      summary: `${id ? "Updated" : "Created"} question (${difficulty}): ${questionText.slice(0, 90)}`,
+    });
+
     revalidateAssessmentPaths();
     return {
       success: id
@@ -211,18 +221,185 @@ export async function saveQuestionAction(
   }
 }
 
+export async function importCsvQuestionsAction(
+  rows: ParsedCsvQuestionRow[]
+): Promise<AdminActionResult> {
+  try {
+    const { supabase, adminId } = await getAdminContext();
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return { error: "No valid CSV rows were provided for import." };
+    }
+
+    if (rows.length > 200) {
+      return { error: "Import at most 200 questions per batch." };
+    }
+
+    // Re-validate and deduplicate against database on server
+    const { data: existingRows } = await supabase
+      .from("questions")
+      .select("subject_id, question_text");
+
+    const existingKeys = new Set(
+      (existingRows ?? []).map(
+        (q) =>
+          `${q.subject_id}::${String(q.question_text)
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim()}`
+      )
+    );
+
+    let importedCount = 0;
+    let skippedDuplicates = 0;
+
+    for (const row of rows) {
+      if (
+        !row.pathwayId ||
+        !row.subjectId ||
+        row.questionText.trim().length < 4 ||
+        !row.optionA.trim() ||
+        !row.optionB.trim() ||
+        !row.optionC.trim() ||
+        !row.optionD.trim() ||
+        !VALID_OPTIONS.includes(row.correctLabel)
+      ) {
+        return {
+          error: `Row ${row.rowNumber} failed server validation. Import aborted.`,
+        };
+      }
+
+      const key = `${row.subjectId}::${row.questionText
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim()}`;
+      if (existingKeys.has(key)) {
+        skippedDuplicates += 1;
+        continue;
+      }
+      existingKeys.add(key);
+
+      const { data: inserted, error: qError } = await supabase
+        .from("questions")
+        .insert({
+          pathway_id: row.pathwayId,
+          subject_id: row.subjectId,
+          chapter_id: row.chapterId,
+          topic_id: row.topicId,
+          question_text: row.questionText.trim(),
+          difficulty: VALID_DIFFICULTIES.includes(row.difficulty)
+            ? row.difficulty
+            : "medium",
+          question_type: "single_choice",
+          marks: Math.max(0.25, Number(row.marks) || 1),
+          negative_marks: Math.max(0, Number(row.negativeMarks) || 0),
+          is_published: Boolean(row.isPublished),
+          is_archived: false,
+        })
+        .select("id")
+        .single<{ id: string }>();
+
+      if (qError || !inserted) {
+        return {
+          error: qError?.message ?? `Failed on CSV row ${row.rowNumber}.`,
+        };
+      }
+
+      const { error: optError } = await supabase
+        .from("question_options")
+        .insert([
+          {
+            question_id: inserted.id,
+            option_label: "A",
+            option_text: row.optionA.trim(),
+            display_order: 1,
+          },
+          {
+            question_id: inserted.id,
+            option_label: "B",
+            option_text: row.optionB.trim(),
+            display_order: 2,
+          },
+          {
+            question_id: inserted.id,
+            option_label: "C",
+            option_text: row.optionC.trim(),
+            display_order: 3,
+          },
+          {
+            question_id: inserted.id,
+            option_label: "D",
+            option_text: row.optionD.trim(),
+            display_order: 4,
+          },
+        ]);
+
+      if (optError) return { error: optError.message };
+
+      const { error: solError } = await supabase
+        .from("question_solutions")
+        .insert({
+          question_id: inserted.id,
+          correct_label: row.correctLabel,
+          explanation: row.explanation.trim(),
+        });
+
+      if (solError) return { error: solError.message };
+
+      importedCount += 1;
+    }
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: "question.bulk_imported",
+      resourceType: "question",
+      summary: `Bulk imported ${importedCount} questions via CSV (${skippedDuplicates} duplicates skipped).`,
+    });
+
+    revalidateAssessmentPaths();
+    return {
+      success: `Imported ${importedCount} questions via CSV${
+        skippedDuplicates > 0
+          ? ` (${skippedDuplicates} duplicates skipped)`
+          : ""
+      }.`,
+    };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Failed to import CSV.",
+    };
+  }
+}
+
 export async function toggleQuestionFlagAction(
   questionId: string,
   field: "is_published" | "is_archived",
   value: boolean
 ): Promise<AdminActionResult> {
   try {
-    const supabase = await getAdminSupabase();
+    const { supabase, adminId } = await getAdminContext();
     const { error } = await supabase
       .from("questions")
       .update({ [field]: value })
       .eq("id", questionId);
     if (error) return { error: error.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action:
+        field === "is_published"
+          ? value
+            ? "question.published"
+            : "question.unpublished"
+          : value
+          ? "question.archived"
+          : "question.unarchived",
+      resourceType: "question",
+      resourceId: questionId,
+      summary: `Marked question ${questionId.slice(0, 8)} as ${field}=${value}.`,
+    });
 
     revalidateAssessmentPaths();
     return { success: "Question status updated." };
@@ -237,12 +414,52 @@ export async function deleteQuestionAction(
   questionId: string
 ): Promise<AdminActionResult> {
   try {
-    const supabase = await getAdminSupabase();
+    const { supabase, adminId } = await getAdminContext();
+
+    // Protect historical exam results: archive instead of deleting if referenced by attempts
+    const { count } = await supabase
+      .from("attempt_answers")
+      .select("id", { count: "exact", head: true })
+      .eq("question_id", questionId);
+
+    if ((count ?? 0) > 0) {
+      const { error: archiveError } = await supabase
+        .from("questions")
+        .update({ is_archived: true, is_published: false })
+        .eq("id", questionId);
+
+      if (archiveError) return { error: archiveError.message };
+
+      await logAdminAction({
+        supabase,
+        adminId,
+        action: "question.archived",
+        resourceType: "question",
+        resourceId: questionId,
+        summary: `Archived question ${questionId.slice(0, 8)} instead of deleting (referenced by ${count} attempt answers).`,
+      });
+
+      revalidateAssessmentPaths();
+      return {
+        success:
+          "Question is used in past student attempts, so it was archived instead of deleted to preserve exam history.",
+      };
+    }
+
     const { error } = await supabase
       .from("questions")
       .delete()
       .eq("id", questionId);
     if (error) return { error: error.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: "question.deleted",
+      resourceType: "question",
+      resourceId: questionId,
+      summary: `Deleted question ${questionId.slice(0, 8)}.`,
+    });
 
     revalidateAssessmentPaths();
     return { success: "Question deleted." };
@@ -257,7 +474,7 @@ export async function saveExamAction(
   formData: FormData
 ): Promise<AdminActionResult> {
   try {
-    const supabase = await getAdminSupabase();
+    const { supabase, adminId } = await getAdminContext();
 
     const id = String(formData.get("id") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
@@ -299,9 +516,43 @@ export async function saveExamAction(
     const isPracticeMode = formData.get("isPracticeMode") === "on";
     const isPublished = formData.get("isPublished") === "on";
 
+    const rawAvailableFrom = String(formData.get("availableFrom") ?? "").trim();
+    const rawAvailableUntil = String(
+      formData.get("availableUntil") ?? ""
+    ).trim();
+    const availableFrom = rawAvailableFrom
+      ? new Date(rawAvailableFrom).toISOString()
+      : null;
+    const availableUntil = rawAvailableUntil
+      ? new Date(rawAvailableUntil).toISOString()
+      : null;
+
+    if (
+      availableFrom &&
+      availableUntil &&
+      new Date(availableFrom) >= new Date(availableUntil)
+    ) {
+      return { error: "Availability end time must be after start time." };
+    }
+
     if (!pathwayId) return { error: "Select a pathway for this exam." };
     if (title.length < 2) {
       return { error: "Exam title must be at least 2 characters." };
+    }
+
+    let nextVersion = 1;
+    if (id) {
+      const { data: existingExam } = await supabase
+        .from("exams")
+        .select("version")
+        .eq("id", id)
+        .maybeSingle<{ version?: number }>();
+      const { count: attemptCount } = await supabase
+        .from("exam_attempts")
+        .select("id", { count: "exact", head: true })
+        .eq("exam_id", id);
+      const currentVersion = existingExam?.version ?? 1;
+      nextVersion = (attemptCount ?? 0) > 0 ? currentVersion + 1 : currentVersion;
     }
 
     const payload = {
@@ -310,7 +561,12 @@ export async function saveExamAction(
       exam_type: examType,
       pathway_id: pathwayId,
       subject_id: primarySubjectId,
-      subject_ids: subjectIds.length > 0 ? subjectIds : primarySubjectId ? [primarySubjectId] : [],
+      subject_ids:
+        subjectIds.length > 0
+          ? subjectIds
+          : primarySubjectId
+          ? [primarySubjectId]
+          : [],
       chapter_id: chapterId,
       topic_id: topicId,
       total_questions: totalQuestions,
@@ -320,6 +576,9 @@ export async function saveExamAction(
       max_marks: maxMarks,
       is_practice_mode: isPracticeMode,
       is_published: isPublished,
+      available_from: availableFrom,
+      available_until: availableUntil,
+      version: nextVersion,
     };
 
     const { error } = id
@@ -328,10 +587,19 @@ export async function saveExamAction(
 
     if (error) return { error: error.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "exam.updated" : "exam.created",
+      resourceType: "exam",
+      resourceId: id || null,
+      summary: `${id ? "Updated" : "Created"} exam "${title}" (v${nextVersion}).`,
+    });
+
     revalidateAssessmentPaths();
     return {
       success: id
-        ? `Updated exam "${title}".`
+        ? `Updated exam "${title}" (v${nextVersion}).`
         : `Created exam "${title}".`,
     };
   } catch (err) {
@@ -346,12 +614,21 @@ export async function toggleExamPublishAction(
   nextPublished: boolean
 ): Promise<AdminActionResult> {
   try {
-    const supabase = await getAdminSupabase();
+    const { supabase, adminId } = await getAdminContext();
     const { error } = await supabase
       .from("exams")
       .update({ is_published: nextPublished })
       .eq("id", examId);
     if (error) return { error: error.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: nextPublished ? "exam.published" : "exam.unpublished",
+      resourceType: "exam",
+      resourceId: examId,
+      summary: `${nextPublished ? "Published" : "Unpublished"} exam ${examId.slice(0, 8)}.`,
+    });
 
     revalidateAssessmentPaths();
     return {
@@ -368,9 +645,18 @@ export async function deleteExamAction(
   examId: string
 ): Promise<AdminActionResult> {
   try {
-    const supabase = await getAdminSupabase();
+    const { supabase, adminId } = await getAdminContext();
     const { error } = await supabase.from("exams").delete().eq("id", examId);
     if (error) return { error: error.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: "exam.deleted",
+      resourceType: "exam",
+      resourceId: examId,
+      summary: `Deleted examination ${examId.slice(0, 8)}.`,
+    });
 
     revalidateAssessmentPaths();
     return { success: "Examination deleted." };
@@ -386,7 +672,7 @@ export async function setExamQuestionsAction(
   questionIds: string[]
 ): Promise<AdminActionResult> {
   try {
-    const supabase = await getAdminSupabase();
+    const { supabase, adminId } = await getAdminContext();
     if (!examId) return { error: "Missing exam ID." };
 
     const { error: delError } = await supabase
@@ -408,9 +694,35 @@ export async function setExamQuestionsAction(
       if (insError) return { error: insError.message };
     }
 
+    // Bump exam version if attempts already exist
+    const { data: existingExam } = await supabase
+      .from("exams")
+      .select("version")
+      .eq("id", examId)
+      .maybeSingle<{ version?: number }>();
+    const { count: attemptCount } = await supabase
+      .from("exam_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("exam_id", examId);
+    if ((attemptCount ?? 0) > 0 && existingExam?.version) {
+      await supabase
+        .from("exams")
+        .update({ version: existingExam.version + 1 })
+        .eq("id", examId);
+    }
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: "exam.questions_updated",
+      resourceType: "exam",
+      resourceId: examId,
+      summary: `Assigned ${uniqueIds.length} ordered questions to exam ${examId.slice(0, 8)}.`,
+    });
+
     revalidateAssessmentPaths();
     return {
-      success: `Saved ${uniqueIds.length} assigned questions for this exam.`,
+      success: `Saved ${uniqueIds.length} ordered questions for this exam.`,
     };
   } catch (err) {
     return {

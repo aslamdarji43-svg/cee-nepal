@@ -57,6 +57,7 @@ export interface AdminAssessmentsPayload {
   solutions: QuestionSolutionRecord[];
   exams: ExamRecord[];
   examQuestions: ExamQuestionRecord[];
+  attempts: ExamAttemptRecord[];
 }
 
 export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
@@ -362,10 +363,11 @@ export async function loadAdminAssessments(): Promise<AdminAssessmentsPayload> {
       solutions: [],
       exams: [],
       examQuestions: [],
+      attempts: [],
     };
   }
 
-  const [qRes, optRes, solRes, examRes, eqRes] = await Promise.all([
+  const [qRes, optRes, solRes, examRes, eqRes, attRes] = await Promise.all([
     supabase
       .from("questions")
       .select("*")
@@ -383,6 +385,10 @@ export async function loadAdminAssessments(): Promise<AdminAssessmentsPayload> {
       .from("exam_questions")
       .select("*")
       .order("display_order", { ascending: true }),
+    supabase
+      .from("exam_attempts")
+      .select("*")
+      .order("created_at", { ascending: false }),
   ]);
 
   if (qRes.error || optRes.error || solRes.error || examRes.error || eqRes.error) {
@@ -393,6 +399,7 @@ export async function loadAdminAssessments(): Promise<AdminAssessmentsPayload> {
       solutions: [],
       exams: [],
       examQuestions: [],
+      attempts: [],
     };
   }
 
@@ -403,5 +410,6 @@ export async function loadAdminAssessments(): Promise<AdminAssessmentsPayload> {
     solutions: (solRes.data ?? []) as QuestionSolutionRecord[],
     exams: (examRes.data ?? []) as ExamRecord[],
     examQuestions: (eqRes.data ?? []) as ExamQuestionRecord[],
+    attempts: !attRes.error ? ((attRes.data ?? []) as ExamAttemptRecord[]) : [],
   };
 }

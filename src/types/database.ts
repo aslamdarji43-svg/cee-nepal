@@ -9,6 +9,9 @@ export interface StudentProfile {
   avatar_url: string | null;
   learning_pathway: string;
   role: UserRole;
+  is_suspended?: boolean;
+  suspended_at?: string | null;
+  suspension_reason?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -231,6 +234,7 @@ export interface ExamRecord {
   max_marks: number;
   is_practice_mode: boolean;
   is_published: boolean;
+  version?: number;
   available_from: string | null;
   available_until: string | null;
   created_at: string;
@@ -305,5 +309,15 @@ export interface SanitizedExamQuestion {
   }[];
   selectedLabel: OptionLabel | null;
   markedForReview: boolean;
+}
+
+export interface AdminActivityLogRecord {
+  id: string;
+  admin_id: string;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  summary: string;
+  created_at: string;
 }
 

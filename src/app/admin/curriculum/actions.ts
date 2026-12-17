@@ -5,6 +5,7 @@ import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/curriculum/repository";
 import { isValidAuthorizedVideoUrl } from "@/lib/curriculum/video";
+import { logAdminAction } from "@/lib/admin/audit";
 import type { LessonResourceType } from "@/types/database";
 
 export interface ActionResult {
@@ -31,14 +32,14 @@ const ALLOWED_RESOURCE_TYPES: LessonResourceType[] = [
 ];
 
 async function getAuthorizedAdminClient() {
-  const { profile } = await requireAdminProfile();
+  const { userId, profile } = await requireAdminProfile();
   const supabase = await createServerSupabaseClient();
 
   if (!supabase || profile.role !== "admin") {
     throw new Error("Unauthorized: Administrator access is required.");
   }
 
-  return supabase;
+  return { supabase, adminId: userId };
 }
 
 function revalidateCurriculumPaths() {
@@ -59,7 +60,7 @@ export async function savePathwayAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     const id = String(formData.get("id") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
     const shortTitle =
@@ -95,6 +96,15 @@ export async function savePathwayAction(
 
     if (error) return { error: error.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "pathway.updated" : "pathway.created",
+      resourceType: "pathway",
+      resourceId: id || null,
+      summary: `${id ? "Updated" : "Created"} pathway "${title}".`,
+    });
+
     revalidateCurriculumPaths();
     return {
       success: id
@@ -113,11 +123,20 @@ export async function deleteCurriculumItemAction(
   id: string
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     if (!id) return { error: "Missing item ID." };
 
     const { error } = await supabase.from(table).delete().eq("id", id);
     if (error) return { error: error.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: "curriculum.deleted",
+      resourceType: table,
+      resourceId: id,
+      summary: `Deleted ${table} entry ${id.slice(0, 8)}.`,
+    });
 
     revalidateCurriculumPaths();
     return { success: "Curriculum entry deleted." };
@@ -134,7 +153,7 @@ export async function togglePublishAction(
   nextPublished: boolean
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     if (!id) return { error: "Missing item ID." };
 
     const { error } = await supabase
@@ -143,6 +162,15 @@ export async function togglePublishAction(
       .eq("id", id);
 
     if (error) return { error: error.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: nextPublished ? "curriculum.published" : "curriculum.unpublished",
+      resourceType: table,
+      resourceId: id,
+      summary: `${nextPublished ? "Published" : "Unpublished"} ${table} entry ${id.slice(0, 8)}.`,
+    });
 
     revalidateCurriculumPaths();
     return {
@@ -162,7 +190,7 @@ export async function saveLevelAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     const id = String(formData.get("id") ?? "").trim();
     const pathwayId = String(formData.get("pathwayId") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
@@ -191,6 +219,15 @@ export async function saveLevelAction(
 
     if (error) return { error: error.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "level.updated" : "level.created",
+      resourceType: "program_levels",
+      resourceId: id || null,
+      summary: `${id ? "Updated" : "Created"} class level "${title}".`,
+    });
+
     revalidateCurriculumPaths();
     return {
       success: id ? `Updated level "${title}".` : `Added level "${title}".`,
@@ -206,7 +243,7 @@ export async function saveSubjectAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     const id = String(formData.get("id") ?? "").trim();
     const pathwayId = String(formData.get("pathwayId") ?? "").trim();
     const rawLevelId = String(formData.get("levelId") ?? "").trim();
@@ -238,6 +275,15 @@ export async function saveSubjectAction(
 
     if (error) return { error: error.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "subject.updated" : "subject.created",
+      resourceType: "subjects",
+      resourceId: id || null,
+      summary: `${id ? "Updated" : "Created"} subject "${title}".`,
+    });
+
     revalidateCurriculumPaths();
     return {
       success: id
@@ -255,7 +301,7 @@ export async function saveChapterAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     const id = String(formData.get("id") ?? "").trim();
     const subjectId = String(formData.get("subjectId") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
@@ -284,6 +330,15 @@ export async function saveChapterAction(
 
     if (error) return { error: error.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "chapter.updated" : "chapter.created",
+      resourceType: "chapters",
+      resourceId: id || null,
+      summary: `${id ? "Updated" : "Created"} chapter "${title}".`,
+    });
+
     revalidateCurriculumPaths();
     return {
       success: id
@@ -301,7 +356,7 @@ export async function saveTopicAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     const id = String(formData.get("id") ?? "").trim();
     const chapterId = String(formData.get("chapterId") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
@@ -338,6 +393,15 @@ export async function saveTopicAction(
 
     if (error) return { error: error.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "topic.updated" : "topic.created",
+      resourceType: "topics",
+      resourceId: id || null,
+      summary: `${id ? "Updated" : "Created"} topic "${title}".`,
+    });
+
     revalidateCurriculumPaths();
     return {
       success: id ? `Updated topic "${title}".` : `Added topic "${title}".`,
@@ -353,7 +417,7 @@ export async function saveLessonAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     const id = String(formData.get("id") ?? "").trim();
     const topicId = String(formData.get("topicId") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
@@ -404,6 +468,15 @@ export async function saveLessonAction(
 
     if (error) return { error: error.message };
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: id ? "lesson.updated" : "lesson.created",
+      resourceType: "lessons",
+      resourceId: id || null,
+      summary: `${id ? "Updated" : "Created"} lesson "${title}".`,
+    });
+
     revalidateCurriculumPaths();
     return {
       success: id ? `Updated lesson "${title}".` : `Added lesson "${title}".`,
@@ -419,7 +492,7 @@ export async function uploadLessonResourceAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     const lessonId = String(formData.get("lessonId") ?? "").trim();
     const title = String(formData.get("title") ?? "").trim();
     const rawType = String(formData.get("resourceType") ?? "pdf_notes").trim();
@@ -488,6 +561,14 @@ export async function uploadLessonResourceAction(
       return { error: insertError.message };
     }
 
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: "resource.uploaded",
+      resourceType: "lesson_resources",
+      summary: `Uploaded PDF resource "${title}" (${safeFileName}).`,
+    });
+
     revalidateCurriculumPaths();
     return { success: `Uploaded PDF resource "${title}".` };
   } catch (err) {
@@ -502,7 +583,7 @@ export async function deleteLessonResourceAction(
   resourceId: string
 ): Promise<ActionResult> {
   try {
-    const supabase = await getAuthorizedAdminClient();
+    const { supabase, adminId } = await getAuthorizedAdminClient();
     if (!resourceId) return { error: "Missing resource ID." };
 
     const { data: resource, error: fetchError } = await supabase
@@ -525,6 +606,15 @@ export async function deleteLessonResourceAction(
       .eq("id", resourceId);
 
     if (deleteError) return { error: deleteError.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: "resource.deleted",
+      resourceType: "lesson_resources",
+      resourceId: resourceId,
+      summary: `Deleted PDF resource ${resourceId.slice(0, 8)}.`,
+    });
 
     revalidateCurriculumPaths();
     return { success: "PDF resource deleted." };

@@ -46,6 +46,7 @@ export default async function AdminAssessmentsPage() {
         solutions={assessments.solutions}
         exams={assessments.exams}
         examQuestions={assessments.examQuestions}
+        attempts={assessments.attempts}
       />
     </div>
   );

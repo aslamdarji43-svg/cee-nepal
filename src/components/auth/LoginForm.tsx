@@ -17,7 +17,11 @@ export function LoginForm() {
   const configured = isSupabaseConfigured();
 
   const nextPath = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
-  const queryError = searchParams.get("error");
+  const rawQueryError = searchParams.get("error");
+  const queryError =
+    rawQueryError === "suspended"
+      ? "Your account has been suspended by an administrator. Contact support for assistance."
+      : rawQueryError;
   const queryMessage = searchParams.get("message");
   const setupParam = searchParams.get("setup");
 
