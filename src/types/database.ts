@@ -167,3 +167,143 @@ export interface LessonBookmarkRecord {
   lesson_id: string;
   created_at: string;
 }
+
+export type QuestionDifficulty = "easy" | "medium" | "hard";
+export type OptionLabel = "A" | "B" | "C" | "D";
+export type QuestionType = "single_choice";
+
+export interface QuestionRecord {
+  id: string;
+  pathway_id: string;
+  subject_id: string;
+  chapter_id: string | null;
+  topic_id: string | null;
+  question_text: string;
+  image_url: string | null;
+  difficulty: QuestionDifficulty;
+  question_type: QuestionType;
+  marks: number;
+  negative_marks: number;
+  is_published: boolean;
+  is_archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QuestionOptionRecord {
+  id: string;
+  question_id: string;
+  option_label: OptionLabel;
+  option_text: string;
+  display_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QuestionSolutionRecord {
+  question_id: string;
+  correct_label: OptionLabel;
+  explanation: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ExamType =
+  | "topic_practice"
+  | "chapter_test"
+  | "subject_test"
+  | "full_mock";
+
+export interface ExamRecord {
+  id: string;
+  title: string;
+  description: string;
+  exam_type: ExamType;
+  pathway_id: string;
+  subject_id: string | null;
+  subject_ids: string[];
+  chapter_id: string | null;
+  topic_id: string | null;
+  total_questions: number;
+  duration_minutes: number;
+  marks_per_correct: number;
+  negative_marks_per_wrong: number;
+  max_marks: number;
+  is_practice_mode: boolean;
+  is_published: boolean;
+  available_from: string | null;
+  available_until: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ExamQuestionRecord {
+  id: string;
+  exam_id: string;
+  question_id: string;
+  display_order: number;
+  created_at: string;
+}
+
+export type AttemptMode = "custom_practice" | "configured_exam";
+export type AttemptStatus = "in_progress" | "submitted" | "expired";
+
+export interface ExamAttemptRecord {
+  id: string;
+  user_id: string;
+  exam_id: string | null;
+  attempt_mode: AttemptMode;
+  title: string;
+  pathway_id: string;
+  subject_id: string | null;
+  chapter_id: string | null;
+  topic_id: string | null;
+  status: AttemptStatus;
+  total_questions: number;
+  duration_minutes: number;
+  marks_per_correct: number;
+  negative_marks_per_wrong: number;
+  max_marks: number;
+  marks_obtained: number;
+  correct_count: number;
+  incorrect_count: number;
+  unanswered_count: number;
+  accuracy_percent: number;
+  started_at: string;
+  expires_at: string;
+  submitted_at: string | null;
+  time_taken_seconds: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AttemptAnswerRecord {
+  id: string;
+  attempt_id: string;
+  question_id: string;
+  display_order: number;
+  selected_label: OptionLabel | null;
+  marked_for_review: boolean;
+  is_correct: boolean | null;
+  marks_awarded: number;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Public-safe question shape sent to client during an active exam (NO answer key or explanation) */
+export interface SanitizedExamQuestion {
+  answerId: string;
+  questionId: string;
+  displayOrder: number;
+  questionText: string;
+  imageUrl: string | null;
+  difficulty: QuestionDifficulty;
+  options: {
+    id: string;
+    optionLabel: OptionLabel;
+    optionText: string;
+  }[];
+  selectedLabel: OptionLabel | null;
+  markedForReview: boolean;
+}
+

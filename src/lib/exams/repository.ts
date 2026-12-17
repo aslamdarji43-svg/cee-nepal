@@ -1,0 +1,407 @@
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import type {
+  AttemptAnswerRecord,
+  ExamAttemptRecord,
+  ExamQuestionRecord,
+  ExamRecord,
+  OptionLabel,
+  QuestionOptionRecord,
+  QuestionRecord,
+  QuestionSolutionRecord,
+  SanitizedExamQuestion,
+} from "@/types/database";
+
+export interface PracticeCatalog {
+  hasExamsSchema: boolean;
+  publishedExams: ExamRecord[];
+  publishedQuestionMeta: Pick<
+    QuestionRecord,
+    "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id" | "difficulty"
+  >[];
+}
+
+export interface ActiveAttemptPayload {
+  attempt: ExamAttemptRecord;
+  questions: SanitizedExamQuestion[];
+  serverNow: string;
+}
+
+export interface AttemptReviewQuestion {
+  answerId: string;
+  questionId: string;
+  displayOrder: number;
+  questionText: string;
+  imageUrl: string | null;
+  difficulty: QuestionRecord["difficulty"];
+  options: {
+    id: string;
+    optionLabel: OptionLabel;
+    optionText: string;
+  }[];
+  selectedLabel: OptionLabel | null;
+  correctLabel: OptionLabel;
+  explanation: string;
+  isCorrect: boolean | null;
+  marksAwarded: number;
+}
+
+export interface AttemptResultsPayload {
+  attempt: ExamAttemptRecord;
+  questions: AttemptReviewQuestion[];
+}
+
+export interface AdminAssessmentsPayload {
+  hasExamsSchema: boolean;
+  questions: QuestionRecord[];
+  options: QuestionOptionRecord[];
+  solutions: QuestionSolutionRecord[];
+  exams: ExamRecord[];
+  examQuestions: ExamQuestionRecord[];
+}
+
+export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return {
+      hasExamsSchema: false,
+      publishedExams: [],
+      publishedQuestionMeta: [],
+    };
+  }
+
+  const [examsRes, questionsRes] = await Promise.all([
+    supabase
+      .from("exams")
+      .select("*")
+      .eq("is_published", true)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("questions")
+      .select("id, pathway_id, subject_id, chapter_id, topic_id, difficulty")
+      .eq("is_published", true)
+      .eq("is_archived", false),
+  ]);
+
+  if (examsRes.error || questionsRes.error) {
+    return {
+      hasExamsSchema: false,
+      publishedExams: [],
+      publishedQuestionMeta: [],
+    };
+  }
+
+  return {
+    hasExamsSchema: true,
+    publishedExams: (examsRes.data ?? []) as ExamRecord[],
+    publishedQuestionMeta: (questionsRes.data ?? []) as Pick<
+      QuestionRecord,
+      "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id" | "difficulty"
+    >[],
+  };
+}
+
+/**
+ * Loads an active student attempt for the CBT exam room.
+ * Automatically finalizes expired attempts on the server and NEVER selects answer keys.
+ */
+export async function loadActiveAttemptForStudent(
+  attemptId: string,
+  userId: string
+): Promise<ActiveAttemptPayload | null> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return null;
+
+  const { data: initialAttempt, error: attemptError } = await supabase
+    .from("exam_attempts")
+    .select("*")
+    .eq("id", attemptId)
+    .eq("user_id", userId)
+    .maybeSingle<ExamAttemptRecord>();
+
+  if (attemptError || !initialAttempt) return null;
+
+  let attempt = initialAttempt;
+  const nowMs = Date.now();
+  const expiresMs = new Date(attempt.expires_at).getTime();
+
+  if (attempt.status === "in_progress" && nowMs >= expiresMs) {
+    const { data: finalized } = await supabase
+      .rpc("finalize_exam_attempt", { p_attempt_id: attemptId })
+      .single<ExamAttemptRecord>();
+    if (finalized) {
+      attempt = finalized;
+    }
+  }
+
+  if (attempt.status !== "in_progress") {
+    return {
+      attempt,
+      questions: [],
+      serverNow: new Date().toISOString(),
+    };
+  }
+
+  const { data: answerRows, error: answersError } = await supabase
+    .from("attempt_answers")
+    .select("*")
+    .eq("attempt_id", attempt.id)
+    .order("display_order", { ascending: true });
+
+  if (answersError || !answerRows) return null;
+
+  const answers = answerRows as AttemptAnswerRecord[];
+  const questionIds = answers.map((a) => a.question_id);
+
+  if (questionIds.length === 0) {
+    return {
+      attempt,
+      questions: [],
+      serverNow: new Date().toISOString(),
+    };
+  }
+
+  const [questionsRes, optionsRes] = await Promise.all([
+    supabase
+      .from("questions")
+      .select("id, question_text, image_url, difficulty")
+      .in("id", questionIds),
+    supabase
+      .from("question_options")
+      .select("id, question_id, option_label, option_text, display_order")
+      .in("question_id", questionIds)
+      .order("display_order", { ascending: true }),
+  ]);
+
+  const questionMap = new Map(
+    (questionsRes.data ?? []).map((q) => [
+      q.id as string,
+      q as Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">,
+    ])
+  );
+
+  const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
+  for (const opt of (optionsRes.data ?? []) as QuestionOptionRecord[]) {
+    const list = optionsByQuestion.get(opt.question_id) ?? [];
+    list.push(opt);
+    optionsByQuestion.set(opt.question_id, list);
+  }
+
+  const sanitizedQuestions: SanitizedExamQuestion[] = answers
+    .map((ans) => {
+      const q = questionMap.get(ans.question_id);
+      if (!q) return null;
+      const opts = (optionsByQuestion.get(ans.question_id) ?? []).map((o) => ({
+        id: o.id,
+        optionLabel: o.option_label,
+        optionText: o.option_text,
+      }));
+      return {
+        answerId: ans.id,
+        questionId: ans.question_id,
+        displayOrder: ans.display_order,
+        questionText: q.question_text,
+        imageUrl: q.image_url,
+        difficulty: q.difficulty,
+        options: opts,
+        selectedLabel: ans.selected_label,
+        markedForReview: ans.marked_for_review,
+      };
+    })
+    .filter((item): item is SanitizedExamQuestion => item !== null);
+
+  return {
+    attempt,
+    questions: sanitizedQuestions,
+    serverNow: new Date().toISOString(),
+  };
+}
+
+/**
+ * Loads finalized attempt score breakdown, correct answers, and explanations.
+ * Auto-finalizes expired attempts before reading solutions via RLS.
+ */
+export async function loadAttemptResults(
+  attemptId: string,
+  userId: string
+): Promise<AttemptResultsPayload | null> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return null;
+
+  const { data: initialAttempt, error } = await supabase
+    .from("exam_attempts")
+    .select("*")
+    .eq("id", attemptId)
+    .eq("user_id", userId)
+    .maybeSingle<ExamAttemptRecord>();
+
+  if (error || !initialAttempt) return null;
+
+  let attempt = initialAttempt;
+  if (
+    attempt.status === "in_progress" &&
+    Date.now() >= new Date(attempt.expires_at).getTime()
+  ) {
+    const { data: finalized } = await supabase
+      .rpc("finalize_exam_attempt", { p_attempt_id: attemptId })
+      .single<ExamAttemptRecord>();
+    if (finalized) {
+      attempt = finalized;
+    }
+  }
+
+  if (attempt.status === "in_progress") {
+    return { attempt, questions: [] };
+  }
+
+  const { data: answerRows } = await supabase
+    .from("attempt_answers")
+    .select("*")
+    .eq("attempt_id", attempt.id)
+    .order("display_order", { ascending: true });
+
+  const answers = (answerRows ?? []) as AttemptAnswerRecord[];
+  const questionIds = answers.map((a) => a.question_id);
+
+  if (questionIds.length === 0) {
+    return { attempt, questions: [] };
+  }
+
+  const [questionsRes, optionsRes, solutionsRes] = await Promise.all([
+    supabase
+      .from("questions")
+      .select("id, question_text, image_url, difficulty")
+      .in("id", questionIds),
+    supabase
+      .from("question_options")
+      .select("id, question_id, option_label, option_text, display_order")
+      .in("question_id", questionIds)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("question_solutions")
+      .select("question_id, correct_label, explanation")
+      .in("question_id", questionIds),
+  ]);
+
+  const questionMap = new Map(
+    (questionsRes.data ?? []).map((q) => [
+      q.id as string,
+      q as Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">,
+    ])
+  );
+
+  const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
+  for (const opt of (optionsRes.data ?? []) as QuestionOptionRecord[]) {
+    const list = optionsByQuestion.get(opt.question_id) ?? [];
+    list.push(opt);
+    optionsByQuestion.set(opt.question_id, list);
+  }
+
+  const solutionMap = new Map(
+    (solutionsRes.data ?? []).map((s) => [
+      s.question_id as string,
+      s as Pick<QuestionSolutionRecord, "question_id" | "correct_label" | "explanation">,
+    ])
+  );
+
+  const reviewQuestions: AttemptReviewQuestion[] = answers
+    .map((ans) => {
+      const q = questionMap.get(ans.question_id);
+      const sol = solutionMap.get(ans.question_id);
+      if (!q || !sol) return null;
+
+      return {
+        answerId: ans.id,
+        questionId: ans.question_id,
+        displayOrder: ans.display_order,
+        questionText: q.question_text,
+        imageUrl: q.image_url,
+        difficulty: q.difficulty,
+        options: (optionsByQuestion.get(ans.question_id) ?? []).map((o) => ({
+          id: o.id,
+          optionLabel: o.option_label,
+          optionText: o.option_text,
+        })),
+        selectedLabel: ans.selected_label,
+        correctLabel: sol.correct_label,
+        explanation: sol.explanation,
+        isCorrect: ans.is_correct,
+        marksAwarded: Number(ans.marks_awarded),
+      };
+    })
+    .filter((item): item is AttemptReviewQuestion => item !== null);
+
+  return {
+    attempt,
+    questions: reviewQuestions,
+  };
+}
+
+export async function loadStudentTestHistory(
+  userId: string
+): Promise<ExamAttemptRecord[]> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return [];
+
+  const { data, error } = await supabase
+    .from("exam_attempts")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
+
+  if (error || !data) return [];
+  return data as ExamAttemptRecord[];
+}
+
+export async function loadAdminAssessments(): Promise<AdminAssessmentsPayload> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return {
+      hasExamsSchema: false,
+      questions: [],
+      options: [],
+      solutions: [],
+      exams: [],
+      examQuestions: [],
+    };
+  }
+
+  const [qRes, optRes, solRes, examRes, eqRes] = await Promise.all([
+    supabase
+      .from("questions")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("question_options")
+      .select("*")
+      .order("display_order", { ascending: true }),
+    supabase.from("question_solutions").select("*"),
+    supabase
+      .from("exams")
+      .select("*")
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("exam_questions")
+      .select("*")
+      .order("display_order", { ascending: true }),
+  ]);
+
+  if (qRes.error || optRes.error || solRes.error || examRes.error || eqRes.error) {
+    return {
+      hasExamsSchema: false,
+      questions: [],
+      options: [],
+      solutions: [],
+      exams: [],
+      examQuestions: [],
+    };
+  }
+
+  return {
+    hasExamsSchema: true,
+    questions: (qRes.data ?? []) as QuestionRecord[],
+    options: (optRes.data ?? []) as QuestionOptionRecord[],
+    solutions: (solRes.data ?? []) as QuestionSolutionRecord[],
+    exams: (examRes.data ?? []) as ExamRecord[],
+    examQuestions: (eqRes.data ?? []) as ExamQuestionRecord[],
+  };
+}

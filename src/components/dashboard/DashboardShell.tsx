@@ -92,6 +92,18 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
               <BookOpen className="h-4 w-4 shrink-0" />
               <span>Curriculum Manager</span>
             </Link>
+            <Link
+              href="/admin/assessments"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                pathname.startsWith("/admin/assessments")
+                  ? "bg-amber-500 text-slate-950"
+                  : "text-amber-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <ClipboardCheck className="h-4 w-4 shrink-0" />
+              <span>Question Bank &amp; Exams</span>
+            </Link>
           </div>
         )}
       </nav>

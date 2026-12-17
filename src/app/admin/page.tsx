@@ -62,16 +62,23 @@ export default async function AdminPage() {
           </span>
         </Link>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+        <Link
+          href="/admin/assessments"
+          className="group rounded-2xl bg-white border border-slate-200 p-6 shadow-sm hover:border-blue-400 hover:shadow-md transition-all"
+        >
           <ClipboardList className="h-6 w-6 text-[#1D4ED8]" />
-          <h2 className="text-base font-bold text-[#0B1F3A] mt-3">
-            MCQ Question Bank
+          <h2 className="text-base font-bold text-[#0B1F3A] mt-3 group-hover:text-[#1D4ED8]">
+            MCQ Question Bank &amp; Exams
           </h2>
           <p className="text-sm text-slate-600 mt-1.5">
-            Admin-only question &amp; explanation management will connect here in
-            the MCQ milestone.
+            Create MCQ questions with KaTeX math, manage answer keys securely,
+            and configure timed mock tests.
           </p>
-        </div>
+          <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8]">
+            Open Assessments Manager
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
 
         <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
           <Users className="h-6 w-6 text-[#1D4ED8]" />

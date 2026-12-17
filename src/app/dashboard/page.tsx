@@ -19,6 +19,7 @@ import {
   getContinueLearningHref,
   loadCurriculumDataset,
 } from "@/lib/curriculum/repository";
+import { loadStudentTestHistory } from "@/lib/exams/repository";
 
 export const metadata = {
   title: "Student Dashboard",
@@ -41,7 +42,12 @@ export default async function DashboardPage({
     searchParams,
   ]);
 
-  const dataset = await loadCurriculumDataset(userId);
+  const [dataset, history] = await Promise.all([
+    loadCurriculumDataset(userId),
+    loadStudentTestHistory(userId),
+  ]);
+  const completedTests = history.filter((a) => a.status !== "in_progress");
+  const latestCompletedTest = completedTests[0] ?? null;
   const summaries = buildPathwaySummaries(dataset);
   const activeSummary =
     summaries.find((s) => s.pathway.slug === profile.learning_pathway) ??
@@ -246,16 +252,16 @@ export default async function DashboardPage({
               <div className="h-10 w-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                Upcoming
+              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8]">
+                Active
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
               Practice MCQs
             </h2>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Chapter-level MCQ drills with secure server-side grading and
-              explanations will unlock in the MCQ milestone.
+              Launch custom topic/chapter drills or timed mock examinations with
+              server-side scoring and explanations.
             </p>
           </div>
           <div className="mt-5 pt-4 border-t border-slate-100">
@@ -263,7 +269,7 @@ export default async function DashboardPage({
               href="/dashboard/practice"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:text-[#0B1F3A]"
             >
-              View Practice Status
+              Start Practice / Exam
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -277,16 +283,26 @@ export default async function DashboardPage({
                 <Award className="h-5 w-5" />
               </div>
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                0 Tests
+                {completedTests.length}{" "}
+                {completedTests.length === 1 ? "Test" : "Tests"}
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
               Test History
             </h2>
-            <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              You have not completed any practice tests yet. Your scores and
-              answer explanations will appear here.
-            </p>
+            {latestCompletedTest ? (
+              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Latest: <strong>{latestCompletedTest.title}</strong> —{" "}
+                {latestCompletedTest.marks_obtained}/
+                {latestCompletedTest.max_marks} (
+                {latestCompletedTest.accuracy_percent}% accuracy).
+              </p>
+            ) : (
+              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                You have not completed any practice tests yet. Your scores and
+                answer explanations will appear here.
+              </p>
+            )}
           </div>
           <div className="mt-5 pt-4 border-t border-slate-100">
             <Link

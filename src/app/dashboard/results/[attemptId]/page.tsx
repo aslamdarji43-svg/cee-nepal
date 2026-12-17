@@ -1,0 +1,244 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  HelpCircle,
+  MinusCircle,
+  XCircle,
+} from "lucide-react";
+import { requireAuthenticatedProfile } from "@/lib/auth/guards";
+import { loadAttemptResults } from "@/lib/exams/repository";
+import { MathText } from "@/components/math/MathText";
+
+export const metadata = {
+  title: "Exam Result & Explanations",
+};
+
+function formatTimeTaken(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins} min ${secs} sec`;
+}
+
+export default async function AttemptResultDetailPage({
+  params,
+}: {
+  params: Promise<{ attemptId: string }>;
+}) {
+  const [{ userId }, { attemptId }] = await Promise.all([
+    requireAuthenticatedProfile("/dashboard/results"),
+    params,
+  ]);
+
+  const payload = await loadAttemptResults(attemptId, userId);
+  if (!payload) {
+    notFound();
+  }
+
+  if (payload.attempt.status === "in_progress") {
+    redirect(`/dashboard/practice/attempt/${payload.attempt.id}`);
+  }
+
+  const { attempt, questions } = payload;
+
+  return (
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/dashboard/results"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Test History
+        </Link>
+
+        <Link
+          href="/dashboard/practice"
+          className="inline-flex items-center rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#123058]"
+        >
+          Take Another Test
+        </Link>
+      </div>
+
+      {/* Summary Scorecard */}
+      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
+              <Clock className="h-3.5 w-3.5" />
+              {attempt.status === "expired"
+                ? "Auto-Finalized on Expiry"
+                : "Submitted"}
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold mt-3">
+              {attempt.title}
+            </h1>
+            <p className="text-xs sm:text-sm text-blue-200 mt-1">
+              Scoring rule: +{attempt.marks_per_correct} correct • -
+              {attempt.negative_marks_per_wrong} wrong • 0 unanswered
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white/10 border border-white/15 px-5 py-4 text-right">
+            <p className="text-xs font-semibold text-blue-200 uppercase">
+              Marks Obtained
+            </p>
+            <p className="text-3xl font-extrabold text-white">
+              {attempt.marks_obtained}{" "}
+              <span className="text-base font-semibold text-blue-200">
+                / {attempt.max_marks}
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="rounded-xl bg-white/10 p-3.5">
+            <p className="text-xl font-extrabold">{attempt.total_questions}</p>
+            <p className="text-xs text-blue-200">Total Questions</p>
+          </div>
+          <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/30 p-3.5">
+            <p className="text-xl font-extrabold text-emerald-200">
+              {attempt.correct_count}
+            </p>
+            <p className="text-xs text-emerald-100">Correct</p>
+          </div>
+          <div className="rounded-xl bg-red-500/20 border border-red-400/30 p-3.5">
+            <p className="text-xl font-extrabold text-red-200">
+              {attempt.incorrect_count}
+            </p>
+            <p className="text-xs text-red-100">Incorrect</p>
+          </div>
+          <div className="rounded-xl bg-white/10 p-3.5">
+            <p className="text-xl font-extrabold">{attempt.unanswered_count}</p>
+            <p className="text-xs text-blue-200">Unanswered</p>
+          </div>
+          <div className="rounded-xl bg-white/10 p-3.5">
+            <p className="text-xl font-extrabold">{attempt.accuracy_percent}%</p>
+            <p className="text-xs text-blue-200">Accuracy</p>
+          </div>
+          <div className="rounded-xl bg-white/10 p-3.5">
+            <p className="text-base font-extrabold">
+              {formatTimeTaken(attempt.time_taken_seconds)}
+            </p>
+            <p className="text-xs text-blue-200">Time Taken</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Answer Key & Explanations Review */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-extrabold text-[#0B1F3A]">
+          Question Review &amp; Explanations ({questions.length})
+        </h2>
+
+        <div className="space-y-4">
+          {questions.map((q, idx) => {
+            const isCorrect = q.isCorrect === true;
+            const isIncorrect = q.isCorrect === false;
+
+            return (
+              <article
+                key={q.questionId}
+                className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-extrabold text-[#1D4ED8]">
+                      Question {idx + 1}
+                    </span>
+                    {isCorrect ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Correct (+{q.marksAwarded})
+                      </span>
+                    ) : isIncorrect ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs font-bold text-red-700">
+                        <XCircle className="h-3.5 w-3.5" />
+                        Incorrect ({q.marksAwarded})
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600">
+                        <MinusCircle className="h-3.5 w-3.5" />
+                        Unanswered (0)
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="text-xs font-semibold text-slate-500">
+                    Your answer:{" "}
+                    <strong className="text-[#0B1F3A]">
+                      {q.selectedLabel ?? "None"}
+                    </strong>{" "}
+                    • Correct answer:{" "}
+                    <strong className="text-emerald-700">
+                      {q.correctLabel}
+                    </strong>
+                  </span>
+                </div>
+
+                <div className="text-sm sm:text-base font-medium text-[#0B1F3A] leading-relaxed">
+                  <MathText text={q.questionText} />
+                </div>
+
+                {q.imageUrl && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={q.imageUrl}
+                      alt={`Diagram for question ${idx + 1}`}
+                      className="max-h-60 mx-auto object-contain"
+                    />
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {q.options.map((opt) => {
+                    const isRightOpt = opt.optionLabel === q.correctLabel;
+                    const isPickedWrong =
+                      opt.optionLabel === q.selectedLabel && !isRightOpt;
+
+                    return (
+                      <div
+                        key={opt.id}
+                        className={`rounded-xl border p-3 text-sm flex items-start gap-2.5 ${
+                          isRightOpt
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+                            : isPickedWrong
+                            ? "border-red-300 bg-red-50 text-red-950"
+                            : "border-slate-200 bg-slate-50/50 text-slate-700"
+                        }`}
+                      >
+                        <span className="font-extrabold shrink-0">
+                          {opt.optionLabel}.
+                        </span>
+                        <MathText text={opt.optionText} />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-1.5">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#0B1F3A]">
+                    <HelpCircle className="h-4 w-4 text-[#1D4ED8]" />
+                    <span>Explanation</span>
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                    <MathText
+                      text={
+                        q.explanation ||
+                        "No detailed explanation provided for this question."
+                      }
+                    />
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

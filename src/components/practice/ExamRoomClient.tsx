@@ -1,0 +1,536 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Eraser,
+  Flag,
+  Loader2,
+  Send,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
+import { MathText } from "@/components/math/MathText";
+import { finalizeExamAttemptAction } from "@/app/dashboard/practice/actions";
+import type {
+  ExamAttemptRecord,
+  OptionLabel,
+  SanitizedExamQuestion,
+} from "@/types/database";
+
+interface ExamRoomClientProps {
+  attempt: ExamAttemptRecord;
+  initialQuestions: SanitizedExamQuestion[];
+  serverNowIso: string;
+}
+
+function formatCountdown(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.floor(totalSeconds));
+  const hrs = Math.floor(clamped / 3600);
+  const mins = Math.floor((clamped % 3600) / 60);
+  const secs = clamped % 60;
+  if (hrs > 0) {
+    return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(
+      2,
+      "0"
+    )}:${String(secs).padStart(2, "0")}`;
+  }
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+export function ExamRoomClient({
+  attempt,
+  initialQuestions,
+  serverNowIso,
+}: ExamRoomClientProps) {
+  const router = useRouter();
+  const [questions, setQuestions] =
+    useState<SanitizedExamQuestion[]>(initialQuestions);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const expiresMs = useMemo(
+    () => new Date(attempt.expires_at).getTime(),
+    [attempt.expires_at]
+  );
+  const serverNowMs = useMemo(
+    () => new Date(serverNowIso).getTime(),
+    [serverNowIso]
+  );
+
+  const [secondsLeft, setSecondsLeft] = useState<number>(() =>
+    Math.max(0, Math.floor((expiresMs - serverNowMs) / 1000))
+  );
+
+  const clockOffsetMsRef = useRef<number>(0);
+  const submittedOnceRef = useRef(false);
+
+  const handleFinalize = useCallback(async () => {
+    if (submittedOnceRef.current) return;
+    submittedOnceRef.current = true;
+    setSubmitting(true);
+    setSaveError(null);
+
+    const res = await finalizeExamAttemptAction(attempt.id);
+    if (res.redirectTo) {
+      router.push(res.redirectTo);
+      router.refresh();
+      return;
+    }
+
+    submittedOnceRef.current = false;
+    setSubmitting(false);
+    setSaveError(res.error ?? "Could not submit examination. Please retry.");
+  }, [attempt.id, router]);
+
+  useEffect(() => {
+    clockOffsetMsRef.current = serverNowMs - Date.now();
+    const timer = window.setInterval(() => {
+      const serverNowApprox = Date.now() + clockOffsetMsRef.current;
+      const remaining = Math.max(0, Math.floor((expiresMs - serverNowApprox) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining <= 0) {
+        window.clearInterval(timer);
+        void handleFinalize();
+      }
+    }, 1000);
+
+    return () => window.clearInterval(timer);
+  }, [expiresMs, serverNowMs, handleFinalize]);
+
+  async function persistAnswerUpdate(
+    questionId: string,
+    payload: {
+      selectedLabel?: OptionLabel | null;
+      markedForReview?: boolean;
+    }
+  ) {
+    setSaveState("saving");
+    setSaveError(null);
+
+    try {
+      const response = await fetch(
+        `/api/practice/attempt/${attempt.id}/answer`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ questionId, ...payload }),
+        }
+      );
+
+      const data = await response.json();
+      if (!response.ok) {
+        if (data?.finalized) {
+          router.push(`/dashboard/results/${attempt.id}`);
+          return;
+        }
+        setSaveState("error");
+        setSaveError(data?.error ?? "Autosave failed. Check your connection.");
+        return;
+      }
+
+      setSaveState("saved");
+    } catch {
+      setSaveState("error");
+      setSaveError("Network interruption — your latest selection may not be saved.");
+    }
+  }
+
+  function handleSelectOption(label: OptionLabel) {
+    const activeQ = questions[currentIndex];
+    if (!activeQ || submitting) return;
+
+    setQuestions((prev) =>
+      prev.map((q, idx) =>
+        idx === currentIndex ? { ...q, selectedLabel: label } : q
+      )
+    );
+    void persistAnswerUpdate(activeQ.questionId, { selectedLabel: label });
+  }
+
+  function handleClearAnswer() {
+    const activeQ = questions[currentIndex];
+    if (!activeQ || submitting || !activeQ.selectedLabel) return;
+
+    setQuestions((prev) =>
+      prev.map((q, idx) =>
+        idx === currentIndex ? { ...q, selectedLabel: null } : q
+      )
+    );
+    void persistAnswerUpdate(activeQ.questionId, { selectedLabel: null });
+  }
+
+  function handleToggleReview() {
+    const activeQ = questions[currentIndex];
+    if (!activeQ || submitting) return;
+
+    const nextFlag = !activeQ.markedForReview;
+    setQuestions((prev) =>
+      prev.map((q, idx) =>
+        idx === currentIndex ? { ...q, markedForReview: nextFlag } : q
+      )
+    );
+    void persistAnswerUpdate(activeQ.questionId, { markedForReview: nextFlag });
+  }
+
+  const currentQuestion = questions[currentIndex];
+  const answeredCount = questions.filter((q) => q.selectedLabel !== null).length;
+  const unansweredCount = questions.length - answeredCount;
+  const reviewCount = questions.filter((q) => q.markedForReview).length;
+
+  if (!currentQuestion) {
+    return (
+      <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center">
+        <p className="text-sm text-slate-600">
+          No questions found for this examination attempt.
+        </p>
+      </div>
+    );
+  }
+
+  const isLowTime = secondsLeft <= 60;
+
+  return (
+    <div className="space-y-5">
+      {/* Top CBT Header Bar */}
+      <header className="rounded-2xl bg-[#0B1F3A] text-white p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-lg sm:text-xl font-extrabold">{attempt.title}</h1>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-blue-200">
+            <span>
+              Scoring: +{attempt.marks_per_correct} / -
+              {attempt.negative_marks_per_wrong}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              {saveState === "error" ? (
+                <>
+                  <WifiOff className="h-3.5 w-3.5 text-red-300" />
+                  <span className="text-red-200">Autosave warning</span>
+                </>
+              ) : saveState === "saving" ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-300" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <>
+                  <Wifi className="h-3.5 w-3.5 text-emerald-300" />
+                  <span>{saveState === "saved" ? "Saved" : "Autosave Ready"}</span>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-mono font-bold ${
+              isLowTime
+                ? "bg-red-500/20 text-red-200 border border-red-400/40"
+                : "bg-white/10 text-white border border-white/15"
+            }`}
+          >
+            <Clock className="h-4 w-4" />
+            <span>{formatCountdown(secondsLeft)}</span>
+          </div>
+
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => setShowConfirmModal(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-blue-500 disabled:opacity-60 transition-colors"
+          >
+            <Send className="h-4 w-4" />
+            Submit Exam
+          </button>
+        </div>
+      </header>
+
+      {saveError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-center gap-2"
+        >
+          <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+          <span>{saveError}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Main Question Area */}
+        <section className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <span className="rounded-lg bg-blue-50 px-3 py-1 text-xs font-extrabold text-[#1D4ED8]">
+                Question {currentIndex + 1} of {questions.length}
+              </span>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-600">
+                {currentQuestion.difficulty}
+              </span>
+            </div>
+
+            {currentQuestion.markedForReview && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                <Flag className="h-3 w-3 fill-current" />
+                Marked for Review
+              </span>
+            )}
+          </div>
+
+          {/* Question Stem + Optional Diagram */}
+          <div className="space-y-4">
+            <div className="text-base sm:text-lg font-medium text-[#0B1F3A] leading-relaxed">
+              <MathText text={currentQuestion.questionText} />
+            </div>
+
+            {currentQuestion.imageUrl && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={currentQuestion.imageUrl}
+                  alt={`Diagram for question ${currentIndex + 1}`}
+                  className="max-h-72 mx-auto rounded-lg object-contain"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* 4 Answer Options */}
+          <div className="space-y-3" role="radiogroup" aria-label="Answer options">
+            {currentQuestion.options.map((opt) => {
+              const isSelected = currentQuestion.selectedLabel === opt.optionLabel;
+
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => handleSelectOption(opt.optionLabel)}
+                  className={`w-full text-left rounded-xl border p-4 flex items-start gap-3.5 transition-all ${
+                    isSelected
+                      ? "border-[#1D4ED8] bg-blue-50/70 ring-2 ring-blue-500/20"
+                      : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50"
+                  }`}
+                >
+                  <span
+                    className={`h-7 w-7 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                      isSelected
+                        ? "bg-[#1D4ED8] text-white"
+                        : "bg-slate-100 text-[#0B1F3A]"
+                    }`}
+                  >
+                    {opt.optionLabel}
+                  </span>
+                  <span className="text-sm sm:text-base text-slate-800 pt-0.5">
+                    <MathText text={opt.optionText} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Bottom Controls */}
+          <div className="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleToggleReview}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  currentQuestion.markedForReview
+                    ? "border-amber-300 bg-amber-50 text-amber-900"
+                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <Flag className="h-3.5 w-3.5" />
+                {currentQuestion.markedForReview
+                  ? "Unmark Review"
+                  : "Mark for Review"}
+              </button>
+
+              <button
+                type="button"
+                disabled={!currentQuestion.selectedLabel}
+                onClick={handleClearAnswer}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+              >
+                <Eraser className="h-3.5 w-3.5" />
+                Clear Answer
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                disabled={currentIndex === 0}
+                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50 disabled:opacity-40"
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={currentIndex === questions.length - 1}
+                onClick={() =>
+                  setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))
+                }
+                className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#123058] disabled:opacity-40"
+              >
+                Next
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        {/* Question Navigation Palette */}
+        <aside className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 className="text-sm font-bold text-[#0B1F3A]">
+              Question Palette
+            </h2>
+            <span className="text-xs font-semibold text-slate-500">
+              {answeredCount}/{questions.length} Answered
+            </span>
+          </div>
+
+          <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
+            {questions.map((q, idx) => {
+              const isCurrent = idx === currentIndex;
+              const isAnswered = q.selectedLabel !== null;
+              const isReview = q.markedForReview;
+
+              let tileClass =
+                "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100";
+              if (isReview && isAnswered) {
+                tileClass =
+                  "border-amber-400 bg-blue-600 text-white ring-2 ring-amber-300";
+              } else if (isReview) {
+                tileClass = "border-amber-300 bg-amber-100 text-amber-900";
+              } else if (isAnswered) {
+                tileClass = "border-emerald-300 bg-emerald-600 text-white";
+              }
+
+              return (
+                <button
+                  key={q.questionId}
+                  type="button"
+                  onClick={() => setCurrentIndex(idx)}
+                  className={`h-10 rounded-xl border text-xs font-bold transition-all ${tileClass} ${
+                    isCurrent ? "ring-2 ring-offset-1 ring-[#0B1F3A]" : ""
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+            <div className="flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded bg-emerald-600 inline-block" />
+              Answered ({answeredCount})
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded bg-slate-200 inline-block" />
+              Unanswered ({unansweredCount})
+            </div>
+            <div className="flex items-center gap-1.5 col-span-2">
+              <span className="h-3 w-3 rounded bg-amber-200 border border-amber-400 inline-block" />
+              Marked for Review ({reviewCount})
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={() => setShowConfirmModal(true)}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800 disabled:opacity-60"
+          >
+            <CheckCircle2 className="h-4 w-4" />
+            Finish &amp; Submit
+          </button>
+        </aside>
+      </div>
+
+      {/* Submission Confirmation Modal */}
+      {showConfirmModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="submit-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-5">
+            <div>
+              <h2
+                id="submit-dialog-title"
+                className="text-lg font-extrabold text-[#0B1F3A]"
+              >
+                Submit Examination?
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Once submitted, your answers are locked and graded on the server.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-center">
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p className="text-xl font-extrabold text-[#0B1F3A]">
+                  {questions.length}
+                </p>
+                <p className="text-xs text-slate-500">Total Questions</p>
+              </div>
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
+                <p className="text-xl font-extrabold text-emerald-700">
+                  {answeredCount}
+                </p>
+                <p className="text-xs text-emerald-700">Answered</p>
+              </div>
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                <p className="text-xl font-extrabold text-slate-700">
+                  {unansweredCount}
+                </p>
+                <p className="text-xs text-slate-500">Unanswered</p>
+              </div>
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3">
+                <p className="text-xl font-extrabold text-amber-800">
+                  {reviewCount}
+                </p>
+                <p className="text-xs text-amber-800">Marked for Review</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setShowConfirmModal(false)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Continue Test
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleFinalize()}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-2 text-sm font-bold text-white hover:bg-[#123058] disabled:opacity-60"
+              >
+                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting ? "Grading..." : "Confirm Submit"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
