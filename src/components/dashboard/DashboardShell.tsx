@@ -1,0 +1,211 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Award,
+  BookOpen,
+  ClipboardCheck,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Shield,
+  User,
+  X,
+} from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { AvatarBadge } from "./AvatarBadge";
+import { getPathwayInfo } from "@/data/pathways";
+import type { StudentProfile } from "@/types/database";
+
+interface DashboardShellProps {
+  profile: StudentProfile;
+  children: React.ReactNode;
+}
+
+const NAV_ITEMS = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dashboard/learning", label: "My Learning", icon: BookOpen },
+  { href: "/dashboard/practice", label: "Practice", icon: ClipboardCheck },
+  { href: "/dashboard/results", label: "Test Results", icon: Award },
+  { href: "/dashboard/profile", label: "Profile", icon: User },
+];
+
+export function DashboardShell({ profile, children }: DashboardShellProps) {
+  const pathname = usePathname();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const pathway = getPathwayInfo(profile.learning_pathway);
+
+  function renderNavLinks(onNavigate?: () => void) {
+    return (
+      <nav className="space-y-1" aria-label="Dashboard navigation">
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active =
+            item.href === "/dashboard"
+              ? pathname === "/dashboard"
+              : pathname.startsWith(item.href);
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                active
+                  ? "bg-[#1D4ED8] text-white shadow-sm"
+                  : "text-slate-300 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+
+        {profile.role === "admin" && (
+          <div className="pt-3 mt-3 border-t border-white/10">
+            <Link
+              href="/admin"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                pathname.startsWith("/admin")
+                  ? "bg-amber-500 text-slate-950"
+                  : "text-amber-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Shield className="h-4 w-4 shrink-0" />
+              <span>Admin Portal</span>
+            </Link>
+          </div>
+        )}
+      </nav>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex bg-slate-50">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-[#0B1F3A] text-white border-r border-slate-800">
+        <div className="p-6 border-b border-white/10">
+          <BrandLogo href="/dashboard" variant="light" />
+        </div>
+
+        <div className="p-5 flex-1 flex flex-col justify-between overflow-y-auto">
+          <div className="space-y-6">
+            <div className="rounded-xl bg-white/5 border border-white/10 p-3.5 flex items-center gap-3">
+              <AvatarBadge
+                fullName={profile.full_name}
+                avatarUrl={profile.avatar_url}
+                size="md"
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-white truncate">
+                  {profile.full_name}
+                </p>
+                <p className="text-xs text-blue-200 truncate">
+                  {pathway.shortTitle}
+                </p>
+              </div>
+            </div>
+
+            {renderNavLinks()}
+          </div>
+
+          <form action="/auth/signout" method="post" className="pt-4 border-t border-white/10">
+            <button
+              type="submit"
+              className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+              <span>Logout</span>
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      {/* Mobile Top Header & Drawer */}
+      <div className="flex-1 flex flex-col lg:pl-72 min-w-0">
+        <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 h-16 flex items-center justify-between">
+          <BrandLogo href="/dashboard" size="sm" />
+          <div className="flex items-center gap-3">
+            <AvatarBadge
+              fullName={profile.full_name}
+              avatarUrl={profile.avatar_url}
+              size="sm"
+            />
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open dashboard menu"
+              className="rounded-lg p-2 text-slate-700 hover:bg-slate-100"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
+        </header>
+
+        {drawerOpen && (
+          <div className="lg:hidden fixed inset-0 z-50 flex">
+            <div
+              className="fixed inset-0 bg-slate-950/60"
+              onClick={() => setDrawerOpen(false)}
+            />
+            <div className="relative w-72 max-w-[85vw] bg-[#0B1F3A] text-white flex flex-col justify-between p-5 shadow-2xl">
+              <div className="space-y-6">
+                <div className="flex items-center justify-between pb-4 border-b border-white/10">
+                  <BrandLogo href="/dashboard" variant="light" size="sm" />
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(false)}
+                    aria-label="Close dashboard menu"
+                    className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </div>
+
+                <div className="rounded-xl bg-white/5 border border-white/10 p-3 flex items-center gap-3">
+                  <AvatarBadge
+                    fullName={profile.full_name}
+                    avatarUrl={profile.avatar_url}
+                    size="sm"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold truncate">
+                      {profile.full_name}
+                    </p>
+                    <p className="text-xs text-blue-200 truncate">
+                      {pathway.shortTitle}
+                    </p>
+                  </div>
+                </div>
+
+                {renderNavLinks(() => setDrawerOpen(false))}
+              </div>
+
+              <form
+                action="/auth/signout"
+                method="post"
+                className="pt-4 border-t border-white/10"
+              >
+                <button
+                  type="submit"
+                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
+                >
+                  <LogOut className="h-4 w-4 shrink-0" />
+                  <span>Logout</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-8 max-w-6xl w-full mx-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}
