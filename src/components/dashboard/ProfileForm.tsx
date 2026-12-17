@@ -4,7 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
-import { LEARNING_PATHWAYS } from "@/data/pathways";
+import { isValidPathway, LEARNING_PATHWAYS } from "@/data/pathways";
 import { AvatarBadge } from "./AvatarBadge";
 import type { LearningPathwayId, StudentProfile } from "@/types/database";
 
@@ -17,7 +17,9 @@ export function ProfileForm({ profile }: ProfileFormProps) {
 
   const [fullName, setFullName] = useState(profile.full_name);
   const [pathway, setPathway] = useState<LearningPathwayId>(
-    profile.learning_pathway
+    isValidPathway(profile.learning_pathway)
+      ? profile.learning_pathway
+      : "cee-mecee-bl"
   );
   const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);

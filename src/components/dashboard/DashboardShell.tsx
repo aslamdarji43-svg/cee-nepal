@@ -65,18 +65,30 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
         })}
 
         {profile.role === "admin" && (
-          <div className="pt-3 mt-3 border-t border-white/10">
+          <div className="pt-3 mt-3 border-t border-white/10 space-y-1">
             <Link
               href="/admin"
               onClick={onNavigate}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
-                pathname.startsWith("/admin")
+                pathname === "/admin"
                   ? "bg-amber-500 text-slate-950"
                   : "text-amber-200 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Shield className="h-4 w-4 shrink-0" />
               <span>Admin Portal</span>
+            </Link>
+            <Link
+              href="/admin/curriculum"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                pathname.startsWith("/admin/curriculum")
+                  ? "bg-amber-500 text-slate-950"
+                  : "text-amber-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <BookOpen className="h-4 w-4 shrink-0" />
+              <span>Curriculum Manager</span>
             </Link>
           </div>
         )}

@@ -11,6 +11,11 @@ import {
 } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { getPathwayInfo } from "@/data/pathways";
+import {
+  buildPathwaySummaries,
+  findContinueLearningTarget,
+  loadCurriculumDataset,
+} from "@/lib/curriculum/repository";
 
 export const metadata = {
   title: "Student Dashboard",
@@ -28,12 +33,30 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const [{ profile }, params] = await Promise.all([
+  const [{ userId, profile }, params] = await Promise.all([
     requireAuthenticatedProfile("/dashboard"),
     searchParams,
   ]);
 
-  const pathway = getPathwayInfo(profile.learning_pathway);
+  const dataset = await loadCurriculumDataset(userId);
+  const summaries = buildPathwaySummaries(dataset);
+  const activeSummary =
+    summaries.find((s) => s.pathway.slug === profile.learning_pathway) ??
+    summaries[0] ??
+    null;
+  const continueTarget = findContinueLearningTarget(
+    dataset,
+    profile.learning_pathway
+  );
+
+  const fallbackPathway = getPathwayInfo(profile.learning_pathway);
+  const activeTitle = activeSummary?.pathway.title ?? fallbackPathway.title;
+  const activeAudience =
+    activeSummary?.pathway.audience ?? fallbackPathway.audience;
+  const activeSlug = activeSummary?.pathway.slug ?? fallbackPathway.slug;
+  const progressPercent = activeSummary?.progressPercent ?? 0;
+  const completedCount = activeSummary?.completedTopicCount ?? 0;
+  const totalTopics = activeSummary?.topicCount ?? 0;
   const greeting = getGreeting();
 
   return (
@@ -64,11 +87,9 @@ export default async function DashboardPage({
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-xs font-semibold text-white">
                 <Compass className="h-3.5 w-3.5 text-blue-200" />
-                Pathway: {pathway.title}
+                Pathway: {activeTitle}
               </span>
-              <span className="text-xs text-blue-100/90">
-                {pathway.audience}
-              </span>
+              <span className="text-xs text-blue-100/90">{activeAudience}</span>
             </div>
           </div>
 
@@ -94,27 +115,40 @@ export default async function DashboardPage({
               <div className="h-10 w-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center">
                 <PlayCircle className="h-5 w-5" />
               </div>
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
-                Up Next
+              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8]">
+                {continueTarget?.lastViewedAt ? "Resume" : "Start"}
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
               Continue Learning
             </h2>
-            <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              No active lesson yet. Subject and chapter lessons for{" "}
-              <span className="font-semibold text-[#0B1F3A]">
-                {pathway.shortTitle}
-              </span>{" "}
-              will appear here once content modules are enabled.
-            </p>
+            {continueTarget ? (
+              <div className="mt-1.5 space-y-1">
+                <p className="text-sm font-semibold text-slate-800">
+                  {continueTarget.topic.title}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {continueTarget.subject.title} • {continueTarget.chapter.title}
+                </p>
+              </div>
+            ) : (
+              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Explore your pathway to start tracking topics.
+              </p>
+            )}
           </div>
           <div className="mt-5 pt-4 border-t border-slate-100">
             <Link
-              href="/dashboard/learning"
+              href={
+                continueTarget
+                  ? `/pathways/${continueTarget.pathway.slug}/topics/${continueTarget.topic.id}`
+                  : "/dashboard/learning"
+              }
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:text-[#0B1F3A]"
             >
-              Open My Learning
+              {continueTarget?.lastViewedAt
+                ? "Resume Last Topic"
+                : "Start Learning"}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -128,28 +162,32 @@ export default async function DashboardPage({
                 <BookOpen className="h-5 w-5" />
               </div>
               <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8]">
-                1 Pathway Active
+                {activeSummary?.subjectCount ?? 0} Subjects
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
               My Courses
             </h2>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Enrolled pathway:{" "}
-              <span className="font-semibold text-[#0B1F3A]">
-                {pathway.title}
-              </span>
-              . Structured subjects and chapters are scheduled for the next
-              development milestone.
+              Active pathway:{" "}
+              <span className="font-semibold text-[#0B1F3A]">{activeTitle}</span>{" "}
+              with {activeSummary?.chapterCount ?? 0} chapters and{" "}
+              {totalTopics} topics available.
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-slate-100">
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
             <Link
-              href={`/pathways/${pathway.slug}`}
+              href={`/pathways/${activeSlug}`}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:text-[#0B1F3A]"
             >
-              Preview Pathway Outline
+              Open Pathway
               <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/dashboard/learning"
+              className="text-xs font-semibold text-slate-500 hover:text-[#0B1F3A]"
+            >
+              All Tracks
             </Link>
           </div>
         </article>
@@ -169,8 +207,8 @@ export default async function DashboardPage({
               Practice MCQs
             </h2>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Chapter-level MCQ drills with secure grading and explanations will
-              be unlocked in the MCQ practice milestone.
+              Chapter-level MCQ drills with secure server-side grading and
+              explanations will unlock in the MCQ milestone.
             </p>
           </div>
           <div className="mt-5 pt-4 border-t border-slate-100">
@@ -200,7 +238,7 @@ export default async function DashboardPage({
             </h2>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
               You have not completed any practice tests yet. Your scores and
-              answer explanations will be saved here.
+              answer explanations will appear here.
             </p>
           </div>
           <div className="mt-5 pt-4 border-t border-slate-100">
@@ -222,25 +260,28 @@ export default async function DashboardPage({
                 <BarChart3 className="h-5 w-5" />
               </div>
               <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                Account Active
+                {completedCount} / {totalTopics} Topics Done
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
               Learning Progress
             </h2>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Your student profile and pathway are set up. As lessons and MCQ
-              sets are introduced, completed chapters and accuracy trends will
-              update automatically.
+              Mark topics as complete inside{" "}
+              <span className="font-semibold text-[#0B1F3A]">{activeTitle}</span>{" "}
+              to track chapter and pathway readiness automatically.
             </p>
           </div>
           <div className="mt-5 space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>Overall Pathway Completion</span>
-              <span>0% (Ready to Begin)</span>
+              <span>{progressPercent}%</span>
             </div>
             <div className="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
-              <div className="h-full w-0 rounded-full bg-[#1D4ED8]" />
+              <div
+                className="h-full rounded-full bg-[#1D4ED8] transition-all"
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
           </div>
         </article>
