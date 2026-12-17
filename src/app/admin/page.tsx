@@ -19,10 +19,8 @@ export const metadata = {
 };
 
 export default async function AdminPage() {
-  const [{ profile }, overview] = await Promise.all([
-    requireAdminProfile(),
-    loadAdminOverviewData(),
-  ]);
+  const { profile } = await requireAdminProfile();
+  const overview = await loadAdminOverviewData();
 
   const totalDrafts =
     overview.draftCounts.pathways +

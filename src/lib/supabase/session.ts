@@ -55,6 +55,31 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
+  if (user && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role, is_suspended")
+      .eq("id", user.id)
+      .maybeSingle<{ role?: string; is_suspended?: boolean }>();
+
+    if (profile?.is_suspended) {
+      await supabase.auth.signOut();
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("error", "suspended");
+      const redirectResp = NextResponse.redirect(loginUrl);
+      supabaseResponse.cookies.getAll().forEach((cookie) => {
+        redirectResp.cookies.set(cookie);
+      });
+      return redirectResp;
+    }
+
+    if (matchesPrefix(pathname, ["/admin"]) && profile?.role !== "admin") {
+      const dashUrl = new URL("/dashboard", request.url);
+      dashUrl.searchParams.set("error", "unauthorized");
+      return NextResponse.redirect(dashUrl);
+    }
+  }
+
   if (user && AUTH_PAGES.includes(pathname)) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
