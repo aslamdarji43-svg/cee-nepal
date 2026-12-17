@@ -38,6 +38,7 @@ export default async function AdminAssessmentsPage() {
       <AssessmentsManager
         hasExamsSchema={assessments.hasExamsSchema}
         pathways={curriculum.pathways}
+        levels={curriculum.levels}
         subjects={curriculum.subjects}
         chapters={curriculum.chapters}
         topics={curriculum.topics}

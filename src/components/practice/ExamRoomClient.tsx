@@ -16,6 +16,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
+import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
 import { finalizeExamAttemptAction } from "@/app/dashboard/practice/actions";
 import type {
   ExamAttemptRecord,
@@ -26,6 +27,7 @@ import type {
 interface ExamRoomClientProps {
   attempt: ExamAttemptRecord;
   initialQuestions: SanitizedExamQuestion[];
+  initialBookmarkedIds?: string[];
   serverNowIso: string;
 }
 
@@ -46,11 +48,15 @@ function formatCountdown(totalSeconds: number): string {
 export function ExamRoomClient({
   attempt,
   initialQuestions,
+  initialBookmarkedIds = [],
   serverNowIso,
 }: ExamRoomClientProps) {
   const router = useRouter();
   const [questions, setQuestions] =
     useState<SanitizedExamQuestion[]>(initialQuestions);
+  const [bookmarkedSet, setBookmarkedSet] = useState<Set<string>>(
+    () => new Set(initialBookmarkedIds)
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -277,12 +283,27 @@ export function ExamRoomClient({
               </span>
             </div>
 
-            {currentQuestion.markedForReview && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                <Flag className="h-3 w-3 fill-current" />
-                Marked for Review
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {currentQuestion.markedForReview && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                  <Flag className="h-3 w-3 fill-current" />
+                  Marked for Review
+                </span>
+              )}
+              <QuestionBookmarkButton
+                key={currentQuestion.questionId}
+                questionId={currentQuestion.questionId}
+                initialBookmarked={bookmarkedSet.has(currentQuestion.questionId)}
+                onToggleChange={(qId, next) => {
+                  setBookmarkedSet((prev) => {
+                    const copy = new Set(prev);
+                    if (next) copy.add(qId);
+                    else copy.delete(qId);
+                    return copy;
+                  });
+                }}
+              />
+            </div>
           </div>
 
           {/* Question Stem + Optional Diagram */}

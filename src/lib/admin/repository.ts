@@ -10,7 +10,11 @@ import type {
 
 export interface AdminOverviewData {
   totalStudents: number;
+  totalMaterials: number;
+  totalQuestions: number;
   totalPublishedQuestions: number;
+  totalDraftQuestions: number;
+  totalUnverifiedQuestions: number;
   totalExams: number;
   totalLessons: number;
   totalAttempts: number;
@@ -18,6 +22,7 @@ export interface AdminOverviewData {
     StudentProfile,
     "id" | "full_name" | "email" | "learning_pathway" | "is_suspended" | "created_at"
   >[];
+  recentUploads: LessonResourceRecord[];
   recentAttempts: ExamAttemptRecord[];
   recentQuestions: QuestionRecord[];
   draftCounts: {
@@ -26,6 +31,7 @@ export interface AdminOverviewData {
     chapters: number;
     topics: number;
     lessons: number;
+    materials: number;
     questions: number;
     exams: number;
   };
@@ -42,11 +48,16 @@ export interface AdminStudentsPayload {
 export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
   const empty: AdminOverviewData = {
     totalStudents: 0,
+    totalMaterials: 0,
+    totalQuestions: 0,
     totalPublishedQuestions: 0,
+    totalDraftQuestions: 0,
+    totalUnverifiedQuestions: 0,
     totalExams: 0,
     totalLessons: 0,
     totalAttempts: 0,
     recentStudents: [],
+    recentUploads: [],
     recentAttempts: [],
     recentQuestions: [],
     draftCounts: {
@@ -55,6 +66,7 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       chapters: 0,
       topics: 0,
       lessons: 0,
+      materials: 0,
       questions: 0,
       exams: 0,
     },
@@ -66,11 +78,15 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
 
   const [
     studentsCountRes,
+    materialsCountRes,
+    totalQCountRes,
     publishedQCountRes,
+    unverifiedQCountRes,
     examsCountRes,
     lessonsCountRes,
     attemptsCountRes,
     recentStudentsRes,
+    recentUploadsRes,
     recentAttemptsRes,
     recentQuestionsRes,
     draftPathwaysRes,
@@ -78,6 +94,7 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
     draftChaptersRes,
     draftTopicsRes,
     draftLessonsRes,
+    draftMaterialsRes,
     draftQuestionsRes,
     draftExamsRes,
     logsRes,
@@ -86,10 +103,20 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       .from("profiles")
       .select("id", { count: "exact", head: true })
       .eq("role", "student"),
+    supabase.from("lesson_resources").select("id", { count: "exact", head: true }),
+    supabase
+      .from("questions")
+      .select("id", { count: "exact", head: true })
+      .eq("is_archived", false),
     supabase
       .from("questions")
       .select("id", { count: "exact", head: true })
       .eq("is_published", true)
+      .eq("is_archived", false),
+    supabase
+      .from("questions")
+      .select("id", { count: "exact", head: true })
+      .eq("is_verified", false)
       .eq("is_archived", false),
     supabase.from("exams").select("id", { count: "exact", head: true }),
     supabase.from("lessons").select("id", { count: "exact", head: true }),
@@ -98,6 +125,11 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       .from("profiles")
       .select("id, full_name, email, learning_pathway, is_suspended, created_at")
       .eq("role", "student")
+      .order("created_at", { ascending: false })
+      .limit(5),
+    supabase
+      .from("lesson_resources")
+      .select("*")
       .order("created_at", { ascending: false })
       .limit(5),
     supabase
@@ -131,6 +163,10 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       .select("id", { count: "exact", head: true })
       .eq("is_published", false),
     supabase
+      .from("lesson_resources")
+      .select("id", { count: "exact", head: true })
+      .eq("is_published", false),
+    supabase
       .from("questions")
       .select("id", { count: "exact", head: true })
       .eq("is_published", false)
@@ -148,11 +184,16 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
 
   return {
     totalStudents: studentsCountRes.count ?? 0,
+    totalMaterials: materialsCountRes.count ?? 0,
+    totalQuestions: totalQCountRes.count ?? 0,
     totalPublishedQuestions: publishedQCountRes.count ?? 0,
+    totalDraftQuestions: draftQuestionsRes.count ?? 0,
+    totalUnverifiedQuestions: unverifiedQCountRes.count ?? 0,
     totalExams: examsCountRes.count ?? 0,
     totalLessons: lessonsCountRes.count ?? 0,
     totalAttempts: attemptsCountRes.count ?? 0,
     recentStudents: (recentStudentsRes.data ?? []) as AdminOverviewData["recentStudents"],
+    recentUploads: (recentUploadsRes.data ?? []) as LessonResourceRecord[],
     recentAttempts: (recentAttemptsRes.data ?? []) as ExamAttemptRecord[],
     recentQuestions: (recentQuestionsRes.data ?? []) as QuestionRecord[],
     draftCounts: {
@@ -161,6 +202,7 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       chapters: draftChaptersRes.count ?? 0,
       topics: draftTopicsRes.count ?? 0,
       lessons: draftLessonsRes.count ?? 0,
+      materials: draftMaterialsRes.count ?? 0,
       questions: draftQuestionsRes.count ?? 0,
       exams: draftExamsRes.count ?? 0,
     },

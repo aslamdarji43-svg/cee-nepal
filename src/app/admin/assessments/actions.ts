@@ -14,6 +14,9 @@ import type {
 export interface AdminActionResult {
   success?: string;
   error?: string;
+  importedCount?: number;
+  skippedDuplicates?: number;
+  failedRows?: { rowNumber: number; questionPreview: string; reason: string }[];
 }
 
 const VALID_DIFFICULTIES: QuestionDifficulty[] = ["easy", "medium", "hard"];
@@ -50,6 +53,7 @@ export async function saveQuestionAction(
 
     const id = String(formData.get("id") ?? "").trim();
     const pathwayId = String(formData.get("pathwayId") ?? "").trim();
+    const levelId = String(formData.get("levelId") ?? "").trim() || null;
     const subjectId = String(formData.get("subjectId") ?? "").trim();
     const chapterId = String(formData.get("chapterId") ?? "").trim() || null;
     const topicId = String(formData.get("topicId") ?? "").trim() || null;
@@ -72,8 +76,30 @@ export async function saveQuestionAction(
       ? (rawCorrect as OptionLabel)
       : "A";
     const explanation = String(formData.get("explanation") ?? "").trim();
+    const source = String(formData.get("source") ?? "").trim();
+    const rawSourceYear = String(formData.get("sourceYear") ?? "").trim();
+    let sourceYear: number | null = null;
+    if (rawSourceYear) {
+      const parsedYear = Number(rawSourceYear);
+      if (
+        !Number.isInteger(parsedYear) ||
+        parsedYear < 1980 ||
+        parsedYear > 2100
+      ) {
+        return { error: "Year must be between 1980 and 2100 (or left blank)." };
+      }
+      sourceYear = parsedYear;
+    }
+    const isVerified = formData.get("isVerified") === "on";
     const isPublished = formData.get("isPublished") === "on";
     const isArchived = formData.get("isArchived") === "on";
+
+    if (isPublished && !isVerified) {
+      return {
+        error:
+          "Unverified questions cannot be published. Mark the question as Verified first or save it as Draft.",
+      };
+    }
 
     const optionA = String(formData.get("optionA") ?? "").trim();
     const optionB = String(formData.get("optionB") ?? "").trim();
@@ -123,6 +149,7 @@ export async function saveQuestionAction(
 
     const questionPayload = {
       pathway_id: pathwayId,
+      level_id: levelId,
       subject_id: subjectId,
       chapter_id: chapterId,
       topic_id: topicId,
@@ -132,7 +159,12 @@ export async function saveQuestionAction(
       question_type: "single_choice",
       marks,
       negative_marks: negativeMarks,
-      is_published: isPublished,
+      source,
+      source_year: sourceYear,
+      is_verified: isVerified,
+      verified_at: isVerified ? new Date().toISOString() : null,
+      verified_by: isVerified ? adminId : null,
+      is_published: isVerified ? isPublished : false,
       is_archived: isArchived,
     };
 
@@ -231,11 +263,10 @@ export async function importCsvQuestionsAction(
       return { error: "No valid CSV rows were provided for import." };
     }
 
-    if (rows.length > 200) {
-      return { error: "Import at most 200 questions per batch." };
+    if (rows.length > 500) {
+      return { error: "Import at most 500 questions per batch." };
     }
 
-    // Re-validate and deduplicate against database on server
     const { data: existingRows } = await supabase
       .from("questions")
       .select("subject_id, question_text");
@@ -250,7 +281,12 @@ export async function importCsvQuestionsAction(
       )
     );
 
-    let importedCount = 0;
+    const readyRows: ParsedCsvQuestionRow[] = [];
+    const failedRows: {
+      rowNumber: number;
+      questionPreview: string;
+      reason: string;
+    }[] = [];
     let skippedDuplicates = 0;
 
     for (const row of rows) {
@@ -264,9 +300,21 @@ export async function importCsvQuestionsAction(
         !row.optionD.trim() ||
         !VALID_OPTIONS.includes(row.correctLabel)
       ) {
-        return {
-          error: `Row ${row.rowNumber} failed server validation. Import aborted.`,
-        };
+        failedRows.push({
+          rowNumber: row.rowNumber,
+          questionPreview: row.questionText?.slice(0, 80) || "(empty)",
+          reason: "Missing required fields or invalid correct option.",
+        });
+        continue;
+      }
+
+      if (row.isPublished && !row.isVerified) {
+        failedRows.push({
+          rowNumber: row.rowNumber,
+          questionPreview: row.questionText.slice(0, 80),
+          reason: "Unverified rows cannot be published.",
+        });
+        continue;
       }
 
       const key = `${row.subjectId}::${row.questionText
@@ -278,75 +326,173 @@ export async function importCsvQuestionsAction(
         continue;
       }
       existingKeys.add(key);
+      readyRows.push(row);
+    }
 
-      const { data: inserted, error: qError } = await supabase
+    let importedCount = 0;
+    const CHUNK_SIZE = 50;
+    const nowIso = new Date().toISOString();
+
+    for (let start = 0; start < readyRows.length; start += CHUNK_SIZE) {
+      const chunk = readyRows.slice(start, start + CHUNK_SIZE);
+      const questionPayloads = chunk.map((row) => ({
+        pathway_id: row.pathwayId,
+        level_id: row.levelId ?? null,
+        subject_id: row.subjectId,
+        chapter_id: row.chapterId,
+        topic_id: row.topicId,
+        question_text: row.questionText.trim(),
+        difficulty: VALID_DIFFICULTIES.includes(row.difficulty)
+          ? row.difficulty
+          : "medium",
+        question_type: "single_choice",
+        marks: Math.max(0.25, Number(row.marks) || 1),
+        negative_marks: Math.max(0, Number(row.negativeMarks) || 0),
+        source: (row.source ?? "").trim(),
+        source_year: row.sourceYear ?? null,
+        is_verified: Boolean(row.isVerified),
+        verified_at: row.isVerified ? nowIso : null,
+        verified_by: row.isVerified ? adminId : null,
+        is_published: Boolean(row.isVerified && row.isPublished),
+        is_archived: false,
+      }));
+
+      const { data: insertedQs, error: batchQErr } = await supabase
         .from("questions")
-        .insert({
-          pathway_id: row.pathwayId,
-          subject_id: row.subjectId,
-          chapter_id: row.chapterId,
-          topic_id: row.topicId,
-          question_text: row.questionText.trim(),
-          difficulty: VALID_DIFFICULTIES.includes(row.difficulty)
-            ? row.difficulty
-            : "medium",
-          question_type: "single_choice",
-          marks: Math.max(0.25, Number(row.marks) || 1),
-          negative_marks: Math.max(0, Number(row.negativeMarks) || 0),
-          is_published: Boolean(row.isPublished),
-          is_archived: false,
-        })
-        .select("id")
-        .single<{ id: string }>();
+        .insert(questionPayloads)
+        .select("id");
 
-      if (qError || !inserted) {
-        return {
-          error: qError?.message ?? `Failed on CSV row ${row.rowNumber}.`,
-        };
-      }
-
-      const { error: optError } = await supabase
-        .from("question_options")
-        .insert([
-          {
-            question_id: inserted.id,
-            option_label: "A",
-            option_text: row.optionA.trim(),
-            display_order: 1,
-          },
-          {
-            question_id: inserted.id,
-            option_label: "B",
-            option_text: row.optionB.trim(),
-            display_order: 2,
-          },
-          {
-            question_id: inserted.id,
-            option_label: "C",
-            option_text: row.optionC.trim(),
-            display_order: 3,
-          },
-          {
-            question_id: inserted.id,
-            option_label: "D",
-            option_text: row.optionD.trim(),
-            display_order: 4,
-          },
-        ]);
-
-      if (optError) return { error: optError.message };
-
-      const { error: solError } = await supabase
-        .from("question_solutions")
-        .insert({
-          question_id: inserted.id,
-          correct_label: row.correctLabel,
-          explanation: row.explanation.trim(),
+      if (!batchQErr && insertedQs && insertedQs.length === chunk.length) {
+        const allOptions = insertedQs.flatMap((q, idx) => {
+          const row = chunk[idx];
+          return [
+            {
+              question_id: q.id,
+              option_label: "A",
+              option_text: row.optionA.trim(),
+              display_order: 1,
+            },
+            {
+              question_id: q.id,
+              option_label: "B",
+              option_text: row.optionB.trim(),
+              display_order: 2,
+            },
+            {
+              question_id: q.id,
+              option_label: "C",
+              option_text: row.optionC.trim(),
+              display_order: 3,
+            },
+            {
+              question_id: q.id,
+              option_label: "D",
+              option_text: row.optionD.trim(),
+              display_order: 4,
+            },
+          ];
         });
 
-      if (solError) return { error: solError.message };
+        const allSolutions = insertedQs.map((q, idx) => ({
+          question_id: q.id,
+          correct_label: chunk[idx].correctLabel,
+          explanation: (chunk[idx].explanation ?? "").trim(),
+        }));
 
-      importedCount += 1;
+        const [optRes, solRes] = await Promise.all([
+          supabase.from("question_options").insert(allOptions),
+          supabase.from("question_solutions").insert(allSolutions),
+        ]);
+
+        if (!optRes.error && !solRes.error) {
+          importedCount += insertedQs.length;
+          continue;
+        }
+      }
+
+      // Fallback row-by-row for this chunk so partial failures are isolated accurately
+      for (const row of chunk) {
+        const { data: singleQ, error: singleErr } = await supabase
+          .from("questions")
+          .insert({
+            pathway_id: row.pathwayId,
+            level_id: row.levelId ?? null,
+            subject_id: row.subjectId,
+            chapter_id: row.chapterId,
+            topic_id: row.topicId,
+            question_text: row.questionText.trim(),
+            difficulty: VALID_DIFFICULTIES.includes(row.difficulty)
+              ? row.difficulty
+              : "medium",
+            question_type: "single_choice",
+            marks: Math.max(0.25, Number(row.marks) || 1),
+            negative_marks: Math.max(0, Number(row.negativeMarks) || 0),
+            source: (row.source ?? "").trim(),
+            source_year: row.sourceYear ?? null,
+            is_verified: Boolean(row.isVerified),
+            verified_at: row.isVerified ? nowIso : null,
+            verified_by: row.isVerified ? adminId : null,
+            is_published: Boolean(row.isVerified && row.isPublished),
+            is_archived: false,
+          })
+          .select("id")
+          .single<{ id: string }>();
+
+        if (singleErr || !singleQ) {
+          failedRows.push({
+            rowNumber: row.rowNumber,
+            questionPreview: row.questionText.slice(0, 80),
+            reason: singleErr?.message ?? "Insert failed.",
+          });
+          continue;
+        }
+
+        const [optRes, solRes] = await Promise.all([
+          supabase.from("question_options").insert([
+            {
+              question_id: singleQ.id,
+              option_label: "A",
+              option_text: row.optionA.trim(),
+              display_order: 1,
+            },
+            {
+              question_id: singleQ.id,
+              option_label: "B",
+              option_text: row.optionB.trim(),
+              display_order: 2,
+            },
+            {
+              question_id: singleQ.id,
+              option_label: "C",
+              option_text: row.optionC.trim(),
+              display_order: 3,
+            },
+            {
+              question_id: singleQ.id,
+              option_label: "D",
+              option_text: row.optionD.trim(),
+              display_order: 4,
+            },
+          ]),
+          supabase.from("question_solutions").insert({
+            question_id: singleQ.id,
+            correct_label: row.correctLabel,
+            explanation: (row.explanation ?? "").trim(),
+          }),
+        ]);
+
+        if (optRes.error || solRes.error) {
+          await supabase.from("questions").delete().eq("id", singleQ.id);
+          failedRows.push({
+            rowNumber: row.rowNumber,
+            questionPreview: row.questionText.slice(0, 80),
+            reason: optRes.error?.message ?? solRes.error?.message ?? "Option/solution save failed.",
+          });
+          continue;
+        }
+
+        importedCount += 1;
+      }
     }
 
     await logAdminAction({
@@ -354,20 +500,82 @@ export async function importCsvQuestionsAction(
       adminId,
       action: "question.bulk_imported",
       resourceType: "question",
-      summary: `Bulk imported ${importedCount} questions via CSV (${skippedDuplicates} duplicates skipped).`,
+      summary: `Bulk imported ${importedCount} questions via CSV (${skippedDuplicates} duplicates skipped, ${failedRows.length} failed).`,
     });
 
     revalidateAssessmentPaths();
+    if (importedCount === 0 && failedRows.length > 0) {
+      return {
+        error: `No questions were imported (${failedRows.length} failed, ${skippedDuplicates} duplicates).`,
+        importedCount,
+        skippedDuplicates,
+        failedRows,
+      };
+    }
+
     return {
       success: `Imported ${importedCount} questions via CSV${
-        skippedDuplicates > 0
-          ? ` (${skippedDuplicates} duplicates skipped)`
-          : ""
-      }.`,
+        skippedDuplicates > 0 ? ` • ${skippedDuplicates} duplicates skipped` : ""
+      }${failedRows.length > 0 ? ` • ${failedRows.length} failed` : ""}.`,
+      importedCount,
+      skippedDuplicates,
+      failedRows,
     };
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : "Failed to import CSV.",
+    };
+  }
+}
+
+export async function toggleQuestionVerificationAction(
+  questionId: string,
+  isVerified: boolean
+): Promise<AdminActionResult> {
+  try {
+    const { supabase, adminId } = await getAdminContext();
+    const payload = isVerified
+      ? {
+          is_verified: true,
+          verified_at: new Date().toISOString(),
+          verified_by: adminId,
+        }
+      : {
+          is_verified: false,
+          verified_at: null,
+          verified_by: null,
+          is_published: false,
+        };
+
+    const { error } = await supabase
+      .from("questions")
+      .update(payload)
+      .eq("id", questionId);
+    if (error) return { error: error.message };
+
+    await logAdminAction({
+      supabase,
+      adminId,
+      action: isVerified ? "question.verified" : "question.unverified",
+      resourceType: "question",
+      resourceId: questionId,
+      summary: `Marked question ${questionId.slice(0, 8)} as ${
+        isVerified ? "verified" : "unverified (unpublished)"
+      }.`,
+    });
+
+    revalidateAssessmentPaths();
+    return {
+      success: isVerified
+        ? "Question marked as Verified."
+        : "Question marked as Unverified and moved to Draft.",
+    };
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error
+          ? err.message
+          : "Failed to update verification status.",
     };
   }
 }
@@ -379,6 +587,20 @@ export async function toggleQuestionFlagAction(
 ): Promise<AdminActionResult> {
   try {
     const { supabase, adminId } = await getAdminContext();
+    if (field === "is_published" && value === true) {
+      const { data: q } = await supabase
+        .from("questions")
+        .select("is_verified")
+        .eq("id", questionId)
+        .maybeSingle<{ is_verified?: boolean }>();
+      if (!q?.is_verified) {
+        return {
+          error:
+            "Verify this question before publishing it for student practice or exams.",
+        };
+      }
+    }
+
     const { error } = await supabase
       .from("questions")
       .update({ [field]: value })

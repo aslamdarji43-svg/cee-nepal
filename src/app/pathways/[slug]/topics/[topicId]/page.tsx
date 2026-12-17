@@ -70,6 +70,7 @@ async function TopicDetailContent({
   const bookmarkedIds = new Set(dataset.bookmarks.map((b) => b.lesson_id));
   const resourceCountByLesson = new Map<string, number>();
   for (const res of dataset.lessonResources) {
+    if (!res.lesson_id) continue;
     resourceCountByLesson.set(
       res.lesson_id,
       (resourceCountByLesson.get(res.lesson_id) ?? 0) + 1

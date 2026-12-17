@@ -120,8 +120,17 @@ export type LessonResourceType =
 
 export interface LessonResourceRecord {
   id: string;
-  lesson_id: string;
+  lesson_id: string | null;
+  pathway_id?: string | null;
+  level_id?: string | null;
+  subject_id?: string | null;
+  chapter_id?: string | null;
+  topic_id?: string | null;
   title: string;
+  description?: string;
+  source?: string;
+  author?: string;
+  uploaded_by?: string | null;
   resource_type: LessonResourceType;
   storage_path: string;
   file_name: string;
@@ -178,6 +187,7 @@ export type QuestionType = "single_choice";
 export interface QuestionRecord {
   id: string;
   pathway_id: string;
+  level_id?: string | null;
   subject_id: string;
   chapter_id: string | null;
   topic_id: string | null;
@@ -187,10 +197,22 @@ export interface QuestionRecord {
   question_type: QuestionType;
   marks: number;
   negative_marks: number;
+  source?: string;
+  source_year?: number | null;
+  is_verified?: boolean;
+  verified_at?: string | null;
+  verified_by?: string | null;
   is_published: boolean;
   is_archived: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface QuestionBookmarkRecord {
+  id: string;
+  user_id: string;
+  question_id: string;
+  created_at: string;
 }
 
 export interface QuestionOptionRecord {

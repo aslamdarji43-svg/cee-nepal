@@ -9,6 +9,7 @@ import {
   Bookmark,
   BookOpen,
   ClipboardCheck,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,6 +31,7 @@ interface DashboardShellProps {
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/learning", label: "My Learning", icon: BookOpen },
+  { href: "/dashboard/materials", label: "Study Materials", icon: FileText },
   { href: "/dashboard/bookmarks", label: "Bookmarks", icon: Bookmark },
   { href: "/dashboard/practice", label: "Practice", icon: ClipboardCheck },
   { href: "/dashboard/results", label: "Test Results", icon: Award },
@@ -94,6 +96,18 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
             >
               <BookOpen className="h-4 w-4 shrink-0" />
               <span>Curriculum Manager</span>
+            </Link>
+            <Link
+              href="/admin/materials"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                pathname.startsWith("/admin/materials")
+                  ? "bg-amber-500 text-slate-950"
+                  : "text-amber-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>Study Materials</span>
             </Link>
             <Link
               href="/admin/assessments"

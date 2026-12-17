@@ -2,11 +2,12 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
-  BookOpen,
   ClipboardCheck,
   ClipboardList,
+  FileText,
   FileWarning,
   HelpCircle,
+  ShieldAlert,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -28,6 +29,7 @@ export default async function AdminPage() {
     overview.draftCounts.chapters +
     overview.draftCounts.topics +
     overview.draftCounts.lessons +
+    overview.draftCounts.materials +
     overview.draftCounts.questions +
     overview.draftCounts.exams;
 
@@ -50,6 +52,13 @@ export default async function AdminPage() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/admin/materials"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-blue-50 transition-colors"
+          >
+            Study Materials
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
           <Link
             href="/admin/assessments"
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors"
@@ -78,11 +87,76 @@ export default async function AdminPage() {
         </div>
       </section>
 
-      {/* 5 Overview Cards (Real Database Metrics) */}
+      {/* Overview Cards (Real Database Metrics) */}
       <section
         aria-label="Admin overview metrics"
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+        className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-4"
       >
+        <Link
+          href="/admin/materials"
+          className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
+        >
+          <FileText className="h-5 w-5 text-[#1D4ED8]" />
+          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
+            {overview.totalMaterials}
+          </p>
+          <p className="text-xs font-semibold text-slate-600 mt-0.5">
+            Uploaded Materials
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/assessments"
+          className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
+        >
+          <HelpCircle className="h-5 w-5 text-[#1D4ED8]" />
+          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
+            {overview.totalQuestions}
+          </p>
+          <p className="text-xs font-semibold text-slate-600 mt-0.5">
+            Total MCQs
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/assessments"
+          className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
+        >
+          <ShieldCheck className="h-5 w-5 text-emerald-600" />
+          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
+            {overview.totalPublishedQuestions}
+          </p>
+          <p className="text-xs font-semibold text-slate-600 mt-0.5">
+            Published Questions
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/assessments"
+          className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
+        >
+          <FileWarning className="h-5 w-5 text-amber-600" />
+          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
+            {overview.totalDraftQuestions}
+          </p>
+          <p className="text-xs font-semibold text-slate-600 mt-0.5">
+            Draft Questions
+          </p>
+        </Link>
+
+        <Link
+          href="/admin/assessments"
+          className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
+        >
+          <ShieldAlert className="h-5 w-5 text-rose-600" />
+          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
+            {overview.totalUnverifiedQuestions}
+          </p>
+          <p className="text-xs font-semibold text-slate-600 mt-0.5">
+            Unverified Questions
+          </p>
+        </Link>
+
         <Link
           href="/admin/students"
           className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
@@ -100,19 +174,6 @@ export default async function AdminPage() {
           href="/admin/assessments"
           className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
         >
-          <HelpCircle className="h-5 w-5 text-[#1D4ED8]" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
-            {overview.totalPublishedQuestions}
-          </p>
-          <p className="text-xs font-semibold text-slate-600 mt-0.5">
-            Published Questions
-          </p>
-        </Link>
-
-        <Link
-          href="/admin/assessments"
-          className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
-        >
           <ClipboardList className="h-5 w-5 text-[#1D4ED8]" />
           <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
             {overview.totalExams}
@@ -122,32 +183,67 @@ export default async function AdminPage() {
           </p>
         </Link>
 
-        <Link
-          href="/admin/curriculum"
-          className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 transition-colors"
-        >
-          <BookOpen className="h-5 w-5 text-[#1D4ED8]" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
-            {overview.totalLessons}
-          </p>
-          <p className="text-xs font-semibold text-slate-600 mt-0.5">
-            Total Lessons
-          </p>
-        </Link>
-
         <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
           <ClipboardCheck className="h-5 w-5 text-[#1D4ED8]" />
           <p className="text-2xl font-extrabold text-[#0B1F3A] mt-3">
             {overview.totalAttempts}
           </p>
           <p className="text-xs font-semibold text-slate-600 mt-0.5">
-            Exam Attempts
+            Exam Attempts ({overview.totalLessons} Lessons)
           </p>
         </div>
       </section>
 
       {/* Main Dashboard Sections */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Uploaded Materials */}
+        <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-[#0B1F3A]">
+              Recent Uploaded Materials
+            </h2>
+            <Link
+              href="/admin/materials"
+              className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+            >
+              Manage Materials
+            </Link>
+          </div>
+          {overview.recentUploads.length === 0 ? (
+            <p className="text-xs text-slate-500 py-4">
+              No PDF study materials uploaded yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {overview.recentUploads.map((mat) => (
+                <div
+                  key={mat.id}
+                  className="py-2.5 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#0B1F3A] truncate">
+                      {mat.title}
+                    </p>
+                    <p className="text-slate-500 truncate">
+                      {mat.file_name} •{" "}
+                      {new Date(mat.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
+                      mat.is_published
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {mat.is_published ? "Published" : "Draft"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
         {/* Recent Student Registrations */}
         <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
           <div className="flex items-center justify-between">

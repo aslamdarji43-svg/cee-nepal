@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock,
+  Download,
   FileText,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -42,6 +43,12 @@ async function ChapterDetailContent({
     ? dataset.levels.find((l) => l.id === subject.level_id) ?? null
     : null;
   const topics = dataset.topics.filter((t) => t.chapter_id === chapter.id);
+  const chapterTopicIds = new Set(topics.map((t) => t.id));
+  const chapterMaterials = dataset.lessonResources.filter(
+    (r) =>
+      r.chapter_id === chapter.id ||
+      (r.topic_id ? chapterTopicIds.has(r.topic_id) : false)
+  );
   const progressMap = new Map(dataset.progress.map((p) => [p.topic_id, p]));
 
   const completedCount = topics.filter(
@@ -198,6 +205,59 @@ async function ChapterDetailContent({
           </div>
         )}
       </section>
+
+      {chapterMaterials.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xl font-extrabold text-[#0B1F3A]">
+              Chapter PDF Notes &amp; Materials ({chapterMaterials.length})
+            </h2>
+            {!userId && (
+              <Link
+                href={`/login?next=${encodeURIComponent(`/pathways/${pathway.slug}/chapters/${chapter.id}`)}`}
+                className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+              >
+                Sign in to open PDFs
+              </Link>
+            )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {chapterMaterials.map((mat) => (
+              <div
+                key={mat.id}
+                className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-[#0B1F3A] truncate flex items-center gap-1.5">
+                    <FileText className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+                    <span className="truncate">{mat.title}</span>
+                  </p>
+                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                    {mat.file_name}
+                    {mat.author ? ` • ${mat.author}` : ""}
+                  </p>
+                </div>
+                {userId ? (
+                  <a
+                    href={`/api/resources/${mat.id}?download=1`}
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] px-3 py-2 text-xs font-bold text-white hover:bg-[#123058] shrink-0"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download
+                  </a>
+                ) : (
+                  <Link
+                    href={`/login?next=${encodeURIComponent(`/pathways/${pathway.slug}/chapters/${chapter.id}`)}`}
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-[#0B1F3A] shrink-0"
+                  >
+                    Sign in
+                  </Link>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </main>
   );
 }

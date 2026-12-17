@@ -18,13 +18,17 @@ import {
   Pencil,
   Plus,
   Search,
+  ShieldAlert,
+  ShieldCheck,
   Trash2,
   Upload,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
 import {
   CSV_TEMPLATE_CONTENT,
+  validateCsvRowObjects,
   validateQuestionCsv,
+  type CsvEditableRowInput,
   type CsvRowValidationResult,
   type ParsedCsvQuestionRow,
 } from "@/lib/exams/csv";
@@ -37,6 +41,7 @@ import {
   setExamQuestionsAction,
   toggleExamPublishAction,
   toggleQuestionFlagAction,
+  toggleQuestionVerificationAction,
   type AdminActionResult,
 } from "@/app/admin/assessments/actions";
 import type {
@@ -46,6 +51,7 @@ import type {
   ExamRecord,
   OptionLabel,
   PathwayRecord,
+  ProgramLevelRecord,
   QuestionOptionRecord,
   QuestionRecord,
   QuestionSolutionRecord,
@@ -56,6 +62,7 @@ import type {
 interface AssessmentsManagerProps {
   hasExamsSchema: boolean;
   pathways: PathwayRecord[];
+  levels: ProgramLevelRecord[];
   subjects: SubjectRecord[];
   chapters: ChapterRecord[];
   topics: TopicRecord[];
@@ -72,6 +79,7 @@ const PAGE_SIZE = 10;
 export function AssessmentsManager({
   hasExamsSchema,
   pathways,
+  levels,
   subjects,
   chapters,
   topics,
@@ -97,6 +105,9 @@ export function AssessmentsManager({
   const [filterStatus, setFilterStatus] = useState<
     "all" | "published" | "draft" | "archived"
   >("all");
+  const [filterVerification, setFilterVerification] = useState<
+    "all" | "verified" | "unverified"
+  >("all");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "difficulty" | "marks">(
     "newest"
   );
@@ -107,9 +118,12 @@ export function AssessmentsManager({
     QuestionRecord | "new" | null
   >(null);
   const [qPathwayId, setQPathwayId] = useState(pathways[0]?.id ?? "");
+  const [qLevelId, setQLevelId] = useState("");
   const [qSubjectId, setQSubjectId] = useState("");
   const [qChapterId, setQChapterId] = useState("");
   const [qTopicId, setQTopicId] = useState("");
+  const [qIsVerified, setQIsVerified] = useState(false);
+  const [qIsPublished, setQIsPublished] = useState(false);
   const [previewStem, setPreviewStem] = useState("");
   const [previewOptA, setPreviewOptA] = useState("");
   const [previewOptB, setPreviewOptB] = useState("");
@@ -123,6 +137,12 @@ export function AssessmentsManager({
   const [csvValidationRows, setCsvValidationRows] = useState<
     CsvRowValidationResult[] | null
   >(null);
+  const [csvViewFilter, setCsvViewFilter] = useState<
+    "all" | "issues" | "valid"
+  >("all");
+  const [editingCsvRowNumber, setEditingCsvRowNumber] = useState<number | null>(
+    null
+  );
 
   // Exam editor & assignment state
   const [examFormOpen, setExamFormOpen] = useState<ExamRecord | "new" | null>(
@@ -173,6 +193,8 @@ export function AssessmentsManager({
         return false;
       }
       if (filterStatus === "archived" && !q.is_archived) return false;
+      if (filterVerification === "verified" && !q.is_verified) return false;
+      if (filterVerification === "unverified" && q.is_verified) return false;
       return true;
     });
 
@@ -201,6 +223,7 @@ export function AssessmentsManager({
     filterTopic,
     filterDifficulty,
     filterStatus,
+    filterVerification,
     sortBy,
   ]);
 
@@ -227,9 +250,12 @@ export function AssessmentsManager({
     const pId = pathways[0]?.id ?? "";
     const firstSub = subjects.find((s) => s.pathway_id === pId)?.id ?? "";
     setQPathwayId(pId);
+    setQLevelId("");
     setQSubjectId(firstSub);
     setQChapterId("");
     setQTopicId("");
+    setQIsVerified(false);
+    setQIsPublished(false);
     setPreviewStem("");
     setPreviewOptA("");
     setPreviewOptB("");
@@ -247,9 +273,12 @@ export function AssessmentsManager({
       opts.find((o) => o.option_label === l)?.option_text ?? "";
 
     setQPathwayId(q.pathway_id);
+    setQLevelId(q.level_id ?? "");
     setQSubjectId(q.subject_id);
     setQChapterId(q.chapter_id ?? "");
     setQTopicId(q.topic_id ?? "");
+    setQIsVerified(Boolean(q.is_verified));
+    setQIsPublished(Boolean(q.is_published));
     setPreviewStem(q.question_text);
     setPreviewOptA(optVal("A"));
     setPreviewOptB(optVal("B"));
@@ -295,11 +324,13 @@ export function AssessmentsManager({
     setFeedback(null);
     setCsvHeaderError(null);
     setCsvValidationRows(null);
+    setEditingCsvRowNumber(null);
     if (!file) return;
 
     const text = await file.text();
     const validation = validateQuestionCsv(text, {
       pathways,
+      levels,
       subjects,
       chapters,
       topics,
@@ -312,6 +343,25 @@ export function AssessmentsManager({
     }
 
     setCsvValidationRows(validation.rows);
+  }
+
+  function updateCsvRowField(
+    rowNumber: number,
+    patch: Partial<CsvEditableRowInput>
+  ) {
+    if (!csvValidationRows) return;
+    const updatedRaw = csvValidationRows.map((row) =>
+      row.rowNumber === rowNumber ? { ...row.raw, ...patch } : row.raw
+    );
+    const revalidated = validateCsvRowObjects(updatedRaw, {
+      pathways,
+      levels,
+      subjects,
+      chapters,
+      topics,
+      existingQuestions: questions,
+    });
+    setCsvValidationRows(revalidated);
   }
 
   function moveAssignedQuestion(index: number, direction: -1 | 1) {
@@ -334,7 +384,13 @@ export function AssessmentsManager({
     ? topics.filter((t) => t.chapter_id === filterChapter)
     : [];
 
-  const qSubjects = subjects.filter((s) => s.pathway_id === qPathwayId);
+  const qPathway = pathways.find((p) => p.id === qPathwayId);
+  const qLevels = levels.filter((l) => l.pathway_id === qPathwayId);
+  const qSubjects = subjects.filter((s) => {
+    if (s.pathway_id !== qPathwayId) return false;
+    if (qPathway?.has_levels && qLevelId) return s.level_id === qLevelId;
+    return true;
+  });
   const qChapters = chapters.filter((c) => c.subject_id === qSubjectId);
   const qTopics = topics.filter((t) => t.chapter_id === qChapterId);
   const eSubjects = subjects.filter((s) => s.pathway_id === ePathwayId);
@@ -404,6 +460,19 @@ export function AssessmentsManager({
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
           <span>{feedback.success}</span>
+        </div>
+      )}
+
+      {feedback?.failedRows && feedback.failedRows.length > 0 && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-1.5 text-xs text-red-900">
+          <p className="font-bold">
+            Failed Rows During CSV Import ({feedback.failedRows.length}):
+          </p>
+          {feedback.failedRows.map((fr) => (
+            <p key={fr.rowNumber}>
+              Row {fr.rowNumber}: {fr.reason} ({fr.questionPreview})
+            </p>
+          ))}
         </div>
       )}
 
@@ -477,7 +546,7 @@ export function AssessmentsManager({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
               <select
                 value={filterPathway}
                 onChange={(e) => {
@@ -581,6 +650,21 @@ export function AssessmentsManager({
               </select>
 
               <select
+                value={filterVerification}
+                onChange={(e) => {
+                  setFilterVerification(
+                    e.target.value as "all" | "verified" | "unverified"
+                  );
+                  setPage(1);
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              >
+                <option value="all">All Verification</option>
+                <option value="verified">Verified</option>
+                <option value="unverified">Unverified</option>
+              </select>
+
+              <select
                 value={sortBy}
                 onChange={(e) =>
                   setSortBy(
@@ -600,6 +684,7 @@ export function AssessmentsManager({
           {/* Question Editor with Side-by-Side Student Preview */}
           {questionFormOpen && (
             <form
+              key={questionFormOpen === "new" ? "new-question" : questionFormOpen.id}
               onSubmit={handleQuestionSubmit}
               className="rounded-2xl border border-blue-200 bg-blue-50/40 p-5 sm:p-6 space-y-5"
             >
@@ -623,6 +708,7 @@ export function AssessmentsManager({
                       onChange={(e) => {
                         const nextP = e.target.value;
                         setQPathwayId(nextP);
+                        setQLevelId("");
                         setQSubjectId(
                           subjects.find((s) => s.pathway_id === nextP)?.id ?? ""
                         );
@@ -638,6 +724,34 @@ export function AssessmentsManager({
                       ))}
                     </select>
 
+                    {qPathway?.has_levels && qLevels.length > 0 && (
+                      <select
+                        name="levelId"
+                        value={qLevelId}
+                        onChange={(e) => {
+                          const nextLvl = e.target.value;
+                          setQLevelId(nextLvl);
+                          setQSubjectId(
+                            subjects.find(
+                              (s) =>
+                                s.pathway_id === qPathwayId &&
+                                (!nextLvl || s.level_id === nextLvl)
+                            )?.id ?? ""
+                          );
+                          setQChapterId("");
+                          setQTopicId("");
+                        }}
+                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      >
+                        <option value="">All Classes</option>
+                        {qLevels.map((lv) => (
+                          <option key={lv.id} value={lv.id}>
+                            {lv.title}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+
                     <select
                       name="subjectId"
                       required
@@ -650,11 +764,17 @@ export function AssessmentsManager({
                       className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                     >
                       <option value="">Select Subject</option>
-                      {qSubjects.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.title}
-                        </option>
-                      ))}
+                      {qSubjects.map((s) => {
+                        const lv = s.level_id
+                          ? levels.find((l) => l.id === s.level_id)
+                          : null;
+                        return (
+                          <option key={s.id} value={s.id}>
+                            {lv ? `${lv.title} — ` : ""}
+                            {s.title}
+                          </option>
+                        );
+                      })}
                     </select>
 
                     <select
@@ -801,6 +921,32 @@ export function AssessmentsManager({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
+                      name="source"
+                      defaultValue={
+                        questionFormOpen === "new"
+                          ? ""
+                          : questionFormOpen.source ?? ""
+                      }
+                      placeholder="Source (e.g., Original Sample / Faculty Note)"
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"
+                    />
+                    <input
+                      name="sourceYear"
+                      type="number"
+                      min="1980"
+                      max="2100"
+                      defaultValue={
+                        questionFormOpen === "new"
+                          ? ""
+                          : questionFormOpen.source_year ?? ""
+                      }
+                      placeholder="Year (optional, e.g. 2026)"
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input
                       name="imageUrl"
                       type="url"
                       defaultValue={
@@ -820,20 +966,42 @@ export function AssessmentsManager({
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="flex items-center gap-4 text-xs font-semibold text-slate-700">
-                      <label className="inline-flex items-center gap-1.5">
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          name="isVerified"
+                          checked={qIsVerified}
+                          onChange={(e) => {
+                            const nextV = e.target.checked;
+                            setQIsVerified(nextV);
+                            if (!nextV) setQIsPublished(false);
+                          }}
+                        />
+                        Verified
+                      </label>
+                      <label
+                        className={`inline-flex items-center gap-1.5 ${
+                          qIsVerified
+                            ? "cursor-pointer"
+                            : "opacity-50 cursor-not-allowed"
+                        }`}
+                        title={
+                          qIsVerified
+                            ? "Publish for students"
+                            : "Verify question first before publishing"
+                        }
+                      >
                         <input
                           type="checkbox"
                           name="isPublished"
-                          defaultChecked={
-                            questionFormOpen === "new"
-                              ? true
-                              : questionFormOpen.is_published
-                          }
+                          disabled={!qIsVerified}
+                          checked={qIsVerified && qIsPublished}
+                          onChange={(e) => setQIsPublished(e.target.checked)}
                         />
-                        Published
+                        Published (requires Verified)
                       </label>
-                      <label className="inline-flex items-center gap-1.5">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
                         <input
                           type="checkbox"
                           name="isArchived"
@@ -952,7 +1120,15 @@ export function AssessmentsManager({
                             </div>
                           </td>
                           <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
-                            {path?.short_title} • {sub?.title}
+                            <div>
+                              {path?.short_title} • {sub?.title}
+                            </div>
+                            {(q.source || q.source_year) && (
+                              <div className="text-[10px] text-slate-400">
+                                {q.source || "Source"}
+                                {q.source_year ? ` (${q.source_year})` : ""}
+                              </div>
+                            )}
                           </td>
                           <td className="px-4 py-3 text-xs capitalize text-slate-700">
                             {q.difficulty}
@@ -961,24 +1137,62 @@ export function AssessmentsManager({
                             {sol?.correct_label ?? "—"}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
-                            <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                q.is_archived
-                                  ? "bg-amber-100 text-amber-800"
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  q.is_archived
+                                    ? "bg-amber-100 text-amber-800"
+                                    : q.is_published
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : "bg-slate-200 text-slate-700"
+                                }`}
+                              >
+                                {q.is_archived
+                                  ? "Archived"
                                   : q.is_published
-                                  ? "bg-emerald-100 text-emerald-800"
-                                  : "bg-slate-200 text-slate-700"
-                              }`}
-                            >
-                              {q.is_archived
-                                ? "Archived"
-                                : q.is_published
-                                ? "Published"
-                                : "Draft"}
-                            </span>
+                                  ? "Published"
+                                  : "Draft"}
+                              </span>
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                  q.is_verified
+                                    ? "bg-blue-100 text-[#1D4ED8]"
+                                    : "bg-rose-100 text-rose-700"
+                                }`}
+                              >
+                                {q.is_verified ? "Verified" : "Unverified"}
+                              </span>
+                            </div>
                           </td>
                           <td className="px-4 py-3 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-2 text-xs font-semibold">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  runAction(() =>
+                                    toggleQuestionVerificationAction(
+                                      q.id,
+                                      !q.is_verified
+                                    )
+                                  )
+                                }
+                                title={
+                                  q.is_verified
+                                    ? "Mark Unverified (moves to Draft)"
+                                    : "Mark Verified"
+                                }
+                                className={
+                                  q.is_verified
+                                    ? "text-[#1D4ED8] hover:text-slate-600"
+                                    : "text-rose-600 hover:text-emerald-700"
+                                }
+                              >
+                                {q.is_verified ? (
+                                  <ShieldCheck className="h-3.5 w-3.5" />
+                                ) : (
+                                  <ShieldAlert className="h-3.5 w-3.5" />
+                                )}
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => openEditQuestion(q)}
@@ -1147,52 +1361,261 @@ export function AssessmentsManager({
               </div>
 
               {(invalidCsvRows.length > 0 || duplicateCsvRows.length > 0) && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2 max-h-60 overflow-y-auto">
-                  <p className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                    <AlertTriangle className="h-4 w-4 text-amber-700" />
-                    Validation Issues (invalid &amp; duplicate rows will not be
-                    imported):
-                  </p>
-                  {[...invalidCsvRows, ...duplicateCsvRows].map((row) => (
-                    <div
-                      key={row.rowNumber}
-                      className="text-xs text-amber-900 bg-white/70 rounded-lg p-2 border border-amber-200"
-                    >
-                      <strong>Row {row.rowNumber}</strong> ({row.status}):{" "}
-                      {row.errors.join("; ")} —{" "}
-                      <span className="italic">{row.questionPreview}</span>
-                    </div>
-                  ))}
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                      <AlertTriangle className="h-4 w-4 text-amber-700" />
+                      Validation Issues ({invalidCsvRows.length} invalid,{" "}
+                      {duplicateCsvRows.length} duplicates) — Click &ldquo;Fix
+                      Row&rdquo; on any item below to edit and re-validate live.
+                    </p>
+                  </div>
+                  <div className="max-h-96 overflow-y-auto space-y-2">
+                    {[...invalidCsvRows, ...duplicateCsvRows].map((row) => {
+                      const isEditing = editingCsvRowNumber === row.rowNumber;
+                      return (
+                        <div
+                          key={row.rowNumber}
+                          className="text-xs text-amber-950 bg-white rounded-xl p-3 border border-amber-200 space-y-2"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <strong>Row {row.rowNumber}</strong> (
+                              {row.status}): {row.errors.join("; ")}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setEditingCsvRowNumber(
+                                  isEditing ? null : row.rowNumber
+                                )
+                              }
+                              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100"
+                            >
+                              {isEditing ? "Done Editing" : "Fix Row"}
+                            </button>
+                          </div>
+                          {!isEditing && (
+                            <p className="italic text-slate-600 truncate">
+                              {row.questionPreview}
+                            </p>
+                          )}
+                          {isEditing && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-amber-100">
+                              <input
+                                value={row.raw.pathwaySlug}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    pathwaySlug: e.target.value,
+                                  })
+                                }
+                                placeholder="pathway_slug"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.classSlug}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    classSlug: e.target.value,
+                                  })
+                                }
+                                placeholder="class_slug (optional)"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.subjectSlug}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    subjectSlug: e.target.value,
+                                  })
+                                }
+                                placeholder="subject_slug"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.chapterSlug}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    chapterSlug: e.target.value,
+                                  })
+                                }
+                                placeholder="chapter_slug (optional)"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.questionText}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    questionText: e.target.value,
+                                  })
+                                }
+                                placeholder="question_text"
+                                className="sm:col-span-2 lg:col-span-4 rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.optionA}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    optionA: e.target.value,
+                                  })
+                                }
+                                placeholder="option_a"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.optionB}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    optionB: e.target.value,
+                                  })
+                                }
+                                placeholder="option_b"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.optionC}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    optionC: e.target.value,
+                                  })
+                                }
+                                placeholder="option_c"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <input
+                                value={row.raw.optionD}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    optionD: e.target.value,
+                                  })
+                                }
+                                placeholder="option_d"
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              />
+                              <select
+                                value={row.raw.correctOption.toUpperCase()}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    correctOption: e.target.value,
+                                  })
+                                }
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              >
+                                <option value="">Correct: ?</option>
+                                <option value="A">Correct: A</option>
+                                <option value="B">Correct: B</option>
+                                <option value="C">Correct: C</option>
+                                <option value="D">Correct: D</option>
+                              </select>
+                              <select
+                                value={row.raw.difficulty}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    difficulty: e.target.value,
+                                  })
+                                }
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              >
+                                <option value="easy">easy</option>
+                                <option value="medium">medium</option>
+                                <option value="hard">hard</option>
+                              </select>
+                              <select
+                                value={row.raw.verified}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    verified: e.target.value,
+                                  })
+                                }
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              >
+                                <option value="false">verified: false</option>
+                                <option value="true">verified: true</option>
+                              </select>
+                              <select
+                                value={row.raw.publish}
+                                onChange={(e) =>
+                                  updateCsvRowField(row.rowNumber, {
+                                    publish: e.target.value,
+                                  })
+                                }
+                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                              >
+                                <option value="false">publish: false (Draft)</option>
+                                <option value="true">publish: true</option>
+                              </select>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 
               {validCsvRows.length > 0 && (
                 <div className="space-y-3">
-                  <p className="text-xs font-bold text-[#0B1F3A]">
-                    Preview Valid Questions ({validCsvRows.length}):
-                  </p>
-                  <div className="max-h-64 overflow-y-auto space-y-2">
-                    {validCsvRows.map((row) => (
-                      <div
-                        key={row.rowNumber}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-1"
-                      >
-                        <div className="flex justify-between font-bold text-[#1D4ED8]">
-                          <span>
-                            Row {row.rowNumber} • {row.pathwayTitle} •{" "}
-                            {row.subjectTitle}
-                          </span>
-                          <span>
-                            Key: {row.correctLabel} •{" "}
-                            {row.isPublished ? "Publish" : "Draft"}
-                          </span>
-                        </div>
-                        <div className="text-[#0B1F3A]">
-                          <MathText text={row.questionText} />
-                        </div>
-                      </div>
-                    ))}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#0B1F3A]">
+                      Preview Valid Questions ({validCsvRows.length}):
+                    </p>
+                    <div className="flex gap-1.5 text-[11px]">
+                      {(["all", "valid", "issues"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setCsvViewFilter(mode)}
+                          className={`rounded-lg px-2.5 py-1 font-semibold capitalize ${
+                            csvViewFilter === mode
+                              ? "bg-[#0B1F3A] text-white"
+                              : "bg-slate-100 text-slate-700"
+                          }`}
+                        >
+                          {mode}
+                        </button>
+                      ))}
+                    </div>
                   </div>
+                  <div className="max-h-72 overflow-y-auto space-y-2">
+                    {validCsvRows
+                      .filter(() => csvViewFilter !== "issues")
+                      .map((row) => (
+                        <div
+                          key={row.rowNumber}
+                          className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-1"
+                        >
+                          <div className="flex flex-wrap justify-between gap-2 font-bold text-[#1D4ED8]">
+                            <span>
+                              Row {row.rowNumber} • {row.pathwayTitle} •{" "}
+                              {row.subjectTitle}
+                              {row.source ? ` • ${row.source}` : ""}
+                              {row.sourceYear ? ` (${row.sourceYear})` : ""}
+                            </span>
+                            <span>
+                              Key: {row.correctLabel} •{" "}
+                              {row.isVerified ? "Verified" : "Unverified"} •{" "}
+                              {row.isPublished ? "Publish" : "Draft"}
+                            </span>
+                          </div>
+                          <div className="text-[#0B1F3A]">
+                            <MathText text={row.questionText} />
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {feedback?.failedRows && feedback.failedRows.length > 0 && (
+                <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-1.5 text-xs text-red-900">
+                  <p className="font-bold">
+                    Failed Rows During Server Import ({feedback.failedRows.length}):
+                  </p>
+                  {feedback.failedRows.map((fr) => (
+                    <p key={fr.rowNumber}>
+                      Row {fr.rowNumber}: {fr.reason} ({fr.questionPreview})
+                    </p>
+                  ))}
                 </div>
               )}
 

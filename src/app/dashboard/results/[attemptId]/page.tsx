@@ -9,8 +9,10 @@ import {
   XCircle,
 } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadAttemptResults } from "@/lib/exams/repository";
 import { MathText } from "@/components/math/MathText";
+import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
 
 export const metadata = {
   title: "Exam Result & Explanations",
@@ -42,6 +44,20 @@ export default async function AttemptResultDetailPage({
   }
 
   const { attempt, questions, subjectBreakdown, chapterBreakdown } = payload;
+
+  const supabase = await createServerSupabaseClient();
+  const qIds = questions.map((q) => q.questionId);
+  const { data: bookmarkRows } =
+    supabase && qIds.length > 0
+      ? await supabase
+          .from("question_bookmarks")
+          .select("question_id")
+          .eq("user_id", userId)
+          .in("question_id", qIds)
+      : { data: [] };
+  const bookmarkedIds = new Set(
+    (bookmarkRows ?? []).map((b) => b.question_id as string)
+  );
 
   return (
     <div className="space-y-8">
@@ -231,16 +247,22 @@ export default async function AttemptResultDetailPage({
                     )}
                   </div>
 
-                  <span className="text-xs font-semibold text-slate-500">
-                    Your answer:{" "}
-                    <strong className="text-[#0B1F3A]">
-                      {q.selectedLabel ?? "None"}
-                    </strong>{" "}
-                    • Correct answer:{" "}
-                    <strong className="text-emerald-700">
-                      {q.correctLabel}
-                    </strong>
-                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-xs font-semibold text-slate-500">
+                      Your answer:{" "}
+                      <strong className="text-[#0B1F3A]">
+                        {q.selectedLabel ?? "None"}
+                      </strong>{" "}
+                      • Correct answer:{" "}
+                      <strong className="text-emerald-700">
+                        {q.correctLabel}
+                      </strong>
+                    </span>
+                    <QuestionBookmarkButton
+                      questionId={q.questionId}
+                      initialBookmarked={bookmarkedIds.has(q.questionId)}
+                    />
+                  </div>
                 </div>
 
                 <div className="text-sm sm:text-base font-medium text-[#0B1F3A] leading-relaxed">
