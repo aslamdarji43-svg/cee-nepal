@@ -41,7 +41,7 @@ export default async function AttemptResultDetailPage({
     redirect(`/dashboard/practice/attempt/${payload.attempt.id}`);
   }
 
-  const { attempt, questions } = payload;
+  const { attempt, questions, subjectBreakdown, chapterBreakdown } = payload;
 
   return (
     <div className="space-y-8">
@@ -127,6 +127,70 @@ export default async function AttemptResultDetailPage({
           </div>
         </div>
       </section>
+
+      {/* Subject-wise & Chapter-wise Breakdown */}
+      {(subjectBreakdown.length > 0 || chapterBreakdown.length > 0) && (
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {subjectBreakdown.length > 0 && (
+            <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+              <h2 className="text-sm font-bold text-[#0B1F3A]">
+                Subject-Wise Breakdown
+              </h2>
+              <div className="divide-y divide-slate-100 text-xs">
+                {subjectBreakdown.map((item) => (
+                  <div
+                    key={item.id}
+                    className="py-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <p className="font-bold text-[#0B1F3A]">{item.title}</p>
+                      <p className="text-slate-500">
+                        {item.correctCount} right • {item.incorrectCount} wrong
+                        • {item.unansweredCount} skipped
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-extrabold text-[#1D4ED8]">
+                        {item.accuracyPercent}%
+                      </p>
+                      <p className="text-slate-500">{item.marksSum} marks</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {chapterBreakdown.length > 0 && (
+            <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
+              <h2 className="text-sm font-bold text-[#0B1F3A]">
+                Chapter-Wise Breakdown
+              </h2>
+              <div className="divide-y divide-slate-100 text-xs">
+                {chapterBreakdown.map((item) => (
+                  <div
+                    key={item.id}
+                    className="py-2.5 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <p className="font-bold text-[#0B1F3A]">{item.title}</p>
+                      <p className="text-slate-500">
+                        {item.correctCount}/{item.totalQuestions} correct
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-extrabold text-[#1D4ED8]">
+                        {item.accuracyPercent}%
+                      </p>
+                      <p className="text-slate-500">{item.marksSum} marks</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Answer Key & Explanations Review */}
       <section className="space-y-4">

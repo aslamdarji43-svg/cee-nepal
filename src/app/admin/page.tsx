@@ -71,6 +71,12 @@ export default async function AdminPage() {
           >
             Students
           </Link>
+          <Link
+            href="/admin/analytics"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 px-4 py-2.5 text-xs font-bold text-white hover:bg-white/10 transition-colors"
+          >
+            Analytics
+          </Link>
         </div>
       </section>
 

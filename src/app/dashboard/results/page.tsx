@@ -33,13 +33,21 @@ export default async function TestResultsPage() {
           </p>
         </div>
 
-        <Link
-          href="/dashboard/practice"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-800"
-        >
-          <PlayCircle className="h-4 w-4" />
-          New Practice / Mock Test
-        </Link>
+        <div className="flex flex-wrap gap-2.5">
+          <Link
+            href="/dashboard/analytics"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"
+          >
+            Performance Analytics
+          </Link>
+          <Link
+            href="/dashboard/practice"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-800"
+          >
+            <PlayCircle className="h-4 w-4" />
+            New Practice / Mock Test
+          </Link>
+        </div>
       </div>
 
       {history.length === 0 ? (
@@ -133,7 +141,7 @@ export default async function TestResultsPage() {
                   }
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#123058] shrink-0"
                 >
-                  {isActive ? "Resume Exam" : "Review Answers"}
+                  {isActive ? "Resume Exam" : "View Detailed Result"}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </article>

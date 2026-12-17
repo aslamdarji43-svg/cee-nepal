@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Award,
+  BarChart3,
   Bookmark,
   BookOpen,
   ClipboardCheck,
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/bookmarks", label: "Bookmarks", icon: Bookmark },
   { href: "/dashboard/practice", label: "Practice", icon: ClipboardCheck },
   { href: "/dashboard/results", label: "Test Results", icon: Award },
+  { href: "/dashboard/analytics", label: "Performance", icon: BarChart3 },
   { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 
@@ -116,6 +118,18 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
             >
               <Users className="h-4 w-4 shrink-0" />
               <span>Students</span>
+            </Link>
+            <Link
+              href="/admin/analytics"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                pathname.startsWith("/admin/analytics")
+                  ? "bg-amber-500 text-slate-950"
+                  : "text-amber-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <BarChart3 className="h-4 w-4 shrink-0" />
+              <span>Platform Analytics</span>
             </Link>
           </div>
         )}

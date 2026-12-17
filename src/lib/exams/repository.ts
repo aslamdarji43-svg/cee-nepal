@@ -45,9 +45,22 @@ export interface AttemptReviewQuestion {
   marksAwarded: number;
 }
 
+export interface AttemptBreakdownItem {
+  id: string;
+  title: string;
+  totalQuestions: number;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  accuracyPercent: number;
+  marksSum: number;
+}
+
 export interface AttemptResultsPayload {
   attempt: ExamAttemptRecord;
   questions: AttemptReviewQuestion[];
+  subjectBreakdown: AttemptBreakdownItem[];
+  chapterBreakdown: AttemptBreakdownItem[];
 }
 
 export interface AdminAssessmentsPayload {
@@ -251,7 +264,12 @@ export async function loadAttemptResults(
   }
 
   if (attempt.status === "in_progress") {
-    return { attempt, questions: [] };
+    return {
+      attempt,
+      questions: [],
+      subjectBreakdown: [],
+      chapterBreakdown: [],
+    };
   }
 
   const { data: answerRows } = await supabase
@@ -264,30 +282,50 @@ export async function loadAttemptResults(
   const questionIds = answers.map((a) => a.question_id);
 
   if (questionIds.length === 0) {
-    return { attempt, questions: [] };
+    return {
+      attempt,
+      questions: [],
+      subjectBreakdown: [],
+      chapterBreakdown: [],
+    };
   }
 
-  const [questionsRes, optionsRes, solutionsRes] = await Promise.all([
-    supabase
-      .from("questions")
-      .select("id, question_text, image_url, difficulty")
-      .in("id", questionIds),
-    supabase
-      .from("question_options")
-      .select("id, question_id, option_label, option_text, display_order")
-      .in("question_id", questionIds)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("question_solutions")
-      .select("question_id, correct_label, explanation")
-      .in("question_id", questionIds),
-  ]);
+  const [questionsRes, optionsRes, solutionsRes, subjectsRes, chaptersRes] =
+    await Promise.all([
+      supabase
+        .from("questions")
+        .select(
+          "id, question_text, image_url, difficulty, subject_id, chapter_id"
+        )
+        .in("id", questionIds),
+      supabase
+        .from("question_options")
+        .select("id, question_id, option_label, option_text, display_order")
+        .in("question_id", questionIds)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("question_solutions")
+        .select("question_id, correct_label, explanation")
+        .in("question_id", questionIds),
+      supabase.from("subjects").select("id, title"),
+      supabase.from("chapters").select("id, title"),
+    ]);
 
   const questionMap = new Map(
     (questionsRes.data ?? []).map((q) => [
       q.id as string,
-      q as Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">,
+      q as Pick<
+        QuestionRecord,
+        "id" | "question_text" | "image_url" | "difficulty" | "subject_id" | "chapter_id"
+      >,
     ])
+  );
+
+  const subjectTitleMap = new Map(
+    (subjectsRes.data ?? []).map((s) => [s.id as string, s.title as string])
+  );
+  const chapterTitleMap = new Map(
+    (chaptersRes.data ?? []).map((c) => [c.id as string, c.title as string])
   );
 
   const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
@@ -304,11 +342,52 @@ export async function loadAttemptResults(
     ])
   );
 
+  const subjectAgg = new Map<
+    string,
+    { total: number; correct: number; incorrect: number; unanswered: number; marks: number }
+  >();
+  const chapterAgg = new Map<
+    string,
+    { total: number; correct: number; incorrect: number; unanswered: number; marks: number }
+  >();
+
   const reviewQuestions: AttemptReviewQuestion[] = answers
     .map((ans) => {
       const q = questionMap.get(ans.question_id);
       const sol = solutionMap.get(ans.question_id);
       if (!q || !sol) return null;
+
+      // Aggregate Subject breakdown
+      const subB = subjectAgg.get(q.subject_id) ?? {
+        total: 0,
+        correct: 0,
+        incorrect: 0,
+        unanswered: 0,
+        marks: 0,
+      };
+      subB.total += 1;
+      if (ans.is_correct === true) subB.correct += 1;
+      else if (ans.is_correct === false) subB.incorrect += 1;
+      else subB.unanswered += 1;
+      subB.marks += Number(ans.marks_awarded);
+      subjectAgg.set(q.subject_id, subB);
+
+      // Aggregate Chapter breakdown
+      if (q.chapter_id) {
+        const chapB = chapterAgg.get(q.chapter_id) ?? {
+          total: 0,
+          correct: 0,
+          incorrect: 0,
+          unanswered: 0,
+          marks: 0,
+        };
+        chapB.total += 1;
+        if (ans.is_correct === true) chapB.correct += 1;
+        else if (ans.is_correct === false) chapB.incorrect += 1;
+        else chapB.unanswered += 1;
+        chapB.marks += Number(ans.marks_awarded);
+        chapterAgg.set(q.chapter_id, chapB);
+      }
 
       return {
         answerId: ans.id,
@@ -331,9 +410,34 @@ export async function loadAttemptResults(
     })
     .filter((item): item is AttemptReviewQuestion => item !== null);
 
+  const toBreakdownList = (
+    agg: Map<
+      string,
+      { total: number; correct: number; incorrect: number; unanswered: number; marks: number }
+    >,
+    titleMap: Map<string, string>,
+    fallbackTitle: string
+  ): AttemptBreakdownItem[] =>
+    Array.from(agg.entries()).map(([id, b]) => {
+      const answered = b.correct + b.incorrect;
+      return {
+        id,
+        title: titleMap.get(id) ?? fallbackTitle,
+        totalQuestions: b.total,
+        correctCount: b.correct,
+        incorrectCount: b.incorrect,
+        unansweredCount: b.unanswered,
+        accuracyPercent:
+          answered > 0 ? Number(((b.correct / answered) * 100).toFixed(1)) : 0,
+        marksSum: Number(b.marks.toFixed(2)),
+      };
+    });
+
   return {
     attempt,
     questions: reviewQuestions,
+    subjectBreakdown: toBreakdownList(subjectAgg, subjectTitleMap, "Subject"),
+    chapterBreakdown: toBreakdownList(chapterAgg, chapterTitleMap, "Chapter"),
   };
 }
 
