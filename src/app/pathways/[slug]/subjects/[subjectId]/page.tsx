@@ -43,13 +43,16 @@ async function SubjectDetailContent({
     : null;
   const chapters = buildChapterStatsForSubject(dataset, subject.id);
 
-  const totalTopics = chapters.reduce((sum, c) => sum + c.topicCount, 0);
-  const completedTopics = chapters.reduce(
-    (sum, c) => sum + c.completedTopicCount,
+  const totalLessons = chapters.reduce(
+    (sum, c) => sum + (c.lessonCount > 0 ? c.lessonCount : c.topicCount),
+    0
+  );
+  const completedLessons = chapters.reduce(
+    (sum, c) => sum + c.completedCount,
     0
   );
   const progressPercent =
-    totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
+    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
 
   return (
     <main className="flex-1 mx-auto max-w-6xl w-full px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -104,7 +107,7 @@ async function SubjectDetailContent({
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
               <span>Available Resources</span>
               <span className="text-[#0B1F3A]">
-                {totalTopics} {totalTopics === 1 ? "Lesson" : "Lessons"}
+                {totalLessons} {totalLessons === 1 ? "Lesson" : "Lessons"}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600">

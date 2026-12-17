@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/curriculum/repository";
+import { isValidAuthorizedVideoUrl } from "@/lib/curriculum/video";
+import type { LessonResourceType } from "@/types/database";
 
 export interface ActionResult {
   success?: string;
@@ -15,7 +17,18 @@ type CurriculumTable =
   | "program_levels"
   | "subjects"
   | "chapters"
-  | "topics";
+  | "topics"
+  | "lessons"
+  | "lesson_resources";
+
+const MAX_PDF_BYTES = 20 * 1024 * 1024;
+const ALLOWED_RESOURCE_TYPES: LessonResourceType[] = [
+  "pdf_notes",
+  "chapter_summary",
+  "formula_sheet",
+  "revision_material",
+  "other",
+];
 
 async function getAuthorizedAdminClient() {
   const { profile } = await requireAdminProfile();
@@ -34,6 +47,7 @@ function revalidateCurriculumPaths() {
   revalidatePath("/pathways");
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/learning");
+  revalidatePath("/dashboard/bookmarks");
 }
 
 function parseOrder(value: FormDataEntryValue | null, fallback = 1): number {
@@ -331,6 +345,193 @@ export async function saveTopicAction(
   } catch (err) {
     return {
       error: err instanceof Error ? err.message : "Failed to save topic.",
+    };
+  }
+}
+
+export async function saveLessonAction(
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    const supabase = await getAuthorizedAdminClient();
+    const id = String(formData.get("id") ?? "").trim();
+    const topicId = String(formData.get("topicId") ?? "").trim();
+    const title = String(formData.get("title") ?? "").trim();
+    const slug = slugify(String(formData.get("slug") ?? "").trim() || title);
+    const description = String(formData.get("description") ?? "").trim();
+    const writtenContent = String(formData.get("writtenContent") ?? "").trim();
+    const rawVideoUrl = String(formData.get("videoUrl") ?? "").trim();
+    const rawDuration = String(formData.get("durationMinutes") ?? "").trim();
+    const isPublished = formData.get("isPublished") === "on";
+    const displayOrder = parseOrder(formData.get("displayOrder"), 1);
+
+    if (!topicId) return { error: "Select a topic first." };
+    if (title.length < 2) {
+      return { error: "Lesson title must be at least 2 characters." };
+    }
+
+    if (rawVideoUrl && !isValidAuthorizedVideoUrl(rawVideoUrl)) {
+      return {
+        error:
+          "Please provide a valid HTTPS YouTube, Vimeo, or direct .mp4/.webm video URL.",
+      };
+    }
+
+    let durationMinutes: number | null = null;
+    if (rawDuration) {
+      const parsed = Number(rawDuration);
+      if (!Number.isFinite(parsed) || parsed <= 0) {
+        return { error: "Duration must be a positive number of minutes." };
+      }
+      durationMinutes = Math.floor(parsed);
+    }
+
+    const payload = {
+      topic_id: topicId,
+      slug,
+      title,
+      description,
+      written_content: writtenContent,
+      video_url: rawVideoUrl || null,
+      duration_minutes: durationMinutes,
+      is_published: isPublished,
+      display_order: displayOrder,
+    };
+
+    const { error } = id
+      ? await supabase.from("lessons").update(payload).eq("id", id)
+      : await supabase.from("lessons").insert(payload);
+
+    if (error) return { error: error.message };
+
+    revalidateCurriculumPaths();
+    return {
+      success: id ? `Updated lesson "${title}".` : `Added lesson "${title}".`,
+    };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : "Failed to save lesson.",
+    };
+  }
+}
+
+export async function uploadLessonResourceAction(
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    const supabase = await getAuthorizedAdminClient();
+    const lessonId = String(formData.get("lessonId") ?? "").trim();
+    const title = String(formData.get("title") ?? "").trim();
+    const rawType = String(formData.get("resourceType") ?? "pdf_notes").trim();
+    const isPublished = formData.get("isPublished") === "on";
+    const file = formData.get("file");
+
+    if (!lessonId) return { error: "Select a lesson first." };
+    if (title.length < 2) {
+      return { error: "Resource title must be at least 2 characters." };
+    }
+    if (!(file instanceof File) || file.size === 0) {
+      return { error: "Please select a PDF file to upload." };
+    }
+    if (file.size > MAX_PDF_BYTES) {
+      return { error: "PDF file size must be 20 MB or smaller." };
+    }
+
+    const hasPdfName = file.name.toLowerCase().endsWith(".pdf");
+    const hasPdfMime = file.type === "application/pdf" || file.type === "";
+    if (!hasPdfName || !hasPdfMime) {
+      return { error: "Only PDF files (.pdf) are allowed." };
+    }
+
+    const buffer = Buffer.from(await file.arrayBuffer());
+    // Verify PDF magic header (%PDF-)
+    if (buffer.subarray(0, 5).toString("ascii") !== "%PDF-") {
+      return { error: "Uploaded file is not a valid PDF document." };
+    }
+
+    const resourceType: LessonResourceType = ALLOWED_RESOURCE_TYPES.includes(
+      rawType as LessonResourceType
+    )
+      ? (rawType as LessonResourceType)
+      : "pdf_notes";
+
+    const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const storagePath = `${lessonId}/${Date.now()}-${safeFileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("lesson-resources")
+      .upload(storagePath, buffer, {
+        contentType: "application/pdf",
+        upsert: false,
+      });
+
+    if (uploadError) {
+      return { error: `Storage upload failed: ${uploadError.message}` };
+    }
+
+    const { error: insertError } = await supabase
+      .from("lesson_resources")
+      .insert({
+        lesson_id: lessonId,
+        title,
+        resource_type: resourceType,
+        storage_path: storagePath,
+        file_name: safeFileName,
+        file_size_bytes: file.size,
+        mime_type: "application/pdf",
+        is_published: isPublished,
+        display_order: 1,
+      });
+
+    if (insertError) {
+      await supabase.storage.from("lesson-resources").remove([storagePath]);
+      return { error: insertError.message };
+    }
+
+    revalidateCurriculumPaths();
+    return { success: `Uploaded PDF resource "${title}".` };
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error ? err.message : "Failed to upload PDF resource.",
+    };
+  }
+}
+
+export async function deleteLessonResourceAction(
+  resourceId: string
+): Promise<ActionResult> {
+  try {
+    const supabase = await getAuthorizedAdminClient();
+    if (!resourceId) return { error: "Missing resource ID." };
+
+    const { data: resource, error: fetchError } = await supabase
+      .from("lesson_resources")
+      .select("id, storage_path")
+      .eq("id", resourceId)
+      .maybeSingle();
+
+    if (fetchError || !resource) {
+      return { error: "Resource not found." };
+    }
+
+    await supabase.storage
+      .from("lesson-resources")
+      .remove([resource.storage_path]);
+
+    const { error: deleteError } = await supabase
+      .from("lesson_resources")
+      .delete()
+      .eq("id", resourceId);
+
+    if (deleteError) return { error: deleteError.message };
+
+    revalidateCurriculumPaths();
+    return { success: "PDF resource deleted." };
+  } catch (err) {
+    return {
+      error:
+        err instanceof Error ? err.message : "Failed to delete PDF resource.",
     };
   }
 }

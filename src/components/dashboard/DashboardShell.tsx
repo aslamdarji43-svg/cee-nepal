@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Award,
+  Bookmark,
   BookOpen,
   ClipboardCheck,
   LayoutDashboard,
@@ -27,6 +28,7 @@ interface DashboardShellProps {
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/learning", label: "My Learning", icon: BookOpen },
+  { href: "/dashboard/bookmarks", label: "Bookmarks", icon: Bookmark },
   { href: "/dashboard/practice", label: "Practice", icon: ClipboardCheck },
   { href: "/dashboard/results", label: "Test Results", icon: Award },
   { href: "/dashboard/profile", label: "Profile", icon: User },

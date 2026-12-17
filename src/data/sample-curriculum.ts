@@ -1,5 +1,7 @@
 import type {
   ChapterRecord,
+  LessonRecord,
+  LessonResourceRecord,
   PathwayRecord,
   ProgramLevelRecord,
   SubjectRecord,
@@ -115,8 +117,7 @@ export const SAMPLE_SUBJECTS: SubjectRecord[] = [
     level_id: null,
     slug: "biology",
     title: "Biology",
-    description:
-      "CEE Biology (Botany & Zoology) sample curriculum structure.",
+    description: "CEE Biology (Botany & Zoology) sample curriculum structure.",
     display_order: 3,
     is_published: true,
     created_at: NOW,
@@ -246,9 +247,9 @@ export const SAMPLE_TOPICS: TopicRecord[] = SAMPLE_CHAPTERS.map(
     slug: `sample-topic-${idx + 1}`,
     title: `Sample Topic: Core Concepts Overview`,
     summary:
-      "Sample placeholder outline demonstrating dedicated topic navigation and student progress tracking.",
+      "Sample placeholder outline demonstrating dedicated topic and lesson navigation.",
     content_preview:
-      "Sample preview outline only. Full verified lesson content, diagrams, and downloadable notes will be introduced in Milestone 4.",
+      "Select a lesson below to open the full learning interface with written notes, video support, and downloadable PDF resources.",
     estimated_minutes: 20,
     has_lesson_resource: true,
     display_order: 1,
@@ -257,3 +258,24 @@ export const SAMPLE_TOPICS: TopicRecord[] = SAMPLE_CHAPTERS.map(
     updated_at: NOW,
   })
 );
+
+export const SAMPLE_LESSONS: LessonRecord[] = SAMPLE_TOPICS.map(
+  (topic, idx) => ({
+    id: `00000000-0000-0000-0006-${String(idx + 1).padStart(12, "0")}`,
+    topic_id: topic.id,
+    slug: `sample-lesson-${idx + 1}`,
+    title: "Sample Lesson: Core Concepts & Study Guide",
+    description:
+      "Clearly labelled sample lesson demonstrating video embedding, written notes, PDF resources, bookmarks, and completion tracking.",
+    written_content:
+      "Overview\nThis sample lesson demonstrates the CEE Nepal Learning Management System layout.\n\nStudy Checklist\n• Watch the attached lesson video (when provided by an instructor).\n• Read the structured written explanation carefully.\n• Download attached PDF notes, formula sheets, or chapter summaries.\n• Mark this lesson as completed or bookmark it for quick revision from your dashboard.",
+    video_url: null,
+    duration_minutes: 15,
+    display_order: 1,
+    is_published: true,
+    created_at: NOW,
+    updated_at: NOW,
+  })
+);
+
+export const SAMPLE_LESSON_RESOURCES: LessonResourceRecord[] = [];

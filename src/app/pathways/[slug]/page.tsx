@@ -17,6 +17,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   buildSubjectStatsForPathway,
   findContinueLearningTarget,
+  getContinueLearningHref,
   loadCurriculumDataset,
   type SubjectStats,
 } from "@/lib/curriculum/repository";
@@ -62,7 +63,13 @@ function SubjectCard({
             {item.chapterCount === 1 ? "Chapter" : "Chapters"}
           </span>
           <span>
-            {item.topicCount} {item.topicCount === 1 ? "Lesson" : "Lessons"}
+            {item.lessonCount > 0
+              ? `${item.lessonCount} ${
+                  item.lessonCount === 1 ? "Lesson" : "Lessons"
+                }`
+              : `${item.topicCount} ${
+                  item.topicCount === 1 ? "Topic" : "Topics"
+                }`}
           </span>
         </div>
 
@@ -112,9 +119,12 @@ async function PathwayDetailContent({
   const continueTarget = findContinueLearningTarget(dataset, pathway.slug);
 
   const totalChapters = subjectStats.reduce((sum, s) => sum + s.chapterCount, 0);
-  const totalLessons = subjectStats.reduce((sum, s) => sum + s.topicCount, 0);
+  const totalLessons = subjectStats.reduce(
+    (sum, s) => sum + (s.lessonCount > 0 ? s.lessonCount : s.topicCount),
+    0
+  );
   const completedLessons = subjectStats.reduce(
-    (sum, s) => sum + s.completedTopicCount,
+    (sum, s) => sum + s.completedCount,
     0
   );
   const progressPercent =
@@ -151,13 +161,13 @@ async function PathwayDetailContent({
           <div className="flex flex-col gap-3 shrink-0">
             {continueTarget ? (
               <Link
-                href={`/pathways/${pathway.slug}/topics/${continueTarget.topic.id}`}
+                href={getContinueLearningHref(continueTarget)}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500 transition-colors shadow-sm"
               >
                 <PlayCircle className="h-4 w-4" />
-                {continueTarget.lastViewedAt
+                {continueTarget.lastAccessedAt
                   ? "Continue Learning"
-                  : "Start First Topic"}
+                  : "Start First Lesson"}
               </Link>
             ) : (
               <span className="inline-flex items-center rounded-xl bg-white/10 px-4 py-2.5 text-xs font-semibold text-blue-100">

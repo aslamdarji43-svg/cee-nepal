@@ -54,7 +54,7 @@ export default async function AdminPage() {
           <p className="text-sm text-slate-600 mt-1.5">
             {dataset.pathways.length} Pathways • {dataset.subjects.length}{" "}
             Subjects • {dataset.chapters.length} Chapters •{" "}
-            {dataset.topics.length} Topics
+            {dataset.lessons.length} Lessons
           </p>
           <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8]">
             Open Curriculum Manager

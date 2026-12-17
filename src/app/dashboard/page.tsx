@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   BarChart3,
+  Bookmark,
   BookOpen,
   ClipboardCheck,
   Compass,
@@ -12,8 +13,10 @@ import {
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { getPathwayInfo } from "@/data/pathways";
 import {
+  buildBookmarkedLessons,
   buildPathwaySummaries,
   findContinueLearningTarget,
+  getContinueLearningHref,
   loadCurriculumDataset,
 } from "@/lib/curriculum/repository";
 
@@ -48,6 +51,7 @@ export default async function DashboardPage({
     dataset,
     profile.learning_pathway
   );
+  const bookmarkedLessons = buildBookmarkedLessons(dataset);
 
   const fallbackPathway = getPathwayInfo(profile.learning_pathway);
   const activeTitle = activeSummary?.pathway.title ?? fallbackPathway.title;
@@ -55,8 +59,11 @@ export default async function DashboardPage({
     activeSummary?.pathway.audience ?? fallbackPathway.audience;
   const activeSlug = activeSummary?.pathway.slug ?? fallbackPathway.slug;
   const progressPercent = activeSummary?.progressPercent ?? 0;
-  const completedCount = activeSummary?.completedTopicCount ?? 0;
-  const totalTopics = activeSummary?.topicCount ?? 0;
+  const completedCount = activeSummary?.completedCount ?? 0;
+  const totalLessons =
+    (activeSummary?.lessonCount ?? 0) > 0
+      ? activeSummary?.lessonCount ?? 0
+      : activeSummary?.topicCount ?? 0;
   const greeting = getGreeting();
 
   return (
@@ -116,7 +123,7 @@ export default async function DashboardPage({
                 <PlayCircle className="h-5 w-5" />
               </div>
               <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8]">
-                {continueTarget?.lastViewedAt ? "Resume" : "Start"}
+                {continueTarget?.lastAccessedAt ? "Resume" : "Start"}
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
@@ -125,7 +132,7 @@ export default async function DashboardPage({
             {continueTarget ? (
               <div className="mt-1.5 space-y-1">
                 <p className="text-sm font-semibold text-slate-800">
-                  {continueTarget.topic.title}
+                  {continueTarget.lesson?.title ?? continueTarget.topic.title}
                 </p>
                 <p className="text-xs text-slate-500">
                   {continueTarget.subject.title} • {continueTarget.chapter.title}
@@ -133,7 +140,7 @@ export default async function DashboardPage({
               </div>
             ) : (
               <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Explore your pathway to start tracking topics.
+                Explore your pathway to start tracking lessons.
               </p>
             )}
           </div>
@@ -141,14 +148,14 @@ export default async function DashboardPage({
             <Link
               href={
                 continueTarget
-                  ? `/pathways/${continueTarget.pathway.slug}/topics/${continueTarget.topic.id}`
+                  ? getContinueLearningHref(continueTarget)
                   : "/dashboard/learning"
               }
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:text-[#0B1F3A]"
             >
-              {continueTarget?.lastViewedAt
-                ? "Resume Last Topic"
-                : "Start Learning"}
+              {continueTarget?.lastAccessedAt
+                ? "Resume Last Lesson"
+                : "Start First Lesson"}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -172,7 +179,7 @@ export default async function DashboardPage({
               Active pathway:{" "}
               <span className="font-semibold text-[#0B1F3A]">{activeTitle}</span>{" "}
               with {activeSummary?.chapterCount ?? 0} chapters and{" "}
-              {totalTopics} topics available.
+              {totalLessons} lessons available.
             </p>
           </div>
           <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
@@ -192,7 +199,47 @@ export default async function DashboardPage({
           </div>
         </article>
 
-        {/* 3. Practice MCQs */}
+        {/* 3. Bookmarked Lessons */}
+        <article className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <div className="h-10 w-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center">
+                <Bookmark className="h-5 w-5" />
+              </div>
+              <span className="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#1D4ED8]">
+                {bookmarkedLessons.length} Saved
+              </span>
+            </div>
+            <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
+              Bookmarked Lessons
+            </h2>
+            {bookmarkedLessons.length === 0 ? (
+              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
+                Save important lessons and PDF notes while studying for quick
+                revision before exams.
+              </p>
+            ) : (
+              <ul className="mt-2 space-y-1.5 text-xs text-slate-600">
+                {bookmarkedLessons.slice(0, 2).map((item) => (
+                  <li key={item.bookmark.id} className="truncate font-medium">
+                    • {item.lesson.title}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div className="mt-5 pt-4 border-t border-slate-100">
+            <Link
+              href="/dashboard/bookmarks"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:text-[#0B1F3A]"
+            >
+              View Bookmarks
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </article>
+
+        {/* 4. Practice MCQs */}
         <article className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
@@ -222,7 +269,7 @@ export default async function DashboardPage({
           </div>
         </article>
 
-        {/* 4. Test history */}
+        {/* 5. Test history */}
         <article className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
@@ -252,24 +299,24 @@ export default async function DashboardPage({
           </div>
         </article>
 
-        {/* 5. Learning progress */}
-        <article className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between md:col-span-2 lg:col-span-2">
+        {/* 6. Learning progress */}
+        <article className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <div className="h-10 w-10 rounded-xl bg-blue-50 text-[#1D4ED8] flex items-center justify-center">
                 <BarChart3 className="h-5 w-5" />
               </div>
               <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                {completedCount} / {totalTopics} Topics Done
+                {completedCount} / {totalLessons} Done
               </span>
             </div>
             <h2 className="text-lg font-bold text-[#0B1F3A] mt-4">
               Learning Progress
             </h2>
             <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">
-              Mark topics as complete inside{" "}
+              Complete lessons inside{" "}
               <span className="font-semibold text-[#0B1F3A]">{activeTitle}</span>{" "}
-              to track chapter and pathway readiness automatically.
+              to update your chapter and pathway progress.
             </p>
           </div>
           <div className="mt-5 space-y-2">

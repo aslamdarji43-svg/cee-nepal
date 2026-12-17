@@ -35,11 +35,14 @@ export default async function AdminCurriculumPage() {
 
       <CurriculumManager
         isLiveDatabase={dataset.isLiveDatabase}
+        hasLessonsSchema={dataset.hasLessonsSchema}
         pathways={dataset.pathways}
         levels={dataset.levels}
         subjects={dataset.subjects}
         chapters={dataset.chapters}
         topics={dataset.topics}
+        lessons={dataset.lessons}
+        lessonResources={dataset.lessonResources}
       />
     </div>
   );

@@ -6,23 +6,31 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  FileText,
   Loader2,
   Pencil,
   Plus,
   Trash2,
+  Upload,
+  Video,
 } from "lucide-react";
 import {
   deleteCurriculumItemAction,
+  deleteLessonResourceAction,
   saveChapterAction,
+  saveLessonAction,
   saveLevelAction,
   savePathwayAction,
   saveSubjectAction,
   saveTopicAction,
   togglePublishAction,
+  uploadLessonResourceAction,
   type ActionResult,
 } from "@/app/admin/curriculum/actions";
 import type {
   ChapterRecord,
+  LessonRecord,
+  LessonResourceRecord,
   PathwayRecord,
   ProgramLevelRecord,
   SubjectRecord,
@@ -31,20 +39,26 @@ import type {
 
 interface CurriculumManagerProps {
   isLiveDatabase: boolean;
+  hasLessonsSchema: boolean;
   pathways: PathwayRecord[];
   levels: ProgramLevelRecord[];
   subjects: SubjectRecord[];
   chapters: ChapterRecord[];
   topics: TopicRecord[];
+  lessons: LessonRecord[];
+  lessonResources: LessonResourceRecord[];
 }
 
 export function CurriculumManager({
   isLiveDatabase,
+  hasLessonsSchema,
   pathways,
   levels,
   subjects,
   chapters,
   topics,
+  lessons,
+  lessonResources,
 }: CurriculumManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -63,8 +77,10 @@ export function CurriculumManager({
         subjects.find((s) => s.pathway_id === pathways[0]?.id)?.id
     )?.id ?? ""
   );
+  const [selectedTopicId, setSelectedTopicId] = useState<string>("");
+  const [selectedLessonId, setSelectedLessonId] = useState<string>("");
 
-  // Editing states (null = closed, undefined = creating new, record = editing)
+  // Editing states (null = closed, "new" = creating new, record = editing)
   const [pathwayForm, setPathwayForm] = useState<
     PathwayRecord | "new" | null
   >(null);
@@ -78,6 +94,9 @@ export function CurriculumManager({
     ChapterRecord | "new" | null
   >(null);
   const [topicForm, setTopicForm] = useState<TopicRecord | "new" | null>(null);
+  const [lessonForm, setLessonForm] = useState<LessonRecord | "new" | null>(
+    null
+  );
 
   const activePathway =
     pathways.find((p) => p.id === selectedPathwayId) ?? pathways[0] ?? null;
@@ -100,6 +119,18 @@ export function CurriculumManager({
     null;
   const chapterTopics = topics.filter(
     (t) => t.chapter_id === activeChapter?.id
+  );
+  const activeTopic =
+    chapterTopics.find((t) => t.id === selectedTopicId) ??
+    chapterTopics[0] ??
+    null;
+  const topicLessons = lessons.filter((l) => l.topic_id === activeTopic?.id);
+  const activeLesson =
+    topicLessons.find((l) => l.id === selectedLessonId) ??
+    topicLessons[0] ??
+    null;
+  const activeLessonResources = lessonResources.filter(
+    (r) => r.lesson_id === activeLesson?.id
   );
 
   function runAction(fn: () => Promise<ActionResult>, onSuccess?: () => void) {
@@ -1046,73 +1077,492 @@ export function CurriculumManager({
                   No topics yet in {activeChapter.title}.
                 </p>
               ) : (
-                chapterTopics.map((topic) => (
-                  <div
-                    key={topic.id}
-                    className="rounded-xl border border-slate-200 p-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-sm font-bold text-[#0B1F3A]">
-                          {topic.title}
-                        </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          {topic.estimated_minutes} min
-                        </p>
-                      </div>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
-                          topic.is_published
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-200 text-slate-700"
-                        }`}
-                      >
-                        {topic.is_published ? "Live" : "Draft"}
-                      </span>
-                    </div>
-                    <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-3 text-[11px] font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => setTopicForm(topic)}
-                        className="text-slate-600 hover:text-[#1D4ED8]"
-                      >
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          runAction(() =>
-                            togglePublishAction(
-                              "topics",
-                              topic.id,
-                              !topic.is_published
-                            )
-                          )
-                        }
-                        className="text-slate-600 hover:text-[#1D4ED8]"
-                      >
-                        {topic.is_published ? "Unpublish" : "Publish"}
-                      </button>
+                chapterTopics.map((topic) => {
+                  const selectedTopic = activeTopic?.id === topic.id;
+                  return (
+                    <div
+                      key={topic.id}
+                      className={`rounded-xl border p-3 ${
+                        selectedTopic
+                          ? "border-[#1D4ED8] bg-blue-50/40"
+                          : "border-slate-200"
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() => {
-                          if (window.confirm(`Delete "${topic.title}"?`)) {
-                            runAction(() =>
-                              deleteCurriculumItemAction("topics", topic.id)
-                            );
-                          }
+                          setSelectedTopicId(topic.id);
+                          setSelectedLessonId("");
                         }}
-                        className="text-red-600 hover:text-red-800 ml-auto"
+                        className="w-full text-left flex items-start justify-between gap-2"
                       >
-                        Delete
+                        <div>
+                          <p className="text-sm font-bold text-[#0B1F3A]">
+                            {topic.title}
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            {topic.estimated_minutes} min
+                          </p>
+                        </div>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
+                            topic.is_published
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-slate-200 text-slate-700"
+                          }`}
+                        >
+                          {topic.is_published ? "Live" : "Draft"}
+                        </span>
                       </button>
+                      <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-3 text-[11px] font-semibold">
+                        <button
+                          type="button"
+                          onClick={() => setTopicForm(topic)}
+                          className="text-slate-600 hover:text-[#1D4ED8]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            runAction(() =>
+                              togglePublishAction(
+                                "topics",
+                                topic.id,
+                                !topic.is_published
+                              )
+                            )
+                          }
+                          className="text-slate-600 hover:text-[#1D4ED8]"
+                        >
+                          {topic.is_published ? "Unpublish" : "Publish"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`Delete "${topic.title}"?`)) {
+                              runAction(() =>
+                                deleteCurriculumItemAction("topics", topic.id)
+                              );
+                            }
+                          }}
+                          className="text-red-600 hover:text-red-800 ml-auto"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </section>
         </div>
+      )}
+
+      {/* 4. Lessons & PDF Resources Management */}
+      {activeTopic && (
+        <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                Topic Selected: {activeTopic.title}
+              </p>
+              <h2 className="text-lg font-bold text-[#0B1F3A] mt-0.5">
+                5. Lessons &amp; PDF Resources ({topicLessons.length})
+              </h2>
+              <p className="text-xs text-slate-500">
+                Add multiple lessons per topic, attach YouTube/HTTPS video URLs,
+                write lesson notes, and upload PDF study resources.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setLessonForm("new")}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800"
+            >
+              <Plus className="h-4 w-4" />
+              New Lesson
+            </button>
+          </div>
+
+          {!hasLessonsSchema && isLiveDatabase && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+              Run{" "}
+              <code className="font-mono">
+                supabase/migrations/202612170003_lessons_resources_bookmarks.sql
+              </code>{" "}
+              in Supabase SQL Editor to enable lesson and PDF management.
+            </div>
+          )}
+
+          {lessonForm && (
+            <form
+              onSubmit={(e) =>
+                handleFormSubmit(e, saveLessonAction, () => setLessonForm(null))
+              }
+              className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3"
+            >
+              <h3 className="text-sm font-bold text-[#0B1F3A]">
+                {lessonForm === "new"
+                  ? `Create Lesson in "${activeTopic.title}"`
+                  : `Edit Lesson: ${lessonForm.title}`}
+              </h3>
+              <input type="hidden" name="topicId" value={activeTopic.id} />
+              {lessonForm !== "new" && (
+                <input type="hidden" name="id" value={lessonForm.id} />
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  name="title"
+                  required
+                  defaultValue={lessonForm === "new" ? "" : lessonForm.title}
+                  placeholder="Lesson title"
+                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                />
+                <input
+                  name="slug"
+                  defaultValue={lessonForm === "new" ? "" : lessonForm.slug}
+                  placeholder="URL slug (auto)"
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                />
+              </div>
+
+              <input
+                name="description"
+                defaultValue={
+                  lessonForm === "new" ? "" : lessonForm.description
+                }
+                placeholder="Short lesson description"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input
+                  name="videoUrl"
+                  type="url"
+                  defaultValue={
+                    lessonForm === "new" ? "" : lessonForm.video_url ?? ""
+                  }
+                  placeholder="Video URL (https://youtube.com/... or Vimeo/MP4)"
+                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                />
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    name="durationMinutes"
+                    type="number"
+                    min={1}
+                    defaultValue={
+                      lessonForm === "new"
+                        ? 15
+                        : lessonForm.duration_minutes ?? ""
+                    }
+                    placeholder="Minutes"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  />
+                  <input
+                    name="displayOrder"
+                    type="number"
+                    min={0}
+                    defaultValue={
+                      lessonForm === "new"
+                        ? topicLessons.length + 1
+                        : lessonForm.display_order
+                    }
+                    placeholder="Order"
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  />
+                </div>
+              </div>
+
+              <textarea
+                name="writtenContent"
+                rows={5}
+                defaultValue={
+                  lessonForm === "new" ? "" : lessonForm.written_content
+                }
+                placeholder="Written lesson content and key points..."
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                  <input
+                    type="checkbox"
+                    name="isPublished"
+                    defaultChecked={
+                      lessonForm === "new" ? true : lessonForm.is_published
+                    }
+                  />
+                  Published to students
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLessonForm(null)}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isPending}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3.5 py-1.5 text-xs font-semibold text-white"
+                  >
+                    {isPending && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    )}
+                    Save Lesson
+                  </button>
+                </div>
+              </div>
+            </form>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Lessons List */}
+            <div className="space-y-2.5">
+              {topicLessons.length === 0 ? (
+                <p className="text-xs text-slate-500 py-4 text-center rounded-xl border border-dashed border-slate-200">
+                  No lessons in this topic yet. Click &ldquo;New Lesson&rdquo;
+                  above.
+                </p>
+              ) : (
+                topicLessons.map((lesson) => {
+                  const selected = activeLesson?.id === lesson.id;
+                  const pdfCount = lessonResources.filter(
+                    (r) => r.lesson_id === lesson.id
+                  ).length;
+
+                  return (
+                    <div
+                      key={lesson.id}
+                      className={`rounded-xl border p-3.5 ${
+                        selected
+                          ? "border-[#1D4ED8] bg-blue-50/40"
+                          : "border-slate-200"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLessonId(lesson.id)}
+                        className="w-full text-left flex items-start justify-between gap-2"
+                      >
+                        <div>
+                          <p className="text-sm font-bold text-[#0B1F3A]">
+                            #{lesson.display_order} {lesson.title}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 mt-1">
+                            {lesson.duration_minutes && (
+                              <span>{lesson.duration_minutes} min</span>
+                            )}
+                            {lesson.video_url && (
+                              <span className="inline-flex items-center gap-1 text-[#1D4ED8]">
+                                <Video className="h-3 w-3" />
+                                Video
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1">
+                              <FileText className="h-3 w-3" />
+                              {pdfCount} PDF
+                            </span>
+                          </div>
+                        </div>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
+                            lesson.is_published
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-slate-200 text-slate-700"
+                          }`}
+                        >
+                          {lesson.is_published ? "Live" : "Draft"}
+                        </span>
+                      </button>
+
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-3 text-[11px] font-semibold">
+                        <button
+                          type="button"
+                          onClick={() => setLessonForm(lesson)}
+                          className="text-slate-600 hover:text-[#1D4ED8]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            runAction(() =>
+                              togglePublishAction(
+                                "lessons",
+                                lesson.id,
+                                !lesson.is_published
+                              )
+                            )
+                          }
+                          className="text-slate-600 hover:text-[#1D4ED8]"
+                        >
+                          {lesson.is_published ? "Unpublish" : "Publish"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm(`Delete "${lesson.title}"?`)) {
+                              runAction(() =>
+                                deleteCurriculumItemAction("lessons", lesson.id)
+                              );
+                            }
+                          }}
+                          className="text-red-600 hover:text-red-800 ml-auto"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {/* PDF Resources Panel for Selected Lesson */}
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-[#0B1F3A]">
+                  PDF Resources for{" "}
+                  {activeLesson ? activeLesson.title : "Selected Lesson"}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Upload PDF notes, chapter summaries, or formula sheets (max 20
+                  MB, private storage).
+                </p>
+              </div>
+
+              {activeLesson && (
+                <>
+                  <form
+                    onSubmit={(e) => {
+                      const form = e.currentTarget;
+                      handleFormSubmit(e, uploadLessonResourceAction, () =>
+                        form.reset()
+                      );
+                    }}
+                    className="rounded-xl bg-white border border-slate-200 p-3.5 space-y-2.5"
+                  >
+                    <input
+                      type="hidden"
+                      name="lessonId"
+                      value={activeLesson.id}
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        name="title"
+                        required
+                        placeholder="Resource title e.g. Formula Sheet"
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                      <select
+                        name="resourceType"
+                        defaultValue="pdf_notes"
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      >
+                        <option value="pdf_notes">PDF Notes</option>
+                        <option value="chapter_summary">Chapter Summary</option>
+                        <option value="formula_sheet">Formula Sheet</option>
+                        <option value="revision_material">
+                          Revision Material
+                        </option>
+                        <option value="other">Other Resource</option>
+                      </select>
+                    </div>
+
+                    <input
+                      name="file"
+                      type="file"
+                      required
+                      accept="application/pdf,.pdf"
+                      className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#1D4ED8]"
+                    />
+
+                    <div className="flex items-center justify-between pt-1">
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                        <input
+                          type="checkbox"
+                          name="isPublished"
+                          defaultChecked
+                        />
+                        Published
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#1D4ED8] px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                      >
+                        <Upload className="h-3.5 w-3.5" />
+                        Upload PDF
+                      </button>
+                    </div>
+                  </form>
+
+                  <div className="space-y-2">
+                    {activeLessonResources.length === 0 ? (
+                      <p className="text-xs text-slate-500 text-center py-2">
+                        No PDF resources uploaded for this lesson yet.
+                      </p>
+                    ) : (
+                      activeLessonResources.map((res) => (
+                        <div
+                          key={res.id}
+                          className="rounded-lg bg-white border border-slate-200 p-3 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[#0B1F3A] truncate">
+                              {res.title}
+                            </p>
+                            <p className="text-[11px] text-slate-500 truncate">
+                              {res.file_name} •{" "}
+                              {res.is_published ? "Published" : "Draft"}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 text-[11px] font-semibold">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                runAction(() =>
+                                  togglePublishAction(
+                                    "lesson_resources",
+                                    res.id,
+                                    !res.is_published
+                                  )
+                                )
+                              }
+                              className="text-slate-600 hover:text-[#1D4ED8]"
+                            >
+                              {res.is_published ? "Hide" : "Publish"}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (
+                                  window.confirm(`Delete PDF "${res.title}"?`)
+                                ) {
+                                  runAction(() =>
+                                    deleteLessonResourceAction(res.id)
+                                  );
+                                }
+                              }}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
       )}
     </div>
   );

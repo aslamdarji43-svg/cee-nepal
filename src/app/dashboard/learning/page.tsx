@@ -5,6 +5,7 @@ import {
   buildPathwaySummaries,
   buildSubjectStatsForPathway,
   findContinueLearningTarget,
+  getContinueLearningHref,
   loadCurriculumDataset,
 } from "@/lib/curriculum/repository";
 
@@ -48,13 +49,13 @@ export default async function MyLearningPage() {
 
         {continueTarget && (
           <Link
-            href={`/pathways/${continueTarget.pathway.slug}/topics/${continueTarget.topic.id}`}
+            href={getContinueLearningHref(continueTarget)}
             className="inline-flex items-center gap-2 self-start sm:self-auto rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 transition-colors"
           >
             <PlayCircle className="h-4 w-4" />
-            {continueTarget.lastViewedAt
-              ? "Continue Last Topic"
-              : "Start First Topic"}
+            {continueTarget.lastAccessedAt
+              ? "Continue Last Lesson"
+              : "Start First Lesson"}
           </Link>
         )}
       </div>

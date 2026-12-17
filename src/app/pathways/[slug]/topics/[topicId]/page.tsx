@@ -4,11 +4,14 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   ChevronRight,
   Clock,
-  Info,
+  FileText,
+  PlayCircle,
+  Video,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -50,7 +53,6 @@ async function TopicDetailContent({
     ? dataset.levels.find((l) => l.id === subject.level_id) ?? null
     : null;
 
-  // Record visit so "Continue Learning" remembers this student's last location
   if (userId && dataset.isLiveDatabase) {
     await recordTopicVisit({
       userId,
@@ -59,6 +61,19 @@ async function TopicDetailContent({
       chapterId: chapter.id,
       topicId: topic.id,
     });
+  }
+
+  const topicLessons = dataset.lessons.filter((l) => l.topic_id === topic.id);
+  const lessonProgressMap = new Map(
+    dataset.lessonProgress.map((p) => [p.lesson_id, p])
+  );
+  const bookmarkedIds = new Set(dataset.bookmarks.map((b) => b.lesson_id));
+  const resourceCountByLesson = new Map<string, number>();
+  for (const res of dataset.lessonResources) {
+    resourceCountByLesson.set(
+      res.lesson_id,
+      (resourceCountByLesson.get(res.lesson_id) ?? 0) + 1
+    );
   }
 
   const currentProgress = dataset.progress.find((p) => p.topic_id === topic.id);
@@ -129,7 +144,7 @@ async function TopicDetailContent({
             </span>
           </div>
 
-          {userId && dataset.isLiveDatabase && (
+          {userId && dataset.isLiveDatabase && topicLessons.length === 0 && (
             <form action={toggleTopicCompletionAction}>
               <input type="hidden" name="pathwayId" value={pathway.id} />
               <input type="hidden" name="subjectId" value={subject.id} />
@@ -165,25 +180,101 @@ async function TopicDetailContent({
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 sm:p-6 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A]">
-            <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
-            <span>Topic Overview &amp; Lesson Preview</span>
+        {topic.content_preview && (
+          <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 space-y-2">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A]">
+              <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
+              <span>Topic Overview</span>
+            </div>
+            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+              {topic.content_preview}
+            </p>
           </div>
-          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-            {topic.content_preview ||
-              "Topic outline ready. Full study notes and examples will be added in Milestone 4."}
-          </p>
-        </div>
+        )}
 
-        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 flex items-start gap-3 text-xs sm:text-sm text-[#0B1F3A]">
-          <Info className="h-4 w-4 text-[#1D4ED8] shrink-0 mt-0.5" />
-          <p>
-            {userId
-              ? "Your visit to this topic is saved automatically so you can resume right here from your Student Dashboard."
-              : "Sign in to save your last visited topic and mark chapters completed."}
-          </p>
-        </div>
+        {/* Lessons List inside Topic */}
+        <section className="space-y-3 pt-2">
+          <h2 className="text-lg font-extrabold text-[#0B1F3A]">
+            Lessons in This Topic ({topicLessons.length})
+          </h2>
+
+          {topicLessons.length === 0 ? (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-600">
+              No published lessons in this topic yet. Administrators can add and
+              publish lessons from the Admin Curriculum Manager.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {topicLessons.map((lesson, idx) => {
+                const progress = lessonProgressMap.get(lesson.id);
+                const lessonDone = progress?.status === "completed";
+                const bookmarked = bookmarkedIds.has(lesson.id);
+                const pdfCount = resourceCountByLesson.get(lesson.id) ?? 0;
+
+                return (
+                  <Link
+                    key={lesson.id}
+                    href={`/pathways/${pathway.slug}/lessons/${lesson.id}`}
+                    className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 hover:border-blue-400 hover:shadow-md transition-all"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-[#1D4ED8]">
+                          Lesson {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        {lessonDone && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Completed
+                          </span>
+                        )}
+                        {bookmarked && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+                            <Bookmark className="h-3 w-3 fill-current" />
+                            Saved
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-base font-bold text-[#0B1F3A] group-hover:text-[#1D4ED8]">
+                        {lesson.title}
+                      </h3>
+                      {lesson.description && (
+                        <p className="text-xs sm:text-sm text-slate-600">
+                          {lesson.description}
+                        </p>
+                      )}
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
+                        {lesson.duration_minutes && (
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3.5 w-3.5" />
+                            {lesson.duration_minutes} min
+                          </span>
+                        )}
+                        {lesson.video_url && (
+                          <span className="inline-flex items-center gap-1 text-[#1D4ED8]">
+                            <Video className="h-3.5 w-3.5" />
+                            Video
+                          </span>
+                        )}
+                        {pdfCount > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[#1D4ED8]">
+                            <FileText className="h-3.5 w-3.5" />
+                            {pdfCount} PDF
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-bold text-white group-hover:bg-[#1D4ED8] transition-colors shrink-0">
+                      <PlayCircle className="h-4 w-4" />
+                      Open Lesson
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </section>
 
         {/* Previous / Next Topic */}
         <div className="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
@@ -193,7 +284,7 @@ async function TopicDetailContent({
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50"
             >
               <ArrowLeft className="h-4 w-4" />
-              Previous: {prevTopic.title}
+              Previous Topic: {prevTopic.title}
             </Link>
           ) : (
             <Link
@@ -210,7 +301,7 @@ async function TopicDetailContent({
               href={`/pathways/${pathway.slug}/topics/${nextTopic.id}`}
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-800 ml-auto"
             >
-              Next: {nextTopic.title}
+              Next Topic: {nextTopic.title}
               <ArrowRight className="h-4 w-4" />
             </Link>
           )}
