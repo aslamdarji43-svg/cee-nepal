@@ -78,7 +78,17 @@ export function Footer() {
 
         <div className="mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>© 2026 CEE Nepal. All rights reserved.</p>
-          <p>Built with focus for Nepalese medical entrance aspirants.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/privacy" className="hover:text-white transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-white transition-colors">
+              Terms of Use
+            </Link>
+            <Link href="/feedback" className="hover:text-white transition-colors">
+              Beta Feedback
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

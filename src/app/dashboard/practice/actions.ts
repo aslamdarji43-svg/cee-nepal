@@ -239,6 +239,7 @@ export async function startConfiguredExamAction(formData: FormData) {
       marks_per_correct: Number(exam.marks_per_correct),
       negative_marks_per_wrong: Number(exam.negative_marks_per_wrong),
       max_marks: maxMarks,
+      exam_version: exam.version ?? 1,
       started_at: startedAt.toISOString(),
       expires_at: expiresAt.toISOString(),
     })

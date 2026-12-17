@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { checkRateLimit, isValidUuid } from "@/lib/security/rate-limit";
 import type { LessonResourceRecord } from "@/types/database";
 
 export async function GET(
@@ -7,8 +8,14 @@ export async function GET(
   { params }: { params: Promise<{ resourceId: string }> }
 ) {
   const { resourceId } = await params;
-  const supabase = await createServerSupabaseClient();
+  if (!isValidUuid(resourceId)) {
+    return NextResponse.json(
+      { error: "Invalid resource identifier." },
+      { status: 400 }
+    );
+  }
 
+  const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return NextResponse.json(
       { error: "Supabase storage is not configured." },
@@ -24,6 +31,30 @@ export async function GET(
     return NextResponse.json(
       { error: "Authentication required to access lesson resources." },
       { status: 401 }
+    );
+  }
+
+  const limit = checkRateLimit(`pdf:${user.id}`, 30, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many resource downloads. Please wait a moment." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSeconds) },
+      }
+    );
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_suspended")
+    .eq("id", user.id)
+    .maybeSingle<{ is_suspended?: boolean }>();
+
+  if (profile?.is_suspended) {
+    return NextResponse.json(
+      { error: "Account suspended." },
+      { status: 403 }
     );
   }
 

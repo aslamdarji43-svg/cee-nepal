@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { checkRateLimit, isValidUuid } from "@/lib/security/rate-limit";
 import type { ExamAttemptRecord, OptionLabel } from "@/types/database";
 
 const VALID_LABELS: OptionLabel[] = ["A", "B", "C", "D"];
@@ -9,8 +10,14 @@ export async function POST(
   { params }: { params: Promise<{ attemptId: string }> }
 ) {
   const { attemptId } = await params;
-  const supabase = await createServerSupabaseClient();
+  if (!isValidUuid(attemptId)) {
+    return NextResponse.json(
+      { error: "Invalid examination attempt identifier." },
+      { status: 400 }
+    );
+  }
 
+  const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return NextResponse.json(
       { error: "Supabase is not configured." },
@@ -26,6 +33,30 @@ export async function POST(
     return NextResponse.json(
       { error: "Authentication required." },
       { status: 401 }
+    );
+  }
+
+  const limit = checkRateLimit(`autosave:${user.id}:${attemptId}`, 120, 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: "Too many autosave requests. Please wait a moment." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(limit.retryAfterSeconds) },
+      }
+    );
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("is_suspended")
+    .eq("id", user.id)
+    .maybeSingle<{ is_suspended?: boolean }>();
+
+  if (profile?.is_suspended) {
+    return NextResponse.json(
+      { error: "Account suspended." },
+      { status: 403 }
     );
   }
 
@@ -45,9 +76,9 @@ export async function POST(
   }
 
   const questionId = String(body.questionId ?? "").trim();
-  if (!questionId) {
+  if (!isValidUuid(questionId)) {
     return NextResponse.json(
-      { error: "Missing questionId." },
+      { error: "Invalid or missing questionId." },
       { status: 400 }
     );
   }
@@ -87,7 +118,6 @@ export async function POST(
     );
   }
 
-  // Server-authoritative expiry check (small 10s grace only for in-flight requests)
   if (Date.now() > new Date(attempt.expires_at).getTime() + 10_000) {
     await supabase.rpc("finalize_exam_attempt", { p_attempt_id: attemptId });
     return NextResponse.json(
@@ -111,6 +141,10 @@ export async function POST(
     updates.marked_for_review = body.markedForReview;
   }
 
+  if (Object.keys(updates).length === 0) {
+    return NextResponse.json({ saved: true });
+  }
+
   const { error: updateError } = await supabase
     .from("attempt_answers")
     .update(updates)
@@ -118,10 +152,7 @@ export async function POST(
     .eq("question_id", questionId);
 
   if (updateError) {
-    return NextResponse.json(
-      { error: updateError.message },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: updateError.message }, { status: 400 });
   }
 
   return NextResponse.json({ saved: true });
