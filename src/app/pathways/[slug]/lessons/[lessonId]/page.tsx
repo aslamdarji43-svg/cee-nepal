@@ -19,6 +19,7 @@ import { Footer } from "@/components/Footer";
 import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
 import { VideoPlayer } from "@/components/curriculum/VideoPlayer";
 import { LessonSidebar } from "@/components/curriculum/LessonSidebar";
+import { MathText } from "@/components/math/MathText";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
 import {
@@ -314,9 +315,14 @@ async function LessonDetailContent({
                 <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
                 <span>Lesson Notes &amp; Explanation</span>
               </div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 sm:p-6 text-sm sm:text-base text-slate-800 leading-relaxed whitespace-pre-line">
-                {lesson.written_content ||
-                  "Written lesson content is being prepared by our academic team."}
+              <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 sm:p-6 text-sm sm:text-base text-slate-800 leading-relaxed">
+                <MathText
+                  text={
+                    lesson.written_content ||
+                    "Written lesson content is being prepared by our academic team."
+                  }
+                  className="block break-words"
+                />
               </div>
             </section>
 
