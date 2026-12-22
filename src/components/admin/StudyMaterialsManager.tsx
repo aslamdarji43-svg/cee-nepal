@@ -22,6 +22,7 @@ import {
   toggleStudyMaterialPublishAction,
   type StudyMaterialActionResult,
 } from "@/app/admin/materials/actions";
+import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import type {
   ChapterRecord,
   LessonRecord,
@@ -68,6 +69,7 @@ export function StudyMaterialsManager({
 }: StudyMaterialsManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isUploading, setIsUploading] = useState(false);
   const [feedback, setFeedback] = useState<StudyMaterialActionResult | null>(
     null
   );
@@ -297,10 +299,79 @@ export function StudyMaterialsManager({
     });
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
+    const pickedFile = fd.get("file");
+
+    if (pickedFile instanceof File && pickedFile.size > 0) {
+      const isPdf =
+        pickedFile.type === "application/pdf" ||
+        pickedFile.name.toLowerCase().endsWith(".pdf");
+      if (!isPdf) {
+        setFeedback({ error: "Only PDF files (.pdf) are allowed." });
+        return;
+      }
+      if (pickedFile.size > 20 * 1024 * 1024) {
+        setFeedback({ error: "PDF file must be 20 MB or smaller." });
+        return;
+      }
+
+      const pathwayId = String(fd.get("pathwayId") ?? "").trim();
+      const subjectId = String(fd.get("subjectId") ?? "").trim();
+      const chapterId = String(fd.get("chapterId") ?? "").trim() || null;
+      const lessonId = String(fd.get("lessonId") ?? "").trim() || null;
+      if (!pathwayId || !subjectId) {
+        setFeedback({ error: "Select a learning pathway and subject." });
+        return;
+      }
+
+      const folderKey = lessonId ?? chapterId ?? subjectId;
+      const safeFileName = pickedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const storagePath = `materials/${pathwayId}/${folderKey}/${Date.now()}-${safeFileName}`;
+
+      setFeedback(null);
+      setIsUploading(true);
+      const supabase = createBrowserSupabaseClient();
+      const { error: uploadError } = await supabase.storage
+        .from("lesson-resources")
+        .upload(storagePath, pickedFile, {
+          contentType: "application/pdf",
+          upsert: false,
+        });
+      setIsUploading(false);
+
+      if (uploadError) {
+        setFeedback({
+          error: `Storage upload failed: ${uploadError.message}`,
+        });
+        return;
+      }
+
+      fd.delete("file");
+      fd.set("directStoragePath", storagePath);
+      fd.set("directFileName", safeFileName);
+      fd.set("directFileSize", String(pickedFile.size));
+
+      startTransition(async () => {
+        const res = await saveStudyMaterialAction(fd);
+        if (res.error) {
+          await supabase.storage.from("lesson-resources").remove([storagePath]);
+        }
+        setFeedback(res);
+        if (res.success) {
+          if (formOpen === "new") {
+            form.reset();
+          } else {
+            setFormOpen("new");
+          }
+          router.refresh();
+        }
+      });
+      return;
+    }
+
     runAction(
       () => saveStudyMaterialAction(fd),
       () => {
@@ -649,17 +720,19 @@ export function StudyMaterialsManager({
               )}
               <button
                 type="submit"
-                disabled={isPending}
+                disabled={isPending || isUploading}
                 className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#123058] disabled:opacity-60"
               >
-                {isPending ? (
+                {isPending || isUploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Upload className="h-4 w-4" />
                 )}
-                {formOpen && formOpen !== "new"
-                  ? "Save Changes"
-                  : "Upload Study Material"}
+                {isUploading
+                  ? "Uploading PDF..."
+                  : formOpen && formOpen !== "new"
+                    ? "Save Changes"
+                    : "Upload Study Material"}
               </button>
             </div>
           </div>

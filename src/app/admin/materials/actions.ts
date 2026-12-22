@@ -85,6 +85,13 @@ export async function saveStudyMaterialAction(
     const author = String(formData.get("author") ?? "").trim();
     const isPublished = formData.get("isPublished") === "on";
     const file = formData.get("file");
+    const directStoragePath = String(
+      formData.get("directStoragePath") ?? ""
+    ).trim();
+    const directFileName = String(
+      formData.get("directFileName") ?? ""
+    ).trim();
+    const directFileSizeRaw = Number(formData.get("directFileSize") ?? 0);
 
     if (title.length < 2) {
       return { error: "Material title must be at least 2 characters." };
@@ -100,7 +107,8 @@ export async function saveStudyMaterialAction(
       : "pdf_notes";
 
     const hasNewFile = file instanceof File && file.size > 0;
-    if (!id && !hasNewFile) {
+    const hasDirectUpload = Boolean(directStoragePath && directFileName);
+    if (!id && !hasNewFile && !hasDirectUpload) {
       return { error: "Please choose a PDF file to upload." };
     }
 
@@ -108,7 +116,58 @@ export async function saveStudyMaterialAction(
     let uploadedFileName: string | null = null;
     let uploadedSize: number | null = null;
 
-    if (hasNewFile && file instanceof File) {
+    if (hasDirectUpload) {
+      const pathParts = directStoragePath.split("/");
+      const validPath =
+        pathParts.length === 4 &&
+        pathParts[0] === "materials" &&
+        pathParts[1] === pathwayId &&
+        !directStoragePath.includes("..") &&
+        pathParts.every((seg) => /^[a-zA-Z0-9._-]+$/.test(seg));
+
+      if (!validPath) {
+        return { error: "Invalid uploaded storage path." };
+      }
+
+      const safeDirectName = directFileName.replace(/[^a-zA-Z0-9._-]/g, "_");
+      if (!safeDirectName.toLowerCase().endsWith(".pdf")) {
+        return { error: "Uploaded file must have a .pdf extension." };
+      }
+
+      const parentDir = `${pathParts[0]}/${pathParts[1]}/${pathParts[2]}`;
+      const objectName = pathParts[3];
+      const { data: listed, error: listErr } = await supabase.storage
+        .from("lesson-resources")
+        .list(parentDir, { limit: 20, search: objectName });
+
+      const matched = listed?.find((item) => item.name === objectName);
+      if (listErr || !matched) {
+        return {
+          error:
+            "Uploaded PDF could not be verified in storage. Please try uploading again.",
+        };
+      }
+
+      const verifiedSize =
+        typeof matched.metadata?.size === "number"
+          ? matched.metadata.size
+          : directFileSizeRaw;
+      if (!Number.isFinite(verifiedSize) || verifiedSize <= 0) {
+        return { error: "Uploaded PDF appears to be empty." };
+      }
+      if (verifiedSize > MAX_PDF_BYTES) {
+        await supabase.storage
+          .from("lesson-resources")
+          .remove([directStoragePath]);
+        return {
+          error: "PDF exceeds the 20 MB maximum file size.",
+        };
+      }
+
+      uploadedStoragePath = directStoragePath;
+      uploadedFileName = safeDirectName;
+      uploadedSize = verifiedSize;
+    } else if (hasNewFile && file instanceof File) {
       const checked = await validateAndReadPdf(file);
       if (!checked.ok) {
         return { error: checked.error };
