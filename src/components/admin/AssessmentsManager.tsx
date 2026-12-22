@@ -108,6 +108,7 @@ export function AssessmentsManager({
   const [filterVerification, setFilterVerification] = useState<
     "all" | "verified" | "unverified"
   >("all");
+  const [filterYear, setFilterYear] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "difficulty" | "marks">(
     "newest"
   );
@@ -125,6 +126,7 @@ export function AssessmentsManager({
   const [qIsVerified, setQIsVerified] = useState(false);
   const [qIsPublished, setQIsPublished] = useState(false);
   const [previewStem, setPreviewStem] = useState("");
+  const [previewImageUrl, setPreviewImageUrl] = useState("");
   const [previewOptA, setPreviewOptA] = useState("");
   const [previewOptB, setPreviewOptB] = useState("");
   const [previewOptC, setPreviewOptC] = useState("");
@@ -175,17 +177,36 @@ export function AssessmentsManager({
     [solutions]
   );
 
+  const availableYears = useMemo(() => {
+    const years = new Set<number>();
+    for (const q of questions) {
+      if (typeof q.source_year === "number") {
+        years.add(q.source_year);
+      }
+    }
+    return Array.from(years).sort((a, b) => a - b);
+  }, [questions]);
+
   const filteredQuestions = useMemo(() => {
     const needle = searchTerm.trim().toLowerCase();
     const diffOrder: Record<string, number> = { easy: 1, medium: 2, hard: 3 };
 
     const matching = questions.filter((q) => {
-      if (needle && !q.question_text.toLowerCase().includes(needle)) return false;
+      if (needle) {
+        const matchesText = q.question_text.toLowerCase().includes(needle);
+        const matchesSource = (q.source ?? "").toLowerCase().includes(needle);
+        const matchesYear =
+          q.source_year !== null && String(q.source_year).includes(needle);
+        if (!matchesText && !matchesSource && !matchesYear) return false;
+      }
       if (filterPathway && q.pathway_id !== filterPathway) return false;
       if (filterSubject && q.subject_id !== filterSubject) return false;
       if (filterChapter && q.chapter_id !== filterChapter) return false;
       if (filterTopic && q.topic_id !== filterTopic) return false;
       if (filterDifficulty && q.difficulty !== filterDifficulty) return false;
+      if (filterYear && String(q.source_year ?? "") !== filterYear) {
+        return false;
+      }
       if (filterStatus === "published" && (!q.is_published || q.is_archived)) {
         return false;
       }
@@ -222,6 +243,7 @@ export function AssessmentsManager({
     filterChapter,
     filterTopic,
     filterDifficulty,
+    filterYear,
     filterStatus,
     filterVerification,
     sortBy,
@@ -257,6 +279,7 @@ export function AssessmentsManager({
     setQIsVerified(false);
     setQIsPublished(false);
     setPreviewStem("");
+    setPreviewImageUrl("");
     setPreviewOptA("");
     setPreviewOptB("");
     setPreviewOptC("");
@@ -280,6 +303,7 @@ export function AssessmentsManager({
     setQIsVerified(Boolean(q.is_verified));
     setQIsPublished(Boolean(q.is_published));
     setPreviewStem(q.question_text);
+    setPreviewImageUrl(q.image_url ?? "");
     setPreviewOptA(optVal("A"));
     setPreviewOptB(optVal("B"));
     setPreviewOptC(optVal("C"));
@@ -531,7 +555,7 @@ export function AssessmentsManager({
                     setSearchTerm(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search questions by text..."
+                  placeholder="Search questions by text, source, or year..."
                   className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm"
                 />
               </div>
@@ -546,7 +570,7 @@ export function AssessmentsManager({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 gap-2.5">
               <select
                 value={filterPathway}
                 onChange={(e) => {
@@ -662,6 +686,22 @@ export function AssessmentsManager({
                 <option value="all">All Verification</option>
                 <option value="verified">Verified</option>
                 <option value="unverified">Unverified</option>
+              </select>
+
+              <select
+                value={filterYear}
+                onChange={(e) => {
+                  setFilterYear(e.target.value);
+                  setPage(1);
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              >
+                <option value="">All Years</option>
+                {availableYears.map((yr) => (
+                  <option key={yr} value={String(yr)}>
+                    {yr}
+                  </option>
+                ))}
               </select>
 
               <select
@@ -949,11 +989,8 @@ export function AssessmentsManager({
                     <input
                       name="imageUrl"
                       type="url"
-                      defaultValue={
-                        questionFormOpen === "new"
-                          ? ""
-                          : questionFormOpen.image_url ?? ""
-                      }
+                      value={previewImageUrl}
+                      onChange={(e) => setPreviewImageUrl(e.target.value)}
                       placeholder="Optional image URL (https://...)"
                       className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
                     />
@@ -1049,6 +1086,16 @@ export function AssessmentsManager({
                       }
                     />
                   </div>
+                  {previewImageUrl.trim() && (
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 overflow-hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={previewImageUrl.trim()}
+                        alt="Question diagram preview"
+                        className="max-h-48 w-auto mx-auto rounded-lg object-contain"
+                      />
+                    </div>
+                  )}
                   <div className="space-y-2">
                     {(
                       [
@@ -1123,10 +1170,19 @@ export function AssessmentsManager({
                             <div>
                               {path?.short_title} • {sub?.title}
                             </div>
-                            {(q.source || q.source_year) && (
-                              <div className="text-[10px] text-slate-400">
-                                {q.source || "Source"}
-                                {q.source_year ? ` (${q.source_year})` : ""}
+                            {(q.source || q.source_year || q.image_url) && (
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                                {(q.source || q.source_year) && (
+                                  <span>
+                                    {q.source || "Source"}
+                                    {q.source_year ? ` (${q.source_year})` : ""}
+                                  </span>
+                                )}
+                                {q.image_url && (
+                                  <span className="rounded bg-sky-50 px-1.5 py-0.5 font-semibold text-sky-700">
+                                    Diagram
+                                  </span>
+                                )}
                               </div>
                             )}
                           </td>
