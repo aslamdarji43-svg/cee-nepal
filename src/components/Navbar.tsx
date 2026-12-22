@@ -37,9 +37,10 @@ export function Navbar() {
   }, []);
 
   const navLinks = [
-    { href: "/", label: "Home" },
+    { href: "/#quick-finder", label: "Start Guide" },
     { href: "/pathways", label: "Pathways" },
-    { href: "/#how-it-works", label: "How It Works" },
+    { href: "/#platform-features", label: "Features" },
+    { href: "/#beginner-faq", label: "Help / FAQ" },
   ];
 
   return (
@@ -61,13 +62,27 @@ export function Navbar() {
 
         <div className="hidden md:flex items-center gap-3">
           {isLoggedIn ? (
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#123058] transition-colors shadow-sm"
-            >
-              <LayoutDashboard className="h-4 w-4" />
-              Dashboard
-            </Link>
+            <>
+              <Link
+                href="/dashboard/materials"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                PDF Library
+              </Link>
+              <Link
+                href="/dashboard/practice"
+                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors"
+              >
+                Practice
+              </Link>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0B1F3A] px-4 py-2 text-sm font-semibold text-white hover:bg-[#123058] transition-colors shadow-sm"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+            </>
           ) : (
             <>
               <Link
@@ -114,14 +129,30 @@ export function Navbar() {
           </div>
           <div className="pt-3 border-t border-slate-200 flex flex-col gap-2">
             {isLoggedIn ? (
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1F3A] px-4 py-2.5 text-sm font-semibold text-white"
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                Go to Dashboard
-              </Link>
+              <>
+                <Link
+                  href="/dashboard/materials"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  PDF Library
+                </Link>
+                <Link
+                  href="/dashboard/practice"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  Practice MCQs
+                </Link>
+                <Link
+                  href="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B1F3A] px-4 py-2.5 text-sm font-semibold text-white"
+                >
+                  <LayoutDashboard className="h-4 w-4" />
+                  Go to Dashboard
+                </Link>
+              </>
             ) : (
               <>
                 <Link
