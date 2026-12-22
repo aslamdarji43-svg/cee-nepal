@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import type {
   AttemptAnswerRecord,
   ExamAttemptRecord,
@@ -89,11 +90,20 @@ export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
       .select("*")
       .eq("is_published", true)
       .order("created_at", { ascending: false }),
-    supabase
-      .from("questions")
-      .select("id, pathway_id, subject_id, chapter_id, topic_id, difficulty")
-      .eq("is_published", true)
-      .eq("is_archived", false),
+    fetchAllRows<
+      Pick<
+        QuestionRecord,
+        "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id" | "difficulty"
+      >
+    >((from, to) =>
+      supabase
+        .from("questions")
+        .select("id, pathway_id, subject_id, chapter_id, topic_id, difficulty")
+        .eq("is_published", true)
+        .eq("is_archived", false)
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
   ]);
 
   if (examsRes.error || questionsRes.error) {
@@ -472,23 +482,41 @@ export async function loadAdminAssessments(): Promise<AdminAssessmentsPayload> {
   }
 
   const [qRes, optRes, solRes, examRes, eqRes, attRes] = await Promise.all([
-    supabase
-      .from("questions")
-      .select("*")
-      .order("created_at", { ascending: false }),
-    supabase
-      .from("question_options")
-      .select("*")
-      .order("display_order", { ascending: true }),
-    supabase.from("question_solutions").select("*"),
+    fetchAllRows<QuestionRecord>((from, to) =>
+      supabase
+        .from("questions")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllRows<QuestionOptionRecord>((from, to) =>
+      supabase
+        .from("question_options")
+        .select("*")
+        .order("display_order", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllRows<QuestionSolutionRecord>((from, to) =>
+      supabase
+        .from("question_solutions")
+        .select("*")
+        .order("question_id", { ascending: true })
+        .range(from, to)
+    ),
     supabase
       .from("exams")
       .select("*")
       .order("created_at", { ascending: false }),
-    supabase
-      .from("exam_questions")
-      .select("*")
-      .order("display_order", { ascending: true }),
+    fetchAllRows<ExamQuestionRecord>((from, to) =>
+      supabase
+        .from("exam_questions")
+        .select("*")
+        .order("display_order", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
     supabase
       .from("exam_attempts")
       .select("*")

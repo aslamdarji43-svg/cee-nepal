@@ -1,4 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import type {
   AttemptAnswerRecord,
   ExamAttemptRecord,
@@ -79,7 +80,13 @@ export async function loadAdminPlatformAnalytics(): Promise<AdminPlatformAnalyti
       .from("attempt_answers")
       .select("question_id, selected_label, is_correct")
       .not("selected_label", "is", null),
-    supabase.from("questions").select("id, subject_id"),
+    fetchAllRows<Pick<QuestionRecord, "id" | "subject_id">>((from, to) =>
+      supabase
+        .from("questions")
+        .select("id, subject_id")
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
   ]);
 
   const attempts = !attemptsRes.error

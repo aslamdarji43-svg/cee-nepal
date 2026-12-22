@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import { logAdminAction } from "@/lib/admin/audit";
 import type { ParsedCsvQuestionRow } from "@/lib/exams/csv";
 import type {
@@ -267,9 +268,16 @@ export async function importCsvQuestionsAction(
       return { error: "Import at most 500 questions per batch." };
     }
 
-    const { data: existingRows } = await supabase
-      .from("questions")
-      .select("subject_id, question_text");
+    const { data: existingRows } = await fetchAllRows<{
+      subject_id: string;
+      question_text: string;
+    }>((from, to) =>
+      supabase
+        .from("questions")
+        .select("subject_id, question_text")
+        .order("id", { ascending: true })
+        .range(from, to)
+    );
 
     const existingKeys = new Set(
       (existingRows ?? []).map(
