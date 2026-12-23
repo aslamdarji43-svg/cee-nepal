@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import { pickUniqueRandomItems } from "@/lib/exams/scoring";
 import type {
   ExamAttemptRecord,
@@ -42,25 +43,29 @@ export async function startCustomPracticeAction(
     return { error: "Please select a learning pathway." };
   }
 
-  let query = supabase
-    .from("questions")
-    .select("id")
-    .eq("pathway_id", pathwayId)
-    .eq("is_published", true)
-    .eq("is_archived", false);
+  const { data: candidateRows, error: qError } = await fetchAllRows<{ id: string }>(
+    (from, to) => {
+      let query = supabase
+        .from("questions")
+        .select("id")
+        .eq("pathway_id", pathwayId)
+        .eq("is_published", true)
+        .eq("is_archived", false);
 
-  if (subjectId) query = query.eq("subject_id", subjectId);
-  if (chapterId) query = query.eq("chapter_id", chapterId);
-  if (topicId) query = query.eq("topic_id", topicId);
-  if (
-    difficulty === "easy" ||
-    difficulty === "medium" ||
-    difficulty === "hard"
-  ) {
-    query = query.eq("difficulty", difficulty as QuestionDifficulty);
-  }
+      if (subjectId) query = query.eq("subject_id", subjectId);
+      if (chapterId) query = query.eq("chapter_id", chapterId);
+      if (topicId) query = query.eq("topic_id", topicId);
+      if (
+        difficulty === "easy" ||
+        difficulty === "medium" ||
+        difficulty === "hard"
+      ) {
+        query = query.eq("difficulty", difficulty as QuestionDifficulty);
+      }
 
-  const { data: candidateRows, error: qError } = await query;
+      return query.order("id", { ascending: true }).range(from, to);
+    }
+  );
   if (qError) {
     return { error: qError.message };
   }
