@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "Focused preparation platform for Nepalese students across CEE / MECEE-BL, NEB Class 11 & 12 PCB, and PRC pathways.",
 };
 
-const THEME_INIT_SCRIPT = `(function(){try{var k=localStorage.getItem('cee-nepal-theme');var d=k==='dark'||(!k&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
+const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem('cee-nepal-theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`;
 
 export default function RootLayout({
   children,

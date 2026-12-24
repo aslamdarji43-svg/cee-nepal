@@ -45,7 +45,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#0B1F3A]/95 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 transition-colors">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <BrandLogo />
 
@@ -54,7 +54,7 @@ export function Navbar() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-600 hover:text-[#0B1F3A] transition-colors"
+              className="text-sm font-medium text-slate-600 dark:text-blue-100 hover:text-[#0B1F3A] dark:hover:text-white transition-colors"
             >
               {link.label}
             </Link>
