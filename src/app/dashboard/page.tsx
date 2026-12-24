@@ -6,10 +6,13 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  BrainCircuit,
+  CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   Compass,
   Flame,
+  Layers,
   Lightbulb,
   MessageSquare,
   PlayCircle,
@@ -17,6 +20,7 @@ import {
   Sparkles,
   Stethoscope,
   Target,
+  Timer,
   Trophy,
   Video,
   Zap,
@@ -81,6 +85,9 @@ export default async function DashboardPage({
     threadsRes,
     qotdTodayRes,
     roomsCountRes,
+    mistakesCountRes,
+    dueRevisionCountRes,
+    todayPlanTasksRes,
   ] = await Promise.all([
     loadCurriculumDataset(userId),
     loadStudentTestHistory(userId),
@@ -139,6 +146,27 @@ export default async function DashboardPage({
           .eq("is_active", true)
           .eq("is_private", false)
       : Promise.resolve({ count: 0 }),
+    supabase
+      ? supabase
+          .from("mistake_notebook_entries")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+          .in("mastery_status", ["unresolved", "improving"])
+      : Promise.resolve({ count: 0 }),
+    supabase
+      ? supabase
+          .from("revision_cards")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+          .lte("due_npt_date", todayNpt)
+      : Promise.resolve({ count: 0 }),
+    supabase
+      ? supabase
+          .from("study_plan_tasks")
+          .select("id, is_completed")
+          .eq("user_id", userId)
+          .eq("scheduled_npt_date", todayNpt)
+      : Promise.resolve({ data: [] }),
   ]);
 
   const summaries = buildPathwaySummaries(dataset);
@@ -192,6 +220,14 @@ export default async function DashboardPage({
 
   const qotdTodayCount = (qotdTodayRes.data ?? []).length;
   const publicRoomsCount = roomsCountRes.count ?? 10;
+  const unresolvedMistakesCount = mistakesCountRes.count ?? 0;
+  const dueRevisionsCount = dueRevisionCountRes.count ?? 0;
+  const todayPlanRows = (todayPlanTasksRes.data ?? []) as Array<{
+    id: string;
+    is_completed: boolean;
+  }>;
+  const todayPlanTotal = todayPlanRows.length;
+  const todayPlanDone = todayPlanRows.filter((t) => t.is_completed).length;
 
   const completedTests = history.filter((a) => a.status !== "in_progress");
   const latestCompletedTest = completedTests[0] ?? null;
@@ -267,6 +303,13 @@ export default async function DashboardPage({
             >
               <ClipboardCheck className="h-4 w-4 text-[#1D4ED8]" />
               Practice MCQs
+            </Link>
+            <Link
+              href="/dashboard/simulator"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500/20 border border-emerald-400/30 px-4 py-2.5 text-xs font-bold text-emerald-100 hover:bg-emerald-500/30 transition-colors"
+            >
+              <Timer className="h-4 w-4 text-emerald-300" />
+              CEE Simulator
             </Link>
             <Link
               href="/dashboard/ai"
@@ -381,6 +424,103 @@ export default async function DashboardPage({
               : `Weekly board (${unlockedBadges}/23 badges)`}
           </p>
         </Link>
+      </section>
+
+      {/* 2B. SMART LEARNING & RANK ACCELERATION TOOLKIT */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+            <BrainCircuit className="h-5 w-5 text-[#1D4ED8]" />
+            Smart Learning &amp; Rank Acceleration
+          </h2>
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Powered by live accuracy, D1–D30 recall, and AI gap diagnostics
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <Link
+            href="/dashboard/simulator"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#1D4ED8] transition-colors space-y-1.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-[#1D4ED8] dark:text-blue-400">
+              <span>CEE Simulator</span>
+              <Timer className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+              200-Q MECEE-BL Mock
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              3-hr server clock, -0.25 rule &amp; percentile rank
+            </p>
+          </Link>
+
+          <Link
+            href="/dashboard/adaptive"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#1D4ED8] transition-colors space-y-1.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              <span>Adaptive AI</span>
+              <BrainCircuit className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+              Calibrated Gap Drill
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Dynamic difficulty &amp; Gemini study roadmap
+            </p>
+          </Link>
+
+          <Link
+            href="/dashboard/mistakes"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-rose-400 transition-colors space-y-1.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-rose-600 dark:text-rose-400">
+              <span>Mistake Notebook</span>
+              <AlertTriangle className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+              {unresolvedMistakesCount} Active Mistakes
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Tag error causes &amp; re-drill until Mastered
+            </p>
+          </Link>
+
+          <Link
+            href="/dashboard/revision"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-amber-400 transition-colors space-y-1.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-amber-600 dark:text-amber-400">
+              <span>Smart Revision</span>
+              <Layers className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+              {dueRevisionsCount} Due Today
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              D1 → D3 → D7 → D14 → D30 flashcards
+            </p>
+          </Link>
+
+          <Link
+            href="/dashboard/planner"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-emerald-500 transition-colors space-y-1.5"
+          >
+            <div className="flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <span>Study Planner</span>
+              <CalendarClock className="h-4 w-4" />
+            </div>
+            <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+              {todayPlanTotal > 0
+                ? `${todayPlanDone}/${todayPlanTotal} Done Today`
+                : "Build 7-Day Plan"}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Auto-rollover &amp; Study Tracker sync
+            </p>
+          </Link>
+        </div>
       </section>
 
       {/* 3. SUBJECT-WISE COMPLETION & MCQ ACCURACY */}

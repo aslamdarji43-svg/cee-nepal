@@ -277,7 +277,13 @@ export interface ExamQuestionRecord {
   created_at: string;
 }
 
-export type AttemptMode = "custom_practice" | "configured_exam";
+export type AttemptMode =
+  | "custom_practice"
+  | "configured_exam"
+  | "mistake_practice"
+  | "adaptive_practice"
+  | "cee_simulator";
+export type SimulatorTier = "full_200" | "half_100" | "sectional_50";
 export type AttemptStatus = "in_progress" | "submitted" | "expired";
 
 export interface ExamAttemptRecord {
@@ -285,6 +291,7 @@ export interface ExamAttemptRecord {
   user_id: string;
   exam_id: string | null;
   attempt_mode: AttemptMode;
+  simulator_tier?: SimulatorTier | null;
   title: string;
   pathway_id: string;
   subject_id: string | null;
@@ -625,6 +632,130 @@ export interface SupportTicketRecord {
   status: "open" | "in_review" | "resolved";
   created_at: string;
   updated_at: string;
+}
+
+export type MistakeErrorCategory =
+  | "uncategorized"
+  | "conceptual"
+  | "calculation"
+  | "silly"
+  | "forgotten_formula"
+  | "misreading";
+
+export type MistakeMasteryStatus = "unresolved" | "improving" | "mastered";
+
+export interface MistakeNotebookEntry {
+  id: string;
+  user_id: string;
+  question_id: string;
+  pathway_id: string;
+  subject_id: string | null;
+  chapter_id: string | null;
+  topic_id: string | null;
+  last_attempt_id: string | null;
+  last_selected_label: OptionLabel | null;
+  error_category: MistakeErrorCategory;
+  student_note: string;
+  wrong_count: number;
+  correct_after_mistake_count: number;
+  mastery_status: MistakeMasteryStatus;
+  last_wrong_at: string;
+  last_practiced_correct_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type RevisionIntervalStage = "D1" | "D3" | "D7" | "D14" | "D30" | "MASTERED";
+export type RevisionRecallRating = "forgot" | "hard" | "good" | "easy";
+
+export interface RevisionCardRecord {
+  id: string;
+  user_id: string;
+  pathway_id: string | null;
+  subject_id: string | null;
+  chapter_id: string | null;
+  topic_id: string | null;
+  source_question_id: string | null;
+  front_prompt: string;
+  back_answer: string;
+  formula_hint: string;
+  interval_stage: RevisionIntervalStage;
+  interval_days: number;
+  ease_factor: number;
+  review_count: number;
+  lapse_count: number;
+  last_rating: RevisionRecallRating | null;
+  due_npt_date: string;
+  due_at: string;
+  last_reviewed_at: string | null;
+  is_forgotten_flag: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdaptiveLearningPlanRecord {
+  id: string;
+  user_id: string;
+  pathway_id: string | null;
+  recommended_difficulty: QuestionDifficulty;
+  weak_subject_names: string[];
+  weak_chapter_ids: string[];
+  plan_markdown: string;
+  model_used: string | null;
+  npt_date: string;
+  created_at: string;
+}
+
+export type StudyPlanFocus =
+  | "balanced"
+  | "weak_first"
+  | "mock_intensive"
+  | "revision_heavy";
+
+export type StudyPlanTaskType =
+  | "weak_topic_drill"
+  | "spaced_revision"
+  | "syllabus_lesson"
+  | "mock_simulator"
+  | "mistake_review";
+
+export interface StudyPlanSettingsRecord {
+  user_id: string;
+  pathway_id: string | null;
+  target_exam_date: string | null;
+  daily_study_hours: number;
+  preferred_focus: StudyPlanFocus;
+  include_spaced_revisions: boolean;
+  updated_at: string;
+}
+
+export interface StudyPlanTaskRecord {
+  id: string;
+  user_id: string;
+  pathway_id: string | null;
+  subject_id: string | null;
+  chapter_id: string | null;
+  scheduled_npt_date: string;
+  task_type: StudyPlanTaskType;
+  title: string;
+  description: string;
+  estimated_minutes: number;
+  priority_score: number;
+  is_completed: boolean;
+  completed_at: string | null;
+  was_rescheduled: boolean;
+  rescheduled_from_date: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AttemptPercentileReport {
+  available: boolean;
+  totalParticipants?: number;
+  rankPosition?: number;
+  percentile?: number;
+  averageScorePercent?: number;
+  topScorePercent?: number;
 }
 
 

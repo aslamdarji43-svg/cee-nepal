@@ -14,6 +14,11 @@ import { loadAttemptResults } from "@/lib/exams/repository";
 import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
+import { MistakeTagQuickAction } from "@/components/learning/MistakeTagQuickAction";
+import type {
+  AttemptPercentileReport,
+  MistakeErrorCategory,
+} from "@/types/database";
 
 export const metadata = {
   title: "Exam Result & Explanations",
@@ -48,17 +53,43 @@ export default async function AttemptResultDetailPage({
 
   const supabase = await createServerSupabaseClient();
   const qIds = questions.map((q) => q.questionId);
-  const { data: bookmarkRows } =
-    supabase && qIds.length > 0
-      ? await supabase
-          .from("question_bookmarks")
-          .select("question_id")
-          .eq("user_id", userId)
-          .in("question_id", qIds)
-      : { data: [] };
+  const [bookmarkRes, mistakeRes, percentileRes] = supabase
+    ? await Promise.all([
+        qIds.length > 0
+          ? supabase
+              .from("question_bookmarks")
+              .select("question_id")
+              .eq("user_id", userId)
+              .in("question_id", qIds)
+          : Promise.resolve({ data: [] }),
+        qIds.length > 0
+          ? supabase
+              .from("mistake_notebook_entries")
+              .select("question_id, error_category")
+              .eq("user_id", userId)
+              .in("question_id", qIds)
+          : Promise.resolve({ data: [] }),
+        supabase.rpc("get_attempt_percentile", {
+          p_attempt_id: attempt.id,
+        }),
+      ])
+    : [{ data: [] }, { data: [] }, { data: null }];
+
   const bookmarkedIds = new Set(
-    (bookmarkRows ?? []).map((b) => b.question_id as string)
+    (bookmarkRes.data ?? []).map((b) => b.question_id as string)
   );
+  const mistakeCategoryMap = new Map(
+    (
+      (mistakeRes.data ?? []) as Array<{
+        question_id: string;
+        error_category: MistakeErrorCategory;
+      }>
+    ).map((m) => [m.question_id, m.error_category])
+  );
+  const percentileReport =
+    percentileRes.data && typeof percentileRes.data === "object"
+      ? (percentileRes.data as AttemptPercentileReport)
+      : null;
 
   return (
     <div className="space-y-8">
@@ -85,6 +116,12 @@ export default async function AttemptResultDetailPage({
               .join("\n")}\nGive me targeted concept fixes and a short revision checklist.`}
             contextRef={`attempt:${attempt.id}`}
           />
+          <Link
+            href="/dashboard/mistakes"
+            className="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold text-[#0B1F3A] dark:text-white hover:bg-slate-50"
+          >
+            Mistake Notebook
+          </Link>
           <Link
             href="/dashboard/practice"
             className="inline-flex items-center rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#123058]"
@@ -159,6 +196,47 @@ export default async function AttemptResultDetailPage({
           </div>
         </div>
       </section>
+
+      {/* Real Cohort Percentile Benchmarking */}
+      {percentileReport?.available && (
+        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div>
+            <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+              Estimated Percentile
+            </p>
+            <p className="text-2xl font-extrabold text-[#1D4ED8] dark:text-blue-400">
+              {percentileReport.percentile ?? 100}%ile
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+              Cohort Rank
+            </p>
+            <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white">
+              #{percentileReport.rankPosition ?? 1}{" "}
+              <span className="text-xs font-semibold text-slate-500">
+                / {percentileReport.totalParticipants ?? 1}
+              </span>
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+              Peer Average Score
+            </p>
+            <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white">
+              {percentileReport.averageScorePercent ?? 0}%
+            </p>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400">
+              Top Platform Score
+            </p>
+            <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              {percentileReport.topScorePercent ?? 0}%
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* Subject-wise & Chapter-wise Breakdown */}
       {(subjectBreakdown.length > 0 || chapterBreakdown.length > 0) && (
@@ -278,6 +356,14 @@ export default async function AttemptResultDetailPage({
                       questionId={q.questionId}
                       initialBookmarked={bookmarkedIds.has(q.questionId)}
                     />
+                    {isIncorrect && (
+                      <MistakeTagQuickAction
+                        questionId={q.questionId}
+                        initialCategory={
+                          mistakeCategoryMap.get(q.questionId) ?? "uncategorized"
+                        }
+                      />
+                    )}
                     <ContextualAiButton
                       label="Explain this question"
                       mode="academic"

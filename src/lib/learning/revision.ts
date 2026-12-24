@@ -1,0 +1,146 @@
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getNptDateString } from "@/lib/ecosystem/scoring";
+import {
+  summarizeRevisionDeck,
+  type RevisionDeckSummary,
+} from "@/lib/learning/engines";
+import type { RevisionCardRecord } from "@/types/database";
+
+export interface HydratedRevisionCard {
+  card: RevisionCardRecord;
+  subjectTitle: string;
+  chapterTitle: string | null;
+  isDueToday: boolean;
+  isOverdue: boolean;
+}
+
+export interface RevisionWorkspacePayload {
+  todayNpt: string;
+  cards: HydratedRevisionCard[];
+  summary: RevisionDeckSummary;
+  subjects: Array<{ id: string; title: string }>;
+  pathwayId: string | null;
+  pathwayTitle: string;
+  importableMistakesCount: number;
+  recentReviewCount7d: number;
+}
+
+/**
+ * Loads the student's D1-D30 Spaced Repetition flashcards, due queue, forgotten tracker,
+ * and unresolved mistake import availability using Asia/Kathmandu dates.
+ */
+export async function loadRevisionWorkspaceData(
+  userId: string,
+  preferredPathwaySlug?: string
+): Promise<RevisionWorkspacePayload> {
+  const todayNpt = getNptDateString();
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return {
+      todayNpt,
+      cards: [],
+      summary: summarizeRevisionDeck([], todayNpt),
+      subjects: [],
+      pathwayId: null,
+      pathwayTitle: "CEE / MECEE-BL",
+      importableMistakesCount: 0,
+      recentReviewCount7d: 0,
+    };
+  }
+
+  const [
+    cardsRes,
+    pathwaysRes,
+    subjectsRes,
+    chaptersRes,
+    mistakesRes,
+    logsRes,
+  ] = await Promise.all([
+    supabase
+      .from("revision_cards")
+      .select("*")
+      .eq("user_id", userId)
+      .order("due_npt_date", { ascending: true })
+      .order("created_at", { ascending: false })
+      .limit(500),
+    supabase
+      .from("pathways")
+      .select("id, slug, title")
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("subjects")
+      .select("id, title, pathway_id")
+      .order("display_order", { ascending: true }),
+    supabase.from("chapters").select("id, title"),
+    supabase
+      .from("mistake_notebook_entries")
+      .select("question_id")
+      .eq("user_id", userId)
+      .in("mastery_status", ["unresolved", "improving"]),
+    supabase
+      .from("revision_review_logs")
+      .select("id, npt_date")
+      .eq("user_id", userId)
+      .order("reviewed_at", { ascending: false })
+      .limit(200),
+  ]);
+
+  const rawCards = (cardsRes.data ?? []) as RevisionCardRecord[];
+  const pathways = (pathwaysRes.data ?? []) as Array<{
+    id: string;
+    slug: string;
+    title: string;
+  }>;
+  const activePathway =
+    pathways.find((p) => p.slug === preferredPathwaySlug) ?? pathways[0] ?? null;
+
+  const allSubjects = (subjectsRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+    pathway_id: string;
+  }>;
+  const pathwaySubjects = activePathway
+    ? allSubjects.filter((s) => s.pathway_id === activePathway.id)
+    : allSubjects;
+
+  const subjectMap = new Map(allSubjects.map((s) => [s.id, s.title]));
+  const chapterMap = new Map(
+    ((chaptersRes.data ?? []) as Array<{ id: string; title: string }>).map((c) => [
+      c.id,
+      c.title,
+    ])
+  );
+
+  const existingQuestionIds = new Set(
+    rawCards.map((c) => c.source_question_id).filter((v): v is string => Boolean(v))
+  );
+  const importableMistakesCount = (
+    (mistakesRes.data ?? []) as Array<{ question_id: string }>
+  ).filter((m) => !existingQuestionIds.has(m.question_id)).length;
+
+  const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+  const recentReviewCount7d = (
+    (logsRes.data ?? []) as Array<{ id: string; npt_date: string }>
+  ).filter((l) => l.npt_date >= sevenDaysAgo).length;
+
+  const hydratedCards: HydratedRevisionCard[] = rawCards.map((card) => ({
+    card,
+    subjectTitle: card.subject_id
+      ? subjectMap.get(card.subject_id) ?? "General"
+      : "General",
+    chapterTitle: card.chapter_id ? chapterMap.get(card.chapter_id) ?? null : null,
+    isDueToday: card.due_npt_date <= todayNpt,
+    isOverdue: card.due_npt_date < todayNpt,
+  }));
+
+  return {
+    todayNpt,
+    cards: hydratedCards,
+    summary: summarizeRevisionDeck(rawCards, todayNpt),
+    subjects: pathwaySubjects.map((s) => ({ id: s.id, title: s.title })),
+    pathwayId: activePathway?.id ?? null,
+    pathwayTitle: activePathway?.title ?? "CEE / MECEE-BL",
+    importableMistakesCount,
+    recentReviewCount7d,
+  };
+}

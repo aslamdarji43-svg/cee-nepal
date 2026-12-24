@@ -1,0 +1,677 @@
+import type {
+  MistakeErrorCategory,
+  MistakeMasteryStatus,
+  QuestionDifficulty,
+  RevisionCardRecord,
+  RevisionIntervalStage,
+  RevisionRecallRating,
+  SimulatorTier,
+  StudyPlanFocus,
+  StudyPlanTaskType,
+} from "@/types/database";
+
+export interface MistakeCategoryMeta {
+  value: MistakeErrorCategory;
+  label: string;
+  description: string;
+  badgeClass: string;
+}
+
+export const MISTAKE_CATEGORIES: MistakeCategoryMeta[] = [
+  {
+    value: "conceptual",
+    label: "Conceptual Gap",
+    description: "Core principle or mechanism misunderstood.",
+    badgeClass: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200",
+  },
+  {
+    value: "calculation",
+    label: "Calculation Error",
+    description: "Unit conversion, sign, or arithmetic slip.",
+    badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200",
+  },
+  {
+    value: "forgotten_formula",
+    label: "Forgotten Formula / Fact",
+    description: "Formula, constant, or NCERT/CEE fact forgotten.",
+    badgeClass: "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200",
+  },
+  {
+    value: "misreading",
+    label: "Misread Question",
+    description: "Missed words like NOT, EXCEPT, incorrect, or units.",
+    badgeClass: "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200",
+  },
+  {
+    value: "silly",
+    label: "Silly / Rush Mistake",
+    description: "Marked the wrong option despite knowing the answer.",
+    badgeClass: "bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-200",
+  },
+  {
+    value: "uncategorized",
+    label: "Uncategorized",
+    description: "Needs review and error tagging.",
+    badgeClass: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  },
+];
+
+export interface MistakeSummary {
+  total: number;
+  unresolved: number;
+  improving: number;
+  mastered: number;
+  byCategory: Record<MistakeErrorCategory, number>;
+}
+
+/**
+ * Summarizes mistake notebook entries by mastery status and error category.
+ */
+export function summarizeMistakeEntries(
+  entries: Array<{
+    mastery_status: MistakeMasteryStatus;
+    error_category: MistakeErrorCategory;
+  }>
+): MistakeSummary {
+  const byCategory: Record<MistakeErrorCategory, number> = {
+    uncategorized: 0,
+    conceptual: 0,
+    calculation: 0,
+    silly: 0,
+    forgotten_formula: 0,
+    misreading: 0,
+  };
+
+  let unresolved = 0;
+  let improving = 0;
+  let mastered = 0;
+
+  for (const entry of entries) {
+    if (entry.mastery_status === "mastered") {
+      mastered += 1;
+    } else if (entry.mastery_status === "improving") {
+      improving += 1;
+    } else {
+      unresolved += 1;
+    }
+    byCategory[entry.error_category] = (byCategory[entry.error_category] ?? 0) + 1;
+  }
+
+  return {
+    total: entries.length,
+    unresolved,
+    improving,
+    mastered,
+    byCategory,
+  };
+}
+
+export const REVISION_STAGE_DAYS: Record<RevisionIntervalStage, number> = {
+  D1: 1,
+  D3: 3,
+  D7: 7,
+  D14: 14,
+  D30: 30,
+  MASTERED: 60,
+};
+
+export interface RevisionTransition {
+  nextStage: RevisionIntervalStage;
+  nextDays: number;
+  isForgotten: boolean;
+}
+
+/**
+ * Computes next D1 -> D3 -> D7 -> D14 -> D30 -> MASTERED stage matching server RPC logic.
+ */
+export function computeRevisionTransition(
+  currentStage: RevisionIntervalStage,
+  rating: RevisionRecallRating,
+  recallCorrect = true
+): RevisionTransition {
+  if (rating === "forgot" || !recallCorrect) {
+    return { nextStage: "D1", nextDays: 1, isForgotten: true };
+  }
+
+  if (rating === "hard") {
+    const nextStage: RevisionIntervalStage =
+      currentStage === "MASTERED" ? "D14" : currentStage;
+    return {
+      nextStage,
+      nextDays: REVISION_STAGE_DAYS[nextStage],
+      isForgotten: false,
+    };
+  }
+
+  if (rating === "good") {
+    const order: RevisionIntervalStage[] = ["D1", "D3", "D7", "D14", "D30", "MASTERED"];
+    const idx = order.indexOf(currentStage);
+    const nextStage = order[Math.min(order.length - 1, Math.max(0, idx) + 1)] ?? "MASTERED";
+    return {
+      nextStage,
+      nextDays: REVISION_STAGE_DAYS[nextStage],
+      isForgotten: false,
+    };
+  }
+
+  // Easy skips ahead by 2 stages when early
+  const easyMap: Record<RevisionIntervalStage, RevisionIntervalStage> = {
+    D1: "D7",
+    D3: "D14",
+    D7: "D30",
+    D14: "MASTERED",
+    D30: "MASTERED",
+    MASTERED: "MASTERED",
+  };
+  const nextStage = easyMap[currentStage];
+  return {
+    nextStage,
+    nextDays: REVISION_STAGE_DAYS[nextStage],
+    isForgotten: false,
+  };
+}
+
+export interface RevisionDeckSummary {
+  totalCards: number;
+  dueToday: number;
+  overdueCount: number;
+  forgottenCount: number;
+  masteredCount: number;
+  stageCounts: Record<RevisionIntervalStage, number>;
+}
+
+/**
+ * Computes spaced repetition counts and due reminders relative to current NPT date (YYYY-MM-DD).
+ */
+export function summarizeRevisionDeck(
+  cards: Pick<
+    RevisionCardRecord,
+    "due_npt_date" | "interval_stage" | "is_forgotten_flag" | "lapse_count"
+  >[],
+  todayNpt: string
+): RevisionDeckSummary {
+  const stageCounts: Record<RevisionIntervalStage, number> = {
+    D1: 0,
+    D3: 0,
+    D7: 0,
+    D14: 0,
+    D30: 0,
+    MASTERED: 0,
+  };
+
+  let dueToday = 0;
+  let overdueCount = 0;
+  let forgottenCount = 0;
+  let masteredCount = 0;
+
+  for (const card of cards) {
+    stageCounts[card.interval_stage] = (stageCounts[card.interval_stage] ?? 0) + 1;
+    if (card.interval_stage === "MASTERED") {
+      masteredCount += 1;
+    }
+    if (card.is_forgotten_flag || card.lapse_count > 0) {
+      forgottenCount += 1;
+    }
+    if (card.due_npt_date <= todayNpt) {
+      dueToday += 1;
+      if (card.due_npt_date < todayNpt) {
+        overdueCount += 1;
+      }
+    }
+  }
+
+  return {
+    totalCards: cards.length,
+    dueToday,
+    overdueCount,
+    forgottenCount,
+    masteredCount,
+    stageCounts,
+  };
+}
+
+export interface AdaptiveCalibrationResult {
+  recommendedDifficulty: QuestionDifficulty;
+  reason: string;
+  difficultyWeights: Record<QuestionDifficulty, number>;
+}
+
+/**
+ * Calibrates recommended question difficulty from student's real accuracy and recent mock percentage.
+ */
+export function calibrateAdaptiveDifficulty(params: {
+  overallAccuracy: number;
+  totalQuestionsAttempted: number;
+  recentMockAveragePercent: number | null;
+  unresolvedMistakesCount: number;
+}): AdaptiveCalibrationResult {
+  const {
+    overallAccuracy,
+    totalQuestionsAttempted,
+    recentMockAveragePercent,
+    unresolvedMistakesCount,
+  } = params;
+
+  if (totalQuestionsAttempted < 10) {
+    return {
+      recommendedDifficulty: "medium",
+      reason:
+        "Diagnostic baseline active (< 10 MCQs attempted). Balanced Medium set selected to map your strengths.",
+      difficultyWeights: { easy: 0.3, medium: 0.5, hard: 0.2 },
+    };
+  }
+
+  const effectiveScore =
+    recentMockAveragePercent !== null
+      ? Math.round(overallAccuracy * 0.65 + recentMockAveragePercent * 0.35)
+      : overallAccuracy;
+
+  if (effectiveScore < 55 || unresolvedMistakesCount >= 25) {
+    return {
+      recommendedDifficulty: "easy",
+      reason: `Accuracy at ${overallAccuracy}% (${unresolvedMistakesCount} unresolved mistakes). Prioritizing foundational Easy + Medium reinforcement before Hard drills.`,
+      difficultyWeights: { easy: 0.55, medium: 0.35, hard: 0.1 },
+    };
+  }
+
+  if (effectiveScore >= 78 && unresolvedMistakesCount < 15) {
+    return {
+      recommendedDifficulty: "hard",
+      reason: `Strong ${overallAccuracy}% accuracy detected. Stepping up to Hard rank-booster questions with Medium pacing checks.`,
+      difficultyWeights: { easy: 0.1, medium: 0.35, hard: 0.55 },
+    };
+  }
+
+  return {
+    recommendedDifficulty: "medium",
+    reason: `Steady ${overallAccuracy}% performance. Targeting Medium application MCQs paired with targeted weak-chapter remediation.`,
+    difficultyWeights: { easy: 0.2, medium: 0.55, hard: 0.25 },
+  };
+}
+
+export interface AdaptiveCandidateQuestion {
+  id: string;
+  difficulty: QuestionDifficulty;
+  chapter_id: string | null;
+  subject_id: string;
+}
+
+/**
+ * Selects adaptive questions prioritizing weak chapters and calibrated difficulty without duplicates.
+ */
+export function selectAdaptiveQuestionIds(params: {
+  pool: AdaptiveCandidateQuestion[];
+  weakChapterIds: string[];
+  weakSubjectIds: string[];
+  mistakeQuestionIds: Set<string>;
+  recommendedDifficulty: QuestionDifficulty;
+  count: number;
+}): string[] {
+  const {
+    pool,
+    weakChapterIds,
+    weakSubjectIds,
+    mistakeQuestionIds,
+    recommendedDifficulty,
+    count,
+  } = params;
+
+  const weakChapters = new Set(weakChapterIds);
+  const weakSubjects = new Set(weakSubjectIds);
+
+  const scored = pool.map((q) => {
+    let score = Math.random() * 8; // light variety tie-breaker within equal priority tiers
+    if (q.chapter_id && weakChapters.has(q.chapter_id)) score += 55;
+    else if (weakSubjects.has(q.subject_id)) score += 20;
+    if (mistakeQuestionIds.has(q.id)) score += 35;
+    if (q.difficulty === recommendedDifficulty) score += 22;
+    else if (q.difficulty === "medium") score += 10;
+    return { id: q.id, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, Math.max(1, count)).map((item) => item.id);
+}
+
+export type CeeSectionKey = "zoology" | "botany" | "chemistry" | "physics" | "mat";
+
+export interface SimulatorBlueprint {
+  tier: SimulatorTier;
+  label: string;
+  subtitle: string;
+  totalQuestions: number;
+  durationMinutes: number;
+  sectionTargets: Record<CeeSectionKey, number>;
+}
+
+/**
+ * Official MECEE-BL proportional blueprints (200 Qs: Zool 40, Bot 40, Chem 50, Phys 50, MAT 20).
+ */
+export const CEE_SIMULATOR_BLUEPRINTS: Record<SimulatorTier, SimulatorBlueprint> = {
+  full_200: {
+    tier: "full_200",
+    label: "Full MECEE-BL Mock Simulator (200 MCQs)",
+    subtitle: "Full 3-hour exam simulation matching official 25% Physics, 25% Chemistry, 20% Zoology, 20% Botany, 10% MAT weighting.",
+    totalQuestions: 200,
+    durationMinutes: 180,
+    sectionTargets: {
+      physics: 50,
+      chemistry: 50,
+      botany: 40,
+      zoology: 40,
+      mat: 20,
+    },
+  },
+  half_100: {
+    tier: "half_100",
+    label: "Half-Length Timed CEE Mock (100 MCQs)",
+    subtitle: "90-minute high-intensity proportional CEE mock across all 5 subjects.",
+    totalQuestions: 100,
+    durationMinutes: 90,
+    sectionTargets: {
+      physics: 25,
+      chemistry: 25,
+      botany: 20,
+      zoology: 20,
+      mat: 10,
+    },
+  },
+  sectional_50: {
+    tier: "sectional_50",
+    label: "Rapid Full-Syllabus Sprint (50 MCQs)",
+    subtitle: "45-minute balanced diagnostic sprint covering every CEE subject.",
+    totalQuestions: 50,
+    durationMinutes: 45,
+    sectionTargets: {
+      physics: 13,
+      chemistry: 12,
+      botany: 10,
+      zoology: 10,
+      mat: 5,
+    },
+  },
+};
+
+/**
+ * Classifies a CEE question into Physics, Chemistry, Botany, Zoology, or MAT using subject and chapter slugs.
+ */
+export function classifyCeeQuestionSection(params: {
+  subjectSlug?: string | null;
+  subjectName?: string | null;
+  chapterSlug?: string | null;
+  chapterTitle?: string | null;
+}): CeeSectionKey {
+  const s = `${params.subjectSlug ?? ""} ${params.subjectName ?? ""}`.toLowerCase();
+  const c = `${params.chapterSlug ?? ""} ${params.chapterTitle ?? ""}`.toLowerCase();
+
+  if (s.includes("physics")) return "physics";
+  if (s.includes("chemistry")) return "chemistry";
+  if (s.includes("mat") || s.includes("mental")) return "mat";
+  if (s.includes("botany") || c.startsWith("botany-") || c.includes("botany")) return "botany";
+  if (s.includes("zoology") || c.startsWith("zoology-") || c.includes("zoology")) return "zoology";
+  // Biology questions without explicit botany/zoology slug default to zoology unless plant/botany cues appear
+  if (
+    c.includes("plant") ||
+    c.includes("photosyn") ||
+    c.includes("algae") ||
+    c.includes("fungi") ||
+    c.includes("bryo") ||
+    c.includes("pterido") ||
+    c.includes("angiosperm") ||
+    c.includes("morphology")
+  ) {
+    return "botany";
+  }
+  return "zoology";
+}
+
+export interface SimulatorCandidateQuestion {
+  id: string;
+  section: CeeSectionKey;
+}
+
+/**
+ * Allocates simulator questions proportionally across sections and fills any residual quota from remaining pool.
+ */
+export function buildSimulatorQuestionSelection(
+  pool: SimulatorCandidateQuestion[],
+  tier: SimulatorTier,
+  randomShuffle: <T>(items: T[]) => T[]
+): { questionIds: string[]; sectionCounts: Record<CeeSectionKey, number> } {
+  const blueprint = CEE_SIMULATOR_BLUEPRINTS[tier];
+  const buckets: Record<CeeSectionKey, string[]> = {
+    physics: [],
+    chemistry: [],
+    botany: [],
+    zoology: [],
+    mat: [],
+  };
+
+  for (const item of pool) {
+    buckets[item.section].push(item.id);
+  }
+
+  const chosen = new Set<string>();
+  const sectionCounts: Record<CeeSectionKey, number> = {
+    physics: 0,
+    chemistry: 0,
+    botany: 0,
+    zoology: 0,
+    mat: 0,
+  };
+
+  (Object.keys(blueprint.sectionTargets) as CeeSectionKey[]).forEach((sec) => {
+    const shuffled = randomShuffle(buckets[sec]);
+    const target = blueprint.sectionTargets[sec];
+    for (const qId of shuffled.slice(0, target)) {
+      chosen.add(qId);
+      sectionCounts[sec] += 1;
+    }
+  });
+
+  if (chosen.size < blueprint.totalQuestions) {
+    const leftovers = randomShuffle(
+      pool.filter((item) => !chosen.has(item.id))
+    );
+    for (const item of leftovers) {
+      if (chosen.size >= blueprint.totalQuestions) break;
+      chosen.add(item.id);
+      sectionCounts[item.section] += 1;
+    }
+  }
+
+  return {
+    questionIds: Array.from(chosen),
+    sectionCounts,
+  };
+}
+
+export interface PlanTaskCandidate {
+  id: string;
+  scheduled_npt_date: string;
+  is_completed: boolean;
+  was_rescheduled: boolean;
+  rescheduled_from_date: string | null;
+}
+
+/**
+ * Finds uncompleted tasks from past NPT dates so they can be rolled over to today automatically.
+ */
+export function findMissedTasksForRollover<T extends PlanTaskCandidate>(
+  tasks: T[],
+  todayNpt: string
+): T[] {
+  return tasks.filter(
+    (task) => !task.is_completed && task.scheduled_npt_date < todayNpt
+  );
+}
+
+export interface GeneratedStudyTaskInput {
+  scheduled_npt_date: string;
+  task_type: StudyPlanTaskType;
+  title: string;
+  description: string;
+  estimated_minutes: number;
+  priority_score: number;
+  subject_id: string | null;
+  chapter_id: string | null;
+}
+
+/**
+ * Generates an actionable 7-day personalized study schedule combining weak subjects,
+ * due spaced revisions, unresolved mistakes, syllabus lessons, and timed simulators.
+ */
+export function buildPersonalizedStudyPlan(params: {
+  todayNpt: string;
+  dailyHours: number;
+  focus: StudyPlanFocus;
+  daysAhead?: number;
+  dueRevisionsCount: number;
+  unresolvedMistakesCount: number;
+  weakSubjects: Array<{ subjectId: string; subjectName: string; accuracy: number }>;
+  incompleteChapters: Array<{ subjectId: string; chapterId: string; chapterTitle: string }>;
+  includeSpacedRevisions: boolean;
+  targetExamDate: string | null;
+}): GeneratedStudyTaskInput[] {
+  const {
+    todayNpt,
+    dailyHours,
+    focus,
+    daysAhead = 7,
+    dueRevisionsCount,
+    unresolvedMistakesCount,
+    weakSubjects,
+    incompleteChapters,
+    includeSpacedRevisions,
+    targetExamDate,
+  } = params;
+
+  const dailyMinutesBudget = Math.max(60, Math.round(dailyHours * 60));
+  const tasks: GeneratedStudyTaskInput[] = [];
+
+  const [y, m, d] = todayNpt.split("-").map(Number);
+  const baseDateUtc = new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+
+  const addDaysIso = (offset: number) => {
+    const dt = new Date(baseDateUtc.getTime() + offset * 86400000);
+    return dt.toISOString().slice(0, 10);
+  };
+
+  const daysUntilExam = targetExamDate
+    ? Math.max(
+        1,
+        Math.round(
+          (new Date(`${targetExamDate}T00:00:00Z`).getTime() - baseDateUtc.getTime()) /
+            86400000
+        )
+      )
+    : null;
+
+  for (let day = 0; day < daysAhead; day++) {
+    const dateStr = addDaysIso(day);
+    let remainingMins = dailyMinutesBudget;
+
+    // 1. Spaced Revision block (higher urgency if dueRevisionsCount > 0)
+    if (includeSpacedRevisions && (day === 0 || day % 2 === 0 || focus === "revision_heavy")) {
+      const mins = Math.min(45, Math.max(20, Math.round(dailyMinutesBudget * 0.2)));
+      tasks.push({
+        scheduled_npt_date: dateStr,
+        task_type: "spaced_revision",
+        title:
+          day === 0 && dueRevisionsCount > 0
+            ? `Clear ${dueRevisionsCount} Due D1–D30 Flashcards`
+            : "Spaced Repetition Recall Session",
+        description:
+          "Active recall review for due D1, D3, D7, D14, and D30 cards to lock long-term retention.",
+        estimated_minutes: mins,
+        priority_score: 95,
+        subject_id: null,
+        chapter_id: null,
+      });
+      remainingMins -= mins;
+    }
+
+    // 2. Mistake Review block if unresolved mistakes exist
+    if (unresolvedMistakesCount > 0 && (day % 2 === 0 || focus === "weak_first")) {
+      const mins = Math.min(45, Math.max(25, Math.round(remainingMins * 0.28)));
+      tasks.push({
+        scheduled_npt_date: dateStr,
+        task_type: "mistake_review",
+        title:
+          day === 0
+            ? `Practice ${Math.min(20, unresolvedMistakesCount)} Mistake Notebook MCQs`
+            : "Mistake Notebook Error-Clearing Drill",
+        description:
+          "Re-attempt previously missed questions and tag error causes until reaching Mastered status.",
+        estimated_minutes: mins,
+        priority_score: 90,
+        subject_id: weakSubjects[day % Math.max(1, weakSubjects.length)]?.subjectId ?? null,
+        chapter_id: null,
+      });
+      remainingMins -= mins;
+    }
+
+    // 3. Timed Simulator on Day 3 & Day 6 (or more often when mock_intensive / exam near)
+    const shouldScheduleMock =
+      (focus === "mock_intensive" && (day === 1 || day === 3 || day === 5)) ||
+      (daysUntilExam !== null && daysUntilExam <= 30 && (day === 2 || day === 5)) ||
+      day === 3 ||
+      day === 6;
+
+    if (shouldScheduleMock && remainingMins >= 50) {
+      const fullMock = remainingMins >= 165 && (day === 6 || focus === "mock_intensive");
+      const mins = fullMock ? 180 : remainingMins >= 95 ? 90 : 45;
+      tasks.push({
+        scheduled_npt_date: dateStr,
+        task_type: "mock_simulator",
+        title: fullMock
+          ? "Full 200-Q MECEE-BL CEE Simulator"
+          : mins === 90
+          ? "Half-Length 100-Q CEE Timed Mock"
+          : "50-Q Full-Syllabus CEE Speed Sprint",
+        description:
+          "Strict server-timed mock examination with negative marking (-0.25) and percentile analysis.",
+        estimated_minutes: mins,
+        priority_score: 88,
+        subject_id: null,
+        chapter_id: null,
+      });
+      remainingMins -= mins;
+    }
+
+    // 4. Weak Subject Adaptive / Chapter Drill
+    if (remainingMins >= 30 && weakSubjects.length > 0) {
+      const targetSubject = weakSubjects[day % weakSubjects.length];
+      const mins = Math.min(90, Math.max(30, Math.round(remainingMins * 0.55)));
+      tasks.push({
+        scheduled_npt_date: dateStr,
+        task_type: "weak_topic_drill",
+        title: `${targetSubject.subjectName} Weak-Area Adaptive Drill`,
+        description: `Current ${targetSubject.accuracy}% accuracy. Focus on high-yield MCQs in ${targetSubject.subjectName} to lift net score.`,
+        estimated_minutes: mins,
+        priority_score: 85,
+        subject_id: targetSubject.subjectId,
+        chapter_id: null,
+      });
+      remainingMins -= mins;
+    }
+
+    // 5. Remaining budget goes to Syllabus Lesson Progression
+    if (remainingMins >= 25 && incompleteChapters.length > 0) {
+      const chapter = incompleteChapters[day % incompleteChapters.length];
+      tasks.push({
+        scheduled_npt_date: dateStr,
+        task_type: "syllabus_lesson",
+        title: `Study Chapter: ${chapter.chapterTitle}`,
+        description:
+          "Complete unread lessons and formula notes, then convert key points into D1 flashcards.",
+        estimated_minutes: Math.min(75, remainingMins),
+        priority_score: 70,
+        subject_id: chapter.subjectId,
+        chapter_id: chapter.chapterId,
+      });
+    }
+  }
+
+  return tasks;
+}
