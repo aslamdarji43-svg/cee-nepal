@@ -1,6 +1,5 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
-import { fetchAllRows } from "@/lib/supabase/paginate";
 
 export interface CeePublicSubjectOverview {
   key: "physics" | "chemistry" | "botany" | "zoology" | "mat";
@@ -103,36 +102,35 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
       .map((c) => c.id)
   );
 
-  // Fetch published CEE question mappings cleanly (handles >1000 rows via fetchAllRows)
-  const { data: qRows } = await fetchAllRows<{
+  // Fetch aggregate-only published CEE MCQ counts via public-safe RPC
+  const { data: countRows } = await supabase.rpc(
+    "get_cee_public_subject_counts"
+  );
+  const rows = (countRows ?? []) as {
     subject_id: string;
     chapter_id: string | null;
-  }>(
-    (from, to) =>
-      supabase
-        .from("questions")
-        .select("subject_id, chapter_id")
-        .eq("pathway_id", ceePathway.id)
-        .eq("is_published", true)
-        .eq("is_archived", false)
-        .range(from, to)
-  );
+    mcq_count: number | string;
+  }[];
 
   let physicsMcqs = 0;
   let chemMcqs = 0;
   let botanyMcqs = 0;
   let zoologyMcqs = 0;
   let matMcqs = 0;
+  let totalPublishedMcqs = 0;
 
-  for (const q of qRows) {
-    if (physicsSub && q.subject_id === physicsSub.id) physicsMcqs += 1;
-    else if (chemSub && q.subject_id === chemSub.id) chemMcqs += 1;
-    else if (matSub && q.subject_id === matSub.id) matMcqs += 1;
-    else if (bioSub && q.subject_id === bioSub.id) {
-      if (q.chapter_id && botanyChapterIds.has(q.chapter_id)) botanyMcqs += 1;
-      else if (q.chapter_id && zoologyChapterIds.has(q.chapter_id))
-        zoologyMcqs += 1;
-      else zoologyMcqs += 1;
+  for (const row of rows) {
+    const cnt = Number(row.mcq_count ?? 0);
+    totalPublishedMcqs += cnt;
+    if (physicsSub && row.subject_id === physicsSub.id) physicsMcqs += cnt;
+    else if (chemSub && row.subject_id === chemSub.id) chemMcqs += cnt;
+    else if (matSub && row.subject_id === matSub.id) matMcqs += cnt;
+    else if (bioSub && row.subject_id === bioSub.id) {
+      if (row.chapter_id && botanyChapterIds.has(row.chapter_id))
+        botanyMcqs += cnt;
+      else if (row.chapter_id && zoologyChapterIds.has(row.chapter_id))
+        zoologyMcqs += cnt;
+      else zoologyMcqs += cnt;
     }
   }
 
@@ -201,7 +199,7 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
   ];
 
   return {
-    totalPublishedMcqs: qRows.length,
+    totalPublishedMcqs,
     totalCeeChapters: ceeChapters.length,
     totalSubjectsDisplayed: 5,
     subjects,

@@ -11,8 +11,12 @@ export function BrandLogo({
   variant = "dark",
   size = "md",
 }: BrandLogoProps) {
-  const textColor = variant === "light" ? "text-white" : "text-[#0B1F3A]";
-  const subColor = variant === "light" ? "text-blue-200" : "text-slate-500";
+  const textColor =
+    variant === "light" ? "text-white" : "text-[#0B1F3A] dark:text-white";
+  const subColor =
+    variant === "light"
+      ? "text-blue-200"
+      : "text-slate-500 dark:text-blue-200/80";
   const boxSize = size === "sm" ? "h-9 w-9" : "h-10 w-10";
 
   return (
