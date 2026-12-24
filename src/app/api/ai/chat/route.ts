@@ -319,6 +319,25 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error("AI chat route error:", err);
+    const msg = err instanceof Error ? err.message : "";
+    if (msg.includes("API_KEY_INVALID") || msg.includes("401") || msg.includes("403")) {
+      return NextResponse.json(
+        {
+          error:
+            "The configured GEMINI_API_KEY was rejected by Google Gemini API. Please verify your API key in Vercel Environment Variables.",
+        },
+        { status: 503 }
+      );
+    }
+    if (msg.includes("429") || msg.includes("RESOURCE_EXHAUSTED")) {
+      return NextResponse.json(
+        {
+          error:
+            "Gemini API rate quota was reached temporarily. Please wait a minute and try again.",
+        },
+        { status: 429 }
+      );
+    }
     return NextResponse.json(
       {
         error:

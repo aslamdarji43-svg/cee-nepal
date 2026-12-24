@@ -5,8 +5,15 @@ import type { AiChatMode, StudentProfile } from "@/types/database";
 
 export function getConfiguredGeminiModel(): string {
   const configured = process.env.GEMINI_MODEL?.trim();
-  return configured && configured.length > 0 ? configured : "gemini-2.5-flash";
+  return configured && configured.length > 0
+    ? configured
+    : "gemini-3.5-flash-lite";
 }
+
+const FALLBACK_GEMINI_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-2.5-flash-lite",
+];
 
 export function isGeminiConfigured(): boolean {
   return Boolean(process.env.GEMINI_API_KEY?.trim());
@@ -127,7 +134,10 @@ export async function generateGeminiReply(params: {
     throw new Error("GEMINI_API_KEY_NOT_CONFIGURED");
   }
 
-  const model = getConfiguredGeminiModel();
+  const primaryModel = getConfiguredGeminiModel();
+  const candidates = Array.from(
+    new Set([primaryModel, ...FALLBACK_GEMINI_MODELS])
+  );
   const ai = new GoogleGenAI({ apiKey });
 
   const contents: Array<{
@@ -158,27 +168,48 @@ export async function generateGeminiReply(params: {
     parts: currentParts,
   });
 
-  const response = await ai.models.generateContent({
-    model,
-    contents,
-    config: {
-      systemInstruction: buildSystemInstruction({
-        mode: params.mode,
-        profile: params.profile,
-        mentorStatsSummary: params.mentorStatsSummary,
-      }),
-      temperature: params.mode === "tech_support" ? 0.3 : 0.6,
-      maxOutputTokens: 2048,
-    },
-  });
+  let lastError: unknown;
+  for (const model of candidates) {
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          systemInstruction: buildSystemInstruction({
+            mode: params.mode,
+            profile: params.profile,
+            mentorStatsSummary: params.mentorStatsSummary,
+          }),
+          temperature: params.mode === "tech_support" ? 0.3 : 0.6,
+          maxOutputTokens: 2048,
+        },
+      });
 
-  const text = response.text?.trim() || "I could not generate a response. Please try rephrasing your question.";
-  const usage = response.usageMetadata;
+      const text =
+        response.text?.trim() ||
+        "I could not generate a response. Please try rephrasing your question.";
+      const usage = response.usageMetadata;
 
-  return {
-    text,
-    modelUsed: model,
-    promptTokens: Number(usage?.promptTokenCount ?? 0),
-    completionTokens: Number(usage?.candidatesTokenCount ?? 0),
-  };
+      return {
+        text,
+        modelUsed: model,
+        promptTokens: Number(usage?.promptTokenCount ?? 0),
+        completionTokens: Number(usage?.candidatesTokenCount ?? 0),
+      };
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isModelNotFound =
+        msg.includes("404") ||
+        msg.includes("NOT_FOUND") ||
+        msg.includes("no longer available");
+      if (!isModelNotFound) {
+        throw err;
+      }
+    }
+  }
+
+  throw lastError instanceof Error
+    ? lastError
+    : new Error("No configured Gemini model was available.");
 }
