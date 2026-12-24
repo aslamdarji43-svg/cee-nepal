@@ -353,7 +353,14 @@ export function MecSyllabusExplorerClient({
                     </div>
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/dashboard/notes/${chap.slug}`}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-3.5 py-2 text-xs font-bold text-white"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      Smart Notes
+                    </Link>
                     <Link
                       href={`/dashboard/practice?preset=chapterwise&chapterId=${chap.id}`}
                       className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] hover:bg-[#123058] px-3.5 py-2 text-xs font-bold text-white"
@@ -365,7 +372,6 @@ export function MecSyllabusExplorerClient({
                       href={`/pathways/cee-mecee-bl/subjects/${chap.subjectId}`}
                       className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800"
                     >
-                      <BookOpen className="h-3.5 w-3.5" />
                       Lessons
                     </Link>
                   </div>

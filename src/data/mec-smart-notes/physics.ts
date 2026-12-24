@@ -1,0 +1,769 @@
+import type { ChapterSmartNoteSeed } from "./types";
+
+export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
+  {
+    chapterSlug: "mechanics",
+    title: "Mechanics — Visual Notes & Formula Sheet",
+    summaryIntro:
+      "Master dimensional analysis, vectors, projectile & linear motion, Newton's laws, rotational inertia, fluid viscosity/Bernoulli, SHM, gravitation, and elasticity.",
+    learningObjectives: [
+      "Derive SI units & dimensions cleanly and check equation homogeneity.",
+      "Apply kinematic graphs, projectile formulas, and work-energy conservation to MEC numericals.",
+      "Compare viscosity (Stokes/Poiseuille), Bernoulli's equation, SHM restoring dynamics, and orbital gravitation.",
+    ],
+    importanceNote:
+      "High-weightage Physics chapter carrying 10 out of 50 Physics questions (5% of total MECEE-BL).",
+    estimatedReadingMinutes: 18,
+    isOfficialMecAligned: true,
+    onePageRevision: {
+      summaryBullets: [
+        "Same dimensions: Work = Torque = Energy ($ML^2T^{-2}$); Impulse = Momentum ($MLT^{-1}$); Stress = Pressure = Young's Modulus ($ML^{-1}T^{-2}$).",
+        "At projectile apex: $v_y = 0$, $v = u\\cos\\theta$, $K_{\\text{top}} = K_0\\cos^2\\theta$; equal range $R$ for $\\theta$ and $(90^\\circ - \\theta)$.",
+        "SHM: $a = -\\omega^2 x$, $T = 2\\pi\\sqrt{L/g}$ (pendulum), $T = 2\\pi\\sqrt{m/k}$ (spring); cut spring of $n$ parts multiplies $k$ by $n$.",
+        "Escape velocity $v_e = \\sqrt{2gR} = \\sqrt{2}\\,v_o$ (11.2 km/s on Earth); $g$ decreases both above and below Earth's surface.",
+      ],
+      mustKnowFormulas: [
+        { title: "Projectile Range", latex: "$$R = \\frac{u^2 \\sin 2\\theta}{g}$$", unit: "m" },
+        { title: "Uniform Rod Inertia (Centre)", latex: "$$I = \\frac{1}{12}ML^2$$", unit: "kg·m²" },
+        { title: "Terminal Velocity (Stokes)", latex: "$$v_t = \\frac{2r^2(\\rho - \\sigma)g}{9\\eta}$$", unit: "m/s" },
+        { title: "Bernoulli's Principle", latex: "$$P + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{const}$$", unit: "Pa" },
+      ],
+      mnemonics: [
+        {
+          title: "Dimensionally Equivalent Pairs",
+          hook: "WORK-TORQ & IMP-MOM & PRES-STRESS-MOD",
+          meaning: "Work/Torque ($ML^2T^{-2}$), Impulse/Momentum ($MLT^{-1}$), Pressure/Stress/Elastic Modulus ($ML^{-1}T^{-2}$).",
+        },
+      ],
+      quickTable: {
+        title: "Rotational vs Linear Analogues",
+        headers: ["Linear Quantity", "Rotational Analogue", "Formula Relation"],
+        rows: [
+          ["Mass $m$", "Moment of Inertia $I$", "$I = Mk^2$"],
+          ["Force $F$", "Torque $\\tau$", "$\\tau = I\\alpha$"],
+          ["Momentum $p = mv$", "Angular Momentum $L$", "$L = I\\omega$"],
+          ["Kinetic Energy $\\frac{1}{2}mv^2$", "Rotational KE", "$K = \\frac{1}{2}I\\omega^2$"],
+        ],
+      },
+    },
+    topicSections: [
+      {
+        topicTitle: "Physical Quantities and Kinematics",
+        sectionType: "visual",
+        subtitle: "Dimensions, vectors, motion graphs & projectile motion",
+        shortSummary: "Core units, vector cross/dot products, and 2D projectile geometry.",
+        estimatedMinutes: 6,
+        blocks: [
+          {
+            type: "bullet_card",
+            title: "Precision, Dimensions & Vector Algebra",
+            keyTerm: "Mechanics Core",
+            bullets: [
+              "**Significant Figures:** Leading zeros never count; trailing zeros after a decimal point count ($0.0250$ has 3 SF).",
+              "**Vector Dot Product:** $\\vec{A}\\cdot\\vec{B} = AB\\cos\\theta$ (scalar; zero when $\\theta = 90^\\circ$, e.g., $W = \\vec{F}\\cdot\\vec{s}$).",
+              "**Vector Cross Product:** $|\\vec{A}\\times\\vec{B}| = AB\\sin\\theta$ (area of parallelogram; twice area of triangle).",
+              "**Motion Graphs:** Slope of $x$-$t$ = velocity; slope of $v$-$t$ = acceleration; area under $v$-$t$ = displacement.",
+            ],
+          },
+          {
+            type: "diagram",
+            title: "Projectile Motion Geometry",
+            diagramKey: "projectile_motion",
+            caption: "Horizontal velocity remains u cosθ while vertical velocity reverses under gravity g.",
+          },
+          {
+            type: "chart",
+            title: "Velocity vs Time During Uniform Acceleration (u = 0, a = 4 m/s²)",
+            chartType: "line",
+            xKey: "t",
+            xLabel: "Time (s)",
+            yLabel: "Velocity (m/s)",
+            series: [{ key: "v", label: "v(t) = 4t", color: "#1D4ED8" }],
+            data: [
+              { t: 0, v: 0 },
+              { t: 1, v: 4 },
+              { t: 2, v: 8 },
+              { t: 3, v: 12 },
+              { t: 4, v: 16 },
+            ],
+            caption: "Linear slope = acceleration (4 m/s²); triangle area = 0.5 × 4 × 16 = 32 m displacement.",
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: Projectile Range Equality",
+            problemStatement:
+              "A ball is thrown at speed $u = 20\\text{ m/s}$ at $\\theta = 30^\\circ$. Find its maximum height and another launch angle giving the same horizontal range ($g = 10\\text{ m/s}^2$).",
+            steps: [
+              "Apply $H = \\frac{u^2 \\sin^2\\theta}{2g} = \\frac{20^2 \\times (0.5)^2}{2 \\times 10} = \\frac{400 \\times 0.25}{20} = 5\\text{ m}$.",
+              "For identical range $R$, use the complementary angle $90^\\circ - \\theta = 90^\\circ - 30^\\circ = 60^\\circ$.",
+            ],
+            finalAnswer: "$H = 5\\text{ m}$, complementary angle = $60^\\circ$.",
+          },
+        ],
+      },
+      {
+        topicTitle: "Dynamics and Rotational Dynamics",
+        sectionType: "numerical",
+        subtitle: "Newton's laws, collisions, friction & uniform rod inertia",
+        shortSummary: "Force, impulse, collisions, friction angles, and rotational dynamics.",
+        estimatedMinutes: 6,
+        blocks: [
+          {
+            type: "formula_card",
+            title: "Uniform Thin Rod Moment of Inertia & Friction",
+            formulaLatex: "$$I_{\\text{centre}} = \\frac{1}{12}ML^2 \\quad | \\quad I_{\\text{end}} = \\frac{1}{3}ML^2$$",
+            siUnit: "$\\text{kg}\\cdot\\text{m}^2$",
+            dimensions: "$[ML^2]$",
+            variables: [
+              { symbol: "$M$", meaning: "Total rod mass", unit: "kg" },
+              { symbol: "$L$", meaning: "Total rod length", unit: "m" },
+              { symbol: "$k$", meaning: "Radius of gyration ($k = \\sqrt{I/M}$)", unit: "m" },
+            ],
+            examTip: "By parallel axis theorem $I_{\\text{end}} = I_{\\text{cm}} + M(L/2)^2 = \\frac{1}{12}ML^2 + \\frac{1}{4}ML^2 = \\frac{1}{3}ML^2$.",
+          },
+          {
+            type: "comparison_table",
+            title: "Elastic vs Inelastic Collisions",
+            headers: ["Property", "Elastic ($e = 1$)", "Inelastic ($0 < e < 1$)", "Perfectly Inelastic ($e = 0$)"],
+            rows: [
+              ["Linear Momentum", "Conserved", "Conserved", "Conserved"],
+              ["Kinetic Energy", "Conserved", "Partially lost as heat/sound", "Maximum KE lost (bodies stick)"],
+              ["Relative Speed", "$v_2 - v_1 = u_1 - u_2$", "$v_2 - v_1 = e(u_1 - u_2)$", "$v_1 = v_2$"],
+            ],
+          },
+        ],
+      },
+      {
+        topicTitle: "Fluids, Circular/Periodic Motion, Gravitation & Elasticity",
+        sectionType: "concept",
+        subtitle: "Viscosity, Bernoulli, SHM, gravity & Young's modulus",
+        shortSummary: "Fluid flow, SHM timing, orbital mechanics, and elastic moduli.",
+        estimatedMinutes: 6,
+        blocks: [
+          {
+            type: "bullet_card",
+            title: "Fluids, Circular Motion, SHM, Gravitation & Elasticity",
+            keyTerm: "5 High-Yield Topics",
+            bullets: [
+              "**Capillarity & Surface Tension:** $h = \\frac{2T\\cos\\theta}{r\\rho g}$; meniscus concave ($\\theta < 90^\\circ$) rises, convex (Hg-glass, $\\theta > 90^\\circ$) depresses.",
+              "**Viscosity (Stokes & Poiseuille):** Viscous drag $F = 6\\pi\\eta r v$; flow rate $Q = \\frac{\\pi P r^4}{8\\eta l}$ (depends on $r^4$!).",
+              "**Vertical Circular Motion:** Minimum speed at lowest point to loop the loop is $\\sqrt{5gr}$ and at highest point is $\\sqrt{gr}$.",
+              "**Gravitation:** $g' = g(1 - \\frac{2h}{R})$ for small height $h \\ll R$, while $g_{\\text{depth}} = g(1 - \\frac{d}{R})$.",
+              "**Elasticity:** Energy density $u = \\frac{1}{2} \\times \\text{stress} \\times \\text{strain} = \\frac{1}{2}Y(\\text{strain})^2$; Poisson's ratio $\\sigma \\in (0, 0.5)$ theoretically $(-1, 0.5)$.",
+            ],
+          },
+          {
+            type: "knowledge_check",
+            id: "kc-mech-1",
+            prompt: "If a wire is stretched to double its original length within elastic limits, by what factor does its Young's modulus $Y$ change?",
+            options: ["Remains unchanged", "Doubles", "Halves", "Quadruples"],
+            correctIndex: 0,
+            explanation: "Young's modulus is an intrinsic material property depending only on nature of material and temperature, not wire dimensions.",
+          },
+        ],
+      },
+    ],
+    examFactsSection: {
+      title: "Mechanics — MEC Traps, Constants & Recall",
+      subtitle: "Frequently tested exceptions and quick flashcards",
+      blocks: [
+        {
+          type: "exam_fact",
+          category: "trap",
+          title: "Common Mechanics Exam Traps",
+          points: [
+            "Work done by centripetal force in uniform circular motion is **zero** ($F \\perp v$), even though momentum changes continuously.",
+            "Poiseuille's formula scales with $r^4$: halving capillary radius reduces flow rate to $1/16$th!",
+            "Artificial satellite passengers experience weightlessness because normal reaction $N = 0$, NOT because $g = 0$.",
+          ],
+        },
+        {
+          type: "flashcard",
+          id: "fc-mech-1",
+          front: "What is the ratio of orbital velocity $v_o$ (near surface) to escape velocity $v_e$?",
+          back: "$v_e = \\sqrt{2}\\,v_o$, so $v_o : v_e = 1 : \\sqrt{2}$ ($\\approx 7.9\\text{ km/s} : 11.2\\text{ km/s}$).",
+          hint: "Check KE needed to reach infinity from surface potential energy $-GMm/R$.",
+        },
+      ],
+    },
+  },
+  {
+    chapterSlug: "heat-and-thermodynamics",
+    title: "Heat and Thermodynamics — Visual Notes & Laws",
+    summaryIntro:
+      "Understand thermometry, thermal expansion, calorimetry, kinetic theory of gases, and PV cycles under the First and Second Laws of Thermodynamics.",
+    learningObjectives: [
+      "Convert temperature scales and apply $\\alpha : \\beta : \\gamma = 1 : 2 : 3$ thermal expansion ratios.",
+      "Apply kinetic theory gas formulas ($v_{\\text{rms}}, C_p - C_v = R, f$) cleanly.",
+      "Analyze isothermal, adiabatic, isochoric, and isobaric P-V processes and Carnot efficiency.",
+    ],
+    importanceNote: "Carries 7 out of 50 Physics questions (PV diagrams and $C_p/C_v$ numericals appear every year).",
+    estimatedReadingMinutes: 14,
+    isOfficialMecAligned: true,
+    onePageRevision: {
+      summaryBullets: [
+        "Scale relation: $\\frac{C}{100} = \\frac{F-32}{180} = \\frac{K-273.15}{100}$; $-40^\\circ\\text{C} = -40^\\circ\\text{F}$.",
+        "Anomalous expansion of water: maximum density and minimum volume at $4^\\circ\\text{C}$.",
+        "RMS speed $v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}$ depends only on absolute temperature $T$ and molar mass $M$.",
+        "Carnot efficiency $\\eta = 1 - \\frac{T_2}{T_1}$ (temperatures MUST be in Kelvin).",
+      ],
+      mustKnowFormulas: [
+        { title: "First Law", latex: "$$dQ = dU + dW = nC_v dT + PdV$$", unit: "J" },
+        { title: "Stefan-Boltzmann Law", latex: "$$P = e\\sigma A T^4$$", unit: "W" },
+        { title: "Mayer's Relation", latex: "$$C_p - C_v = R \\quad | \\quad \\gamma = 1 + \\frac{2}{f}$$", unit: "J/(mol·K)" },
+      ],
+      mnemonics: [
+        {
+          title: "Adiabatic vs Isothermal Slope",
+          hook: "Adiabatic Is Always Steeper ($\\gamma > 1$)",
+          meaning: "Slope ratio $\\frac{(\\text{slope})_{\\text{adiabatic}}}{(\\text{slope})_{\\text{isothermal}}} = \\gamma$.",
+        },
+      ],
+      quickTable: {
+        title: "Degrees of Freedom & Specific Heat Ratios",
+        headers: ["Atomicity", "Degrees of Freedom ($f$)", "$C_v$", "$C_p$", "$\\gamma = C_p/C_v$"],
+        rows: [
+          ["Monoatomic (He, Ne)", "3", "$\\frac{3}{2}R$", "$\\frac{5}{2}R$", "$1.67$"],
+          ["Diatomic (O₂, N₂ at 300K)", "5", "$\\frac{5}{2}R$", "$\\frac{7}{2}R$", "$1.40$"],
+          ["Non-linear Polyatomic", "6", "$3R$", "$4R$", "$1.33$"],
+        ],
+      },
+    },
+    topicSections: [
+      {
+        topicTitle: "Thermometry, Heat Transfer and Expansion",
+        sectionType: "concept",
+        subtitle: "Thermometers, linear/cubical expansion, Stefan's law & gas kinetics",
+        shortSummary: "Temperature scales, latent heat, radiation, and ideal gas RMS speeds.",
+        estimatedMinutes: 7,
+        blocks: [
+          {
+            type: "bullet_card",
+            title: "Thermometry, Expansion & Kinetic Theory",
+            keyTerm: "Thermal Fundamentals",
+            bullets: [
+              "**Thermometers:** Liquid-in-glass (mercury: $-39^\\circ\\text{C}$ to $357^\\circ\\text{C}$), Platinum resistance (Callendar equation for wide range), Radiation pyrometer (Stefan's law for $>1000^\\circ\\text{C}$).",
+              "**Expansion Coefficients:** $\\alpha : \\beta : \\gamma = 1 : 2 : 3$; apparent expansion $\\gamma_{\\text{real}} = \\gamma_{\\text{apparent}} + \\gamma_{\\text{vessel}}$.",
+              "**Water Triple Point:** $273.16\\text{ K}$ ($0.01^\\circ\\text{C}$) at $611.657\\text{ Pa}$ where ice, liquid, and vapour coexist.",
+              "**Gas Molecular Speeds:** $v_{\\text{mp}} : v_{\\text{avg}} : v_{\\text{rms}} = \\sqrt{2} : \\sqrt{8/\\pi} : \\sqrt{3} \\approx 1 : 1.13 : 1.22$.",
+            ],
+          },
+          {
+            type: "formula_card",
+            title: "RMS Speed & Ideal Gas Kinetic Energy",
+            formulaLatex: "$$K_{\\text{trans}} = \\frac{3}{2} k_B T \\quad \\text{per molecule} \\quad | \\quad v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}$$",
+            siUnit: "$\\text{m/s}$",
+            variables: [
+              { symbol: "$k_B$", meaning: "Boltzmann constant ($1.38 \\times 10^{-23}$)", unit: "J/K" },
+              { symbol: "$T$", meaning: "Absolute temperature", unit: "K" },
+              { symbol: "$M$", meaning: "Molar mass in kg/mol", unit: "kg/mol" },
+            ],
+            examTip: "At equal $T$, lighter gases (like $\\text{H}_2$) have higher $v_{\\text{rms}}$ than heavier gases ($\\text{O}_2$).",
+          },
+        ],
+      },
+      {
+        topicTitle: "Laws of Thermodynamics",
+        sectionType: "visual",
+        subtitle: "P-V diagrams, thermodynamic processes, Carnot engine & entropy",
+        shortSummary: "Visual comparison of isothermal/adiabatic curves, heat engines, and entropy.",
+        estimatedMinutes: 7,
+        blocks: [
+          {
+            type: "diagram",
+            title: "Isothermal vs Adiabatic Expansion Curves",
+            diagramKey: "pv_isothermal_adiabatic",
+            caption: "An adiabatic curve falls steeper than an isothermal curve starting from the same state (P₁, V₁).",
+          },
+          {
+            type: "comparison_table",
+            title: "Four Thermodynamic Processes",
+            headers: ["Process", "Constant", "Work Done $W$", "Heat $Q$ / Note"],
+            rows: [
+              ["Isochoric", "$V$ ($dV=0$)", "$0$", "$Q = \\Delta U = nC_v\\Delta T$"],
+              ["Isobaric", "$P$", "$P(V_2 - V_1) = nR\\Delta T$", "$Q = nC_p\\Delta T$"],
+              ["Isothermal", "$T$ ($\\Delta U=0$)", "$nRT\\ln(V_2/V_1)$", "$Q = W$"],
+              ["Adiabatic", "$Q = 0$", "$\\frac{P_1 V_1 - P_2 V_2}{\\gamma - 1}$", "$W = -\\Delta U$ (cooling on expansion)"],
+            ],
+          },
+          {
+            type: "knowledge_check",
+            id: "kc-thermo-1",
+            prompt: "A Carnot engine operates between a source at $327^\\circ\\text{C}$ and a sink at $27^\\circ\\text{C}$. Its maximum efficiency is:",
+            options: ["50%", "91.7%", "25%", "60%"],
+            correctIndex: 0,
+            explanation: "Convert to Kelvin: $T_1 = 327 + 273 = 600\\text{ K}$, $T_2 = 27 + 273 = 300\\text{ K}$. Efficiency $\\eta = 1 - \\frac{300}{600} = 0.5 = 50\\%$.",
+          },
+        ],
+      },
+    ],
+    examFactsSection: {
+      title: "Thermodynamics — Key Traps & Constants",
+      subtitle: "High-frequency numerical checks",
+      blocks: [
+        {
+          type: "exam_fact",
+          category: "value",
+          title: "Critical Thermodynamic Relationships",
+          points: [
+            "Internal energy $U$ of an ideal gas is a function of **temperature only** (independent of $P$ and $V$).",
+            "Refrigerator COP $\\beta = \\frac{T_2}{T_1 - T_2} = \\frac{1 - \\eta}{\\eta}$.",
+            "In Second Law: total entropy of an isolated system increases in every irreversible natural process ($\\Delta S \\ge 0$).",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    chapterSlug: "waves-and-optics",
+    title: "Waves and Optics — Acoustics, Lenses & Wave Interference",
+    summaryIntro:
+      "Master sound velocity, open/closed organ pipes, Doppler effect, spherical mirrors/lenses, chromatic aberration, YDSE interference, diffraction, and Brewster polarization.",
+    learningObjectives: [
+      "Contrast closed vs open organ pipe harmonics and apply Doppler frequency shift signs cleanly.",
+      "Solve thin-lens, mirror, and dispersion/achromatism problems using Cartesian sign convention.",
+      "Calculate fringe width in YDSE, grating maxima, and Brewster's polarizing angle.",
+    ],
+    importanceNote: "8 out of 50 Physics questions; organ pipe ratios, lens combinations, and YDSE $\\beta$ are MEC staples.",
+    estimatedReadingMinutes: 16,
+    isOfficialMecAligned: true,
+    onePageRevision: {
+      summaryBullets: [
+        "Laplace correction for sound in gas: $v = \\sqrt{\\gamma P / \\rho} = \\sqrt{\\gamma R T / M}$ ($v \\propto \\sqrt{T}$, independent of pressure at constant $T$).",
+        "Closed organ pipe yields **odd harmonics only** ($1:3:5$, $f_1 = v/4L$); open pipe yields **all harmonics** ($1:2:3$, $f_1 = v/2L$).",
+        "YDSE intensity ratio: $I_{\\max}/I_{\\min} = (\\sqrt{I_1} + \\sqrt{I_2})^2 / (\\sqrt{I_1} - \\sqrt{I_2})^2$.",
+        "Brewster's Law: $\\mu = \\tan i_p$; reflected & refracted rays are perpendicular ($i_p + r = 90^\\circ$).",
+      ],
+      mustKnowFormulas: [
+        { title: "Doppler Shift", latex: "$$f' = f \\left(\\frac{v \\pm v_o}{v \\mp v_s}\\right)$$", unit: "Hz" },
+        { title: "Lensmaker's Formula", latex: "$$\\frac{1}{f} = \\left(\\frac{\\mu_g}{\\mu_m} - 1\\right)\\left(\\frac{1}{R_1} - \\frac{1}{R_2}\\right)$$", unit: "m⁻¹" },
+        { title: "YDSE Fringe Width", latex: "$$\\beta = \\frac{\\lambda D}{d}$$", unit: "m" },
+      ],
+      mnemonics: [
+        {
+          title: "Doppler Sign Convention",
+          hook: "Observer Top (Closer = +), Source Bottom (Closer = −)",
+          meaning: "Whenever motion brings source & observer closer, numerator increases (+) or denominator decreases (−) so pitch rises.",
+        },
+      ],
+    },
+    topicSections: [
+      {
+        topicTitle: "Waves and Acoustics",
+        sectionType: "concept",
+        subtitle: "Sound speed, standing waves in pipes/strings & Doppler effect",
+        shortSummary: "Progressive waves, organ pipe resonances, loudness dB scale, and Doppler shifts.",
+        estimatedMinutes: 8,
+        blocks: [
+          {
+            type: "comparison_table",
+            title: "Open Organ Pipe vs Closed Organ Pipe",
+            headers: ["Feature", "Open Pipe (Both Ends Open)", "Closed Pipe (One End Closed)"],
+            rows: [
+              ["Boundary Nodes/Antinodes", "Antinodes at both ends", "Node at closed end, Antinode at open end"],
+              ["Fundamental Frequency", "$f_1 = \\frac{v}{2L}$", "$f_1 = \\frac{v}{4L}$ (half of open pipe of same $L$)"],
+              ["Harmonics Present", "All harmonics ($1:2:3:4\\dots$)", "Odd harmonics only ($1:3:5:7\\dots$)"],
+              ["End Correction ($e$)", "$L_{\\text{eff}} = L + 2e$", "$L_{\\text{eff}} = L + e$ ($e \\approx 0.6r$)"],
+            ],
+          },
+          {
+            type: "bullet_card",
+            title: "Sound Properties & Doppler Effect",
+            bullets: [
+              "**Intensity vs Loudness:** $I \\propto A^2 f^2$; Sound level $\\beta = 10\\log_{10}(I/I_0)\\text{ dB}$ (+10 dB means $10\\times$ intensity).",
+              "**Quality / Timbre** depends on number and relative amplitude of overtones.",
+              "**Humidity Effect:** Moist air has lower density than dry air ($M_{\\text{H}_2\\text{O}} < M_{\\text{air}}$), so sound travels **faster** in humid air.",
+            ],
+          },
+        ],
+      },
+      {
+        topicTitle: "Geometrical and Wave Optics",
+        sectionType: "visual",
+        subtitle: "Mirrors, lenses, dispersion, YDSE, diffraction & polarization",
+        shortSummary: "Ray optics imaging, chromatic achromatism, YDSE interference, diffraction grating, and Brewster angle.",
+        estimatedMinutes: 8,
+        blocks: [
+          {
+            type: "diagram",
+            title: "Convex Lens Real Image Formation",
+            diagramKey: "ray_optics_lens",
+            caption: "An object at 2F₁ produces a real, inverted image of equal size at 2F₂.",
+          },
+          {
+            type: "diagram",
+            title: "Young's Double-Slit Interference (YDSE)",
+            diagramKey: "young_double_slit",
+            caption: "Central maxima occurs at zero path difference; immersing the setup in liquid of index μ shrinks β to β/μ.",
+          },
+          {
+            type: "formula_card",
+            title: "Achromatic Lens Pair & Brewster's Law",
+            formulaLatex: "$$\\frac{\\omega_1}{f_1} + \\frac{\\omega_2}{f_2} = 0 \\quad | \\quad \\mu = \\tan i_p$$",
+            variables: [
+              { symbol: "$\\omega_1, \\omega_2$", meaning: "Dispersive powers of lenses (always positive)" },
+              { symbol: "$f_1, f_2$", meaning: "Focal lengths (one must be convex +, one concave −)" },
+              { symbol: "$i_p$", meaning: "Polarizing angle (completely polarized reflected ray)" },
+            ],
+            examTip: "Diffraction grating equation: $d\\sin\\theta = n\\lambda$. Smaller aperture width widens the central diffraction maximum ($2\\lambda D/a$).",
+          },
+          {
+            type: "knowledge_check",
+            id: "kc-optics-1",
+            prompt: "In YDSE, if the apparatus is submerged in water ($\\mu = 4/3$), the fringe width $\\beta$ becomes:",
+            options: ["3/4 of original", "4/3 of original", "Unchanged", "Zero"],
+            correctIndex: 0,
+            explanation: "Wavelength in medium decreases to $\\lambda' = \\lambda/\\mu$, so $\\beta' = \\beta/\\mu = \\frac{3}{4}\\beta$.",
+          },
+        ],
+      },
+    ],
+    examFactsSection: {
+      title: "Waves & Optics — MEC Exam Traps",
+      subtitle: "Sign conventions and wave checks",
+      blocks: [
+        {
+          type: "exam_fact",
+          category: "trap",
+          title: "Optics & Waves Traps to Avoid",
+          points: [
+            "Immersing a **lens** changes its focal length ($\\mu_g/\\mu_m - 1$ changes), whereas immersing a **spherical mirror** does NOT change $f = R/2$!",
+            "Total Internal Reflection requires light travelling from **denser to rarer** medium with $i > \\theta_c = \\sin^{-1}(1/\\mu)$.",
+            "Sound waves in air are longitudinal and **cannot be polarized**; transverse light waves can be polarized.",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    chapterSlug: "current-electricity-and-magnetism",
+    title: "Current Electricity and Magnetism — Circuits, AC & EMI",
+    summaryIntro:
+      "Master Kirchhoff's laws, Wheatstone bridge, potentiometer, galvanometer conversion, Seebeck/Peltier thermoelectricity, LRC AC resonance, dia/para/ferromagnetism, Lorentz force, Hall effect, and Faraday induction.",
+    learningObjectives: [
+      "Solve Wheatstone bridge, potentiometer cell-comparison, and ammeter/voltmeter shunt/multiplier problems.",
+      "Analyze LRC series resonance impedance, phase angle, power factor, and Q-factor.",
+      "Apply Biot-Savart / Ampere results, Lorentz force, Faraday-Lenz laws, and transformer ratios.",
+    ],
+    importanceNote: "9 out of 50 Physics questions (18% of Physics paper); circuit meters and LRC resonance are top priorities.",
+    estimatedReadingMinutes: 17,
+    isOfficialMecAligned: true,
+    onePageRevision: {
+      summaryBullets: [
+        "Stretching wire to $n$ times length (same volume): resistance becomes $n^2 R$; cutting into $n$ equal pieces makes each $R/n$.",
+        "Ammeter = Galvanometer + low Shunt in parallel ($S = \\frac{I_g G}{I - I_g}$); Voltmeter = G + high Resistance in series ($R = \\frac{V}{I_g} - G$).",
+        "In LRC resonance ($X_L = X_C$): impedance is minimum ($Z = R$), current maximum, power factor $\\cos\\phi = 1$, $f_r = \\frac{1}{2\\pi\\sqrt{LC}}$.",
+        "Lenz's law enforces energy conservation; ideal transformer $\\frac{V_s}{V_p} = \\frac{N_s}{N_p} = \\frac{I_p}{I_s}$.",
+      ],
+      mustKnowFormulas: [
+        { title: "Impedance (Series LRC)", latex: "$$Z = \\sqrt{R^2 + (X_L - X_C)^2}$$", unit: "$\\Omega$" },
+        { title: "Solenoid Magnetic Field", latex: "$$B = \\mu_0 n I$$", unit: "T" },
+        { title: "Inductor Stored Energy", latex: "$$U = \\frac{1}{2} L I^2$$", unit: "J" },
+      ],
+      mnemonics: [
+        {
+          title: "AC Phase Leading/Lagging",
+          hook: "CIVIL",
+          meaning: "In Capacitor (C), current I leads Voltage V; in Inductor (L), Voltage V leads current I.",
+        },
+      ],
+      quickTable: {
+        title: "Dia-, Para-, vs Ferromagnetic Materials",
+        headers: ["Property", "Diamagnetic (Bi, Cu, Water)", "Paramagnetic (Al, O₂, Na)", "Ferromagnetic (Fe, Co, Ni)"],
+        rows: [
+          ["Susceptibility $\\chi$", "Small negative ($-10^{-5}$)", "Small positive ($+10^{-5}$)", "Very large positive ($\\gg 1$)"],
+          ["Relative Permeability $\\mu_r$", "$0 \\le \\mu_r < 1$", "$\\mu_r > 1$", "$\\mu_r \\gg 1$"],
+          ["Temp Dependence", "Independent of $T$", "Curie law $\\chi \\propto 1/T$", "Curie-Weiss law above $T_c$"],
+        ],
+      },
+    },
+    topicSections: [
+      {
+        topicTitle: "DC Circuits, Thermoelectricity & AC",
+        sectionType: "visual",
+        subtitle: "Kirchhoff, Wheatstone, meters, Seebeck/Peltier, LRC & rectification",
+        shortSummary: "Circuit balances, thermoelectric couples, AC RMS/Q-factor, and bridge rectifier.",
+        estimatedMinutes: 9,
+        blocks: [
+          {
+            type: "diagram",
+            title: "Wheatstone Bridge Null Circuit",
+            diagramKey: "wheatstone_bridge",
+            caption: "Balanced bridge condition P/Q = R/S eliminates current through the central galvanometer G.",
+          },
+          {
+            type: "bullet_card",
+            title: "Thermoelectricity & AC Circuits",
+            keyTerm: "Seebeck & LRC",
+            bullets: [
+              "**Seebeck Effect:** Emf in closed loop of two dissimilar metals with junctions at different temperatures ($E = \\alpha T + \\frac{1}{2}\\beta T^2$). Maximum emf occurs at **Neutral Temperature $T_n$**; polarity reverses at **Inversion Temperature $T_i$** ($T_n = \\frac{T_c + T_i}{2}$).",
+              "**Peltier Effect:** Reversible heating/cooling at junction when current passes across dissimilar metals.",
+              "**AC Values:** $I_{\\text{rms}} = I_0 / \\sqrt{2}$, $I_{\\text{avg (half cycle)}} = 2 I_0 / \\pi$.",
+              "**Quality Factor ($Q$):** $Q = \\frac{1}{R}\\sqrt{\\frac{L}{C}}$ measures sharpness of resonance.",
+              "**Full-Wave Bridge Rectifier:** Uses 4 diodes; output ripple frequency is $2f_{\\text{AC}}$.",
+            ],
+          },
+        ],
+      },
+      {
+        topicTitle: "Magnetism and Electromagnetic Induction",
+        sectionType: "concept",
+        subtitle: "Magnetic domains, Lorentz force, Hall effect, Faraday/Lenz & transformers",
+        shortSummary: "Conductors in B-fields, hysteresis, eddy currents, and mutual inductance.",
+        estimatedMinutes: 8,
+        blocks: [
+          {
+            type: "formula_card",
+            title: "Magnetic Fields, Lorentz Force & Hall Voltage",
+            formulaLatex: "$$B_{\\text{straight}} = \\frac{\\mu_0 I}{2\\pi r} \\quad | \\quad B_{\\text{coil centre}} = \\frac{\\mu_0 N I}{2R} \\quad | \\quad \\vec{F} = q(\\vec{v}\\times\\vec{B})$$",
+            siUnit: "T (Tesla)",
+            variables: [
+              { symbol: "$\\mu_0$", meaning: "$4\\pi \\times 10^{-7}$", unit: "T·m/A" },
+              { symbol: "$v_H$", meaning: "Hall voltage $\\frac{BI}{nqt}$ identifies majority carrier sign (+ vs −)" },
+            ],
+            examTip: "Charged particle entering $\\perp$ to uniform $\\vec{B}$ moves in circle of radius $r = mv/(qB)$ with time period $T = 2\\pi m/(qB)$ independent of speed!",
+          },
+          {
+            type: "knowledge_check",
+            id: "kc-em-1",
+            prompt: "A transformer core is laminated primarily to reduce energy loss caused by:",
+            options: ["Eddy currents", "Copper resistance", "Magnetic flux leakage", "Hysteresis loss"],
+            correctIndex: 0,
+            explanation: "Laminations insulate thin iron sheets from one another, increasing resistance to circulating eddy currents (while soft iron reduces hysteresis loss).",
+          },
+        ],
+      },
+    ],
+    examFactsSection: {
+      title: "Current Electricity & Magnetism — Key MEC Values",
+      subtitle: "Instruments & AC pitfalls",
+      blocks: [
+        {
+          type: "exam_fact",
+          category: "confusion",
+          title: "Ideal Meters & Potentiometer",
+          points: [
+            "Ideal Ammeter has **zero** resistance; Ideal Voltmeter has **infinite** resistance.",
+            "Potentiometer is superior to a voltmeter because it draws **zero current** at null balance point, measuring true EMF.",
+            "In pure inductive or capacitive AC circuit, average power consumed is **zero** ($\\cos 90^\\circ = 0$, wattless current).",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    chapterSlug: "electrostatics-and-capacitors",
+    title: "Electrostatics and Capacitors — Gauss Law & Dielectrics",
+    summaryIntro:
+      "Master electrostatic induction, Coulomb's law, electric field/potential relationships, Gauss's theorem, parallel-plate capacitors, series/parallel combinations, energy density, and dielectrics.",
+    learningObjectives: [
+      "Distinguish conservative electrostatic force ($W = q\\Delta V$) from electric field flux ($\\Phi = Q_{\\text{in}}/\\varepsilon_0$).",
+      "Solve capacitor network combinations and dielectric insertion with battery connected vs disconnected.",
+    ],
+    importanceNote: "4 out of 50 Physics questions; dielectric insertion & Gauss flux are ultra-predictable.",
+    estimatedReadingMinutes: 11,
+    isOfficialMecAligned: true,
+    onePageRevision: {
+      summaryBullets: [
+        "Gauss's Law: $\\oint \\vec{E}\\cdot d\\vec{A} = \\frac{q_{\\text{enc}}}{\\varepsilon_0}$ (shape/size independent; depends only on enclosed net charge).",
+        "Inside hollow charged conductor: $E = 0$ everywhere, while potential $V = \\frac{kQ}{R}$ stays constant equal to surface value.",
+        "Field & potential: $E = -\\frac{dV}{dr}$; equipotential surfaces are always perpendicular to $\\vec{E}$ lines.",
+        "Energy density in electric field: $u = \\frac{1}{2}\\varepsilon_0 E^2$ ($\\text{J/m}^3$).",
+      ],
+      mustKnowFormulas: [
+        { title: "Parallel-Plate Capacitor", latex: "$$C = \\frac{K\\varepsilon_0 A}{d}$$", unit: "F (Farad)" },
+        { title: "Energy Stored", latex: "$$U = \\frac{1}{2}CV^2 = \\frac{Q^2}{2C} = \\frac{1}{2}QV$$", unit: "J" },
+      ],
+      mnemonics: [
+        {
+          title: "Series vs Parallel Capacitors vs Resistors",
+          hook: "Capacitors Flip Resistors",
+          meaning: "Series capacitors add reciprocals ($1/C_{\\text{eq}} = \\sum 1/C_i$, same $Q$); parallel capacitors add directly ($C_{\\text{eq}} = \\sum C_i$, same $V$).",
+        },
+      ],
+    },
+    topicSections: [
+      {
+        topicTitle: "Electric Field, Potential and Capacitors",
+        sectionType: "visual",
+        subtitle: "Coulomb, Gauss theorem, equipotentials & dielectric capacitors",
+        shortSummary: "Visual capacitor dielectric effects, Gauss flux, and energy density formulas.",
+        estimatedMinutes: 10,
+        blocks: [
+          {
+            type: "diagram",
+            title: "Parallel-Plate Capacitor & Dielectric Insertion",
+            diagramKey: "capacitor_dielectric",
+            caption: "Inserting a dielectric slab of constant K increases capacitance by K times.",
+          },
+          {
+            type: "comparison_table",
+            title: "Dielectric Insertion: Battery Disconnected vs Connected",
+            headers: ["Quantity", "Battery Disconnected", "Battery Remains Connected"],
+            rows: [
+              ["Charge $Q$", "Constant ($Q_0$)", "Increases to $KQ_0$"],
+              ["Voltage $V$", "Decreases to $V_0 / K$", "Constant ($V_0$)"],
+              ["Capacitance $C$", "Increases to $KC_0$", "Increases to $KC_0$"],
+              ["Electric Field $E$", "Decreases to $E_0 / K$", "Constant ($V_0/d$)"],
+              ["Stored Energy $U$", "Decreases to $U_0 / K$", "Increases to $KU_0$"],
+            ],
+          },
+          {
+            type: "knowledge_check",
+            id: "kc-elec-1",
+            prompt: "Two identical capacitors of capacitance $C$ are connected in series and then in parallel. What is the ratio $C_{\\text{series}} : C_{\\text{parallel}}$?",
+            options: ["1 : 4", "1 : 2", "2 : 1", "4 : 1"],
+            correctIndex: 0,
+            explanation: "$C_{\\text{series}} = C/2$ and $C_{\\text{parallel}} = 2C$, so ratio is $(C/2)/(2C) = 1:4$.",
+          },
+        ],
+      },
+    ],
+    examFactsSection: {
+      title: "Electrostatics — Exam Facts",
+      subtitle: "Conductor shielding & induction rules",
+      blocks: [
+        {
+          type: "exam_fact",
+          category: "fact",
+          title: "Conductors & Induction Essentials",
+          points: [
+            "Electrostatic induction charges the near face with opposite polarity without contact.",
+            "When two equal capacitors charged to $V_1$ and $V_2$ are connected in parallel, common potential $V = \\frac{V_1 + V_2}{2}$ and heat energy $\\Delta U = \\frac{1}{4}C(V_1 - V_2)^2$ is lost.",
+          ],
+        },
+      ],
+    },
+  },
+  {
+    chapterSlug: "modern-physics",
+    title: "Modern Physics — Nuclear, Photoelectric, X-Rays, Semiconductors & Quarks",
+    summaryIntro:
+      "Highest-yield Modern Physics chapter (12 Qs): nuclear binding energy, Millikan/Thomson electron experiments, photoelectric effect, Bohr H-atom spectra, X-rays, radioactivity, p-n semiconductors, logic gates, quarks, and Big Bang cosmology.",
+    learningObjectives: [
+      "Calculate photoelectric threshold/stopping potential and radioactive half-life decay.",
+      "Compare Lyman/Balmer/Paschen spectral transitions, Bragg X-ray diffraction, and binding energy curves.",
+      "Evaluate p-n junction bias, Boolean logic gates (AND/OR/NOT/NOR/NAND), and quark/lepton particle families.",
+    ],
+    importanceNote: "12 out of 50 Physics questions (single highest-weight Physics chapter in MECEE-BL!).",
+    estimatedReadingMinutes: 18,
+    isOfficialMecAligned: true,
+    onePageRevision: {
+      summaryBullets: [
+        "Nuclear radius $R = R_0 A^{1/3}$ ($R_0 \\approx 1.2\\text{ fm}$); nuclear density $\\rho$ is **constant & independent of $A$**.",
+        "Einstein photoelectric equation: $K_{\\max} = eV_0 = h\\nu - \\phi_0$; intensity controls **photocurrent**, frequency controls **$K_{\\max}$**.",
+        "Radioactivity: $N = N_0 (1/2)^n$ where $n = t/T_{1/2}$; Mean life $\\tau = 1/\\lambda = 1.44\\,T_{1/2}$.",
+        "NAND & NOR are universal logic gates; Hubble's law $v = H_0 d$ supports expanding Big Bang universe.",
+      ],
+      mustKnowFormulas: [
+        { title: "Photoelectric Stopping Potential", latex: "$$eV_0 = \\frac{hc}{\\lambda} - \\phi_0$$", unit: "J (or eV)" },
+        { title: "de Broglie Wavelength", latex: "$$\\lambda = \\frac{h}{p} = \\frac{12.27}{\\sqrt{V}}\\text{ \\AA (for } e^-\\text{)}$$", unit: "m" },
+        { title: "Bragg's X-ray Law", latex: "$$2d\\sin\\theta = n\\lambda$$", unit: "m" },
+      ],
+      mnemonics: [
+        {
+          title: "Hydrogen Spectral Regions",
+          hook: "Ly-UV, Bal-Vis, Pas-Bra-Pfund-IR",
+          meaning: "Lyman ($n\\to1$) UV, Balmer ($n\\to2$) Visible, Paschen/Brackett/Pfund ($n\\ge3$) Infrared.",
+        },
+      ],
+      quickTable: {
+        title: "Truth Table Summary of Logic Gates",
+        headers: ["Inputs ($A, B$)", "AND ($A\\cdot B$)", "OR ($A+B$)", "NAND ($\\overline{A\\cdot B}$)", "NOR ($\\overline{A+B}$)", "NOT $A$ ($\\bar{A}$)"],
+        rows: [
+          ["0, 0", "0", "0", "1", "1", "1"],
+          ["0, 1", "0", "1", "1", "0", "1"],
+          ["1, 0", "0", "1", "1", "0", "0"],
+          ["1, 1", "1", "1", "0", "0", "0"],
+        ],
+      },
+    },
+    topicSections: [
+      {
+        topicTitle: "Nuclear Physics and Electron",
+        sectionType: "concept",
+        subtitle: "Nucleus binding energy, Thomson/Millikan & photoelectric effect",
+        shortSummary: "Binding energy per nucleon ($E=mc^2$), Millikan oil drop, and Einstein photoelectric laws.",
+        estimatedMinutes: 8,
+        blocks: [
+          {
+            type: "bullet_card",
+            title: "Nuclear Stability, Electron Measurement & Photons",
+            keyTerm: "6 High-Yield Qs",
+            bullets: [
+              "**Nuclear Mass Defect:** $\\Delta m = Zm_p + (A-Z)m_n - M$; Binding Energy $= \\Delta m c^2$ ($1\\text{ u} \\approx 931.5\\text{ MeV}$); $^{56}\\text{Fe}$ has peak BE/nucleon ($\\approx 8.8\\text{ MeV}$).",
+              "**J.J. Thomson ($e/m$) & Millikan ($e$):** Balance $qE = qvB \\implies v = E/B$; Millikan quantized charge $q = ne$ ($e = 1.6 \\times 10^{-19}\\text{ C}$).",
+              "**Photoelectric Laws:** Zero time lag ($<10^{-9}\\text{ s}$); $K_{\\max}$ depends linearly on frequency above threshold $\\nu_0$; saturation current is $\\propto$ intensity.",
+            ],
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: Photoelectric Stopping Potential",
+            problemStatement:
+              "Work function of a metal is $2.0\\text{ eV}$. Light of photon energy $5.0\\text{ eV}$ strikes it. Find maximum kinetic energy and stopping potential.",
+            steps: [
+              "Apply Einstein's relation: $K_{\\max} = h\\nu - \\phi_0 = 5.0 - 2.0 = 3.0\\text{ eV}$.",
+              "Stopping potential $V_0 = K_{\\max} / e = 3.0\\text{ V}$.",
+            ],
+            finalAnswer: "$K_{\\max} = 3.0\\text{ eV}$, $V_0 = 3.0\\text{ V}$.",
+          },
+        ],
+      },
+      {
+        topicTitle: "Atomic Physics, Radioactivity, Electronics & Particle Physics",
+        sectionType: "visual",
+        subtitle: "Bohr spectrum, X-rays, decay, semiconductors, logic gates & cosmology",
+        shortSummary: "Visual Bohr energy levels, p-n junction depletion, digital gates, quarks, and Hubble law.",
+        estimatedMinutes: 10,
+        blocks: [
+          {
+            type: "diagram",
+            title: "Bohr Hydrogen Spectral Transitions",
+            diagramKey: "bohr_hydrogen_spectrum",
+            caption: "Radius rn = 0.529 n²/Z Å and Energy En = −13.6 Z²/n² eV.",
+          },
+          {
+            type: "diagram",
+            title: "p-n Junction Depletion Layer",
+            diagramKey: "pn_junction_diode",
+            caption: "Doping with pentavalent P/As forms n-type; trivalent B/In/Al forms p-type.",
+          },
+          {
+            type: "bullet_card",
+            title: "Particle Physics & Cosmology (Recent MEC Additions)",
+            keyTerm: "Quarks & Big Bang",
+            bullets: [
+              "**Leptons vs Quarks:** Leptons ($e^-, \\mu, \\tau$ and neutrinos) feel weak/EM force, NOT strong nuclear force. Hadrons are made of **Quarks** (Proton = $uud$, Neutron = $udd$; fractional charges $+2e/3, -e/3$).",
+              "**Higgs Boson:** Spin-0 scalar boson giving fundamental particles mass via the Higgs field.",
+              "**Cosmology:** Redshift proves galaxies recede; **Hubble's Law** $v = H_0 d$; **Big Bang** supported by Cosmic Microwave Background (~2.7 K).",
+            ],
+          },
+          {
+            type: "knowledge_check",
+            id: "kc-mod-1",
+            prompt: "After 3 half-lives, what fraction of a radioactive sample remains undecayed?",
+            options: ["1/8 (12.5%)", "1/3 (33.3%)", "7/8 (87.5%)", "1/6 (16.7%)"],
+            correctIndex: 0,
+            explanation: "Remaining fraction = $(1/2)^3 = 1/8$. The decayed fraction is $1 - 1/8 = 7/8$.",
+          },
+        ],
+      },
+    ],
+    examFactsSection: {
+      title: "Modern Physics — High-Yield Radiations & Gates",
+      subtitle: "Must-know MEC recall points",
+      blocks: [
+        {
+          type: "exam_fact",
+          category: "value",
+          title: "Alpha, Beta, Gamma & X-Ray Facts",
+          points: [
+            "Minimum X-ray wavelength $\\lambda_{\\min} = \\frac{12400}{V}\\text{ \\AA}$ depends ONLY on accelerating voltage $V$, not target metal.",
+            "Beta decay emits continuous spectrum due to **antineutrino/neutrino** sharing energy; $^{14}\\text{C}$ dating ($T_{1/2} \\approx 5730\\text{ yr}$) dates organic remains.",
+            "In extrinsic semiconductors, $n_e n_h = n_i^2$ holds at thermal equilibrium; pure Si/Ge has **negative** temperature coefficient of resistance.",
+          ],
+        },
+      ],
+    },
+  },
+];

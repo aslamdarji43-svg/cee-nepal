@@ -69,14 +69,16 @@ export async function saveQuestionAction(
         ? rawCognitive
         : "recall";
     const rawStyle = String(
-      formData.get("questionStyle") ?? "standard_mcq"
+      formData.get("questionStyle") ?? "conceptual"
     ).trim();
     const questionStyle =
       rawStyle === "numerical" ||
       rawStyle === "assertion_reason" ||
-      rawStyle === "diagram_based"
+      rawStyle === "diagram" ||
+      rawStyle === "application" ||
+      rawStyle === "pyq"
         ? rawStyle
-        : "standard_mcq";
+        : "conceptual";
     const questionText = String(formData.get("questionText") ?? "").trim();
     const isOfficialMecEligible =
       formData.get("isOfficialMecEligible") !== "off" &&

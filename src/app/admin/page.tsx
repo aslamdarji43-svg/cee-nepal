@@ -74,6 +74,13 @@ export default async function AdminPage() {
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
+            href="/admin/notes"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-emerald-300 transition-colors"
+          >
+            Smart Notes CMS
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
             href="/admin/curriculum"
             className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-blue-50 transition-colors"
           >

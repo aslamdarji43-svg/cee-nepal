@@ -1,0 +1,387 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  Bookmark,
+  BookOpenCheck,
+  CheckCircle2,
+  Clock,
+  Compass,
+  FileText,
+  FlaskConical,
+  Layers,
+  Search,
+  Sparkles,
+} from "lucide-react";
+import type { MecSection } from "@/types/smart-notes";
+import type {
+  SmartNoteHubChapterItem,
+  SmartNotesHubData,
+} from "@/lib/learning/smart-notes";
+
+interface SmartNotesHubClientProps {
+  data: SmartNotesHubData;
+}
+
+const SECTION_TABS: {
+  id: "all" | MecSection;
+  label: string;
+  badge: string;
+}[] = [
+  { id: "all", label: "All Subjects", badge: "200 Qs" },
+  { id: "zoology", label: "Zoology", badge: "40 Qs" },
+  { id: "botany", label: "Botany", badge: "40 Qs" },
+  { id: "chemistry", label: "Chemistry", badge: "50 Qs" },
+  { id: "physics", label: "Physics", badge: "50 Qs" },
+  { id: "mat", label: "Mental Ability (MAT)", badge: "20 Qs" },
+];
+
+const SECTION_COLORS: Record<MecSection, string> = {
+  zoology:
+    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
+  botany:
+    "bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800",
+  chemistry:
+    "bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 dark:border-purple-800",
+  physics:
+    "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/50 dark:text-blue-300 dark:border-blue-800",
+  mat: "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800",
+};
+
+export function SmartNotesHubClient({ data }: SmartNotesHubClientProps) {
+  const [activeSection, setActiveSection] = useState<"all" | MecSection>("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "in_progress" | "completed" | "bookmarked"
+  >("all");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const filteredChapters = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return data.chapters.filter((ch) => {
+      if (activeSection !== "all" && ch.mecSection !== activeSection) {
+        return false;
+      }
+      if (
+        statusFilter === "in_progress" &&
+        (ch.percentComplete <= 0 || ch.percentComplete >= 100)
+      ) {
+        return false;
+      }
+      if (statusFilter === "completed" && ch.percentComplete < 100) {
+        return false;
+      }
+      if (statusFilter === "bookmarked" && ch.bookmarkCount === 0) {
+        return false;
+      }
+      if (q) {
+        const hay =
+          `${ch.chapterTitle} ${ch.noteTitle} ${ch.summaryIntro} ${ch.subjectTitle}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [data.chapters, activeSection, statusFilter, searchQuery]);
+
+  const countsBySection = useMemo(() => {
+    const counts: Record<string, number> = { all: data.chapters.length };
+    for (const ch of data.chapters) {
+      if (ch.mecSection) {
+        counts[ch.mecSection] = (counts[ch.mecSection] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }, [data.chapters]);
+
+  return (
+    <div className="space-y-6">
+      {/* Hero Banner */}
+      <section className="rounded-3xl bg-gradient-to-br from-[#0B1F3A] via-[#132E54] to-[#1D4ED8] text-white p-6 sm:p-8 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-100">
+              <Sparkles className="h-3.5 w-3.5" />
+              MEC-Aligned Visual Textbook
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Smart Notes &amp; One-Page Revision Sheets
+            </h1>
+            <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
+              Study all <strong>{data.totalChaptersWithNotes} official MEC chapters</strong>{" "}
+              through concise bullet takeaways, interactive diagrams, flowcharts, KaTeX
+              formulas, exam traps, flashcards, and instant chapter MCQs.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 shrink-0">
+            <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 text-center">
+              <p className="text-xl sm:text-2xl font-extrabold">
+                {data.totalChaptersWithNotes}
+              </p>
+              <p className="text-[11px] font-semibold text-blue-100">MEC Chapters</p>
+            </div>
+            <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 text-center">
+              <p className="text-xl sm:text-2xl font-extrabold">
+                {data.completedChaptersCount}
+              </p>
+              <p className="text-[11px] font-semibold text-blue-100">Completed</p>
+            </div>
+            <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 text-center">
+              <p className="text-xl sm:text-2xl font-extrabold">
+                {data.totalBookmarksCount}
+              </p>
+              <p className="text-[11px] font-semibold text-blue-100">Bookmarks</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <Link
+            href="/dashboard/syllabus"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold transition-colors"
+          >
+            <Compass className="h-3.5 w-3.5" />
+            Explore Official Micro-Syllabus
+          </Link>
+          <Link
+            href="/dashboard/revision"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold transition-colors"
+          >
+            <BookOpenCheck className="h-3.5 w-3.5" />
+            D1–D30 Flashcard Deck
+          </Link>
+        </div>
+      </section>
+
+      {/* Continue Reading Banner */}
+      {data.continueReading && (
+        <section className="rounded-2xl border border-blue-200 dark:border-blue-900 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300">
+                {data.continueReading.lastReadAt ? "Continue Reading" : "Recommended Start"}
+              </span>
+              {data.continueReading.mecSection && (
+                <span
+                  className={`rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase ${SECTION_COLORS[data.continueReading.mecSection]}`}
+                >
+                  {data.continueReading.mecSection} •{" "}
+                  {data.continueReading.mecWeightageQuestions} MEC Qs
+                </span>
+              )}
+            </div>
+            <h2 className="text-base sm:text-lg font-extrabold text-[#0B1F3A] dark:text-white truncate">
+              {data.continueReading.chapterTitle}
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
+              {data.continueReading.summaryIntro}
+            </p>
+            <div className="flex items-center gap-3 pt-1">
+              <div className="w-40 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#1D4ED8]"
+                  style={{ width: `${data.continueReading.percentComplete}%` }}
+                />
+              </div>
+              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+                {data.continueReading.percentComplete}% read
+              </span>
+            </div>
+          </div>
+
+          <Link
+            href={`/dashboard/notes/${data.continueReading.chapterSlug}`}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-5 py-2.5 text-sm font-bold text-white shrink-0 transition-colors"
+          >
+            {data.continueReading.lastReadAt ? "Resume Notes" : "Start Reading"}
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </section>
+      )}
+
+      {/* Filter & Search Bar */}
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {SECTION_TABS.map((tab) => {
+            const active = activeSection === tab.id;
+            const count = countsBySection[tab.id] ?? 0;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveSection(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
+                  active
+                    ? "bg-[#0B1F3A] text-white dark:bg-blue-600"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                    active
+                      ? "bg-white/20 text-white"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  {count} · {tab.badge}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search chapter, formula, reaction, or topic..."
+              className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-10 pr-4 py-2.5 text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                { id: "all", label: "All" },
+                { id: "in_progress", label: "In Progress" },
+                { id: "completed", label: "Completed" },
+                { id: "bookmarked", label: "Bookmarked" },
+              ] as const
+            ).map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setStatusFilter(f.id)}
+                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
+                  statusFilter === f.id
+                    ? "border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/60 dark:text-blue-300"
+                    : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Chapters Grid */}
+      {filteredChapters.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-10 text-center space-y-2">
+          <FileText className="h-8 w-8 text-slate-400 mx-auto" />
+          <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
+            No matching Smart Notes found
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Try clearing your search or switching subject/status filters.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filteredChapters.map((ch) => (
+            <ChapterSmartNoteCard key={ch.chapterId} chapter={ch} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChapterSmartNoteCard({ chapter }: { chapter: SmartNoteHubChapterItem }) {
+  const secColor = chapter.mecSection
+    ? SECTION_COLORS[chapter.mecSection]
+    : "bg-slate-100 text-slate-700 border-slate-200";
+
+  return (
+    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${secColor}`}
+            >
+              {chapter.mecSection ?? chapter.subjectTitle}
+            </span>
+            <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
+              {chapter.mecWeightageQuestions} MEC Qs
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            {chapter.bookmarkCount > 0 && (
+              <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-bold">
+                <Bookmark className="h-3.5 w-3.5 fill-current" />
+                {chapter.bookmarkCount}
+              </span>
+            )}
+            {chapter.percentComplete >= 100 && (
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white leading-snug">
+            {chapter.chapterTitle}
+          </h3>
+          <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed">
+            {chapter.summaryIntro}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <span className="inline-flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5" />
+            {chapter.estimatedReadingMinutes} min
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Layers className="h-3.5 w-3.5" />
+            {chapter.totalSections} sections
+          </span>
+          <span className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-blue-400">
+            <FlaskConical className="h-3.5 w-3.5" />
+            {chapter.mcqCount} MCQs{chapter.pyqCount > 0 ? ` (${chapter.pyqCount} PYQs)` : ""}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div
+              className={`h-full rounded-full ${
+                chapter.percentComplete >= 100 ? "bg-emerald-500" : "bg-[#1D4ED8]"
+              }`}
+              style={{ width: `${chapter.percentComplete}%` }}
+            />
+          </div>
+          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
+            {chapter.percentComplete}%
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/dashboard/notes/${chapter.chapterSlug}`}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] hover:bg-[#1D4ED8] dark:bg-blue-600 dark:hover:bg-blue-500 px-3 py-2 text-xs font-bold text-white transition-colors"
+          >
+            <span>{chapter.percentComplete > 0 ? "Continue Notes" : "Open Smart Notes"}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href={`/dashboard/practice?chapterId=${chapter.chapterId}`}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 px-3 py-2 text-xs font-bold text-[#0B1F3A] dark:text-slate-200 transition-colors"
+            title="Practice Chapter MCQs"
+          >
+            MCQs
+          </Link>
+        </div>
+      </div>
+    </article>
+  );
+}

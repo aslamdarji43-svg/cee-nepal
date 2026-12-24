@@ -124,6 +124,15 @@ async function ChapterDetailContent({
                 style={{ width: `${userId ? progressPercent : 0}%` }}
               />
             </div>
+            {pathway.slug === "cee-mecee-bl" && (
+              <Link
+                href={`/dashboard/notes/${chapter.slug}`}
+                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] hover:bg-[#1D4ED8] px-3 py-2 text-xs font-bold text-white transition-colors"
+              >
+                Open Smart Notes &amp; Diagrams
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
           </div>
         </div>
       </section>

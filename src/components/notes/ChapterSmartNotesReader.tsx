@@ -1,0 +1,1119 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Eye,
+  FileCheck2,
+  FlaskConical,
+  Layers,
+  ListChecks,
+  Menu,
+  Search,
+  Sparkles,
+  Type,
+  X,
+} from "lucide-react";
+import { MathText } from "@/components/math/MathText";
+import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
+import { NoteBlockRenderer } from "./NoteBlockRenderer";
+import {
+  saveFlashcardToRevisionDeckAction,
+  saveSmartNoteProgressAction,
+  toggleSmartNoteBookmarkAction,
+} from "@/app/dashboard/notes/actions";
+import type { ChapterSmartNoteDetailData } from "@/lib/learning/smart-notes";
+import type { FlashcardBlock, SmartNoteSectionRecord } from "@/types/smart-notes";
+
+interface ChapterSmartNotesReaderProps {
+  data: ChapterSmartNoteDetailData;
+}
+
+const SECTION_TYPE_META: Record<
+  SmartNoteSectionRecord["section_type"],
+  { label: string; badgeClass: string }
+> = {
+  overview: {
+    label: "Overview",
+    badgeClass:
+      "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  },
+  concept: {
+    label: "Concept",
+    badgeClass:
+      "bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300",
+  },
+  visual: {
+    label: "Visual & Diagram",
+    badgeClass:
+      "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+  },
+  numerical: {
+    label: "Worked Numericals",
+    badgeClass:
+      "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+  },
+  exam_facts: {
+    label: "MEC Exam Facts",
+    badgeClass:
+      "bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  },
+  revision: {
+    label: "Quick Revision",
+    badgeClass:
+      "bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300",
+  },
+  reasoning: {
+    label: "Reasoning Strategy",
+    badgeClass:
+      "bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300",
+  },
+};
+
+export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) {
+  const {
+    chapter,
+    chapterNote,
+    sections,
+    microNodes,
+    progress,
+    bookmarks: initialBookmarks,
+    mcqSummary,
+    prevChapter,
+    nextChapter,
+  } = data;
+
+  const foundLastIdx = progress?.last_section_id
+    ? sections.findIndex((s) => s.id === progress.last_section_id)
+    : -1;
+  const [activeIndex, setActiveIndex] = useState(
+    foundLastIdx >= 0 ? foundLastIdx : 0
+  );
+  const [viewMode, setViewMode] = useState<"focus" | "all" | "revision">("focus");
+  const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">(
+    progress?.font_size_pref ?? "md"
+  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  const [completedSectionIds, setCompletedSectionIds] = useState<string[]>(
+    progress?.completed_section_ids ?? []
+  );
+  const [completedCheckIds, setCompletedCheckIds] = useState<string[]>(
+    progress?.completed_check_ids ?? []
+  );
+  const [bookmarksMap, setBookmarksMap] = useState<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const b of initialBookmarks) {
+      map[b.section_id] = b.personal_note ?? "";
+    }
+    return map;
+  });
+  const [editingNoteSectionId, setEditingNoteSectionId] = useState<string | null>(
+    null
+  );
+  const [noteDraft, setNoteDraft] = useState("");
+  const [statusBanner, setStatusBanner] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  const completedSectionSet = useMemo(
+    () => new Set(completedSectionIds),
+    [completedSectionIds]
+  );
+  const completedCheckSet = useMemo(
+    () => new Set(completedCheckIds),
+    [completedCheckIds]
+  );
+
+  const percentComplete =
+    sections.length === 0
+      ? 0
+      : Math.min(
+          100,
+          Math.round((completedSectionIds.length / sections.length) * 100)
+        );
+
+  const filteredSections = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return sections;
+    return sections.filter((sec) => {
+      const serialized = JSON.stringify(sec.content_blocks).toLowerCase();
+      return (
+        sec.title.toLowerCase().includes(q) ||
+        sec.subtitle.toLowerCase().includes(q) ||
+        sec.short_summary.toLowerCase().includes(q) ||
+        serialized.includes(q)
+      );
+    });
+  }, [sections, searchQuery]);
+
+  const currentSection =
+    filteredSections[Math.min(activeIndex, Math.max(0, filteredSections.length - 1))] ??
+    null;
+
+  const fontClass =
+    fontSize === "sm"
+      ? "text-[13px] leading-relaxed"
+      : fontSize === "lg"
+      ? "text-base sm:text-[17px] leading-relaxed"
+      : "text-sm sm:text-[15px] leading-relaxed";
+
+  const persistProgress = (
+    nextSections: string[],
+    nextChecks: string[],
+    targetSectionId: string | null,
+    nextFont: "sm" | "md" | "lg" = fontSize
+  ) => {
+    startTransition(async () => {
+      const res = await saveSmartNoteProgressAction({
+        chapterId: chapter.id,
+        lastSectionId: targetSectionId,
+        completedSectionIds: nextSections,
+        completedCheckIds: nextChecks,
+        totalSectionsCount: sections.length,
+        fontSizePref: nextFont,
+      });
+      if (!res.ok && res.error) {
+        setStatusBanner(res.error);
+      }
+    });
+  };
+
+  const handleToggleSectionComplete = (sectionId: string) => {
+    const exists = completedSectionSet.has(sectionId);
+    const updated = exists
+      ? completedSectionIds.filter((id) => id !== sectionId)
+      : [...completedSectionIds, sectionId];
+    setCompletedSectionIds(updated);
+    persistProgress(updated, completedCheckIds, sectionId);
+  };
+
+  const handleCheckSolved = (checkId: string) => {
+    if (completedCheckSet.has(checkId)) return;
+    const updatedChecks = [...completedCheckIds, checkId];
+    setCompletedCheckIds(updatedChecks);
+    persistProgress(
+      completedSectionIds,
+      updatedChecks,
+      currentSection?.id ?? null
+    );
+  };
+
+  const handleSelectSection = (idx: number, sectionId: string) => {
+    setActiveIndex(idx);
+    setViewMode("focus");
+    setMobileNavOpen(false);
+    persistProgress(completedSectionIds, completedCheckIds, sectionId);
+  };
+
+  const handleFontChange = (size: "sm" | "md" | "lg") => {
+    setFontSize(size);
+    persistProgress(
+      completedSectionIds,
+      completedCheckIds,
+      currentSection?.id ?? null,
+      size
+    );
+  };
+
+  const handleBookmarkClick = (sectionId: string) => {
+    const isBookmarked = sectionId in bookmarksMap;
+    if (isBookmarked) {
+      setEditingNoteSectionId(
+        editingNoteSectionId === sectionId ? null : sectionId
+      );
+      setNoteDraft(bookmarksMap[sectionId] ?? "");
+      return;
+    }
+
+    startTransition(async () => {
+      const res = await toggleSmartNoteBookmarkAction({
+        chapterId: chapter.id,
+        sectionId,
+        personalNote: "",
+      });
+      if (res.ok) {
+        setBookmarksMap((prev) => ({ ...prev, [sectionId]: "" }));
+        setEditingNoteSectionId(sectionId);
+        setNoteDraft("");
+        setStatusBanner("Section bookmarked! Add an optional quick note below.");
+      }
+    });
+  };
+
+  const handleSaveBookmarkNote = (sectionId: string) => {
+    startTransition(async () => {
+      const res = await toggleSmartNoteBookmarkAction({
+        chapterId: chapter.id,
+        sectionId,
+        personalNote: noteDraft,
+      });
+      if (res.ok) {
+        setBookmarksMap((prev) => ({ ...prev, [sectionId]: noteDraft }));
+        setEditingNoteSectionId(null);
+        setStatusBanner("Bookmark note saved.");
+      }
+    });
+  };
+
+  const handleRemoveBookmark = (sectionId: string) => {
+    startTransition(async () => {
+      const res = await toggleSmartNoteBookmarkAction({
+        chapterId: chapter.id,
+        sectionId,
+        remove: true,
+      });
+      if (res.ok) {
+        setBookmarksMap((prev) => {
+          const next = { ...prev };
+          delete next[sectionId];
+          return next;
+        });
+        setEditingNoteSectionId(null);
+        setStatusBanner("Bookmark removed.");
+      }
+    });
+  };
+
+  const handleSaveFlashcard = async (card: FlashcardBlock) => {
+    const res = await saveFlashcardToRevisionDeckAction({
+      pathwayId: chapter.pathway_id,
+      subjectId: chapter.subject_id,
+      chapterId: chapter.id,
+      frontPrompt: card.front,
+      backAnswer: card.back,
+      formulaHint: card.hint ?? null,
+    });
+    if (res.ok) {
+      setStatusBanner(
+        res.alreadyExists
+          ? "Flashcard is already in your D1–D30 Smart Revision deck."
+          : "Added flashcard to your D1–D30 Smart Revision deck!"
+      );
+    }
+  };
+
+  if (!chapterNote) {
+    return (
+      <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-4">
+        <BookOpen className="h-10 w-10 text-slate-400 mx-auto" />
+        <h1 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
+          {chapter.title}
+        </h1>
+        <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+          Smart Notes for this chapter are currently in draft review or not yet
+          published. You can still practice published MCQs right away.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link
+            href="/dashboard/notes"
+            className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-bold text-[#0B1F3A] dark:text-white"
+          >
+            Back to Smart Notes
+          </Link>
+          <Link
+            href={`/dashboard/practice?chapterId=${chapter.id}`}
+            className="rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-bold text-white"
+          >
+            Practice Chapter MCQs
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const onePage = chapterNote.one_page_revision;
+  const topicMicroNodes = microNodes.filter((n) => n.node_level === "topic");
+
+  return (
+    <div className="space-y-5">
+      {/* Sticky Top Control Bar */}
+      <div className="sticky top-0 z-20 -mx-2 px-2 py-2.5 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0">
+            <Link
+              href="/dashboard/notes"
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">All Notes</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="lg:hidden inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-bold text-[#0B1F3A] dark:text-white"
+            >
+              <Menu className="h-3.5 w-3.5" />
+              Topics ({sections.length})
+            </button>
+
+            <span className="rounded-lg bg-[#0B1F3A] px-2.5 py-1 text-[11px] font-bold text-white uppercase tracking-wider shrink-0">
+              {chapter.mec_section} • {chapter.mec_weightage_questions} Qs
+            </span>
+          </div>
+
+          {/* Reading Controls */}
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Progress pill */}
+            <div className="flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5">
+              <div className="w-16 sm:w-24 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    percentComplete >= 100 ? "bg-emerald-500" : "bg-[#1D4ED8]"
+                  }`}
+                  style={{ width: `${percentComplete}%` }}
+                />
+              </div>
+              <span className="text-[11px] font-extrabold text-[#0B1F3A] dark:text-white">
+                {percentComplete}%
+              </span>
+            </div>
+
+            {/* View mode switcher */}
+            <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode("focus")}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "focus"
+                    ? "bg-[#1D4ED8] text-white"
+                    : "text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                Topic View
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("all")}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "all"
+                    ? "bg-[#1D4ED8] text-white"
+                    : "text-slate-600 dark:text-slate-300"
+                }`}
+              >
+                All ({sections.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("revision")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "revision"
+                    ? "bg-amber-500 text-white"
+                    : "text-amber-700 dark:text-amber-300"
+                }`}
+              >
+                <FileCheck2 className="h-3 w-3" />
+                1-Page Sheet
+              </button>
+            </div>
+
+            {/* Font size switcher */}
+            <div className="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5">
+              <Type className="h-3 w-3 text-slate-400 mr-1" />
+              {(["sm", "md", "lg"] as const).map((sz) => (
+                <button
+                  key={sz}
+                  type="button"
+                  onClick={() => handleFontChange(sz)}
+                  className={`rounded px-1.5 py-0.5 text-[11px] font-bold uppercase ${
+                    fontSize === sz
+                      ? "bg-[#0B1F3A] text-white dark:bg-blue-600"
+                      : "text-slate-500 dark:text-slate-400"
+                  }`}
+                >
+                  {sz === "sm" ? "A-" : sz === "md" ? "A" : "A+"}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {statusBanner && (
+        <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-2.5 text-xs font-semibold text-[#0B1F3A] dark:text-blue-200 flex items-center justify-between gap-2">
+          <span>{statusBanner}</span>
+          <button
+            type="button"
+            onClick={() => setStatusBanner(null)}
+            className="text-slate-500 hover:text-slate-800"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Chapter Overview Card */}
+      <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+          <div className="space-y-2 max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                Official MEC Syllabus Mapped
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                <Clock className="h-3.5 w-3.5" />
+                ~{chapterNote.estimated_reading_minutes} min study
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
+                <FlaskConical className="h-3.5 w-3.5" />
+                {mcqSummary.totalMcqs} Verified MCQs
+                {mcqSummary.pyqCount > 0 ? ` · ${mcqSummary.pyqCount} PYQs` : ""}
+              </span>
+            </div>
+
+            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">
+              {chapterNote.title}
+            </h1>
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <MathText text={chapterNote.summary_intro} />
+            </p>
+            {chapterNote.importance_note && (
+              <p className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                <MathText text={chapterNote.importance_note} />
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
+            <Link
+              href={`/dashboard/practice?chapterId=${chapter.id}`}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-4 py-2 text-xs font-bold text-white transition-colors"
+            >
+              Practice {mcqSummary.totalMcqs} Chapter MCQs
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            {mcqSummary.pyqCount > 0 && (
+              <Link
+                href={`/dashboard/practice?chapterId=${chapter.id}&sourceFilter=pyq`}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300"
+              >
+                Solve {mcqSummary.pyqCount} Verified PYQs
+              </Link>
+            )}
+            <ContextualAiButton
+              label="Ask CEE Nepal AI"
+              mode="academic"
+              prompt={`Help me understand the most important MEC concepts and common MCQ traps in "${chapter.title}" (${chapter.mec_section?.toUpperCase() ?? "CEE"}).`}
+              contextRef={`smart-note:${chapter.slug}`}
+              className="justify-center"
+            />
+          </div>
+        </div>
+
+        {chapterNote.learning_objectives.length > 0 && (
+          <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+              Chapter Learning Objectives
+            </p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              {chapterNote.learning_objectives.map((obj, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-700 dark:text-slate-300"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1D4ED8] shrink-0 mt-0.5" />
+                  <MathText text={obj} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* ONE-PAGE REVISION MODE */}
+      {viewMode === "revision" ? (
+        <section className="rounded-3xl border-2 border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-amber-200 dark:border-amber-900">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                One-Page High-Yield Revision Sheet
+              </span>
+              <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white mt-0.5">
+                {chapter.title} — Rapid Recall
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setViewMode("focus")}
+              className="rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-bold text-white"
+            >
+              Back to Detailed Visual Notes
+            </button>
+          </div>
+
+          {onePage.summaryBullets.length > 0 && (
+            <div className="space-y-2">
+              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                Core Takeaways
+              </h3>
+              <ul className="space-y-2">
+                {onePage.summaryBullets.map((b, i) => (
+                  <li
+                    key={i}
+                    className={`flex items-start gap-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 p-3 text-[#0B1F3A] dark:text-slate-100 ${fontClass}`}
+                  >
+                    <span className="h-5 w-5 rounded-full bg-[#1D4ED8] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                      {i + 1}
+                    </span>
+                    <MathText text={b} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {onePage.mustKnowFormulas.length > 0 && (
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                Must-Know Formulas &amp; Equations
+              </h3>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {onePage.mustKnowFormulas.map((f, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30 p-3.5 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#0B1F3A] dark:text-indigo-200">
+                        {f.title}
+                      </span>
+                      {f.unit && (
+                        <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 px-2 py-0.5 rounded">
+                          {f.unit}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-sm font-bold text-[#0B1F3A] dark:text-white overflow-x-auto">
+                      <MathText text={f.latex} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {onePage.mnemonics.length > 0 && (
+            <div className="space-y-2.5">
+              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                Memory Hooks &amp; Mnemonics
+              </h3>
+              <div className="grid sm:grid-cols-2 gap-3">
+                {onePage.mnemonics.map((m, i) => (
+                  <div
+                    key={i}
+                    className="rounded-2xl border border-purple-200 dark:border-purple-900 bg-purple-50/60 dark:bg-purple-950/30 p-3.5 space-y-1"
+                  >
+                    <p className="text-xs font-bold text-purple-800 dark:text-purple-300">
+                      {m.title}
+                    </p>
+                    <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                      {m.hook}
+                    </p>
+                    <p className="text-xs text-slate-700 dark:text-slate-300">
+                      <MathText text={m.meaning} />
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {onePage.quickTable && (
+            <div className="space-y-2">
+              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                {onePage.quickTable.title}
+              </h3>
+              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                <table className="w-full text-left text-xs sm:text-sm">
+                  <thead className="bg-[#0B1F3A] text-white">
+                    <tr>
+                      {onePage.quickTable.headers.map((h, i) => (
+                        <th key={i} className="px-3 py-2 font-bold">
+                          <MathText text={h} />
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {onePage.quickTable.rows.map((row, rIdx) => (
+                      <tr key={rIdx} className="bg-white dark:bg-slate-900">
+                        {row.map((cell, cIdx) => (
+                          <td
+                            key={cIdx}
+                            className={`px-3 py-2 ${
+                              cIdx === 0
+                                ? "font-bold text-[#0B1F3A] dark:text-white"
+                                : "text-slate-700 dark:text-slate-300"
+                            }`}
+                          >
+                            <MathText text={cell} />
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </section>
+      ) : (
+        /* INTERACTIVE TOPIC READER */
+        <div className="grid lg:grid-cols-[275px_minmax(0,1fr)] gap-5 items-start">
+          {/* Desktop Sticky Sidebar */}
+          <aside className="hidden lg:block sticky top-16 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
+            <div className="relative">
+              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
+                placeholder="Search in chapter..."
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 pl-8 pr-3 py-1.5 text-xs text-[#0B1F3A] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+
+            <div className="space-y-1.5 max-h-[60vh] overflow-y-auto pr-1">
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">
+                Chapter Sections ({filteredSections.length})
+              </p>
+              {filteredSections.map((sec, idx) => {
+                const isActive = viewMode === "focus" && idx === activeIndex;
+                const isDone = completedSectionSet.has(sec.id);
+                const isSaved = sec.id in bookmarksMap;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => handleSelectSection(idx, sec.id)}
+                    className={`w-full text-left rounded-xl px-3 py-2 text-xs transition-colors flex items-start gap-2 ${
+                      isActive
+                        ? "bg-[#0B1F3A] text-white font-bold"
+                        : "hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+                    }`}
+                  >
+                    <span className="mt-0.5 shrink-0">
+                      {isDone ? (
+                        <CheckCircle2
+                          className={`h-3.5 w-3.5 ${
+                            isActive ? "text-emerald-300" : "text-emerald-600"
+                          }`}
+                        />
+                      ) : (
+                        <span
+                          className={`inline-flex h-3.5 w-3.5 items-center justify-center rounded-full text-[9px] font-bold border ${
+                            isActive
+                              ? "border-blue-300 text-white"
+                              : "border-slate-300 text-slate-500"
+                          }`}
+                        >
+                          {idx + 1}
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex-1 line-clamp-2">{sec.title}</span>
+                    {isSaved && (
+                      <Bookmark
+                        className={`h-3 w-3 shrink-0 mt-0.5 fill-current ${
+                          isActive ? "text-amber-300" : "text-amber-500"
+                        }`}
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {(prevChapter || nextChapter) && (
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  Switch Chapter
+                </p>
+                {prevChapter && (
+                  <Link
+                    href={`/dashboard/notes/${prevChapter.slug}`}
+                    className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] truncate"
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">{prevChapter.title}</span>
+                  </Link>
+                )}
+                {nextChapter && (
+                  <Link
+                    href={`/dashboard/notes/${nextChapter.slug}`}
+                    className="flex items-center justify-between gap-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline truncate"
+                  >
+                    <span className="truncate">{nextChapter.title}</span>
+                    <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+                  </Link>
+                )}
+              </div>
+            )}
+          </aside>
+
+          {/* Main Content Area */}
+          <div className="space-y-6 min-w-0">
+            {/* Mobile in-chapter search */}
+            <div className="lg:hidden relative">
+              <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
+                placeholder="Search topics, terms, formulas in this chapter..."
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-3 py-2 text-xs text-[#0B1F3A] dark:text-white"
+              />
+            </div>
+
+            {filteredSections.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500">
+                No sections match &ldquo;{searchQuery}&rdquo;.
+              </div>
+            ) : (
+              (viewMode === "all"
+                ? filteredSections
+                : currentSection
+                ? [currentSection]
+                : []
+              ).map((sec) => {
+                const secMeta = SECTION_TYPE_META[sec.section_type];
+                const isDone = completedSectionSet.has(sec.id);
+                const isBookmarked = sec.id in bookmarksMap;
+                const bookmarkNote = bookmarksMap[sec.id] ?? "";
+                const linkedMicro = microNodes.find((n) => n.id === sec.micro_node_id);
+
+                return (
+                  <article
+                    key={sec.id}
+                    className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-sm space-y-5"
+                  >
+                    {/* Section Header */}
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-md px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${secMeta.badgeClass}`}
+                          >
+                            {secMeta.label}
+                          </span>
+                          {!sec.is_official_mec && (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                              <AlertCircle className="h-3 w-3" />
+                              Organizational Breakdown
+                            </span>
+                          )}
+                          <span className="text-[11px] font-semibold text-slate-400">
+                            ~{sec.estimated_minutes} min
+                          </span>
+                          {linkedMicro && linkedMicro.mcqCount > 0 && (
+                            <span className="rounded-md bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-blue-300">
+                              {linkedMicro.mcqCount} Topic MCQs
+                            </span>
+                          )}
+                        </div>
+
+                        <h2 className="text-lg sm:text-xl font-extrabold text-[#0B1F3A] dark:text-white">
+                          {sec.title}
+                        </h2>
+                        {sec.subtitle && (
+                          <p className="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400">
+                            <MathText text={sec.subtitle} />
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => handleBookmarkClick(sec.id)}
+                          disabled={isPending}
+                          className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                            isBookmarked
+                              ? "border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
+                              : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                          }`}
+                        >
+                          <Bookmark
+                            className={`h-3.5 w-3.5 ${isBookmarked ? "fill-current" : ""}`}
+                          />
+                          {isBookmarked ? "Bookmarked" : "Bookmark"}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleToggleSectionComplete(sec.id)}
+                          disabled={isPending}
+                          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+                            isDone
+                              ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                              : "bg-[#0B1F3A] text-white hover:bg-[#1D4ED8] dark:bg-blue-600"
+                          }`}
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {isDone ? "Completed" : "Mark Complete"}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Bookmark Personal Note Editor */}
+                    {isBookmarked &&
+                      (editingNoteSectionId === sec.id || bookmarkNote) && (
+                        <div className="rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/20 p-3.5 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                              My Personal Revision Note
+                            </span>
+                            <div className="flex gap-2">
+                              {editingNoteSectionId !== sec.id && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingNoteSectionId(sec.id);
+                                    setNoteDraft(bookmarkNote);
+                                  }}
+                                  className="text-[11px] font-bold text-[#1D4ED8] hover:underline"
+                                >
+                                  Edit Note
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveBookmark(sec.id)}
+                                className="text-[11px] font-bold text-rose-600 hover:underline"
+                              >
+                                Remove Bookmark
+                              </button>
+                            </div>
+                          </div>
+
+                          {editingNoteSectionId === sec.id ? (
+                            <div className="space-y-2">
+                              <textarea
+                                rows={2}
+                                value={noteDraft}
+                                onChange={(e) => setNoteDraft(e.target.value)}
+                                placeholder="Write a mnemonic, common mistake, or quick reminder for this section..."
+                                className="w-full rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-[#0B1F3A] dark:text-white"
+                              />
+                              <div className="flex gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => handleSaveBookmarkNote(sec.id)}
+                                  className="rounded-lg bg-amber-600 px-3 py-1 text-xs font-bold text-white"
+                                >
+                                  Save Note
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingNoteSectionId(null)}
+                                  className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600"
+                                >
+                                  Close
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <p className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
+                              {bookmarkNote}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                    {/* Blocks */}
+                    <div className={`space-y-5 ${fontClass}`}>
+                      {sec.content_blocks.map((block, bIdx) => (
+                        <NoteBlockRenderer
+                          key={`${sec.id}-b-${bIdx}`}
+                          block={block}
+                          completedCheckIds={completedCheckSet}
+                          onCheckSolved={handleCheckSolved}
+                          onSaveFlashcard={handleSaveFlashcard}
+                        />
+                      ))}
+                    </div>
+
+                    {/* Section Footer Quick Actions */}
+                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex flex-wrap gap-2">
+                        <Link
+                          href={`/dashboard/practice?chapterId=${chapter.id}`}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-100"
+                        >
+                          <ListChecks className="h-3.5 w-3.5" />
+                          Practice {sec.title.split(" ")[0]} &amp; Chapter MCQs
+                        </Link>
+                        <ContextualAiButton
+                          label="Explain This Topic with AI"
+                          mode="academic"
+                          prompt={`Explain "${sec.title}" from CEE ${chapter.title} clearly in bullet points with one solved CEE-style MCQ trap.`}
+                          contextRef={`section:${sec.id}`}
+                        />
+                      </div>
+
+                      {viewMode === "focus" && (
+                        <div className="flex items-center gap-2 ml-auto">
+                          <button
+                            type="button"
+                            disabled={activeIndex === 0}
+                            onClick={() =>
+                              handleSelectSection(
+                                activeIndex - 1,
+                                filteredSections[activeIndex - 1]?.id ?? sec.id
+                              )
+                            }
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold disabled:opacity-40"
+                          >
+                            <ChevronLeft className="h-3.5 w-3.5" />
+                            Prev Topic
+                          </button>
+                          {activeIndex < filteredSections.length - 1 ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleSelectSection(
+                                  activeIndex + 1,
+                                  filteredSections[activeIndex + 1]?.id ?? sec.id
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-xl bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-bold text-white"
+                            >
+                              Next Topic
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </button>
+                          ) : nextChapter ? (
+                            <Link
+                              href={`/dashboard/notes/${nextChapter.slug}`}
+                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white"
+                            >
+                              Next Chapter: {nextChapter.title}
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            </Link>
+                          ) : null}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })
+            )}
+
+            {/* Official Micro-Syllabus Topic MCQ Matrix */}
+            {topicMicroNodes.length > 0 && (
+              <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+                      <Layers className="h-4 w-4 text-[#1D4ED8]" />
+                      Topic-Wise MEC Micro-Syllabus &amp; Practice Links
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Every official topic below links directly to chapter MCQs &amp; PYQs.
+                    </p>
+                  </div>
+                  <Link
+                    href="/dashboard/syllabus"
+                    className="text-xs font-bold text-[#1D4ED8] hover:underline"
+                  >
+                    Open Full Micro-Syllabus →
+                  </Link>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-2.5">
+                  {topicMicroNodes.map((node) => (
+                    <Link
+                      key={node.id}
+                      href={`/dashboard/practice?chapterId=${chapter.id}`}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 px-4 py-3 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-bold text-[#0B1F3A] dark:text-white truncate">
+                          {node.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {node.mcqCount} mapped MCQs
+                          {node.pyqCount > 0 ? ` · ${node.pyqCount} PYQs` : ""}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">
+                        <Eye className="h-3 w-3" />
+                        Practice
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Topics Drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-950/60"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <div className="relative z-10 w-80 max-w-[85vw] bg-white dark:bg-slate-900 h-full p-5 overflow-y-auto space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                Chapter Topics ({filteredSections.length})
+              </p>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen(false)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              {filteredSections.map((sec, idx) => {
+                const isActive = idx === activeIndex && viewMode === "focus";
+                const isDone = completedSectionSet.has(sec.id);
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => handleSelectSection(idx, sec.id)}
+                    className={`w-full text-left rounded-xl px-3 py-2.5 text-xs flex items-start gap-2 ${
+                      isActive
+                        ? "bg-[#0B1F3A] text-white font-bold"
+                        : "bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                    }`}
+                  >
+                    {isDone ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                    ) : (
+                      <span className="font-bold shrink-0">{idx + 1}.</span>
+                    )}
+                    <span>{sec.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
