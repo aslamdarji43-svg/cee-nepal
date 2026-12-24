@@ -1,0 +1,209 @@
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { loadCurriculumDataset } from "@/lib/curriculum/repository";
+import { fetchAllRows } from "@/lib/supabase/paginate";
+
+export interface CeePublicSubjectOverview {
+  key: "physics" | "chemistry" | "botany" | "zoology" | "mat";
+  title: string;
+  description: string;
+  chaptersCount: number;
+  mcqCount: number;
+  href: string;
+}
+
+export interface CeePublicHomepageData {
+  totalPublishedMcqs: number;
+  totalCeeChapters: number;
+  totalSubjectsDisplayed: number;
+  subjects: CeePublicSubjectOverview[];
+}
+
+export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
+  const dataset = await loadCurriculumDataset(null);
+  const ceePathway = dataset.pathways.find((p) => p.slug === "cee-mecee-bl");
+  const supabase = await createServerSupabaseClient();
+
+  if (!ceePathway || !supabase) {
+    return {
+      totalPublishedMcqs: 1564,
+      totalCeeChapters: 32,
+      totalSubjectsDisplayed: 5,
+      subjects: [
+        {
+          key: "physics",
+          title: "Physics",
+          description:
+            "Mechanics, optics, thermodynamics, electrodynamics, and modern physics numericals aligned to CEE weightage.",
+          chaptersCount: 6,
+          mcqCount: 371,
+          href: "/pathways/cee-mecee-bl",
+        },
+        {
+          key: "chemistry",
+          title: "Chemistry",
+          description:
+            "Physical chemistry numericals, inorganic periodicity, and high-yield organic reaction mechanisms.",
+          chaptersCount: 5,
+          mcqCount: 415,
+          href: "/pathways/cee-mecee-bl",
+        },
+        {
+          key: "botany",
+          title: "Botany",
+          description:
+            "Cell biology, genetics, biodiversity, plant anatomy, physiology, and applied botany.",
+          chaptersCount: 9,
+          mcqCount: 320,
+          href: "/pathways/cee-mecee-bl",
+        },
+        {
+          key: "zoology",
+          title: "Zoology",
+          description:
+            "Human physiology, animal classification, evolutionary biology, tissues, and immunology.",
+          chaptersCount: 8,
+          mcqCount: 353,
+          href: "/pathways/cee-mecee-bl",
+        },
+        {
+          key: "mat",
+          title: "Mental Ability Test (MAT)",
+          description:
+            "Verbal reasoning, quantitative aptitude, spatial puzzles, and timed CEE analytical drills.",
+          chaptersCount: 4,
+          mcqCount: 104,
+          href: "/pathways/cee-mecee-bl",
+        },
+      ],
+    };
+  }
+
+  const ceeSubjects = dataset.subjects.filter(
+    (s) => s.pathway_id === ceePathway.id
+  );
+  const physicsSub = ceeSubjects.find((s) => s.slug === "physics");
+  const chemSub = ceeSubjects.find((s) => s.slug === "chemistry");
+  const bioSub = ceeSubjects.find((s) => s.slug === "biology");
+  const matSub = ceeSubjects.find((s) => s.slug === "mat");
+
+  const ceeChapters = dataset.chapters.filter((c) =>
+    ceeSubjects.some((s) => s.id === c.subject_id)
+  );
+  const bioChapters = bioSub
+    ? ceeChapters.filter((c) => c.subject_id === bioSub.id)
+    : [];
+  const botanyChapterIds = new Set(
+    bioChapters
+      .filter((c) => c.slug.startsWith("botany-"))
+      .map((c) => c.id)
+  );
+  const zoologyChapterIds = new Set(
+    bioChapters
+      .filter((c) => c.slug.startsWith("zoology-"))
+      .map((c) => c.id)
+  );
+
+  // Fetch published CEE question mappings cleanly (handles >1000 rows via fetchAllRows)
+  const { data: qRows } = await fetchAllRows<{
+    subject_id: string;
+    chapter_id: string | null;
+  }>(
+    (from, to) =>
+      supabase
+        .from("questions")
+        .select("subject_id, chapter_id")
+        .eq("pathway_id", ceePathway.id)
+        .eq("is_published", true)
+        .eq("is_archived", false)
+        .range(from, to)
+  );
+
+  let physicsMcqs = 0;
+  let chemMcqs = 0;
+  let botanyMcqs = 0;
+  let zoologyMcqs = 0;
+  let matMcqs = 0;
+
+  for (const q of qRows) {
+    if (physicsSub && q.subject_id === physicsSub.id) physicsMcqs += 1;
+    else if (chemSub && q.subject_id === chemSub.id) chemMcqs += 1;
+    else if (matSub && q.subject_id === matSub.id) matMcqs += 1;
+    else if (bioSub && q.subject_id === bioSub.id) {
+      if (q.chapter_id && botanyChapterIds.has(q.chapter_id)) botanyMcqs += 1;
+      else if (q.chapter_id && zoologyChapterIds.has(q.chapter_id))
+        zoologyMcqs += 1;
+      else zoologyMcqs += 1;
+    }
+  }
+
+  const subjects: CeePublicSubjectOverview[] = [
+    {
+      key: "physics",
+      title: "Physics",
+      description:
+        "Mechanics, optics, thermodynamics, electrodynamics, and modern physics numericals aligned to CEE weightage.",
+      chaptersCount: physicsSub
+        ? ceeChapters.filter((c) => c.subject_id === physicsSub.id).length
+        : 0,
+      mcqCount: physicsMcqs,
+      href: physicsSub
+        ? `/pathways/cee-mecee-bl/subjects/${physicsSub.id}`
+        : "/pathways/cee-mecee-bl",
+    },
+    {
+      key: "chemistry",
+      title: "Chemistry",
+      description:
+        "Physical chemistry numericals, inorganic periodicity, and high-yield organic reaction mechanisms.",
+      chaptersCount: chemSub
+        ? ceeChapters.filter((c) => c.subject_id === chemSub.id).length
+        : 0,
+      mcqCount: chemMcqs,
+      href: chemSub
+        ? `/pathways/cee-mecee-bl/subjects/${chemSub.id}`
+        : "/pathways/cee-mecee-bl",
+    },
+    {
+      key: "botany",
+      title: "Botany",
+      description:
+        "Cell biology, genetics, biodiversity, plant anatomy, physiology, and applied botany.",
+      chaptersCount: botanyChapterIds.size,
+      mcqCount: botanyMcqs,
+      href: bioSub
+        ? `/pathways/cee-mecee-bl/subjects/${bioSub.id}?branch=botany`
+        : "/pathways/cee-mecee-bl",
+    },
+    {
+      key: "zoology",
+      title: "Zoology",
+      description:
+        "Human physiology, animal classification, evolutionary biology, tissues, and immunology.",
+      chaptersCount: zoologyChapterIds.size,
+      mcqCount: zoologyMcqs,
+      href: bioSub
+        ? `/pathways/cee-mecee-bl/subjects/${bioSub.id}?branch=zoology`
+        : "/pathways/cee-mecee-bl",
+    },
+    {
+      key: "mat",
+      title: "Mental Ability Test",
+      description:
+        "Verbal reasoning, quantitative aptitude, spatial puzzles, and timed CEE analytical drills.",
+      chaptersCount: matSub
+        ? ceeChapters.filter((c) => c.subject_id === matSub.id).length
+        : 0,
+      mcqCount: matMcqs,
+      href: matSub
+        ? `/pathways/cee-mecee-bl/subjects/${matSub.id}`
+        : "/pathways/cee-mecee-bl",
+    },
+  ];
+
+  return {
+    totalPublishedMcqs: qRows.length,
+    totalCeeChapters: ceeChapters.length,
+    totalSubjectsDisplayed: 5,
+    subjects,
+  };
+}

@@ -22,10 +22,15 @@ import {
 
 async function SubjectDetailContent({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; subjectId: string }>;
+  searchParams: Promise<{ branch?: string }>;
 }) {
-  const { slug, subjectId } = await params;
+  const [{ slug, subjectId }, resolvedSearch] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   const supabase = await createServerSupabaseClient();
   const userResult = supabase ? await supabase.auth.getUser() : null;
   const userId = userResult?.data.user?.id ?? null;
@@ -43,7 +48,24 @@ async function SubjectDetailContent({
   const level = subject.level_id
     ? dataset.levels.find((l) => l.id === subject.level_id) ?? null
     : null;
-  const chapters = buildChapterStatsForSubject(dataset, subject.id);
+  const allChapters = buildChapterStatsForSubject(dataset, subject.id);
+  const supportsBioBranch =
+    pathway.slug === "cee-mecee-bl" &&
+    subject.slug === "biology" &&
+    allChapters.some(
+      (c) =>
+        c.chapter.slug.startsWith("botany-") ||
+        c.chapter.slug.startsWith("zoology-")
+    );
+  const activeBranch =
+    supportsBioBranch &&
+    (resolvedSearch.branch === "botany" || resolvedSearch.branch === "zoology")
+      ? resolvedSearch.branch
+      : null;
+
+  const chapters = activeBranch
+    ? allChapters.filter((c) => c.chapter.slug.startsWith(`${activeBranch}-`))
+    : allChapters;
   const subjectChapterIds = new Set(chapters.map((c) => c.chapter.id));
   const subjectMaterials = dataset.lessonResources.filter(
     (r) =>
@@ -136,10 +158,62 @@ async function SubjectDetailContent({
 
       {/* Chapters List */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-extrabold text-[#0B1F3A]">
-            Chapters ({chapters.length})
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
+            {activeBranch === "botany"
+              ? "CEE Botany Chapters"
+              : activeBranch === "zoology"
+              ? "CEE Zoology Chapters"
+              : "Chapters"}{" "}
+            ({chapters.length})
           </h2>
+
+          {supportsBioBranch && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Link
+                href={`/pathways/${pathway.slug}/subjects/${subject.id}`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                  !activeBranch
+                    ? "bg-[#0B1F3A] text-white dark:bg-[#1D4ED8]"
+                    : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                All Biology ({allChapters.length})
+              </Link>
+              <Link
+                href={`/pathways/${pathway.slug}/subjects/${subject.id}?branch=botany`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                  activeBranch === "botany"
+                    ? "bg-[#0B1F3A] text-white dark:bg-[#1D4ED8]"
+                    : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                Botany (
+                {
+                  allChapters.filter((c) =>
+                    c.chapter.slug.startsWith("botany-")
+                  ).length
+                }
+                )
+              </Link>
+              <Link
+                href={`/pathways/${pathway.slug}/subjects/${subject.id}?branch=zoology`}
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                  activeBranch === "zoology"
+                    ? "bg-[#0B1F3A] text-white dark:bg-[#1D4ED8]"
+                    : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                Zoology (
+                {
+                  allChapters.filter((c) =>
+                    c.chapter.slug.startsWith("zoology-")
+                  ).length
+                }
+                )
+              </Link>
+            </div>
+          )}
         </div>
 
         {chapters.length === 0 ? (
@@ -280,14 +354,16 @@ async function SubjectDetailContent({
 
 export default function SubjectDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string; subjectId: string }>;
+  searchParams: Promise<{ branch?: string }>;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#060f1e] text-slate-900 dark:text-slate-100">
       <Navbar />
       <Suspense fallback={<CurriculumSkeleton />}>
-        <SubjectDetailContent params={params} />
+        <SubjectDetailContent params={params} searchParams={searchParams} />
       </Suspense>
       <Footer />
     </div>

@@ -4,11 +4,19 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "CEE Nepal | Medical Entrance & Science Learning Platform",
+    default: "CEE Nepal | Your Complete CEE Medical Entrance Preparation Platform",
     template: "%s | CEE Nepal",
   },
   description:
-    "Focused preparation platform for Nepalese students across CEE / MECEE-BL, NEB Class 11 & 12 PCB, and PRC pathways.",
+    "Nepal's CEE / MECEE-BL medical entrance preparation platform for MBBS and health-science aspirants, featuring structured courses, chapter-wise MCQs, mock tests, 2021–2026 & IOM PYQs, analytics, and Gemini AI study support.",
+  keywords: [
+    "CEE preparation Nepal",
+    "MECEE-BL preparation",
+    "MBBS entrance preparation Nepal",
+    "CEE MCQ practice",
+    "CEE mock tests",
+    "CEE previous-year questions",
+  ],
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem('cee-nepal-theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`;
