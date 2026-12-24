@@ -277,7 +277,7 @@ export default function ChapterDetailPage({
   params: Promise<{ slug: string; chapterId: string }>;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#060F1E] text-slate-900 dark:text-slate-100 transition-colors">
       <Navbar />
       <Suspense fallback={<CurriculumSkeleton />}>
         <ChapterDetailContent params={params} />
