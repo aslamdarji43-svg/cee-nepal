@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { AlertCircle, ArrowRight, PlayCircle } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { fetchAllRows } from "@/lib/supabase/paginate";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
 import {
   loadPracticeCatalog,
   loadStudentTestHistory,
 } from "@/lib/exams/repository";
 import { PracticeLauncher } from "@/components/practice/PracticeLauncher";
+import type { SyllabusMicroNodeRecord } from "@/types/database";
 
 export const metadata = {
   title: "Practice & Examinations",
@@ -15,44 +18,110 @@ export const metadata = {
 export default async function PracticePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    preset?: string;
+    chapterId?: string;
+    topicId?: string;
+    microConceptId?: string;
+    difficulty?: string;
+    sourceFilter?: string;
+  }>;
 }) {
   const [{ userId, profile }, params] = await Promise.all([
     requireAuthenticatedProfile("/dashboard/practice"),
     searchParams,
   ]);
 
-  const [curriculum, catalog, history] = await Promise.all([
-    loadCurriculumDataset(userId),
-    loadPracticeCatalog(),
-    loadStudentTestHistory(userId),
-  ]);
+  const supabase = await createServerSupabaseClient();
+  const [curriculum, catalog, history, microRes, mistakeRes, bookmarkRes] =
+    await Promise.all([
+      loadCurriculumDataset(userId),
+      loadPracticeCatalog(),
+      loadStudentTestHistory(userId),
+      supabase
+        ? fetchAllRows<
+            Pick<
+              SyllabusMicroNodeRecord,
+              "id" | "chapter_id" | "node_level" | "title" | "is_published"
+            >
+          >((from, to) =>
+            supabase
+              .from("syllabus_micro_nodes")
+              .select("id, chapter_id, node_level, title, is_published")
+              .eq("node_level", "micro_concept")
+              .eq("is_published", true)
+              .order("display_order", { ascending: true })
+              .range(from, to)
+          )
+        : Promise.resolve({ data: [], error: null }),
+      supabase
+        ? supabase
+            .from("mistake_notebook_entries")
+            .select("question_id")
+            .eq("user_id", userId)
+            .eq("is_mastered", false)
+        : Promise.resolve({ data: [] }),
+      supabase
+        ? supabase
+            .from("question_bookmarks")
+            .select("question_id")
+            .eq("user_id", userId)
+        : Promise.resolve({ data: [] }),
+    ]);
 
   const activeAttempts = history.filter((a) => a.status === "in_progress");
+  const incorrectQuestionIds = Array.from(
+    new Set(
+      ((mistakeRes.data ?? []) as Array<{ question_id: string }>).map(
+        (r) => r.question_id
+      )
+    )
+  );
+  const bookmarkedQuestionIds = Array.from(
+    new Set(
+      ((bookmarkRes.data ?? []) as Array<{ question_id: string }>).map(
+        (r) => r.question_id
+      )
+    )
+  );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
-            MCQ &amp; Examination Engine
+            MCQ Practice &amp; Examination Engine
           </p>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] mt-1">
-            Practice &amp; Mock Examinations
+            Practice Modes &amp; Examinations
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Server-timed MCQ practice and examinations with autosave and
-            detailed post-submission explanations.
+            Server-timed custom drills (Chapter, Multi-Chapter, Micro-Concept, PCB, MAT, PYQ, Numerical) and timed mock examinations.
           </p>
         </div>
 
-        <Link
-          href="/dashboard/results"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"
-        >
-          View Test History ({history.length})
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/dashboard/syllabus"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-bold text-[#1D4ED8] hover:bg-blue-100"
+          >
+            MEC Micro-Syllabus
+          </Link>
+          <Link
+            href="/dashboard/simulator"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#123058]"
+          >
+            Official 200-Q MEC Simulator
+          </Link>
+          <Link
+            href="/dashboard/results"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"
+          >
+            Test History ({history.length})
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {params.error && (
@@ -103,8 +172,17 @@ export default async function PracticePage({
         subjects={curriculum.subjects}
         chapters={curriculum.chapters}
         topics={curriculum.topics}
+        microConcepts={microRes.data ?? []}
+        incorrectQuestionIds={incorrectQuestionIds}
+        bookmarkedQuestionIds={bookmarkedQuestionIds}
         publishedExams={catalog.publishedExams}
         publishedQuestionMeta={catalog.publishedQuestionMeta}
+        initialPreset={params.preset}
+        initialChapterId={params.chapterId}
+        initialTopicId={params.topicId}
+        initialMicroConceptId={params.microConceptId}
+        initialDifficulty={params.difficulty}
+        initialSourceFilter={params.sourceFilter}
       />
     </div>
   );

@@ -15,16 +15,29 @@ export interface CeeSimulatorPoolCounts {
   total: number;
 }
 
+export interface SimulatorChapterBlueprintRow {
+  chapterId: string;
+  chapterTitle: string;
+  mecSection: CeeSectionKey;
+  requiredWeight: number;
+  approvedCount: number;
+  shortfall: number;
+  ready: boolean;
+}
+
 export interface CeeSimulatorData {
   ceePathwayId: string | null;
   poolCounts: CeeSimulatorPoolCounts;
+  blueprintChapters: SimulatorChapterBlueprintRow[];
+  isOfficial200Ready: boolean;
+  underfilledChapterCount: number;
   recentAttempts: ExamAttemptRecord[];
   latestPercentile: AttemptPercentileReport | null;
 }
 
 /**
- * Loads live CEE published question pool counts per MECEE-BL subject section
- * and the student's previous timed simulator attempts + latest platform percentile.
+ * Loads live CEE approved & official-eligible question pool counts per MECEE-BL section and chapter,
+ * plus the student's previous timed simulator attempts and latest platform percentile.
  */
 export async function loadCeeSimulatorData(
   userId: string
@@ -43,6 +56,9 @@ export async function loadCeeSimulatorData(
     return {
       ceePathwayId: null,
       poolCounts: emptyCounts,
+      blueprintChapters: [],
+      isOfficial200Ready: false,
+      underfilledChapterCount: 0,
       recentAttempts: [],
       latestPercentile: null,
     };
@@ -59,6 +75,9 @@ export async function loadCeeSimulatorData(
     return {
       ceePathwayId: null,
       poolCounts: emptyCounts,
+      blueprintChapters: [],
+      isOfficial200Ready: false,
+      underfilledChapterCount: 0,
       recentAttempts: [],
       latestPercentile: null,
     };
@@ -69,7 +88,11 @@ export async function loadCeeSimulatorData(
       .from("subjects")
       .select("id, slug, title")
       .eq("pathway_id", ceePathwayId),
-    supabase.from("chapters").select("id, slug, title"),
+    supabase
+      .from("chapters")
+      .select("id, subject_id, slug, title, mec_section, mec_question_weight, is_official_mec, display_order")
+      .eq("is_official_mec", true)
+      .order("display_order", { ascending: true }),
     fetchAllRows<{ id: string; subject_id: string; chapter_id: string | null }>(
       (from, to) =>
         supabase
@@ -77,7 +100,9 @@ export async function loadCeeSimulatorData(
           .select("id, subject_id, chapter_id")
           .eq("pathway_id", ceePathwayId)
           .eq("is_published", true)
+          .eq("is_verified", true)
           .eq("is_archived", false)
+          .eq("is_official_mec_eligible", true)
           .range(from, to)
     ),
     supabase
@@ -89,30 +114,78 @@ export async function loadCeeSimulatorData(
       .limit(10),
   ]);
 
-  const subjectMap = new Map(
-    ((subjectsRes.data ?? []) as Array<{ id: string; slug: string; title: string }>).map(
-      (s) => [s.id, s]
-    )
-  );
-  const chapterMap = new Map(
-    ((chaptersRes.data ?? []) as Array<{ id: string; slug: string; title: string }>).map(
-      (c) => [c.id, c]
-    )
-  );
+  const subjectRows = (subjectsRes.data ?? []) as Array<{
+    id: string;
+    slug: string;
+    title: string;
+  }>;
+  const subjectMap = new Map(subjectRows.map((s) => [s.id, s]));
+
+  const officialChapters = (
+    (chaptersRes.data ?? []) as Array<{
+      id: string;
+      subject_id: string;
+      slug: string;
+      title: string;
+      mec_section: CeeSectionKey | null;
+      mec_question_weight: number;
+      is_official_mec: boolean;
+    }>
+  ).filter((c) => subjectMap.has(c.subject_id));
+  const chapterMap = new Map(officialChapters.map((c) => [c.id, c]));
 
   const counts: CeeSimulatorPoolCounts = { ...emptyCounts };
+  const chapterCounts = new Map<string, number>();
+
   for (const q of qRes.data) {
+    if (!q.chapter_id || !chapterMap.has(q.chapter_id)) continue;
     const subj = subjectMap.get(q.subject_id);
-    const ch = q.chapter_id ? chapterMap.get(q.chapter_id) : undefined;
-    const section: CeeSectionKey = classifyCeeQuestionSection({
-      subjectSlug: subj?.slug,
-      subjectName: subj?.title,
-      chapterSlug: ch?.slug,
-      chapterTitle: ch?.title,
-    });
+    const ch = chapterMap.get(q.chapter_id)!;
+    const section: CeeSectionKey =
+      ch.mec_section ??
+      classifyCeeQuestionSection({
+        subjectSlug: subj?.slug,
+        subjectName: subj?.title,
+        chapterSlug: ch.slug,
+        chapterTitle: ch.title,
+      });
     counts[section] += 1;
     counts.total += 1;
+    chapterCounts.set(ch.id, (chapterCounts.get(ch.id) ?? 0) + 1);
   }
+
+  const blueprintChapters: SimulatorChapterBlueprintRow[] = officialChapters
+    .filter((c) => Number(c.mec_question_weight) > 0)
+    .map((c) => {
+      const subj = subjectMap.get(c.subject_id);
+      const sec =
+        c.mec_section ??
+        classifyCeeQuestionSection({
+          subjectSlug: subj?.slug,
+          subjectName: subj?.title,
+          chapterSlug: c.slug,
+          chapterTitle: c.title,
+        });
+      const requiredWeight = Number(c.mec_question_weight);
+      const approvedCount = chapterCounts.get(c.id) ?? 0;
+      const shortfall = Math.max(0, requiredWeight - approvedCount);
+      return {
+        chapterId: c.id,
+        chapterTitle: c.title,
+        mecSection: sec,
+        requiredWeight,
+        approvedCount,
+        shortfall,
+        ready: shortfall === 0,
+      };
+    });
+
+  const underfilledChapterCount = blueprintChapters.filter((b) => !b.ready).length;
+  const totalWeight = blueprintChapters.reduce((sum, b) => sum + b.requiredWeight, 0);
+  const isOfficial200Ready =
+    blueprintChapters.length > 0 &&
+    totalWeight === 200 &&
+    underfilledChapterCount === 0;
 
   const recentAttempts = (attemptsRes.data ?? []) as ExamAttemptRecord[];
   const latestDone = recentAttempts.find(
@@ -132,6 +205,9 @@ export async function loadCeeSimulatorData(
   return {
     ceePathwayId,
     poolCounts: counts,
+    blueprintChapters,
+    isOfficial200Ready,
+    underfilledChapterCount,
     recentAttempts,
     latestPercentile,
   };

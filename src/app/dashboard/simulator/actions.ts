@@ -6,8 +6,12 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import {
   buildSimulatorQuestionSelection,
+  buildStrictMecChapterMockSelection,
   CEE_SIMULATOR_BLUEPRINTS,
   classifyCeeQuestionSection,
+  type CeeSectionKey,
+  type ChapterBlueprintQuota,
+  type StrictBlueprintCandidate,
 } from "@/lib/learning/engines";
 import { createAttemptWithQuestions, shuffleItems } from "@/lib/learning/attempts";
 import type { SimulatorTier } from "@/types/database";
@@ -53,58 +57,155 @@ export async function startCeeSimulatorAction(
       .from("subjects")
       .select("id, slug, title")
       .eq("pathway_id", ceePathwayId),
-    supabase.from("chapters").select("id, slug, title"),
-    fetchAllRows<{ id: string; subject_id: string; chapter_id: string | null }>(
-      (from, to) =>
-        supabase
-          .from("questions")
-          .select("id, subject_id, chapter_id")
-          .eq("pathway_id", ceePathwayId)
-          .eq("is_published", true)
-          .eq("is_archived", false)
-          .range(from, to)
+    supabase
+      .from("chapters")
+      .select("id, subject_id, slug, title, mec_section, mec_question_weight, is_official_mec")
+      .eq("is_official_mec", true)
+      .order("display_order", { ascending: true }),
+    fetchAllRows<{
+      id: string;
+      subject_id: string;
+      chapter_id: string | null;
+      micro_concept_id: string | null;
+    }>((from, to) =>
+      supabase
+        .from("questions")
+        .select("id, subject_id, chapter_id, micro_concept_id")
+        .eq("pathway_id", ceePathwayId)
+        .eq("is_published", true)
+        .eq("is_verified", true)
+        .eq("is_archived", false)
+        .eq("is_official_mec_eligible", true)
+        .range(from, to)
     ),
   ]);
 
   if (qRes.error || qRes.data.length === 0) {
-    return { error: "No published CEE questions are currently available." };
+    return { error: "No approved official CEE questions are currently available." };
   }
 
-  const subjectMap = new Map(
-    ((subjectsRes.data ?? []) as Array<{ id: string; slug: string; title: string }>).map(
-      (s) => [s.id, s]
-    )
-  );
-  const chapterMap = new Map(
-    ((chaptersRes.data ?? []) as Array<{ id: string; slug: string; title: string }>).map(
-      (c) => [c.id, c]
-    )
-  );
+  const subjectRows = (subjectsRes.data ?? []) as Array<{
+    id: string;
+    slug: string;
+    title: string;
+  }>;
+  const subjectMap = new Map(subjectRows.map((s) => [s.id, s]));
 
-  const pool = qRes.data.map((q) => {
-    const subj = subjectMap.get(q.subject_id);
-    const ch = q.chapter_id ? chapterMap.get(q.chapter_id) : undefined;
-    return {
-      id: q.id,
-      section: classifyCeeQuestionSection({
-        subjectSlug: subj?.slug,
-        subjectName: subj?.title,
-        chapterSlug: ch?.slug,
-        chapterTitle: ch?.title,
-      }),
-    };
-  });
+  const officialChapters = (
+    (chaptersRes.data ?? []) as Array<{
+      id: string;
+      subject_id: string;
+      slug: string;
+      title: string;
+      mec_section: CeeSectionKey | null;
+      mec_question_weight: number;
+      is_official_mec: boolean;
+    }>
+  ).filter((c) => subjectMap.has(c.subject_id));
+  const chapterMap = new Map(officialChapters.map((c) => [c.id, c]));
 
   const blueprint = CEE_SIMULATOR_BLUEPRINTS[tier];
-  const { questionIds } = buildSimulatorQuestionSelection(
-    pool,
-    tier,
-    shuffleItems
-  );
+  let questionIds: string[] = [];
+
+  if (tier === "full_200") {
+    const quotas: ChapterBlueprintQuota[] = officialChapters
+      .filter((c) => Number(c.mec_question_weight) > 0)
+      .map((c) => {
+        const subj = subjectMap.get(c.subject_id);
+        return {
+          chapterId: c.id,
+          chapterTitle: c.title,
+          mecSection:
+            c.mec_section ??
+            classifyCeeQuestionSection({
+              subjectSlug: subj?.slug,
+              subjectName: subj?.title,
+              chapterSlug: c.slug,
+              chapterTitle: c.title,
+            }),
+          requiredWeight: Number(c.mec_question_weight),
+        };
+      });
+
+    const totalBlueprintWeight = quotas.reduce(
+      (sum, q) => sum + q.requiredWeight,
+      0
+    );
+    if (totalBlueprintWeight !== 200) {
+      return {
+        error: `Official MEC chapter weights currently sum to ${totalBlueprintWeight} instead of 200. An administrator must verify chapter weights before launching an official 200-Q mock.`,
+      };
+    }
+
+    const strictPool: StrictBlueprintCandidate[] = qRes.data
+      .filter((q) => Boolean(q.chapter_id && chapterMap.has(q.chapter_id)))
+      .map((q) => {
+        const subj = subjectMap.get(q.subject_id);
+        const ch = chapterMap.get(q.chapter_id!)!;
+        return {
+          id: q.id,
+          chapterId: ch.id,
+          mecSection:
+            ch.mec_section ??
+            classifyCeeQuestionSection({
+              subjectSlug: subj?.slug,
+              subjectName: subj?.title,
+              chapterSlug: ch.slug,
+              chapterTitle: ch.title,
+            }),
+          microConceptId: q.micro_concept_id,
+        };
+      });
+
+    const strictResult = buildStrictMecChapterMockSelection(
+      strictPool,
+      quotas,
+      shuffleItems
+    );
+
+    if (!strictResult.ok) {
+      return {
+        error:
+          strictResult.errorMessage ??
+          "Official 200-Q MEC blueprint requirements are not yet satisfied.",
+      };
+    }
+
+    questionIds = strictResult.questionIds;
+  } else {
+    const pool = qRes.data
+      .filter((q) => Boolean(q.chapter_id && chapterMap.has(q.chapter_id)))
+      .map((q) => {
+        const subj = subjectMap.get(q.subject_id);
+        const ch = chapterMap.get(q.chapter_id!)!;
+        return {
+          id: q.id,
+          section:
+            ch.mec_section ??
+            classifyCeeQuestionSection({
+              subjectSlug: subj?.slug,
+              subjectName: subj?.title,
+              chapterSlug: ch.slug,
+              chapterTitle: ch.title,
+            }),
+        };
+      });
+
+    questionIds = buildSimulatorQuestionSelection(
+      pool,
+      tier,
+      shuffleItems
+    ).questionIds;
+  }
 
   if (questionIds.length === 0) {
     return { error: "Could not assemble questions for simulator." };
   }
+
+  const attemptTitle =
+    tier === "full_200"
+      ? `Official 200-Q MEC Blueprint Mock (${questionIds.length} Qs)`
+      : `${blueprint.label} — Practice Sprint (${questionIds.length} Qs)`;
 
   const { attemptId, error } = await createAttemptWithQuestions({
     supabase,
@@ -112,7 +213,7 @@ export async function startCeeSimulatorAction(
     pathwayId: ceePathwayId,
     attemptMode: "cee_simulator",
     simulatorTier: tier,
-    title: `${blueprint.label} (${questionIds.length} Qs)`,
+    title: attemptTitle,
     questionIds,
     durationMinutes: blueprint.durationMinutes,
     marksPerCorrect,

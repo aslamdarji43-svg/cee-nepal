@@ -17,7 +17,15 @@ export interface PracticeCatalog {
   publishedExams: ExamRecord[];
   publishedQuestionMeta: Pick<
     QuestionRecord,
-    "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id" | "difficulty"
+    | "id"
+    | "pathway_id"
+    | "subject_id"
+    | "chapter_id"
+    | "topic_id"
+    | "micro_concept_id"
+    | "difficulty"
+    | "question_style"
+    | "source"
   >[];
 }
 
@@ -93,12 +101,22 @@ export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
     fetchAllRows<
       Pick<
         QuestionRecord,
-        "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id" | "difficulty"
+        | "id"
+        | "pathway_id"
+        | "subject_id"
+        | "chapter_id"
+        | "topic_id"
+        | "micro_concept_id"
+        | "difficulty"
+        | "question_style"
+        | "source"
       >
     >((from, to) =>
       supabase
         .from("questions")
-        .select("id, pathway_id, subject_id, chapter_id, topic_id, difficulty")
+        .select(
+          "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id, difficulty, question_style, source"
+        )
         .eq("is_published", true)
         .eq("is_archived", false)
         .order("id", { ascending: true })
@@ -119,7 +137,15 @@ export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
     publishedExams: (examsRes.data ?? []) as ExamRecord[],
     publishedQuestionMeta: (questionsRes.data ?? []) as Pick<
       QuestionRecord,
-      "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id" | "difficulty"
+      | "id"
+      | "pathway_id"
+      | "subject_id"
+      | "chapter_id"
+      | "topic_id"
+      | "micro_concept_id"
+      | "difficulty"
+      | "question_style"
+      | "source"
     >[],
   };
 }

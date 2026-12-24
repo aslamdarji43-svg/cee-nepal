@@ -81,6 +81,34 @@ export interface ChapterRecord {
   slug: string;
   title: string;
   description: string;
+  mec_section?: string | null;
+  mec_question_weight?: number | null;
+  is_official_mec?: boolean;
+  official_source_ref?: string;
+  display_order: number;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type SyllabusNodeLevel = "topic" | "subtopic" | "concept" | "micro_concept";
+
+export interface SyllabusMicroNodeRecord {
+  id: string;
+  pathway_id: string;
+  subject_id: string;
+  chapter_id: string;
+  topic_id: string | null;
+  parent_id: string | null;
+  node_level: SyllabusNodeLevel;
+  slug: string;
+  title: string;
+  description: string;
+  is_official_mec: boolean;
+  needs_admin_review: boolean;
+  official_source_ref: string;
+  audit_note: string;
+  keywords: string[];
   display_order: number;
   is_published: boolean;
   created_at: string;
@@ -189,6 +217,15 @@ export interface LessonBookmarkRecord {
 export type QuestionDifficulty = "easy" | "medium" | "hard";
 export type OptionLabel = "A" | "B" | "C" | "D";
 export type QuestionType = "single_choice";
+export type CognitiveLevel = "recall" | "understanding" | "application";
+export type QuestionStyle =
+  | "conceptual"
+  | "application"
+  | "numerical"
+  | "assertion_reason"
+  | "diagram"
+  | "pyq"
+  | "ai_practice";
 
 export interface QuestionRecord {
   id: string;
@@ -197,10 +234,15 @@ export interface QuestionRecord {
   subject_id: string;
   chapter_id: string | null;
   topic_id: string | null;
+  micro_concept_id?: string | null;
   question_text: string;
   image_url: string | null;
   difficulty: QuestionDifficulty;
   question_type: QuestionType;
+  cognitive_level?: CognitiveLevel;
+  question_style?: QuestionStyle;
+  is_official_mec_eligible?: boolean;
+  content_hash?: string | null;
   marks: number;
   negative_marks: number;
   source?: string;

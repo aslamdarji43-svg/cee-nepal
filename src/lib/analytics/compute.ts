@@ -113,6 +113,7 @@ export interface StudentAnalyticsReport {
   subjectAnalytics: SubjectAnalyticsItem[];
   chapterAnalytics: GranularAnalyticsItem[];
   topicAnalytics: GranularAnalyticsItem[];
+  microConceptAnalytics: GranularAnalyticsItem[];
   testTrends: TestTrendPoint[];
   subjectTrends: SubjectTrendRow[];
   subjectSeriesKeys: string[];
@@ -147,8 +148,14 @@ export interface ComputeAnalyticsInput {
   answers: AttemptAnswerRecord[];
   questions: Pick<
     QuestionRecord,
-    "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id"
+    | "id"
+    | "pathway_id"
+    | "subject_id"
+    | "chapter_id"
+    | "topic_id"
+    | "micro_concept_id"
   >[];
+  microConcepts?: { id: string; title: string; chapter_id: string }[];
   lessonProgress: StudentLessonProgressRecord[];
 }
 
@@ -232,6 +239,9 @@ export function computeStudentAnalytics(
   const subjectMap = new Map(pathwaySubjects.map((s) => [s.id, s]));
   const chapterMap = new Map(input.chapters.map((c) => [c.id, c]));
   const topicMap = new Map(input.topics.map((t) => [t.id, t]));
+  const microConceptMap = new Map(
+    (input.microConcepts ?? []).map((mc) => [mc.id, mc])
+  );
   const questionMap = new Map(input.questions.map((q) => [q.id, q]));
   const attemptMap = new Map(completedAttempts.map((a) => [a.id, a]));
 
@@ -267,6 +277,16 @@ export function computeStudentAnalytics(
   >();
 
   const topicBuckets = new Map<
+    string,
+    {
+      subjectId: string;
+      correct: number;
+      incorrect: number;
+      lastDate: string;
+    }
+  >();
+
+  const microConceptBuckets = new Map<
     string,
     {
       subjectId: string;
@@ -333,6 +353,21 @@ export function computeStudentAnalytics(
         topBucket.lastDate = attDate;
       }
       topicBuckets.set(q.topic_id, topBucket);
+    }
+
+    if (q.micro_concept_id && isAnswered) {
+      const mcBucket = microConceptBuckets.get(q.micro_concept_id) ?? {
+        subjectId: q.subject_id,
+        correct: 0,
+        incorrect: 0,
+        lastDate: attDate,
+      };
+      if (isRight) mcBucket.correct += 1;
+      else if (isWrong) mcBucket.incorrect += 1;
+      if (new Date(attDate).getTime() > new Date(mcBucket.lastDate).getTime()) {
+        mcBucket.lastDate = attDate;
+      }
+      microConceptBuckets.set(q.micro_concept_id, mcBucket);
     }
   }
 
@@ -425,6 +460,35 @@ export function computeStudentAnalytics(
       return {
         id: topicId,
         title: top.title,
+        subjectTitle: sub?.title ?? "Subject",
+        pathwaySlug,
+        questionsAttempted: attempted,
+        correctCount: b.correct,
+        incorrectCount: b.incorrect,
+        accuracyPercent,
+        lastPracticedAt: b.lastDate,
+        strength: classifyStrength(attempted, accuracyPercent),
+      };
+    })
+    .filter((item): item is GranularAnalyticsItem => item !== null)
+    .sort((a, b) => a.accuracyPercent - b.accuracyPercent);
+
+  const microConceptAnalytics: GranularAnalyticsItem[] = Array.from(
+    microConceptBuckets.entries()
+  )
+    .map(([mcId, b]) => {
+      const mc = microConceptMap.get(mcId);
+      const sub = subjectMap.get(b.subjectId);
+      if (!mc) return null;
+      const attempted = b.correct + b.incorrect;
+      const accuracyPercent =
+        attempted > 0
+          ? Number(((b.correct / attempted) * 100).toFixed(1))
+          : 0;
+
+      return {
+        id: mcId,
+        title: mc.title,
         subjectTitle: sub?.title ?? "Subject",
         pathwaySlug,
         questionsAttempted: attempted,
@@ -546,6 +610,19 @@ export function computeStudentAnalytics(
     }
   }
 
+  for (const mc of microConceptAnalytics) {
+    if (mc.strength === "weak") {
+      recommendations.push({
+        id: `weak-mc-${mc.id}`,
+        category: "weak_topic",
+        title: `Drill micro-concept: ${mc.title}`,
+        message: `Accuracy in "${mc.title}" (${mc.subjectTitle}) is ${mc.accuracyPercent}% (${mc.correctCount}/${mc.questionsAttempted}). Run a focused micro-concept drill.`,
+        actionHref: `/dashboard/practice?preset=micro_concept&microConceptId=${mc.id}`,
+        actionLabel: "Practice Micro-Concept",
+      });
+    }
+  }
+
   const pathwaySubjectIds = new Set(pathwaySubjects.map((s) => s.id));
   const pathwayChapters = input.chapters.filter((c) =>
     pathwaySubjectIds.has(c.subject_id)
@@ -631,6 +708,7 @@ export function computeStudentAnalytics(
     subjectAnalytics,
     chapterAnalytics,
     topicAnalytics,
+    microConceptAnalytics,
     testTrends,
     subjectTrends,
     subjectSeriesKeys,

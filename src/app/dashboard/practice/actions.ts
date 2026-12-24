@@ -30,8 +30,16 @@ export async function startCustomPracticeAction(
   const pathwayId = String(formData.get("pathwayId") ?? "").trim();
   const subjectId = String(formData.get("subjectId") ?? "").trim();
   const chapterId = String(formData.get("chapterId") ?? "").trim();
+  const multiChapterRaw = formData
+    .getAll("chapterIds")
+    .flatMap((v) => String(v).split(","))
+    .map((s) => s.trim())
+    .filter(Boolean);
   const topicId = String(formData.get("topicId") ?? "").trim();
+  const microConceptId = String(formData.get("microConceptId") ?? "").trim();
   const difficulty = String(formData.get("difficulty") ?? "all").trim();
+  const preset = String(formData.get("preset") ?? "custom").trim();
+  const sourceFilter = String(formData.get("sourceFilter") ?? "all").trim();
   const requestedCount = Math.min(
     100,
     Math.max(1, Number(formData.get("questionCount") ?? 10) || 10)
@@ -43,6 +51,74 @@ export async function startCustomPracticeAction(
     return { error: "Please select a learning pathway." };
   }
 
+  // Optional user-specific subsets (Mistakes or Bookmarks)
+  let restrictQuestionIds: string[] | null = null;
+  if (sourceFilter === "incorrect_only") {
+    const { data: mistakeRows } = await supabase
+      .from("mistake_notebook_entries")
+      .select("question_id")
+      .eq("user_id", userId)
+      .eq("is_mastered", false);
+    restrictQuestionIds = Array.from(
+      new Set(((mistakeRows ?? []) as Array<{ question_id: string }>).map((r) => r.question_id))
+    );
+    if (restrictQuestionIds.length === 0) {
+      return {
+        error:
+          "You have no unmastered incorrect questions in your Mistake Notebook matching this mode.",
+      };
+    }
+  } else if (sourceFilter === "bookmarked_only") {
+    const { data: bookmarkRows } = await supabase
+      .from("question_bookmarks")
+      .select("question_id")
+      .eq("user_id", userId);
+    restrictQuestionIds = Array.from(
+      new Set(((bookmarkRows ?? []) as Array<{ question_id: string }>).map((r) => r.question_id))
+    );
+    if (restrictQuestionIds.length === 0) {
+      return {
+        error:
+          "You haven't bookmarked any MCQs yet. Bookmark questions during review to practice them here.",
+      };
+    }
+  }
+
+  // Combined PCB or MAT shortcut subject lookup
+  let combinedSubjectIds: string[] | null = null;
+  if (preset === "combined_pcb" || preset === "mat_practice") {
+    const { data: pwSubjects } = await supabase
+      .from("subjects")
+      .select("id, slug, title")
+      .eq("pathway_id", pathwayId);
+    const subjList = (pwSubjects ?? []) as Array<{
+      id: string;
+      slug: string;
+      title: string;
+    }>;
+    if (preset === "combined_pcb") {
+      combinedSubjectIds = subjList
+        .filter((s) => {
+          const k = `${s.slug} ${s.title}`.toLowerCase();
+          return (
+            k.includes("physics") ||
+            k.includes("chemistry") ||
+            k.includes("biology") ||
+            k.includes("botany") ||
+            k.includes("zoology")
+          );
+        })
+        .map((s) => s.id);
+    } else {
+      combinedSubjectIds = subjList
+        .filter((s) => {
+          const k = `${s.slug} ${s.title}`.toLowerCase();
+          return k.includes("mat") || k.includes("mental");
+        })
+        .map((s) => s.id);
+    }
+  }
+
   const { data: candidateRows, error: qError } = await fetchAllRows<{ id: string }>(
     (from, to) => {
       let query = supabase
@@ -52,15 +128,39 @@ export async function startCustomPracticeAction(
         .eq("is_published", true)
         .eq("is_archived", false);
 
-      if (subjectId) query = query.eq("subject_id", subjectId);
-      if (chapterId) query = query.eq("chapter_id", chapterId);
+      if (combinedSubjectIds && combinedSubjectIds.length > 0) {
+        query = query.in("subject_id", combinedSubjectIds);
+      } else if (subjectId) {
+        query = query.eq("subject_id", subjectId);
+      }
+
+      if (multiChapterRaw.length > 0) {
+        query = query.in("chapter_id", multiChapterRaw);
+      } else if (chapterId) {
+        query = query.eq("chapter_id", chapterId);
+      }
+
       if (topicId) query = query.eq("topic_id", topicId);
+      if (microConceptId) query = query.eq("micro_concept_id", microConceptId);
+
       if (
         difficulty === "easy" ||
         difficulty === "medium" ||
         difficulty === "hard"
       ) {
         query = query.eq("difficulty", difficulty as QuestionDifficulty);
+      }
+
+      if (sourceFilter === "numerical_only") {
+        query = query.eq("question_style", "numerical");
+      } else if (sourceFilter === "pyq_only") {
+        query = query.or(
+          "source.ilike.%CEE%,source.ilike.%IOM%,source.ilike.%PAHS%,source.ilike.%BPKIHS%,source.ilike.%PYQ%"
+        );
+      }
+
+      if (restrictQuestionIds && restrictQuestionIds.length > 0) {
+        query = query.in("id", restrictQuestionIds);
       }
 
       return query.order("id", { ascending: true }).range(from, to);
@@ -74,7 +174,7 @@ export async function startCustomPracticeAction(
   if (candidateIds.length === 0) {
     return {
       error:
-        "No published questions match your selected filters yet. Try broadening Subject/Chapter/Difficulty or ask an admin to publish questions.",
+        "No published questions match your selected filters yet. Try broadening Subject/Chapter/Difficulty or Micro-Concept.",
     };
   }
 
@@ -83,6 +183,18 @@ export async function startCustomPracticeAction(
   const durationMinutes = Math.max(5, totalQuestions * 1);
   const marksPerCorrect = 1;
   const maxMarks = totalQuestions * marksPerCorrect;
+
+  const PRESET_LABELS: Record<string, string> = {
+    chapterwise: "Chapterwise Practice",
+    topicwise: "Topicwise Practice",
+    micro_concept: "Micro-Concept Drill",
+    subjectwise: "Subjectwise Practice",
+    multi_chapter: "Multi-Chapter Practice",
+    combined_pcb: "Combined PCB Practice",
+    mat_practice: "MAT Practice Drill",
+    custom: "Practice Session",
+  };
+  const sessionLabel = PRESET_LABELS[preset] ?? "Practice Session";
 
   const startedAt = new Date();
   const expiresAt = new Date(startedAt.getTime() + durationMinutes * 60 * 1000);
@@ -93,10 +205,10 @@ export async function startCustomPracticeAction(
       user_id: userId,
       exam_id: null,
       attempt_mode: "custom_practice",
-      title: `Practice Session (${totalQuestions} Qs)`,
+      title: `${sessionLabel} (${totalQuestions} Qs)`,
       pathway_id: pathwayId,
       subject_id: subjectId || null,
-      chapter_id: chapterId || null,
+      chapter_id: chapterId || (multiChapterRaw[0] ?? null),
       topic_id: topicId || null,
       status: "in_progress",
       total_questions: totalQuestions,

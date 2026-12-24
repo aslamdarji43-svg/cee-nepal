@@ -67,6 +67,13 @@ export default async function AdminPage() {
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
+            href="/admin/syllabus"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-amber-300 transition-colors"
+          >
+            MEC Syllabus Audit
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
             href="/admin/curriculum"
             className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-blue-50 transition-colors"
           >

@@ -486,6 +486,155 @@ export function buildSimulatorQuestionSelection(
   };
 }
 
+export interface ChapterBlueprintQuota {
+  chapterId: string;
+  chapterTitle: string;
+  mecSection: CeeSectionKey;
+  requiredWeight: number;
+}
+
+export interface StrictBlueprintCandidate {
+  id: string;
+  chapterId: string;
+  mecSection: CeeSectionKey;
+  microConceptId?: string | null;
+}
+
+export interface ChapterShortfallDiagnostic {
+  chapterId: string;
+  chapterTitle: string;
+  mecSection: CeeSectionKey;
+  requiredWeight: number;
+  availableCount: number;
+  shortfall: number;
+}
+
+export interface StrictMecBlueprintSelectionResult {
+  ok: boolean;
+  questionIds: string[];
+  sectionCounts: Record<CeeSectionKey, number>;
+  chapterCounts: Record<string, number>;
+  missingChapters: ChapterShortfallDiagnostic[];
+  errorMessage: string | null;
+}
+
+/**
+ * Strictly enforces official MEC chapterwise distribution (sum = 200 across 32 chapters).
+ * Never substitutes questions from other chapters or pads under-filled chapters.
+ */
+export function buildStrictMecChapterMockSelection(
+  pool: StrictBlueprintCandidate[],
+  quotas: ChapterBlueprintQuota[],
+  randomShuffle: <T>(items: T[]) => T[]
+): StrictMecBlueprintSelectionResult {
+  const sectionCounts: Record<CeeSectionKey, number> = {
+    zoology: 0,
+    botany: 0,
+    chemistry: 0,
+    physics: 0,
+    mat: 0,
+  };
+  const chapterCounts: Record<string, number> = {};
+  const missingChapters: ChapterShortfallDiagnostic[] = [];
+
+  const buckets = new Map<string, StrictBlueprintCandidate[]>();
+  for (const item of pool) {
+    const arr = buckets.get(item.chapterId) ?? [];
+    arr.push(item);
+    buckets.set(item.chapterId, arr);
+  }
+
+  for (const quota of quotas) {
+    if (quota.requiredWeight <= 0) continue;
+    const available = buckets.get(quota.chapterId)?.length ?? 0;
+    if (available < quota.requiredWeight) {
+      missingChapters.push({
+        chapterId: quota.chapterId,
+        chapterTitle: quota.chapterTitle,
+        mecSection: quota.mecSection,
+        requiredWeight: quota.requiredWeight,
+        availableCount: available,
+        shortfall: quota.requiredWeight - available,
+      });
+    }
+  }
+
+  if (missingChapters.length > 0) {
+    const summary = missingChapters
+      .slice(0, 4)
+      .map(
+        (m) =>
+          `${m.chapterTitle} (${m.availableCount}/${m.requiredWeight})`
+      )
+      .join(", ");
+    return {
+      ok: false,
+      questionIds: [],
+      sectionCounts,
+      chapterCounts,
+      missingChapters,
+      errorMessage: `Official 200-Q MEC blueprint blocked: insufficient verified questions in ${summary}${missingChapters.length > 4 ? ` (+${missingChapters.length - 4} more)` : ""}.`,
+    };
+  }
+
+  const orderedSectionKeys: CeeSectionKey[] = [
+    "zoology",
+    "botany",
+    "chemistry",
+    "physics",
+    "mat",
+  ];
+  const orderedIds: string[] = [];
+  const usedIds = new Set<string>();
+
+  for (const sec of orderedSectionKeys) {
+    const secQuotas = quotas.filter((q) => q.mecSection === sec);
+    const secPicked: string[] = [];
+
+    for (const quota of secQuotas) {
+      if (quota.requiredWeight <= 0) continue;
+      const candidates = randomShuffle(
+        (buckets.get(quota.chapterId) ?? []).filter((c) => !usedIds.has(c.id))
+      );
+
+      // Spread selection across distinct micro-concepts within the chapter when possible
+      const chosenForChapter: string[] = [];
+      const seenMc = new Set<string>();
+      for (const c of candidates) {
+        if (chosenForChapter.length >= quota.requiredWeight) break;
+        if (c.microConceptId && !seenMc.has(c.microConceptId)) {
+          seenMc.add(c.microConceptId);
+          chosenForChapter.push(c.id);
+          usedIds.add(c.id);
+        }
+      }
+      for (const c of candidates) {
+        if (chosenForChapter.length >= quota.requiredWeight) break;
+        if (!usedIds.has(c.id)) {
+          chosenForChapter.push(c.id);
+          usedIds.add(c.id);
+        }
+      }
+
+      chapterCounts[quota.chapterId] = chosenForChapter.length;
+      sectionCounts[sec] += chosenForChapter.length;
+      secPicked.push(...chosenForChapter);
+    }
+
+    // Shuffle within each MEC section (1-40 Zoology, 41-80 Botany, etc.) for realistic paper ordering
+    orderedIds.push(...randomShuffle(secPicked));
+  }
+
+  return {
+    ok: true,
+    questionIds: orderedIds,
+    sectionCounts,
+    chapterCounts,
+    missingChapters: [],
+    errorMessage: null,
+  };
+}
+
 export interface PlanTaskCandidate {
   id: string;
   scheduled_npt_date: string;

@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
   Award,
   Clock,
+  Info,
   Loader2,
   PlayCircle,
   SlidersHorizontal,
@@ -24,6 +26,12 @@ import type {
   TopicRecord,
 } from "@/types/database";
 
+export interface PracticeMicroConceptOption {
+  id: string;
+  chapter_id: string;
+  title: string;
+}
+
 interface PracticeLauncherProps {
   hasExamsSchema: boolean;
   defaultPathwaySlug: string;
@@ -31,11 +39,28 @@ interface PracticeLauncherProps {
   subjects: SubjectRecord[];
   chapters: ChapterRecord[];
   topics: TopicRecord[];
+  microConcepts?: PracticeMicroConceptOption[];
+  incorrectQuestionIds?: string[];
+  bookmarkedQuestionIds?: string[];
   publishedExams: ExamRecord[];
   publishedQuestionMeta: Pick<
     QuestionRecord,
-    "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id" | "difficulty"
+    | "id"
+    | "pathway_id"
+    | "subject_id"
+    | "chapter_id"
+    | "topic_id"
+    | "micro_concept_id"
+    | "difficulty"
+    | "question_style"
+    | "source"
   >[];
+  initialPreset?: string;
+  initialChapterId?: string;
+  initialTopicId?: string;
+  initialMicroConceptId?: string;
+  initialDifficulty?: string;
+  initialSourceFilter?: string;
 }
 
 const EXAM_TYPE_LABELS: Record<ExamType, string> = {
@@ -44,6 +69,17 @@ const EXAM_TYPE_LABELS: Record<ExamType, string> = {
   subject_test: "Subject Test",
   full_mock: "Full Mock Exam",
 };
+
+const PRACTICE_PRESETS = [
+  { id: "custom", label: "Custom Filter" },
+  { id: "chapterwise", label: "Chapterwise" },
+  { id: "multi_chapter", label: "Multi-Chapter" },
+  { id: "topicwise", label: "Topicwise" },
+  { id: "micro_concept", label: "Micro-Concept" },
+  { id: "subjectwise", label: "Subjectwise" },
+  { id: "combined_pcb", label: "Combined PCB" },
+  { id: "mat_practice", label: "MAT Drill" },
+] as const;
 
 const INITIAL_STATE: PracticeStartResult = {};
 
@@ -54,36 +90,148 @@ export function PracticeLauncher({
   subjects,
   chapters,
   topics,
+  microConcepts = [],
+  incorrectQuestionIds = [],
+  bookmarkedQuestionIds = [],
   publishedExams,
   publishedQuestionMeta,
+  initialPreset,
+  initialChapterId,
+  initialTopicId,
+  initialMicroConceptId,
+  initialDifficulty,
+  initialSourceFilter,
 }: PracticeLauncherProps) {
+  const preChapter = initialChapterId
+    ? chapters.find((c) => c.id === initialChapterId)
+    : undefined;
+  const preSubject = preChapter
+    ? subjects.find((s) => s.id === preChapter.subject_id)
+    : undefined;
   const defaultPathway =
-    pathways.find((p) => p.slug === defaultPathwaySlug) ?? pathways[0];
+    (preSubject
+      ? pathways.find((p) => p.id === preSubject.pathway_id)
+      : pathways.find((p) => p.slug === defaultPathwaySlug)) ?? pathways[0];
 
+  const [preset, setPreset] = useState<string>(initialPreset ?? "custom");
   const [pathwayId, setPathwayId] = useState(defaultPathway?.id ?? "");
-  const [subjectId, setSubjectId] = useState("");
-  const [chapterId, setChapterId] = useState("");
-  const [topicId, setTopicId] = useState("");
-  const [difficulty, setDifficulty] = useState("all");
-  const [questionCount, setQuestionCount] = useState("10");
+  const [subjectId, setSubjectId] = useState(preSubject?.id ?? "");
+  const [chapterId, setChapterId] = useState(preChapter?.id ?? "");
+  const [selectedChapterIds, setSelectedChapterIds] = useState<string[]>(
+    preChapter ? [preChapter.id] : []
+  );
+  const [topicId, setTopicId] = useState(initialTopicId ?? "");
+  const [microConceptId, setMicroConceptId] = useState(
+    initialMicroConceptId ?? ""
+  );
+  const [difficulty, setDifficulty] = useState(initialDifficulty ?? "all");
+  const [sourceFilter, setSourceFilter] = useState(
+    initialSourceFilter ?? "all"
+  );
+  const [questionCount, setQuestionCount] = useState("20");
 
   const [state, formAction, isPending] = useActionState(
     startCustomPracticeAction,
     INITIAL_STATE
   );
 
+  const incorrectSet = useMemo(
+    () => new Set(incorrectQuestionIds),
+    [incorrectQuestionIds]
+  );
+  const bookmarkSet = useMemo(
+    () => new Set(bookmarkedQuestionIds),
+    [bookmarkedQuestionIds]
+  );
+
   const filteredSubjects = subjects.filter((s) => s.pathway_id === pathwayId);
-  const filteredChapters = chapters.filter((c) => c.subject_id === subjectId);
+  const filteredSubjectIds = new Set(filteredSubjects.map((s) => s.id));
+  const filteredChapters = subjectId
+    ? chapters.filter((c) => c.subject_id === subjectId)
+    : chapters.filter((c) => filteredSubjectIds.has(c.subject_id));
   const filteredTopics = topics.filter((t) => t.chapter_id === chapterId);
+  const filteredMicroConcepts = microConcepts.filter(
+    (mc) => !chapterId || mc.chapter_id === chapterId
+  );
+
+  const pcbSubjectIds = useMemo(() => {
+    return new Set(
+      filteredSubjects
+        .filter((s) => {
+          const k = `${s.slug} ${s.title}`.toLowerCase();
+          return (
+            k.includes("physics") ||
+            k.includes("chemistry") ||
+            k.includes("biology") ||
+            k.includes("botany") ||
+            k.includes("zoology")
+          );
+        })
+        .map((s) => s.id)
+    );
+  }, [filteredSubjects]);
+
+  const matSubjectIds = useMemo(() => {
+    return new Set(
+      filteredSubjects
+        .filter((s) => {
+          const k = `${s.slug} ${s.title}`.toLowerCase();
+          return k.includes("mat") || k.includes("mental");
+        })
+        .map((s) => s.id)
+    );
+  }, [filteredSubjects]);
 
   const matchingQuestionCount = publishedQuestionMeta.filter((q) => {
     if (pathwayId && q.pathway_id !== pathwayId) return false;
-    if (subjectId && q.subject_id !== subjectId) return false;
-    if (chapterId && q.chapter_id !== chapterId) return false;
+    if (preset === "combined_pcb") {
+      if (!pcbSubjectIds.has(q.subject_id)) return false;
+    } else if (preset === "mat_practice") {
+      if (!matSubjectIds.has(q.subject_id)) return false;
+    } else if (subjectId && q.subject_id !== subjectId) {
+      return false;
+    }
+
+    if (preset === "multi_chapter" && selectedChapterIds.length > 0) {
+      if (!q.chapter_id || !selectedChapterIds.includes(q.chapter_id)) {
+        return false;
+      }
+    } else if (chapterId && q.chapter_id !== chapterId) {
+      return false;
+    }
+
     if (topicId && q.topic_id !== topicId) return false;
+    if (microConceptId && q.micro_concept_id !== microConceptId) return false;
     if (difficulty !== "all" && q.difficulty !== difficulty) return false;
+    if (sourceFilter === "numerical_only" && q.question_style !== "numerical") {
+      return false;
+    }
+    if (sourceFilter === "pyq_only") {
+      const src = (q.source ?? "").toLowerCase();
+      if (
+        !src.includes("cee") &&
+        !src.includes("iom") &&
+        !src.includes("pahs") &&
+        !src.includes("bpkhis") &&
+        !src.includes("pyq")
+      ) {
+        return false;
+      }
+    }
+    if (sourceFilter === "incorrect_only" && !incorrectSet.has(q.id)) {
+      return false;
+    }
+    if (sourceFilter === "bookmarked_only" && !bookmarkSet.has(q.id)) {
+      return false;
+    }
     return true;
   }).length;
+
+  function toggleMultiChapter(id: string) {
+    setSelectedChapterIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
 
   return (
     <div className="space-y-8">
@@ -107,18 +255,59 @@ export function PracticeLauncher({
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
               <SlidersHorizontal className="h-3.5 w-3.5" />
-              Custom Practice Mode
+              Targeted Practice Mode
             </span>
             <h2 className="text-xl font-extrabold text-[#0B1F3A] mt-1">
-              Build a Practice Session
+              Build a Custom or Micro-Concept Practice Drill
             </h2>
             <p className="text-sm text-slate-600 mt-0.5">
-              Randomly draws unique questions matching your pathway, subject,
-              chapter, topic, and difficulty.
+              Flexible practice drills distinct from the strict Official 200-Q MEC Blueprint exam.
             </p>
           </div>
-          <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1D4ED8]">
-            {matchingQuestionCount} Matching Questions
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+              {matchingQuestionCount} Matching Questions
+            </span>
+          </div>
+        </div>
+
+        {/* Practice Mode Presets */}
+        <div className="flex flex-wrap gap-2">
+          {PRACTICE_PRESETS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                setPreset(item.id);
+                if (item.id === "combined_pcb" || item.id === "mat_practice") {
+                  setSubjectId("");
+                  setChapterId("");
+                  setTopicId("");
+                  setMicroConceptId("");
+                  setSelectedChapterIds([]);
+                }
+              }}
+              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+                preset === item.id
+                  ? "bg-[#1D4ED8] text-white"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2.5 text-xs text-[#0B1F3A] flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2">
+            <Info className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+            <span>
+              <strong>Practice vs Official Mock:</strong> Drills here adapt to any chapter, micro-concept, PYQ, or numerical filter. For official 32-chapter 200-Q simulation, use{" "}
+              <Link href="/dashboard/simulator" className="font-bold text-[#1D4ED8] underline">
+                Official CEE Simulator
+              </Link>
+              .
+            </span>
           </span>
         </div>
 
@@ -132,7 +321,13 @@ export function PracticeLauncher({
         )}
 
         <form action={formAction} className="space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <input type="hidden" name="preset" value={preset} />
+          {preset === "multi_chapter" &&
+            selectedChapterIds.map((id) => (
+              <input key={id} type="hidden" name="chapterIds" value={id} />
+            ))}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label
                 htmlFor="practice-pathway"
@@ -149,6 +344,8 @@ export function PracticeLauncher({
                   setSubjectId("");
                   setChapterId("");
                   setTopicId("");
+                  setMicroConceptId("");
+                  setSelectedChapterIds([]);
                 }}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
               >
@@ -160,81 +357,142 @@ export function PracticeLauncher({
               </select>
             </div>
 
+            {preset !== "combined_pcb" && preset !== "mat_practice" && (
+              <div>
+                <label
+                  htmlFor="practice-subject"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+                >
+                  Subject
+                </label>
+                <select
+                  id="practice-subject"
+                  name="subjectId"
+                  value={subjectId}
+                  onChange={(e) => {
+                    setSubjectId(e.target.value);
+                    setChapterId("");
+                    setTopicId("");
+                    setMicroConceptId("");
+                  }}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                >
+                  <option value="">All Subjects</option>
+                  {filteredSubjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {preset !== "combined_pcb" &&
+              preset !== "mat_practice" &&
+              preset !== "multi_chapter" && (
+                <div>
+                  <label
+                    htmlFor="practice-chapter"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+                  >
+                    Chapter
+                  </label>
+                  <select
+                    id="practice-chapter"
+                    name="chapterId"
+                    value={chapterId}
+                    onChange={(e) => {
+                      setChapterId(e.target.value);
+                      setTopicId("");
+                      setMicroConceptId("");
+                    }}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                  >
+                    <option value="">All Chapters</option>
+                    {filteredChapters.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+            {preset !== "combined_pcb" &&
+              preset !== "mat_practice" &&
+              preset !== "multi_chapter" && (
+                <div>
+                  <label
+                    htmlFor="practice-micro-concept"
+                    className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+                  >
+                    Micro-Concept
+                  </label>
+                  <select
+                    id="practice-micro-concept"
+                    name="microConceptId"
+                    value={microConceptId}
+                    onChange={(e) => setMicroConceptId(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                  >
+                    <option value="">All Micro-Concepts</option>
+                    {filteredMicroConcepts.map((mc) => (
+                      <option key={mc.id} value={mc.id}>
+                        {mc.title}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+            {filteredTopics.length > 0 && (
+              <div>
+                <label
+                  htmlFor="practice-topic"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+                >
+                  Syllabus Topic
+                </label>
+                <select
+                  id="practice-topic"
+                  name="topicId"
+                  value={topicId}
+                  onChange={(e) => setTopicId(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                >
+                  <option value="">All Topics</option>
+                  {filteredTopics.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
             <div>
               <label
-                htmlFor="practice-subject"
+                htmlFor="practice-source-filter"
                 className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
               >
-                Subject
+                Question Filter
               </label>
               <select
-                id="practice-subject"
-                name="subjectId"
-                value={subjectId}
-                onChange={(e) => {
-                  setSubjectId(e.target.value);
-                  setChapterId("");
-                  setTopicId("");
-                }}
+                id="practice-source-filter"
+                name="sourceFilter"
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
               >
-                <option value="">All Subjects</option>
-                {filteredSubjects.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="practice-chapter"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
-              >
-                Chapter
-              </label>
-              <select
-                id="practice-chapter"
-                name="chapterId"
-                value={chapterId}
-                disabled={!subjectId}
-                onChange={(e) => {
-                  setChapterId(e.target.value);
-                  setTopicId("");
-                }}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm disabled:bg-slate-100"
-              >
-                <option value="">All Chapters</option>
-                {filteredChapters.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="practice-topic"
-                className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
-              >
-                Topic
-              </label>
-              <select
-                id="practice-topic"
-                name="topicId"
-                value={topicId}
-                disabled={!chapterId}
-                onChange={(e) => setTopicId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm disabled:bg-slate-100"
-              >
-                <option value="">All Topics</option>
-                {filteredTopics.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
+                <option value="all">All Published MCQs</option>
+                <option value="pyq_only">Past-Year PYQs Only</option>
+                <option value="numerical_only">Numerical Problems Only</option>
+                <option value="incorrect_only">
+                  My Unmastered Mistakes ({incorrectQuestionIds.length})
+                </option>
+                <option value="bookmarked_only">
+                  Bookmarked MCQs ({bookmarkedQuestionIds.length})
+                </option>
               </select>
             </div>
 
@@ -278,9 +536,52 @@ export function PracticeLauncher({
                 <option value="20">20 Questions (20 min)</option>
                 <option value="30">30 Questions (30 min)</option>
                 <option value="50">50 Questions (50 min)</option>
+                <option value="100">100 Questions (100 min)</option>
               </select>
             </div>
           </div>
+
+          {preset === "multi_chapter" && (
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  Select Multiple Chapters ({selectedChapterIds.length} selected)
+                </p>
+                {selectedChapterIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedChapterIds([])}
+                    className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    Clear Selection
+                  </button>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-1">
+                {filteredChapters.map((c) => {
+                  const checked = selectedChapterIds.includes(c.id);
+                  return (
+                    <label
+                      key={c.id}
+                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs cursor-pointer ${
+                        checked
+                          ? "border-[#1D4ED8] bg-blue-50 text-[#0B1F3A] font-semibold"
+                          : "border-slate-200 bg-white text-slate-700"
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleMultiChapter(c.id)}
+                        className="rounded border-slate-300"
+                      />
+                      <span className="truncate">{c.title}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">

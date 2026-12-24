@@ -266,6 +266,23 @@ async function PathwayDetailContent({
             <ClipboardCheck className="h-3.5 w-3.5" />
             Practice {pathway.short_title} MCQs
           </Link>
+          {pathway.slug === "cee-mecee-bl" && (
+            <>
+              <Link
+                href="/dashboard/syllabus"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-3.5 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-100"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                MEC Micro-Syllabus (442 Concepts)
+              </Link>
+              <Link
+                href="/dashboard/simulator"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                Official 200-Q MEC Simulator
+              </Link>
+            </>
+          )}
           <Link
             href="/dashboard/materials"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"

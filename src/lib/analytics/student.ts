@@ -34,6 +34,7 @@ export async function loadStudentAnalyticsReport(
       attempts: [],
       answers: [],
       questions: [],
+      microConcepts: [],
       lessonProgress: [],
     });
   }
@@ -47,6 +48,7 @@ export async function loadStudentAnalyticsReport(
     lessonsRes,
     attemptsRes,
     lessonProgressRes,
+    microConceptsRes,
   ] = await Promise.all([
     supabase
       .from("pathways")
@@ -82,6 +84,11 @@ export async function loadStudentAnalyticsReport(
       .select("*")
       .eq("user_id", userId)
       .order("last_accessed_at", { ascending: false }),
+    supabase
+      .from("syllabus_micro_nodes")
+      .select("id, title, chapter_id")
+      .eq("node_level", "micro_concept")
+      .eq("is_published", true),
   ]);
 
   const pathways = (pathwaysRes.data ?? []) as PathwayRecord[];
@@ -96,7 +103,12 @@ export async function loadStudentAnalyticsReport(
   let answers: AttemptAnswerRecord[] = [];
   let questions: Pick<
     QuestionRecord,
-    "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id"
+    | "id"
+    | "pathway_id"
+    | "subject_id"
+    | "chapter_id"
+    | "topic_id"
+    | "micro_concept_id"
   >[] = [];
 
   if (attemptIds.length > 0) {
@@ -110,7 +122,9 @@ export async function loadStudentAnalyticsReport(
     if (qIds.length > 0) {
       const { data: qRows } = await supabase
         .from("questions")
-        .select("id, pathway_id, subject_id, chapter_id, topic_id")
+        .select(
+          "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id"
+        )
         .in("id", qIds);
       questions = (qRows ?? []) as typeof questions;
     }
@@ -126,6 +140,13 @@ export async function loadStudentAnalyticsReport(
     attempts,
     answers,
     questions,
+    microConcepts: !microConceptsRes.error
+      ? ((microConceptsRes.data ?? []) as {
+          id: string;
+          title: string;
+          chapter_id: string;
+        }[])
+      : [],
     lessonProgress: !lessonProgressRes.error
       ? ((lessonProgressRes.data ?? []) as StudentLessonProgressRecord[])
       : [],

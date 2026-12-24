@@ -1,5 +1,6 @@
 "use server";
 
+import { createHash } from "crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
@@ -58,7 +59,28 @@ export async function saveQuestionAction(
     const subjectId = String(formData.get("subjectId") ?? "").trim();
     const chapterId = String(formData.get("chapterId") ?? "").trim() || null;
     const topicId = String(formData.get("topicId") ?? "").trim() || null;
+    const microConceptId =
+      String(formData.get("microConceptId") ?? "").trim() || null;
+    const rawCognitive = String(
+      formData.get("cognitiveLevel") ?? "recall"
+    ).trim();
+    const cognitiveLevel =
+      rawCognitive === "understanding" || rawCognitive === "application"
+        ? rawCognitive
+        : "recall";
+    const rawStyle = String(
+      formData.get("questionStyle") ?? "standard_mcq"
+    ).trim();
+    const questionStyle =
+      rawStyle === "numerical" ||
+      rawStyle === "assertion_reason" ||
+      rawStyle === "diagram_based"
+        ? rawStyle
+        : "standard_mcq";
     const questionText = String(formData.get("questionText") ?? "").trim();
+    const isOfficialMecEligible =
+      formData.get("isOfficialMecEligible") !== "off" &&
+      !questionText.toLowerCase().startsWith("[sample question]");
     const rawDifficulty = String(formData.get("difficulty") ?? "medium").trim();
     const difficulty: QuestionDifficulty = VALID_DIFFICULTIES.includes(
       rawDifficulty as QuestionDifficulty
@@ -148,12 +170,25 @@ export async function saveQuestionAction(
       imageUrl = publicUrl;
     }
 
+    const normalizedForHash = questionText
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, " ");
+    const contentHash = createHash("md5")
+      .update(normalizedForHash)
+      .digest("hex");
+
     const questionPayload = {
       pathway_id: pathwayId,
       level_id: levelId,
       subject_id: subjectId,
       chapter_id: chapterId,
       topic_id: topicId,
+      micro_concept_id: microConceptId,
+      cognitive_level: cognitiveLevel,
+      question_style: questionStyle,
+      is_official_mec_eligible: isOfficialMecEligible,
+      content_hash: contentHash,
       question_text: questionText,
       image_url: imageUrl,
       difficulty,

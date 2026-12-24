@@ -415,6 +415,63 @@ export default async function StudentAnalyticsPage() {
                 )}
               </div>
             </div>
+
+            {/* Micro-Concept Accuracy Breakdown */}
+            {report.microConceptAnalytics.length > 0 && (
+              <div className="space-y-2 pt-4 border-t border-slate-100">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-[#0B1F3A]">
+                    MEC Micro-Concept Mastery ({report.microConceptAnalytics.length})
+                  </h3>
+                  <Link
+                    href="/dashboard/syllabus"
+                    className="text-xs font-bold text-[#1D4ED8] hover:underline"
+                  >
+                    Open Full Micro-Syllabus →
+                  </Link>
+                </div>
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden text-xs max-h-80 overflow-y-auto">
+                  {report.microConceptAnalytics.map((item) => {
+                    const badge = strengthBadge(item.strength);
+                    return (
+                      <div
+                        key={item.id}
+                        className="p-3 flex flex-wrap items-center justify-between gap-3 bg-white"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="font-bold text-[#0B1F3A] truncate">
+                            {item.title}
+                          </p>
+                          <p className="text-slate-500">
+                            {item.subjectTitle} • {item.correctCount}/
+                            {item.questionsAttempted} correct • Last:{" "}
+                            {new Date(item.lastPracticedAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3 shrink-0">
+                          <div className="text-right space-y-0.5">
+                            <p className="font-extrabold text-[#0B1F3A]">
+                              {item.accuracyPercent}%
+                            </p>
+                            <span
+                              className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${badge.className}`}
+                            >
+                              {badge.label}
+                            </span>
+                          </div>
+                          <Link
+                            href={`/dashboard/practice?preset=micro_concept&microConceptId=${item.id}`}
+                            className="rounded-lg bg-[#1D4ED8] hover:bg-blue-700 px-2.5 py-1.5 font-bold text-white"
+                          >
+                            Drill →
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </section>
         </>
       )}
