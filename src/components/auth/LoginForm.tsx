@@ -111,7 +111,7 @@ export function LoginForm() {
       <div>
         <label
           htmlFor="login-email"
-          className="block text-sm font-semibold text-slate-800 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
         >
           Email Address
         </label>
@@ -124,7 +124,7 @@ export function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="student@example.com"
-          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
@@ -132,13 +132,13 @@ export function LoginForm() {
         <div className="flex items-center justify-between mb-1.5">
           <label
             htmlFor="login-password"
-            className="block text-sm font-semibold text-slate-800"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200"
           >
             Password
           </label>
           <Link
             href="/forgot-password"
-            className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+            className="text-xs font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
           >
             Forgot password?
           </Link>
@@ -153,13 +153,13 @@ export function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" />
@@ -173,17 +173,17 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-4 py-3 text-sm font-semibold text-white hover:bg-[#123058] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-4 py-3 text-sm font-bold text-white hover:opacity-95 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitting ? "Signing In..." : "Sign In"}
       </button>
 
-      <p className="text-center text-sm text-slate-600 pt-2">
+      <p className="text-center text-sm text-slate-600 dark:text-slate-400 pt-2">
         New to CEE Nepal?{" "}
         <Link
           href="/register"
-          className="font-semibold text-[#1D4ED8] hover:underline"
+          className="font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
         >
           Create a student account
         </Link>

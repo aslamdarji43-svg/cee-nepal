@@ -30,6 +30,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { updateBadgeShowcaseAction } from "@/app/dashboard/ecosystem/actions";
+import {
+  AnimatedCounter,
+  AnimatedProgressBar,
+  InteractiveCard,
+  MilestoneBurst,
+} from "@/components/ui/MotionPrimitives";
 import type { AchievementProgressMetrics } from "@/lib/ecosystem/repository";
 import {
   ACHIEVEMENT_CATEGORY_LABELS,
@@ -149,6 +155,7 @@ export function AchievementsClient({
   const [category, setCategory] = useState<"all" | AchievementCategory>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "unlocked" | "locked">("all");
   const [showcased, setShowcased] = useState<string[]>(initialShowcased);
+  const [burstSlug, setBurstSlug] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -183,6 +190,7 @@ export function AchievementsClient({
         return;
       }
       next = [...showcased, slug];
+      setBurstSlug(slug);
     }
     setShowcased(next);
     startTransition(async () => {
@@ -216,12 +224,14 @@ export function AchievementsClient({
           <div className="grid grid-cols-2 gap-3 shrink-0">
             <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
               <p className="text-[11px] uppercase tracking-wider text-blue-200">Total Points</p>
-              <p className="text-2xl font-extrabold text-amber-300">{totalPoints}</p>
+              <p className="text-2xl font-extrabold text-amber-300">
+                <AnimatedCounter value={totalPoints} />
+              </p>
             </div>
             <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
               <p className="text-[11px] uppercase tracking-wider text-blue-200">Unlocked</p>
               <p className="text-2xl font-extrabold">
-                {unlocked.length}
+                <AnimatedCounter value={unlocked.length} />
                 <span className="text-sm font-normal text-blue-200">/{definitions.length}</span>
               </p>
             </div>
@@ -367,93 +377,92 @@ export function AchievementsClient({
           const isPinned = showcased.includes(badge.slug);
 
           return (
-            <div
-              key={badge.slug}
-              className={`rounded-2xl border p-5 transition-all flex flex-col justify-between gap-4 ${
-                isUnlocked
-                  ? `bg-white dark:bg-slate-900 ${rarity.borderClass} shadow-sm`
-                  : "bg-slate-50/80 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-90"
-              }`}
-            >
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 ${
-                      isUnlocked
-                        ? "bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white shadow-sm"
-                        : "bg-slate-200 dark:bg-slate-800 text-slate-500"
-                    }`}
-                  >
-                    <IconComponent className="h-6 w-6" />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-end gap-1.5">
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${rarity.badgeClass}`}
+            <InteractiveCard key={badge.slug} className="h-full">
+              <div
+                className={`relative h-full rounded-2xl border p-5 transition-colors flex flex-col justify-between gap-4 ${
+                  isUnlocked
+                    ? `bg-white dark:bg-[#0D192B] ${rarity.borderClass} shadow-sm`
+                    : "bg-slate-50/80 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-90"
+                }`}
+              >
+                <MilestoneBurst active={burstSlug === badge.slug} />
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                        isUnlocked
+                          ? "bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white shadow-sm"
+                          : "bg-slate-200 dark:bg-slate-800 text-slate-500"
+                      }`}
                     >
-                      {rarity.label}
-                    </span>
-                    <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-blue-300">
-                      +{badge.points} pts
-                    </span>
+                      <IconComponent className="h-6 w-6" />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${rarity.badgeClass}`}
+                      >
+                        {rarity.label}
+                      </span>
+                      <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-cyan-300">
+                        +{badge.points} pts
+                      </span>
+                    </div>
                   </div>
+
+                  <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white mt-3 flex items-center gap-1.5">
+                    {badge.title}
+                    {!isUnlocked && <Lock className="h-3.5 w-3.5 text-slate-400" />}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
+                    {badge.description}
+                  </p>
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-2">
+                    Condition: {badge.unlock_condition}
+                  </p>
                 </div>
 
-                <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white mt-3 flex items-center gap-1.5">
-                  {badge.title}
-                  {!isUnlocked && <Lock className="h-3.5 w-3.5 text-slate-400" />}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
-                  {badge.description}
-                </p>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-2">
-                  Condition: {badge.unlock_condition}
-                </p>
-              </div>
-
-              <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
-                <div>
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-                    <span>
-                      {Math.min(progress.current, progress.target)} / {progress.target} {progress.unit}
-                    </span>
-                    <span>{isUnlocked ? "100%" : `${pct}%`}</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${
-                        isUnlocked ? "bg-emerald-500" : "bg-[#1D4ED8]"
-                      }`}
-                      style={{ width: `${isUnlocked ? 100 : pct}%` }}
+                <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div>
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                      <span>
+                        {Math.min(progress.current, progress.target)} / {progress.target} {progress.unit}
+                      </span>
+                      <span className="tabular-nums">{isUnlocked ? "100%" : `${pct}%`}</span>
+                    </div>
+                    <AnimatedProgressBar
+                      percent={isUnlocked ? 100 : pct}
+                      heightClass="h-2"
+                      barClassName={isUnlocked ? "bg-emerald-500" : "bg-gradient-to-r from-[#1D4ED8] to-[#06B6D4]"}
                     />
                   </div>
-                </div>
 
-                <div className="flex items-center justify-between text-xs">
-                  {isUnlocked && unlockedRec ? (
-                    <>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                        Unlocked {new Date(unlockedRec.unlocked_at).toLocaleDateString()}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() => toggleShowcase(badge.slug)}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                          isPinned
-                            ? "bg-[#0B1F3A] text-white dark:bg-[#1D4ED8]"
-                            : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
-                        }`}
-                      >
-                        <Pin className="h-3 w-3" />
-                        {isPinned ? "Showcased" : "Pin to Profile"}
-                      </button>
-                    </>
-                  ) : (
-                    <span className="text-slate-400 text-[11px]">Locked — keep progressing</span>
-                  )}
+                  <div className="flex items-center justify-between text-xs">
+                    {isUnlocked && unlockedRec ? (
+                      <>
+                        <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                          Unlocked {new Date(unlockedRec.unlocked_at).toLocaleDateString()}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={pending}
+                          onClick={() => toggleShowcase(badge.slug)}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors active:scale-[0.97] ${
+                            isPinned
+                              ? "bg-[#0B1F3A] text-white dark:bg-[#1D4ED8]"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
+                          }`}
+                        >
+                          <Pin className="h-3 w-3" />
+                          {isPinned ? "Showcased" : "Pin to Profile"}
+                        </button>
+                      </>
+                    ) : (
+                      <span className="text-slate-400 text-[11px]">Locked — keep progressing</span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            </InteractiveCard>
           );
         })}
       </div>

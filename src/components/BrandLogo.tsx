@@ -15,17 +15,17 @@ export function BrandLogo({
     variant === "light" ? "text-white" : "text-[#0B1F3A] dark:text-white";
   const subColor =
     variant === "light"
-      ? "text-blue-200"
-      : "text-slate-500 dark:text-blue-200/80";
+      ? "text-cyan-200/80"
+      : "text-slate-500 dark:text-cyan-200/75";
   const boxSize = size === "sm" ? "h-9 w-9" : "h-10 w-10";
 
   return (
     <Link
       href={href}
-      className="inline-flex items-center gap-2.5 group focus:outline-none"
+      className="inline-flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-xl"
     >
       <span
-        className={`${boxSize} rounded-xl bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] flex items-center justify-center shadow-sm ring-1 ring-blue-400/30 transition-transform group-hover:scale-[1.03]`}
+        className={`${boxSize} relative rounded-xl bg-gradient-to-br from-[#0B1F3A] via-[#123058] to-[#1D4ED8] flex items-center justify-center shadow-sm ring-1 ring-cyan-400/35 transition-transform duration-200 group-hover:scale-[1.04]`}
       >
         <svg
           viewBox="0 0 28 28"
@@ -40,8 +40,8 @@ export function BrandLogo({
             strokeLinejoin="round"
           />
           <path
-            d="M9.5 14.2H11.8L13.3 11L15.1 17.2L16.6 14.2H18.5"
-            stroke="#93C5FD"
+            d="M9.2 14.2H11.6L13.3 10.6L15.1 17.4L16.7 14.2H18.8"
+            stroke="#22D3EE"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -49,11 +49,15 @@ export function BrandLogo({
         </svg>
       </span>
       <span className="flex flex-col leading-none">
-        <span className={`text-base font-bold tracking-tight ${textColor}`}>
+        <span
+          className={`font-display text-base font-extrabold tracking-tight ${textColor}`}
+        >
           CEE Nepal
         </span>
-        <span className={`text-[11px] font-medium tracking-wide ${subColor}`}>
-          Medical Prep Portal
+        <span
+          className={`text-[10px] font-bold uppercase tracking-wider mt-0.5 ${subColor}`}
+        >
+          MECEE-BL Portal
         </span>
       </span>
     </Link>

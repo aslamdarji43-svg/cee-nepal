@@ -331,17 +331,17 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all"
       >
         {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitting ? "Creating Student Account..." : "Create Student Account"}
       </button>
 
-      <p className="text-center text-sm text-slate-600 pt-2">
+      <p className="text-center text-sm text-slate-600 dark:text-slate-400 pt-2">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-[#1D4ED8] hover:underline"
+          className="font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
         >
           Sign in
         </Link>

@@ -62,72 +62,72 @@ async function ChapterDetailContent({
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-600"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400"
       >
-        <Link href="/pathways" className="hover:text-[#0B1F3A] font-medium">
+        <Link href="/pathways" className="hover:text-[#0B1F3A] dark:hover:text-white font-medium">
           Pathways
         </Link>
         <ChevronRight className="h-4 w-4 text-slate-400" />
         <Link
           href={`/pathways/${pathway.slug}`}
-          className="hover:text-[#0B1F3A] font-medium"
+          className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
           {pathway.short_title}
         </Link>
         {level && (
           <>
             <ChevronRight className="h-4 w-4 text-slate-400" />
-            <span className="font-medium text-slate-700">{level.title}</span>
+            <span className="font-medium text-slate-700 dark:text-slate-300">{level.title}</span>
           </>
         )}
         <ChevronRight className="h-4 w-4 text-slate-400" />
         <Link
           href={`/pathways/${pathway.slug}/subjects/${subject.id}`}
-          className="hover:text-[#0B1F3A] font-medium"
+          className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
           {subject.title}
         </Link>
         <ChevronRight className="h-4 w-4 text-slate-400" />
-        <span className="font-bold text-[#0B1F3A]">{chapter.title}</span>
+        <span className="font-bold text-[#0B1F3A] dark:text-white">{chapter.title}</span>
       </nav>
 
       {/* Chapter Header */}
-      <section className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
+      <section className="rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex rounded-md bg-blue-50 px-2.5 py-1 text-xs font-bold text-[#1D4ED8]">
+            <span className="inline-flex rounded-lg bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300">
               {subject.title}
               {level ? ` • ${level.title}` : ""}
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A]">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white">
               {chapter.title}
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
               {chapter.description}
             </p>
           </div>
 
-          <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 min-w-[220px] space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+          <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 min-w-[230px] space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
               <span>Available Lessons</span>
-              <span className="text-[#0B1F3A]">{topics.length}</span>
+              <span className="text-[#0B1F3A] dark:text-white font-bold">{topics.length}</span>
             </div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
               <span>Chapter Status</span>
-              <span className="text-[#1D4ED8]">
+              <span className="text-[#1D4ED8] dark:text-cyan-300 font-bold">
                 {userId ? `${progressPercent}% Done` : "Sign in"}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#1D4ED8]"
+                className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#06B6D4]"
                 style={{ width: `${userId ? progressPercent : 0}%` }}
               />
             </div>
             {pathway.slug === "cee-mecee-bl" && (
               <Link
                 href={`/dashboard/notes/${chapter.slug}`}
-                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] hover:bg-[#1D4ED8] px-3 py-2 text-xs font-bold text-white transition-colors"
+                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-3 py-2 text-xs font-bold text-white transition-opacity"
               >
                 Open Smart Notes &amp; Diagrams
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -139,17 +139,17 @@ async function ChapterDetailContent({
 
       {/* Topics List */}
       <section className="space-y-4">
-        <h2 className="text-xl font-extrabold text-[#0B1F3A]">
+        <h2 className="font-display text-xl font-extrabold text-[#0B1F3A] dark:text-white">
           Topics in This Chapter ({topics.length})
         </h2>
 
         {topics.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-slate-200 p-10 text-center space-y-2">
+          <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
             <BookOpen className="h-8 w-8 text-slate-400 mx-auto" />
-            <h3 className="text-base font-bold text-[#0B1F3A]">
+            <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white">
               No published topics yet
             </h3>
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               Topics created by administrators under this chapter will appear
               here.
             </p>
@@ -165,45 +165,45 @@ async function ChapterDetailContent({
                 <Link
                   key={topic.id}
                   href={`/pathways/${pathway.slug}/topics/${topic.id}`}
-                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 hover:shadow-md transition-all"
+                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm hover:border-[#1D4ED8] dark:hover:border-cyan-500/60 hover:shadow-md transition-all"
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-[#1D4ED8]">
+                      <span className="text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300 tabular-nums">
                         Topic {String(idx + 1).padStart(2, "0")}
                       </span>
                       {isCompleted && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                           <CheckCircle2 className="h-3 w-3" />
                           Completed
                         </span>
                       )}
                       {isInProgress && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8] dark:text-cyan-300">
                           In Progress
                         </span>
                       )}
                     </div>
-                    <h3 className="text-base sm:text-lg font-bold text-[#0B1F3A] group-hover:text-[#1D4ED8] transition-colors">
+                    <h3 className="text-base sm:text-lg font-bold text-[#0B1F3A] dark:text-white group-hover:text-[#1D4ED8] dark:group-hover:text-cyan-300 transition-colors">
                       {topic.title}
                     </h3>
-                    <p className="text-sm text-slate-600">{topic.summary}</p>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">{topic.summary}</p>
                   </div>
 
                   <div className="flex items-center gap-4 shrink-0">
-                    <div className="flex items-center gap-3 text-xs font-medium text-slate-500">
+                    <div className="flex items-center gap-3 text-xs font-medium text-slate-500 dark:text-slate-400">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3.5 w-3.5" />
                         {topic.estimated_minutes} min
                       </span>
                       {topic.has_lesson_resource && (
-                        <span className="inline-flex items-center gap-1 text-[#1D4ED8]">
+                        <span className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-cyan-300">
                           <FileText className="h-3.5 w-3.5" />
                           Outline
                         </span>
                       )}
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-xl bg-slate-100 px-3.5 py-2 text-xs font-bold text-[#0B1F3A] group-hover:bg-[#1D4ED8] group-hover:text-white transition-colors">
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-slate-100 dark:bg-slate-800 px-3.5 py-2 text-xs font-bold text-[#0B1F3A] dark:text-white group-hover:bg-[#1D4ED8] group-hover:text-white transition-colors">
                       Open Topic
                       <ArrowRight className="h-3.5 w-3.5" />
                     </span>
@@ -218,13 +218,13 @@ async function ChapterDetailContent({
       {chapterMaterials.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xl font-extrabold text-[#0B1F3A]">
+            <h2 className="font-display text-xl font-extrabold text-[#0B1F3A] dark:text-white">
               Chapter PDF Notes &amp; Materials ({chapterMaterials.length})
             </h2>
             {!userId && (
               <Link
                 href={`/login?next=${encodeURIComponent(`/pathways/${pathway.slug}/chapters/${chapter.id}`)}`}
-                className="text-xs font-semibold text-[#1D4ED8] hover:underline"
+                className="text-xs font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
               >
                 Sign in to open PDFs
               </Link>
@@ -234,14 +234,14 @@ async function ChapterDetailContent({
             {chapterMaterials.map((mat) => (
               <div
                 key={mat.id}
-                className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm flex items-center justify-between gap-3"
+                className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#0B1F3A] truncate flex items-center gap-1.5">
-                    <FileText className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+                  <p className="text-sm font-bold text-[#0B1F3A] dark:text-white truncate flex items-center gap-1.5">
+                    <FileText className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-400 shrink-0" />
                     <span className="truncate">{mat.title}</span>
                   </p>
-                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                     {mat.file_name}
                     {mat.author ? ` • ${mat.author}` : ""}
                   </p>
@@ -249,7 +249,7 @@ async function ChapterDetailContent({
                 {userId ? (
                   <a
                     href={`/api/resources/${mat.id}?download=1`}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] px-3 py-2 text-xs font-bold text-white hover:bg-[#123058] shrink-0"
+                    className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3 py-2 text-xs font-bold text-white hover:opacity-90 shrink-0 transition-opacity"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download
@@ -257,7 +257,7 @@ async function ChapterDetailContent({
                 ) : (
                   <Link
                     href={`/login?next=${encodeURIComponent(`/pathways/${pathway.slug}/chapters/${chapter.id}`)}`}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-300 px-3 py-2 text-xs font-bold text-[#0B1F3A] shrink-0"
+                    className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-bold text-[#0B1F3A] dark:text-white shrink-0"
                   >
                     Sign in
                   </Link>

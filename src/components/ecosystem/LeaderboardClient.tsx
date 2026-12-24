@@ -20,6 +20,10 @@ import {
 import { AvatarBadge } from "@/components/dashboard/AvatarBadge";
 import { captureSnapshotAction } from "@/app/dashboard/ecosystem/actions";
 import {
+  AnimatedCounter,
+  InteractiveCard,
+} from "@/components/ui/MotionPrimitives";
+import {
   getNextMondayNptReset,
   LEADERBOARD_SCOPES,
 } from "@/lib/ecosystem/scoring";
@@ -245,8 +249,10 @@ export function LeaderboardClient({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="h-14 w-14 rounded-2xl bg-[#0B1F3A] text-white flex flex-col items-center justify-center shrink-0">
-                <span className="text-[10px] uppercase tracking-wider text-blue-200">Rank</span>
-                <span className="text-xl font-extrabold">#{currentUserEntry.rank}</span>
+                <span className="text-[10px] uppercase tracking-wider text-cyan-200">Rank</span>
+                <span className="text-xl font-extrabold">
+                  #<AnimatedCounter value={currentUserEntry.rank} />
+                </span>
               </div>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-[#1D4ED8] dark:text-blue-400">
@@ -323,59 +329,64 @@ export function LeaderboardClient({
               "border-orange-200 bg-gradient-to-b from-orange-50/70 to-white dark:from-orange-950/20 dark:to-slate-900 dark:border-orange-800",
             ];
             return (
-              <div
-                key={student.user_id}
-                className={`rounded-2xl border p-5 shadow-sm relative ${accents[idx]}`}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1F3A] text-white px-3 py-1 text-xs font-bold">
-                    {idx === 0 ? (
-                      <Crown className="h-3.5 w-3.5 text-amber-300" />
-                    ) : (
-                      <Medal className="h-3.5 w-3.5 text-blue-200" />
-                    )}
-                    Rank #{student.rank}
-                  </span>
-                  <span className="text-lg font-extrabold text-[#1D4ED8] dark:text-blue-400">
-                    {student.total_points.toFixed(1)} pts
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <AvatarBadge
-                    fullName={student.display_handle}
-                    avatarUrl={student.avatar_url}
-                    size="md"
-                  />
-                  <div className="min-w-0">
-                    <p className="font-bold text-[#0B1F3A] dark:text-white truncate">
-                      {student.display_handle}
-                      {student.is_current_user && (
-                        <span className="ml-1.5 text-[10px] rounded bg-blue-100 text-blue-800 px-1.5 py-0.5">
-                          You
-                        </span>
+              <InteractiveCard key={student.user_id}>
+                <div
+                  className={`h-full rounded-2xl border p-5 shadow-sm relative ${accents[idx]}`}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B1F3A] text-white px-3 py-1 text-xs font-bold">
+                      {idx === 0 ? (
+                        <Crown className="h-3.5 w-3.5 text-amber-300" />
+                      ) : (
+                        <Medal className="h-3.5 w-3.5 text-blue-200" />
                       )}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Accuracy {student.mcq_accuracy.toFixed(1)}% • {student.consistency_days} active days
-                    </p>
+                      Rank #{student.rank}
+                    </span>
+                    <span className="text-lg font-extrabold text-[#1D4ED8] dark:text-cyan-300">
+                      <AnimatedCounter
+                        value={student.total_points}
+                        decimals={1}
+                        suffix=" pts"
+                      />
+                    </span>
                   </div>
-                </div>
 
-                {student.showcased_badge_slugs.length > 0 && (
-                  <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap gap-1">
-                    {student.showcased_badge_slugs.slice(0, 3).map((slug) => (
-                      <span
-                        key={slug}
-                        className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[10px] font-semibold text-blue-800 dark:text-blue-300"
-                      >
-                        <Award className="h-2.5 w-2.5" />
-                        {badgeTitleMap[slug] ?? slug}
-                      </span>
-                    ))}
+                  <div className="flex items-center gap-3">
+                    <AvatarBadge
+                      fullName={student.display_handle}
+                      avatarUrl={student.avatar_url}
+                      size="md"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-bold text-[#0B1F3A] dark:text-white truncate">
+                        {student.display_handle}
+                        {student.is_current_user && (
+                          <span className="ml-1.5 text-[10px] rounded bg-blue-100 text-blue-800 px-1.5 py-0.5">
+                            You
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Accuracy {student.mcq_accuracy.toFixed(1)}% • {student.consistency_days} active days
+                      </p>
+                    </div>
                   </div>
-                )}
-              </div>
+
+                  {student.showcased_badge_slugs.length > 0 && (
+                    <div className="mt-3 pt-3 border-t border-slate-200/70 dark:border-slate-800 flex flex-wrap gap-1">
+                      {student.showcased_badge_slugs.slice(0, 3).map((slug) => (
+                        <span
+                          key={slug}
+                          className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[10px] font-semibold text-blue-800 dark:text-blue-300"
+                        >
+                          <Award className="h-2.5 w-2.5" />
+                          {badgeTitleMap[slug] ?? slug}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </InteractiveCard>
             );
           })}
         </div>

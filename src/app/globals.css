@@ -5,18 +5,30 @@
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+  --border-subtle: rgba(15, 23, 42, 0.08);
   --navy-950: #071426;
   --navy-900: #0b1f3a;
   --navy-800: #123058;
   --blue-600: #1d4ed8;
   --blue-500: #2563eb;
+  --cyan-500: #06b6d4;
+  --cyan-400: #22d3ee;
   --blue-50: #eff6ff;
+  --shadow-card: 0 1px 2px rgba(11, 31, 58, 0.04), 0 6px 20px rgba(11, 31, 58, 0.04);
+  --shadow-card-hover: 0 8px 28px rgba(29, 78, 216, 0.1), 0 2px 6px rgba(11, 31, 58, 0.05);
 }
 
 html.dark {
   color-scheme: dark;
   --background: #060f1e;
   --foreground: #f1f5f9;
+  --surface: #0d192b;
+  --surface-muted: #13233d;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(2, 6, 23, 0.35);
+  --shadow-card-hover: 0 10px 30px rgba(6, 182, 212, 0.12), 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 
 html.dark body {
@@ -28,7 +40,8 @@ html.dark body {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: "Plus Jakarta Sans", "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html {
@@ -39,4 +52,85 @@ body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Subtle premium card helper for uniform light/dark surfaces */
+.cee-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  border-radius: 1.25rem;
+  transition: border-color 180ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.cee-card-interactive:hover {
+  border-color: rgba(29, 78, 216, 0.35);
+  box-shadow: var(--shadow-card-hover);
+}
+
+html.dark .cee-card-interactive:hover {
+  border-color: rgba(34, 211, 238, 0.35);
+}
+
+/* GPU-composited skeleton shimmer */
+@keyframes cee-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.cee-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.cee-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 100%
+  );
+  animation: cee-shimmer 1.5s infinite;
+}
+
+html.dark .cee-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.08) 50%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cee-shimmer::after {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

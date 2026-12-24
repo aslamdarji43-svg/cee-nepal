@@ -272,13 +272,13 @@ export function ExamRoomClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Main Question Area */}
-        <section className="lg:col-span-8 rounded-2xl bg-white border border-slate-200 p-5 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <section className="lg:col-span-8 rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-lg bg-blue-50 px-3 py-1 text-xs font-extrabold text-[#1D4ED8]">
+              <span className="rounded-lg bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300 tabular-nums">
                 Question {currentIndex + 1} of {questions.length}
               </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-600">
+              <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-600 dark:text-slate-300">
                 {currentQuestion.difficulty}
               </span>
             </div>
@@ -308,12 +308,12 @@ export function ExamRoomClient({
 
           {/* Question Stem + Optional Diagram */}
           <div className="space-y-4">
-            <div className="text-base sm:text-lg font-medium text-[#0B1F3A] leading-relaxed">
+            <div className="text-base sm:text-lg font-medium text-[#0B1F3A] dark:text-white leading-relaxed">
               <MathText text={currentQuestion.questionText} />
             </div>
 
             {currentQuestion.imageUrl && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={currentQuestion.imageUrl}
@@ -335,22 +335,22 @@ export function ExamRoomClient({
                   type="button"
                   disabled={submitting}
                   onClick={() => handleSelectOption(opt.optionLabel)}
-                  className={`w-full text-left rounded-xl border p-4 flex items-start gap-3.5 transition-all ${
+                  className={`w-full text-left rounded-2xl border p-4 flex items-start gap-3.5 transition-all active:scale-[0.995] ${
                     isSelected
-                      ? "border-[#1D4ED8] bg-blue-50/70 ring-2 ring-blue-500/20"
-                      : "border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50"
+                      ? "border-[#1D4ED8] bg-blue-50/75 dark:bg-blue-950/50 ring-2 ring-blue-500/20"
+                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 hover:border-blue-300 dark:hover:border-cyan-500/50 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                   }`}
                 >
                   <span
-                    className={`h-7 w-7 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 ${
+                    className={`h-7 w-7 rounded-lg text-xs font-extrabold flex items-center justify-center shrink-0 transition-colors ${
                       isSelected
                         ? "bg-[#1D4ED8] text-white"
-                        : "bg-slate-100 text-[#0B1F3A]"
+                        : "bg-slate-100 dark:bg-slate-800 text-[#0B1F3A] dark:text-slate-200"
                     }`}
                   >
                     {opt.optionLabel}
                   </span>
-                  <span className="text-sm sm:text-base text-slate-800 pt-0.5">
+                  <span className="text-sm sm:text-base text-slate-800 dark:text-slate-100 pt-0.5">
                     <MathText text={opt.optionText} />
                   </span>
                 </button>
@@ -359,15 +359,15 @@ export function ExamRoomClient({
           </div>
 
           {/* Bottom Controls */}
-          <div className="pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleToggleReview}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                   currentQuestion.markedForReview
-                    ? "border-amber-300 bg-amber-50 text-amber-900"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                    ? "border-amber-300 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300"
+                    : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                 }`}
               >
                 <Flag className="h-3.5 w-3.5" />
@@ -380,7 +380,7 @@ export function ExamRoomClient({
                 type="button"
                 disabled={!currentQuestion.selectedLabel}
                 onClick={handleClearAnswer}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
               >
                 <Eraser className="h-3.5 w-3.5" />
                 Clear Answer
@@ -392,7 +392,7 @@ export function ExamRoomClient({
                 type="button"
                 disabled={currentIndex === 0}
                 onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0B1F3A] dark:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
@@ -403,7 +403,7 @@ export function ExamRoomClient({
                 onClick={() =>
                   setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))
                 }
-                className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#123058] disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:opacity-95 disabled:opacity-40"
               >
                 Next
                 <ChevronRight className="h-4 w-4" />
@@ -413,12 +413,12 @@ export function ExamRoomClient({
         </section>
 
         {/* Question Navigation Palette */}
-        <aside className="lg:col-span-4 rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-sm font-bold text-[#0B1F3A]">
+        <aside className="lg:col-span-4 rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
               Question Palette
             </h2>
-            <span className="text-xs font-semibold text-slate-500">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
               {answeredCount}/{questions.length} Answered
             </span>
           </div>

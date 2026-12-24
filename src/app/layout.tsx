@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s | CEE Nepal",
   },
   description:
-    "Nepal's CEE / MECEE-BL medical entrance preparation platform for MBBS and health-science aspirants, featuring structured courses, chapter-wise MCQs, mock tests, 2021–2026 & IOM PYQs, analytics, and Gemini AI study support.",
+    "Nepal's CEE / MECEE-BL medical entrance preparation platform for MBBS and health-science aspirants, featuring structured courses, Smart Notes, chapter-wise MCQs, mock tests, 2021–2026 & IOM PYQs, analytics, and Gemini AI study support.",
   keywords: [
     "CEE preparation Nepal",
     "MECEE-BL preparation",
@@ -31,7 +31,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-[#060f1e] dark:text-slate-100 transition-colors">
+      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#060F1E] dark:text-slate-100 transition-colors selection:bg-cyan-500/20 selection:text-[#0B1F3A] dark:selection:text-cyan-200 overflow-x-hidden">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

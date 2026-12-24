@@ -13,11 +13,17 @@ import {
   Layers,
   MessageSquare,
   PlayCircle,
+  Sparkles,
   Trophy,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
+import {
+  AnimatedCounter,
+  AnimatedProgressBar,
+  InteractiveCard,
+} from "@/components/ui/MotionPrimitives";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   buildSubjectStatsForPathway,
@@ -67,68 +73,65 @@ function SubjectCard({
   showProgress: boolean;
 }) {
   return (
-    <Link
-      href={`/pathways/${pathwaySlug}/subjects/${item.subject.id}`}
-      className="group flex flex-col justify-between rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm hover:shadow-md hover:border-[#1D4ED8] transition-all"
-    >
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-blue-300 flex items-center justify-center">
-            <BookOpen className="h-5 w-5" />
+    <InteractiveCard className="h-full">
+      <Link
+        href={`/pathways/${pathwaySlug}/subjects/${item.subject.id}`}
+        className="group h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-6 shadow-sm hover:border-[#1D4ED8] dark:hover:border-cyan-500/60 transition-colors"
+      >
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-cyan-300 flex items-center justify-center">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            {item.level && (
+              <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                {item.level.title}
+              </span>
+            )}
           </div>
-          {item.level && (
-            <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-              {item.level.title}
+
+          <h3 className="font-display text-lg font-extrabold text-[#0B1F3A] dark:text-white mt-4 group-hover:text-[#1D4ED8] dark:group-hover:text-cyan-300 transition-colors">
+            {item.subject.title}
+          </h3>
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+            {item.subject.description}
+          </p>
+        </div>
+
+        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+            <span>
+              {item.chapterCount}{" "}
+              {item.chapterCount === 1 ? "Chapter" : "Chapters"}
             </span>
-          )}
-        </div>
-
-        <h3 className="text-lg font-bold text-[#0B1F3A] dark:text-white mt-4 group-hover:text-[#1D4ED8] dark:group-hover:text-blue-300 transition-colors">
-          {item.subject.title}
-        </h3>
-        <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-          {item.subject.description}
-        </p>
-      </div>
-
-      <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-          <span>
-            {item.chapterCount}{" "}
-            {item.chapterCount === 1 ? "Chapter" : "Chapters"}
-          </span>
-          <span>
-            {item.lessonCount > 0
-              ? `${item.lessonCount} ${
-                  item.lessonCount === 1 ? "Lesson" : "Lessons"
-                }`
-              : `${item.topicCount} ${
-                  item.topicCount === 1 ? "Topic" : "Topics"
-                }`}
-          </span>
-        </div>
-
-        {showProgress && (
-          <div className="space-y-1">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-              <span>Progress</span>
-              <span>{item.progressPercent}%</span>
-            </div>
-            <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#1D4ED8]"
-                style={{ width: `${item.progressPercent}%` }}
-              />
-            </div>
+            <span>
+              {item.lessonCount > 0
+                ? `${item.lessonCount} ${
+                    item.lessonCount === 1 ? "Lesson" : "Lessons"
+                  }`
+                : `${item.topicCount} ${
+                    item.topicCount === 1 ? "Topic" : "Topics"
+                  }`}
+            </span>
           </div>
-        )}
 
-        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] dark:text-blue-400">
-          Open Subject
-          <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
-        </span>
-      </div>
-    </Link>
+          {showProgress && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                <span>Progress</span>
+                <span className="tabular-nums">{item.progressPercent}%</span>
+              </div>
+              <AnimatedProgressBar percent={item.progressPercent} heightClass="h-1.5" />
+            </div>
+          )}
+
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1D4ED8] dark:text-cyan-300">
+            Open Subject
+            <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+          </span>
+        </div>
+      </Link>
+    </InteractiveCard>
   );
 }
 
@@ -232,22 +235,28 @@ async function PathwayDetailContent({
         {/* Summary Metrics */}
         <div className="mt-8 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div className="rounded-xl bg-white/10 p-4">
-            <p className="text-2xl font-extrabold">{subjectStats.length}</p>
-            <p className="text-xs text-blue-200 mt-0.5">Subjects</p>
-          </div>
-          <div className="rounded-xl bg-white/10 p-4">
-            <p className="text-2xl font-extrabold">{totalChapters}</p>
-            <p className="text-xs text-blue-200 mt-0.5">Total Chapters</p>
-          </div>
-          <div className="rounded-xl bg-white/10 p-4">
-            <p className="text-2xl font-extrabold">{totalLessons}</p>
-            <p className="text-xs text-blue-200 mt-0.5">Available Lessons</p>
-          </div>
-          <div className="rounded-xl bg-white/10 p-4">
-            <p className="text-2xl font-extrabold">
-              {userId ? `${progressPercent}%` : "Sign in"}
+            <p className="font-display text-2xl font-extrabold">
+              <AnimatedCounter value={subjectStats.length} />
             </p>
-            <p className="text-xs text-blue-200 mt-0.5">
+            <p className="text-xs text-cyan-200/80 mt-0.5">Subjects</p>
+          </div>
+          <div className="rounded-xl bg-white/10 p-4">
+            <p className="font-display text-2xl font-extrabold">
+              <AnimatedCounter value={totalChapters} />
+            </p>
+            <p className="text-xs text-cyan-200/80 mt-0.5">Total Chapters</p>
+          </div>
+          <div className="rounded-xl bg-white/10 p-4">
+            <p className="font-display text-2xl font-extrabold">
+              <AnimatedCounter value={totalLessons} />
+            </p>
+            <p className="text-xs text-cyan-200/80 mt-0.5">Available Lessons</p>
+          </div>
+          <div className="rounded-xl bg-white/10 p-4">
+            <p className="font-display text-2xl font-extrabold">
+              {userId ? <AnimatedCounter value={progressPercent} suffix="%" /> : "Sign in"}
+            </p>
+            <p className="text-xs text-cyan-200/80 mt-0.5">
               {userId
                 ? `${completedLessons}/${totalLessons} Completed`
                 : "To Track Progress"}
@@ -257,17 +266,24 @@ async function PathwayDetailContent({
       </section>
 
       {/* Portal Quick Actions (MCQs, Resources, Rankings, Community) */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-3">
+      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/practice"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3.5 py-2 text-xs font-bold text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95 transition-opacity"
           >
             <ClipboardCheck className="h-3.5 w-3.5" />
             Practice {pathway.short_title} MCQs
           </Link>
           {pathway.slug === "cee-mecee-bl" && (
             <>
+              <Link
+                href="/dashboard/notes"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/60 dark:border-cyan-800 bg-cyan-50/70 dark:bg-cyan-950/40 px-3.5 py-2 text-xs font-bold text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Visual Smart Notes (32 Ch.)
+              </Link>
               <Link
                 href="/dashboard/syllabus"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-3.5 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-100"
