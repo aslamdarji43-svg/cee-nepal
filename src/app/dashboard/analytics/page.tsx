@@ -20,6 +20,7 @@ import {
   type AssessmentStrength,
 } from "@/lib/analytics/student";
 import { PerformanceCharts } from "@/components/analytics/PerformanceCharts";
+import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 
 export const metadata = {
   title: "Performance Analytics",
@@ -82,7 +83,13 @@ export default async function StudentAnalyticsPage() {
           </div>
         </div>
 
-        <div className="flex gap-2.5">
+        <div className="flex flex-wrap gap-2.5">
+          <ContextualAiButton
+            label="Analyze my study consistency"
+            mode="study_mentor"
+            prompt="Analyze my MCQ performance, weak subjects/topics, and study consistency, and suggest a realistic weekly revision target."
+            contextRef="analytics"
+          />
           <Link
             href="/dashboard/results"
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"

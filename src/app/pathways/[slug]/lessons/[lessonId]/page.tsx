@@ -20,6 +20,7 @@ import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
 import { VideoPlayer } from "@/components/curriculum/VideoPlayer";
 import { LessonSidebar } from "@/components/curriculum/LessonSidebar";
 import { MathText } from "@/components/math/MathText";
+import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
 import {
@@ -219,7 +220,13 @@ async function LessonDetailContent({
               </div>
 
               {userId && dataset.isLiveDatabase && dataset.hasLessonsSchema ? (
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <ContextualAiButton
+                    label="Explain this topic"
+                    mode="academic"
+                    prompt={`Explain the key concepts, formulas, and high-yield exam points for the lesson "${lesson.title}" under ${subject.title} (${chapter.title} → ${topic.title}).`}
+                    contextRef={`lesson:${lesson.id}`}
+                  />
                   <form action={toggleLessonBookmarkAction}>
                     <input type="hidden" name="lessonId" value={lesson.id} />
                     <input

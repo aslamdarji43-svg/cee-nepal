@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Download, ExternalLink, FileText, Search } from "lucide-react";
+import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import type {
   ChapterRecord,
   LessonRecord,
@@ -294,6 +295,12 @@ export function StudyMaterialsBrowser({
                   <Download className="h-3.5 w-3.5" />
                   Download
                 </a>
+                <ContextualAiButton
+                  label="Explain this topic"
+                  mode="academic"
+                  prompt={`Explain the core concepts and exam formulas covered in "${item.mat.title}"${item.subject ? ` (${item.subject.title})` : ""}${item.chapter ? ` – Chapter: ${item.chapter.title}` : ""}.`}
+                  contextRef={`material:${item.mat.id}`}
+                />
               </div>
             </article>
           ))}

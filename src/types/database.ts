@@ -8,6 +8,12 @@ export interface StudentProfile {
   email: string;
   avatar_url: string | null;
   learning_pathway: string;
+  username?: string | null;
+  neb_level?: "class-11" | "class-12" | null;
+  show_on_leaderboard?: boolean;
+  showcased_badge_slugs?: string[];
+  gemini_consent?: boolean;
+  total_achievement_points?: number;
   role: UserRole;
   is_suspended?: boolean;
   suspended_at?: string | null;
@@ -342,4 +348,283 @@ export interface AdminActivityLogRecord {
   summary: string;
   created_at: string;
 }
+
+// ============================================================================
+// ECOSYSTEM UPGRADE TYPES (LEADERBOARD, ACHIEVEMENTS, QOTD, ROOMS, GEMINI AI)
+// ============================================================================
+
+export type LeaderboardScope = "cee-mecee-bl" | "neb-11" | "neb-12" | "prc";
+export type LeaderboardPeriod = "weekly" | "monthly" | "all_time";
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: string;
+  display_handle: string;
+  avatar_url: string | null;
+  learning_pathway: string;
+  neb_level: "class-11" | "class-12" | null;
+  showcased_badge_slugs: string[];
+  total_points: number;
+  mcq_score: number;
+  mock_score: number;
+  consistency_score: number;
+  achievement_score: number;
+  mcq_accuracy: number;
+  mcq_attempted: number;
+  mock_average: number;
+  consistency_days: number;
+  completed_goals: number;
+  achievement_points: number;
+  achievements_count: number;
+  is_current_user: boolean;
+  is_hidden_opt_out: boolean;
+}
+
+export type AchievementCategory =
+  | "consistency"
+  | "mcq"
+  | "study_time"
+  | "academic"
+  | "community";
+
+export type AchievementRarity =
+  | "common"
+  | "uncommon"
+  | "rare"
+  | "epic"
+  | "legendary";
+
+export interface AchievementDefinition {
+  slug: string;
+  category: AchievementCategory;
+  title: string;
+  description: string;
+  unlock_condition: string;
+  icon_name: string;
+  rarity: AchievementRarity;
+  points: number;
+  threshold_value: number;
+  display_order: number;
+}
+
+export interface StudentAchievementRecord {
+  id: string;
+  user_id: string;
+  achievement_slug: string;
+  points_awarded: number;
+  unlocked_at: string;
+}
+
+export type StudySessionType = "self_study" | "pomodoro" | "practice" | "lesson";
+
+export interface StudySessionRecord {
+  id: string;
+  user_id: string;
+  pathway_id: string | null;
+  subject_id: string | null;
+  topic_id: string | null;
+  room_id: string | null;
+  session_type: StudySessionType;
+  duration_minutes: number;
+  notes: string;
+  completed_at: string;
+  npt_date: string;
+  created_at: string;
+}
+
+export interface StudyGoalRecord {
+  id: string;
+  user_id: string;
+  pathway_id: string | null;
+  title: string;
+  period: "daily" | "weekly";
+  target_minutes: number;
+  is_completed: boolean;
+  completed_at: string | null;
+  npt_date: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CommunityThreadRecord {
+  id: string;
+  user_id: string;
+  pathway_id: string | null;
+  subject_id: string | null;
+  title: string;
+  body: string;
+  accepted_reply_id: string | null;
+  is_closed: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CommunityReplyRecord {
+  id: string;
+  thread_id: string;
+  user_id: string;
+  body: string;
+  helpful_count: number;
+  is_accepted: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DailyQuestionRecord {
+  id: string;
+  pathway_id: string;
+  subject_id: string | null;
+  chapter_id: string | null;
+  source_question_id: string | null;
+  scheduled_date: string;
+  question_text: string;
+  option_a: string;
+  option_b: string;
+  option_c: string;
+  option_d: string;
+  image_url: string | null;
+  difficulty: QuestionDifficulty;
+  points_reward: number;
+  opens_at: string;
+  closes_at: string;
+  is_published: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DailyQuestionSolutionRecord {
+  daily_question_id: string;
+  correct_label: OptionLabel;
+  explanation: string;
+}
+
+export interface QotdPublicStats {
+  closed: boolean;
+  totalSubmissions: number;
+  eligibleStudents: number;
+  participationPercent: number;
+  correctCount: number | null;
+  incorrectCount: number | null;
+  fastestCorrect: {
+    display_handle: string;
+    avatar_url: string | null;
+    response_seconds: number;
+    points_awarded: number;
+  }[];
+}
+
+export interface QotdWeeklyRankingRow {
+  rank: number;
+  user_id: string;
+  display_handle: string;
+  avatar_url: string | null;
+  total_points: number;
+  correct_answers: number;
+  attempts: number;
+  avg_response_seconds: number;
+}
+
+export type StudyRoomCategory =
+  | "cee_prep"
+  | "neb_11"
+  | "neb_12"
+  | "prc_prep"
+  | "physics"
+  | "chemistry"
+  | "biology"
+  | "math_mat"
+  | "silent"
+  | "general";
+
+export interface StudyRoomRecord {
+  id: string;
+  title: string;
+  description: string;
+  category: StudyRoomCategory;
+  pathway_id: string | null;
+  is_private: boolean;
+  is_silent: boolean;
+  invite_code: string | null;
+  created_by: string | null;
+  shared_target: string;
+  timer_mode: "pomodoro" | "custom";
+  timer_duration_minutes: number;
+  timer_started_at: string | null;
+  timer_ends_at: string | null;
+  timer_started_by: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudyRoomMemberRecord {
+  id: string;
+  room_id: string;
+  user_id: string;
+  role: "moderator" | "member";
+  personal_target: string;
+  personal_progress_percent: number;
+  completed_sessions: number;
+  is_muted: boolean;
+  joined_at: string;
+  last_seen_at: string;
+}
+
+export interface StudyRoomMessageRecord {
+  id: string;
+  room_id: string;
+  user_id: string;
+  message: string;
+  is_deleted: boolean;
+  created_at: string;
+}
+
+export type AiChatMode =
+  | "academic"
+  | "support_motivation"
+  | "tech_support"
+  | "study_mentor";
+
+export interface AiConversationRecord {
+  id: string;
+  user_id: string;
+  title: string;
+  mode: AiChatMode;
+  pathway_slug: string | null;
+  context_ref: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AiMessageRecord {
+  id: string;
+  conversation_id: string;
+  user_id: string;
+  role: "user" | "assistant";
+  content: string;
+  has_image: boolean;
+  model_used: string | null;
+  tokens_used: number;
+  created_at: string;
+}
+
+export interface SupportTicketRecord {
+  id: string;
+  user_id: string;
+  category:
+    | "login"
+    | "exam"
+    | "content"
+    | "study_tracker"
+    | "community"
+    | "technical"
+    | "other";
+  subject: string;
+  description: string;
+  status: "open" | "in_review" | "resolved";
+  created_at: string;
+  updated_at: string;
+}
+
 

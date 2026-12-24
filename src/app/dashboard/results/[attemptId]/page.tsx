@@ -13,6 +13,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadAttemptResults } from "@/lib/exams/repository";
 import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
+import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 
 export const metadata = {
   title: "Exam Result & Explanations",
@@ -70,12 +71,27 @@ export default async function AttemptResultDetailPage({
           Back to Test History
         </Link>
 
-        <Link
-          href="/dashboard/practice"
-          className="inline-flex items-center rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#123058]"
-        >
-          Take Another Test
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <ContextualAiButton
+            label="Analyze my mistakes"
+            mode="academic"
+            prompt={`Analyze my mistakes from "${attempt.title}" (${attempt.correct_count}/${attempt.total_questions} correct, ${attempt.accuracy_percent}% accuracy). Here are up to 5 questions I got wrong or skipped:\n${questions
+              .filter((q) => q.isCorrect !== true)
+              .slice(0, 5)
+              .map(
+                (q, idx) =>
+                  `${idx + 1}. ${q.questionText} (My answer: ${q.selectedLabel ?? "Skipped"}, Correct: ${q.correctLabel})`
+              )
+              .join("\n")}\nGive me targeted concept fixes and a short revision checklist.`}
+            contextRef={`attempt:${attempt.id}`}
+          />
+          <Link
+            href="/dashboard/practice"
+            className="inline-flex items-center rounded-xl bg-[#0B1F3A] px-4 py-2 text-xs font-bold text-white hover:bg-[#123058]"
+          >
+            Take Another Test
+          </Link>
+        </div>
       </div>
 
       {/* Summary Scorecard */}
@@ -261,6 +277,12 @@ export default async function AttemptResultDetailPage({
                     <QuestionBookmarkButton
                       questionId={q.questionId}
                       initialBookmarked={bookmarkedIds.has(q.questionId)}
+                    />
+                    <ContextualAiButton
+                      label="Explain this question"
+                      mode="academic"
+                      prompt={`Explain this MCQ step by step and why option ${q.correctLabel} is correct (and why my pick "${q.selectedLabel ?? "Unanswered"}" differs):\n\nQuestion: ${q.questionText}\n${q.options.map((o) => `${o.optionLabel}) ${o.optionText}`).join("\n")}`}
+                      contextRef={`question:${q.questionId}`}
                     />
                   </div>
                 </div>

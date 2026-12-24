@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
@@ -9,6 +11,17 @@
   --blue-600: #1d4ed8;
   --blue-500: #2563eb;
   --blue-50: #eff6ff;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #060f1e;
+  --foreground: #f1f5f9;
+}
+
+html.dark body {
+  background-color: #060f1e;
+  color: #f1f5f9;
 }
 
 @theme inline {

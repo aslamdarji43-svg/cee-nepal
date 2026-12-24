@@ -17,10 +17,12 @@ export function RegisterForm() {
 
   const initialPathway = searchParams.get("pathway");
   const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [pathway, setPathway] = useState<LearningPathwayId>(
     isValidPathway(initialPathway) ? initialPathway : "cee-mecee-bl"
   );
+  const [nebLevel, setNebLevel] = useState<"class-11" | "class-12">("class-11");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -78,6 +80,8 @@ export function RegisterForm() {
           data: {
             full_name: trimmedName,
             learning_pathway: pathway,
+            username: username.trim() || null,
+            neb_level: pathway === "neb-pcb" ? nebLevel : null,
           },
         },
       });
@@ -85,6 +89,17 @@ export function RegisterForm() {
       if (signUpError) {
         setError(signUpError.message);
         return;
+      }
+
+      if (data.session && data.user) {
+        const cleanHandle = username.trim();
+        await supabase
+          .from("profiles")
+          .update({
+            username: cleanHandle.length >= 3 ? cleanHandle : null,
+            neb_level: pathway === "neb-pcb" ? nebLevel : null,
+          })
+          .eq("id", data.user.id);
       }
 
       if (
@@ -213,6 +228,49 @@ export function RegisterForm() {
             </option>
           ))}
         </select>
+      </div>
+
+      {pathway === "neb-pcb" && (
+        <div>
+          <label
+            htmlFor="neb-level"
+            className="block text-sm font-semibold text-slate-800 mb-1.5"
+          >
+            NEB Class Level
+          </label>
+          <select
+            id="neb-level"
+            value={nebLevel}
+            onChange={(e) =>
+              setNebLevel(e.target.value as "class-11" | "class-12")
+            }
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          >
+            <option value="class-11">Class 11 Science (PCB)</option>
+            <option value="class-12">Class 12 Science (PCB)</option>
+          </select>
+        </div>
+      )}
+
+      <div>
+        <label
+          htmlFor="register-username"
+          className="block text-sm font-semibold text-slate-800 mb-1.5"
+        >
+          Public Username{" "}
+          <span className="font-normal text-slate-400">
+            (Optional, used on Leaderboard & Study Rooms)
+          </span>
+        </label>
+        <input
+          id="register-username"
+          type="text"
+          maxLength={24}
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="e.g. aarav_med"
+          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+        />
       </div>
 
       <div>

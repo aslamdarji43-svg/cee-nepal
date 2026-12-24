@@ -8,17 +8,25 @@ import {
   BarChart3,
   Bookmark,
   BookOpen,
+  Bot,
   ClipboardCheck,
   FileText,
+  Flame,
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquare,
   Shield,
+  Trophy,
   User,
   Users,
+  Video,
   X,
+  Zap,
 } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { FloatingAiWidget } from "@/components/ai/FloatingAiWidget";
 import { AvatarBadge } from "./AvatarBadge";
 import { getPathwayInfo } from "@/data/pathways";
 import type { StudentProfile } from "@/types/database";
@@ -36,6 +44,13 @@ const NAV_ITEMS = [
   { href: "/dashboard/practice", label: "Practice", icon: ClipboardCheck },
   { href: "/dashboard/results", label: "Test Results", icon: Award },
   { href: "/dashboard/analytics", label: "Performance", icon: BarChart3 },
+  { href: "/dashboard/qotd", label: "Question of the Day", icon: Zap },
+  { href: "/dashboard/leaderboard", label: "Leaderboard", icon: Trophy },
+  { href: "/dashboard/achievements", label: "Achievements", icon: Award },
+  { href: "/dashboard/study-tracker", label: "Study Tracker", icon: Flame },
+  { href: "/dashboard/rooms", label: "Study Rooms", icon: Video },
+  { href: "/dashboard/community", label: "Doubt Community", icon: MessageSquare },
+  { href: "/dashboard/ai", label: "CEE Nepal AI", icon: Bot },
   { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 
@@ -122,6 +137,18 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
               <span>Question Bank &amp; Exams</span>
             </Link>
             <Link
+              href="/admin/qotd"
+              onClick={onNavigate}
+              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+                pathname.startsWith("/admin/qotd")
+                  ? "bg-amber-500 text-slate-950"
+                  : "text-amber-200 hover:bg-white/10 hover:text-white"
+              }`}
+            >
+              <Zap className="h-4 w-4 shrink-0" />
+              <span>QOTD Scheduler</span>
+            </Link>
+            <Link
               href="/admin/students"
               onClick={onNavigate}
               className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-colors ${
@@ -151,8 +178,12 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
     );
   }
 
+  const hideFloatingAi =
+    pathname.startsWith("/dashboard/ai") ||
+    pathname.startsWith("/dashboard/practice/attempt/");
+
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-[#060f1e] text-slate-900 dark:text-slate-100 transition-colors">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-[#0B1F3A] text-white border-r border-slate-800">
         <div className="p-6 border-b border-white/10">
@@ -169,7 +200,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
               />
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white truncate">
-                  {profile.full_name}
+                  {profile.username ? `@${profile.username}` : profile.full_name}
                 </p>
                 <p className="text-xs text-blue-200 truncate">
                   {pathway.shortTitle}
@@ -180,23 +211,27 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
             {renderNavLinks()}
           </div>
 
-          <form action="/auth/signout" method="post" className="pt-4 border-t border-white/10">
-            <button
-              type="submit"
-              className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
-            >
-              <LogOut className="h-4 w-4 shrink-0" />
-              <span>Logout</span>
-            </button>
-          </form>
+          <div className="pt-4 border-t border-white/10 space-y-2">
+            <ThemeToggle variant="sidebar" />
+            <form action="/auth/signout" method="post">
+              <button
+                type="submit"
+                className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
+              >
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span>Logout</span>
+              </button>
+            </form>
+          </div>
         </div>
       </aside>
 
       {/* Mobile Top Header & Drawer */}
       <div className="flex-1 flex flex-col lg:pl-72 min-w-0">
-        <header className="lg:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 h-16 flex items-center justify-between">
+        <header className="lg:hidden sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 h-16 flex items-center justify-between">
           <BrandLogo href="/dashboard" size="sm" />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle variant="compact" />
             <AvatarBadge
               fullName={profile.full_name}
               avatarUrl={profile.avatar_url}
@@ -206,7 +241,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open dashboard menu"
-              className="rounded-lg p-2 text-slate-700 hover:bg-slate-100"
+              className="rounded-lg p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -219,7 +254,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
               className="fixed inset-0 bg-slate-950/60"
               onClick={() => setDrawerOpen(false)}
             />
-            <div className="relative w-72 max-w-[85vw] bg-[#0B1F3A] text-white flex flex-col justify-between p-5 shadow-2xl">
+            <div className="relative w-72 max-w-[85vw] bg-[#0B1F3A] text-white flex flex-col justify-between p-5 shadow-2xl overflow-y-auto">
               <div className="space-y-6">
                 <div className="flex items-center justify-between pb-4 border-b border-white/10">
                   <BrandLogo href="/dashboard" variant="light" size="sm" />
@@ -252,19 +287,18 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
                 {renderNavLinks(() => setDrawerOpen(false))}
               </div>
 
-              <form
-                action="/auth/signout"
-                method="post"
-                className="pt-4 border-t border-white/10"
-              >
-                <button
-                  type="submit"
-                  className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
-                >
-                  <LogOut className="h-4 w-4 shrink-0" />
-                  <span>Logout</span>
-                </button>
-              </form>
+              <div className="pt-4 border-t border-white/10 space-y-2 mt-4">
+                <ThemeToggle variant="sidebar" />
+                <form action="/auth/signout" method="post">
+                  <button
+                    type="submit"
+                    className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
+                  >
+                    <LogOut className="h-4 w-4 shrink-0" />
+                    <span>Logout</span>
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         )}
@@ -273,6 +307,13 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
           {children}
         </main>
       </div>
+
+      {!hideFloatingAi && (
+        <FloatingAiWidget
+          userId={profile.id}
+          initialGeminiConsent={Boolean(profile.gemini_consent)}
+        />
+      )}
     </div>
   );
 }

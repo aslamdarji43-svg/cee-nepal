@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, Trash2, Upload } from "lucide-react";
+import { Award, CheckCircle2, Loader2, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { isValidPathway, LEARNING_PATHWAYS } from "@/data/pathways";
+import { validatePublicUsername } from "@/lib/ecosystem/scoring";
 import { AvatarBadge } from "./AvatarBadge";
 import type { LearningPathwayId, StudentProfile } from "@/types/database";
 
@@ -16,10 +18,20 @@ export function ProfileForm({ profile }: ProfileFormProps) {
   const router = useRouter();
 
   const [fullName, setFullName] = useState(profile.full_name);
+  const [username, setUsername] = useState(profile.username ?? "");
   const [pathway, setPathway] = useState<LearningPathwayId>(
     isValidPathway(profile.learning_pathway)
       ? profile.learning_pathway
       : "cee-mecee-bl"
+  );
+  const [nebLevel, setNebLevel] = useState<"class-11" | "class-12">(
+    profile.neb_level === "class-12" ? "class-12" : "class-11"
+  );
+  const [showOnLeaderboard, setShowOnLeaderboard] = useState(
+    profile.show_on_leaderboard ?? true
+  );
+  const [geminiConsent, setGeminiConsent] = useState(
+    profile.gemini_consent ?? false
   );
   const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -87,15 +99,25 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       return;
     }
 
+    const handleCheck = validatePublicUsername(username);
+    if (!handleCheck.valid) {
+      setError(handleCheck.error ?? "Invalid public username.");
+      return;
+    }
+
     setSaving(true);
     try {
       const supabase = createBrowserSupabaseClient();
-      // Only update allowed profile fields; role is protected by RLS & trigger.
+      // Only update allowed profile fields; role & achievement points are protected by RLS & trigger.
       const { error: updateError } = await supabase
         .from("profiles")
         .update({
           full_name: trimmedName,
+          username: handleCheck.cleaned,
           learning_pathway: pathway,
+          neb_level: pathway === "neb-pcb" ? nebLevel : null,
+          show_on_leaderboard: showOnLeaderboard,
+          gemini_consent: geminiConsent,
           avatar_url: avatarUrl,
         })
         .eq("id", profile.id);
@@ -233,6 +255,49 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           </select>
         </div>
 
+        {pathway === "neb-pcb" && (
+          <div>
+            <label
+              htmlFor="profile-neb-level"
+              className="block text-sm font-semibold text-slate-800 mb-1.5"
+            >
+              NEB Class Level (for Class Leaderboard)
+            </label>
+            <select
+              id="profile-neb-level"
+              value={nebLevel}
+              onChange={(e) =>
+                setNebLevel(e.target.value as "class-11" | "class-12")
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            >
+              <option value="class-11">NEB Class 11</option>
+              <option value="class-12">NEB Class 12</option>
+            </select>
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="profile-username"
+            className="block text-sm font-semibold text-slate-800 mb-1.5"
+          >
+            Public Username{" "}
+            <span className="font-normal text-slate-400">
+              (Shown on Leaderboard & Study Rooms instead of full name/email)
+            </span>
+          </label>
+          <input
+            id="profile-username"
+            type="text"
+            maxLength={24}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="e.g. himalayan_medic"
+            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          />
+        </div>
+
         <div>
           <label
             htmlFor="profile-joined"
@@ -251,6 +316,62 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             })}
             className="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm text-slate-600 cursor-not-allowed"
           />
+        </div>
+      </div>
+
+      {/* Privacy & AI Mentor Preferences */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500 flex items-center gap-1.5">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8]" />
+          Privacy & Personalization Settings
+        </p>
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={showOnLeaderboard}
+            onChange={(e) => setShowOnLeaderboard(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1D4ED8] focus:ring-blue-500"
+          />
+          <span className="text-sm text-slate-700">
+            <strong className="text-[#0B1F3A]">
+              Show my handle on the National Student Leaderboard
+            </strong>
+            <span className="block text-xs text-slate-500">
+              Email addresses are never shown. Turning this off hides your handle from other students.
+            </span>
+          </span>
+        </label>
+
+        <label className="flex items-start gap-3 cursor-pointer">
+          <input
+            type="checkbox"
+            checked={geminiConsent}
+            onChange={(e) => setGeminiConsent(e.target.checked)}
+            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#1D4ED8] focus:ring-blue-500"
+          />
+          <span className="text-sm text-slate-700">
+            <strong className="text-[#0B1F3A] inline-flex items-center gap-1">
+              <Sparkles className="h-3.5 w-3.5 text-[#1D4ED8]" />
+              Allow CEE Nepal AI Study Mentor to read my personal performance stats
+            </strong>
+            <span className="block text-xs text-slate-500">
+              When enabled, Personal Study Mentor mode uses your own MCQ accuracy, test scores & study consistency to plan your schedule. Other students never see your stats.
+            </span>
+          </span>
+        </label>
+
+        <div className="pt-1 flex items-center justify-between border-t border-slate-200/80 text-xs">
+          <span className="text-slate-600">
+            Showcased profile badges:{" "}
+            <strong>{(profile.showcased_badge_slugs ?? []).length}</strong> / 5 selected
+          </span>
+          <Link
+            href="/dashboard/achievements"
+            className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline"
+          >
+            <Award className="h-3.5 w-3.5" />
+            Manage Badges
+          </Link>
         </div>
       </div>
 

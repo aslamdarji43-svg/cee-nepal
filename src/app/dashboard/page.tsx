@@ -5,13 +5,21 @@ import {
   BarChart3,
   Bookmark,
   BookOpen,
+  Bot,
   ClipboardCheck,
   Compass,
+  Flame,
+  MessageSquare,
   PlayCircle,
   ShieldAlert,
+  Trophy,
+  Video,
+  Zap,
 } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getPathwayInfo } from "@/data/pathways";
+import { getNptDateString } from "@/lib/ecosystem/scoring";
 import {
   buildBookmarkedLessons,
   buildPathwaySummaries,
@@ -42,10 +50,52 @@ export default async function DashboardPage({
     searchParams,
   ]);
 
-  const [dataset, history] = await Promise.all([
+  const supabase = await createServerSupabaseClient();
+  const todayNpt = getNptDateString();
+
+  const [
+    dataset,
+    history,
+    streakRes,
+    badgeCountRes,
+    qotdTodayRes,
+    roomsCountRes,
+  ] = await Promise.all([
     loadCurriculumDataset(userId),
     loadStudentTestHistory(userId),
+    supabase
+      ? supabase.rpc("compute_user_npt_streaks", { p_user_id: userId })
+      : Promise.resolve({ data: null }),
+    supabase
+      ? supabase
+          .from("student_achievements")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", userId)
+      : Promise.resolve({ count: 0 }),
+    supabase
+      ? supabase
+          .from("daily_questions")
+          .select("id, difficulty, points_reward")
+          .eq("scheduled_date", todayNpt)
+          .eq("is_published", true)
+          .limit(3)
+      : Promise.resolve({ data: [] }),
+    supabase
+      ? supabase
+          .from("study_rooms")
+          .select("id", { count: "exact", head: true })
+          .eq("is_active", true)
+          .eq("is_private", false)
+      : Promise.resolve({ count: 0 }),
   ]);
+
+  const streakRow = Array.isArray(streakRes.data)
+    ? streakRes.data[0]
+    : streakRes.data;
+  const currentStreak = Number(streakRow?.current_streak ?? 0);
+  const unlockedBadges = badgeCountRes.count ?? 0;
+  const qotdAvailable = (qotdTodayRes.data ?? []).length;
+  const publicRoomsCount = roomsCountRes.count ?? 10;
   const completedTests = history.filter((a) => a.status !== "in_progress");
   const latestCompletedTest = completedTests[0] ?? null;
   const summaries = buildPathwaySummaries(dataset);
@@ -348,6 +398,141 @@ export default async function DashboardPage({
             </div>
           </div>
         </article>
+      </section>
+
+      {/* Ecosystem & Community Hub */}
+      <section aria-label="Study ecosystem" className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">
+            Daily Challenge, Rankings &amp; Study Ecosystem
+          </h2>
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            Nepal Standard Time (NPT)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Question of the Day */}
+          <Link
+            href="/dashboard/qotd"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#1D4ED8] transition-colors flex flex-col justify-between gap-3"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="h-9 w-9 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center">
+                  <Zap className="h-4 w-4" />
+                </div>
+                <span className="rounded-full bg-amber-50 dark:bg-amber-950/60 px-2.5 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300">
+                  {qotdAvailable > 0 ? "Live Today" : "Archive"}
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white mt-3">
+                Question of the Day
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                1 daily syllabus MCQ per pathway. Closes 11:59 PM NPT.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] dark:text-blue-400">
+              Solve Today&rsquo;s QOTD <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+
+          {/* National Leaderboard */}
+          <Link
+            href="/dashboard/leaderboard"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#1D4ED8] transition-colors flex flex-col justify-between gap-3"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="h-9 w-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-[#1D4ED8] flex items-center justify-center">
+                  <Trophy className="h-4 w-4" />
+                </div>
+                <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-blue-300">
+                  {profile.total_achievement_points ?? 0} Badge Pts
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white mt-3">
+                National Leaderboard
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                Separate merit rankings for CEE, NEB 11, NEB 12 &amp; PRC.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] dark:text-blue-400">
+              View Your Rank <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+
+          {/* Streaks & Achievements */}
+          <Link
+            href="/dashboard/achievements"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#1D4ED8] transition-colors flex flex-col justify-between gap-3"
+          >
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="h-9 w-9 rounded-xl bg-orange-50 dark:bg-orange-950/50 text-orange-600 flex items-center justify-center">
+                  <Flame className="h-4 w-4" />
+                </div>
+                <span className="rounded-full bg-orange-50 dark:bg-orange-950/60 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 dark:text-orange-300">
+                  {currentStreak}d Streak • {unlockedBadges}/23
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white mt-3">
+                Badges &amp; Study Streak
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                Earn server-verified badges &amp; showcase them on your profile.
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1D4ED8] dark:text-blue-400">
+              Explore 23 Badges <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+
+          {/* Study Rooms & CEE AI */}
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm flex flex-col justify-between gap-3">
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="h-9 w-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 flex items-center justify-center">
+                  <Bot className="h-4 w-4" />
+                </div>
+                <span className="rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+                  {publicRoomsCount} Rooms Open
+                </span>
+              </div>
+              <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white mt-3">
+                Study Rooms &amp; AI Companion
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+                Synced Pomodoro focus rooms, peer Q&amp;A, and Gemini AI doubt solving.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
+              <Link
+                href="/dashboard/rooms"
+                className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-blue-400 hover:underline"
+              >
+                <Video className="h-3.5 w-3.5" />
+                Rooms
+              </Link>
+              <Link
+                href="/dashboard/community"
+                className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-blue-400 hover:underline"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                Doubts
+              </Link>
+              <Link
+                href="/dashboard/ai"
+                className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 hover:underline"
+              >
+                <Bot className="h-3.5 w-3.5" />
+                AI Chat
+              </Link>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );
