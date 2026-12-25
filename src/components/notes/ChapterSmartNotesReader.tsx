@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Eye,
   FileCheck2,
   FlaskConical,
@@ -24,7 +23,7 @@ import {
   NotebookPen,
   Printer,
   Search,
-  Sparkles,
+  ShieldAlert,
   Type,
   X,
 } from "lucide-react";
@@ -33,6 +32,11 @@ import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { ReportContentErrorButton } from "@/components/ui/ReportContentErrorButton";
 import { NoteBlockRenderer } from "./NoteBlockRenderer";
 import { SaveOfflineChapterButton } from "./SaveOfflineChapterButton";
+import { ChapterIntroductionBanner } from "./ChapterIntroductionBanner";
+import { SubjectFocusCallout } from "./SubjectFocusCallout";
+import { ExamFocusSection } from "./ExamFocusSection";
+import { QuickRevisionSheet } from "./QuickRevisionSheet";
+import { ChapterPracticeHub } from "./ChapterPracticeHub";
 import { enqueueProgressSync } from "@/lib/pwa/offline-vault";
 import {
   saveFlashcardToRevisionDeckAction,
@@ -107,7 +111,7 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
     foundLastIdx >= 0 ? foundLastIdx : 0
   );
   const [viewMode, setViewMode] = useState<
-    "focus" | "all" | "visual_lab" | "revision"
+    "focus" | "all" | "visual_lab" | "exam_focus" | "revision" | "practice"
   >("focus");
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">(
     progress?.font_size_pref ?? "md"
@@ -526,7 +530,7 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                     : "text-slate-600 dark:text-slate-300"
                 }`}
               >
-                Topic View
+                Concepts
               </button>
               <button
                 type="button"
@@ -549,7 +553,19 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                 }`}
               >
                 <ImageIcon className="h-3 w-3" />
-                Visual Lab ({visualLabItems.length})
+                Visuals ({visualLabItems.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("exam_focus")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "exam_focus"
+                    ? "bg-rose-600 text-white"
+                    : "text-rose-700 dark:text-rose-300"
+                }`}
+              >
+                <ShieldAlert className="h-3 w-3" />
+                Exam Focus
               </button>
               <button
                 type="button"
@@ -562,6 +578,18 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
               >
                 <FileCheck2 className="h-3 w-3" />
                 1-Page Sheet
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("practice")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "practice"
+                    ? "bg-[#0B1F3A] text-white dark:bg-cyan-600"
+                    : "text-[#1D4ED8] dark:text-cyan-300"
+                }`}
+              >
+                <FlaskConical className="h-3 w-3" />
+                Practice ({mcqSummary.totalMcqs})
               </button>
             </div>
 
@@ -619,89 +647,18 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
         </div>
       )}
 
-      {/* Chapter Overview Card */}
-      <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-          <div className="space-y-2 max-w-3xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                Official MEC Syllabus Mapped
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300 capitalize">
-                Status: {(chapterNote.coverage_status ?? (chapterNote.is_published ? "published" : "content_drafted")).replace(/_/g, " ")}
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <Clock className="h-3.5 w-3.5" />
-                ~{chapterNote.estimated_reading_minutes} min study
-              </span>
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
-                <FlaskConical className="h-3.5 w-3.5" />
-                {mcqSummary.totalMcqs} Verified MCQs
-                {mcqSummary.pyqCount > 0 ? ` · ${mcqSummary.pyqCount} PYQs` : ""}
-              </span>
-            </div>
+      {/* 1. Chapter Introduction & MEC Micro-Syllabus Mapping */}
+      <ChapterIntroductionBanner data={data} />
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">
-              {chapterNote.title}
-            </h1>
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              <MathText text={chapterNote.summary_intro} />
-            </p>
-            {chapterNote.importance_note && (
-              <p className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
-                <Sparkles className="h-3.5 w-3.5 shrink-0" />
-                <MathText text={chapterNote.importance_note} />
-              </p>
-            )}
-          </div>
+      {/* 4. Subject-Specific Content Strip */}
+      <SubjectFocusCallout
+        mecSection={chapter.mec_section}
+        sections={sections}
+        onOpenVisualLab={() => setViewMode("visual_lab")}
+        onOpenRevision={() => setViewMode("revision")}
+      />
 
-          <div className="flex flex-wrap lg:flex-col gap-2 shrink-0">
-            <Link
-              href={`/dashboard/practice?chapterId=${chapter.id}`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-4 py-2 text-xs font-bold text-white transition-colors"
-            >
-              Practice {mcqSummary.totalMcqs} Chapter MCQs
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            {mcqSummary.pyqCount > 0 && (
-              <Link
-                href={`/dashboard/practice?chapterId=${chapter.id}&sourceFilter=pyq`}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300"
-              >
-                Solve {mcqSummary.pyqCount} Verified PYQs
-              </Link>
-            )}
-            <ContextualAiButton
-              label="Ask CEE Nepal AI"
-              mode="academic"
-              prompt={`Help me understand the most important MEC concepts and common MCQ traps in "${chapter.title}" (${chapter.mec_section?.toUpperCase() ?? "CEE"}).`}
-              contextRef={`smart-note:${chapter.slug}`}
-              className="justify-center"
-            />
-          </div>
-        </div>
-
-        {chapterNote.learning_objectives.length > 0 && (
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-              Chapter Learning Objectives
-            </p>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
-              {chapterNote.learning_objectives.map((obj, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-2 rounded-xl bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-700 dark:text-slate-300"
-                >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1D4ED8] shrink-0 mt-0.5" />
-                  <MathText text={obj} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* ONE-PAGE REVISION MODE */}
+      {/* VIEW LENSES: VISUAL LAB / EXAM FOCUS / 1-PAGE REVISION / PRACTICE */}
       {viewMode === "visual_lab" ? (
         <section className="rounded-3xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-emerald-100 dark:border-emerald-900">
@@ -748,142 +705,46 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
             </div>
           )}
         </section>
+      ) : viewMode === "exam_focus" ? (
+        <ExamFocusSection
+          chapterTitle={chapter.title}
+          chapterId={chapter.id}
+          sections={sections}
+          microNodes={microNodes}
+          highlightedBlockSet={highlightedBlockSet}
+          onToggleHighlight={handleToggleHighlight}
+          completedCheckSet={completedCheckSet}
+          weakCheckSet={weakCheckSet}
+          onCheckSolved={handleCheckSolved}
+          onSaveFlashcard={handleSaveFlashcard}
+          onBackToTopics={() => setViewMode("focus")}
+        />
       ) : viewMode === "revision" ? (
-        <section className="rounded-3xl border-2 border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-amber-200 dark:border-amber-900">
-            <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                One-Page High-Yield Revision Sheet
-              </span>
-              <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white mt-0.5">
-                {chapter.title} — Rapid Recall
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setViewMode("focus")}
-              className="rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-bold text-white"
-            >
-              Back to Detailed Visual Notes
-            </button>
-          </div>
-
-          {onePage.summaryBullets.length > 0 && (
-            <div className="space-y-2">
-              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-                Core Takeaways
-              </h3>
-              <ul className="space-y-2">
-                {onePage.summaryBullets.map((b, i) => (
-                  <li
-                    key={i}
-                    className={`flex items-start gap-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 p-3 text-[#0B1F3A] dark:text-slate-100 ${fontClass}`}
-                  >
-                    <span className="h-5 w-5 rounded-full bg-[#1D4ED8] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                      {i + 1}
-                    </span>
-                    <MathText text={b} />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {onePage.mustKnowFormulas.length > 0 && (
-            <div className="space-y-2.5">
-              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-                Must-Know Formulas &amp; Equations
-              </h3>
-              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {onePage.mustKnowFormulas.map((f, i) => (
-                  <div
-                    key={i}
-                    className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/30 p-3.5 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#0B1F3A] dark:text-indigo-200">
-                        {f.title}
-                      </span>
-                      {f.unit && (
-                        <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 px-2 py-0.5 rounded">
-                          {f.unit}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-sm font-bold text-[#0B1F3A] dark:text-white overflow-x-auto">
-                      <MathText text={f.latex} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {onePage.mnemonics.length > 0 && (
-            <div className="space-y-2.5">
-              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-                Memory Hooks &amp; Mnemonics
-              </h3>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {onePage.mnemonics.map((m, i) => (
-                  <div
-                    key={i}
-                    className="rounded-2xl border border-purple-200 dark:border-purple-900 bg-purple-50/60 dark:bg-purple-950/30 p-3.5 space-y-1"
-                  >
-                    <p className="text-xs font-bold text-purple-800 dark:text-purple-300">
-                      {m.title}
-                    </p>
-                    <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-                      {m.hook}
-                    </p>
-                    <p className="text-xs text-slate-700 dark:text-slate-300">
-                      <MathText text={m.meaning} />
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {onePage.quickTable && (
-            <div className="space-y-2">
-              <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-                {onePage.quickTable.title}
-              </h3>
-              <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                <table className="w-full text-left text-xs sm:text-sm">
-                  <thead className="bg-[#0B1F3A] text-white">
-                    <tr>
-                      {onePage.quickTable.headers.map((h, i) => (
-                        <th key={i} className="px-3 py-2 font-bold">
-                          <MathText text={h} />
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                    {onePage.quickTable.rows.map((row, rIdx) => (
-                      <tr key={rIdx} className="bg-white dark:bg-slate-900">
-                        {row.map((cell, cIdx) => (
-                          <td
-                            key={cIdx}
-                            className={`px-3 py-2 ${
-                              cIdx === 0
-                                ? "font-bold text-[#0B1F3A] dark:text-white"
-                                : "text-slate-700 dark:text-slate-300"
-                            }`}
-                          >
-                            <MathText text={cell} />
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
-        </section>
+        <QuickRevisionSheet
+          chapterTitle={chapter.title}
+          onePage={onePage}
+          sections={sections}
+          fontClass={fontClass}
+          onSaveFlashcard={handleSaveFlashcard}
+          onBackToTopics={() => setViewMode("focus")}
+        />
+      ) : viewMode === "practice" ? (
+        <ChapterPracticeHub
+          chapterId={chapter.id}
+          chapterTitle={chapter.title}
+          totalMcqs={mcqSummary.totalMcqs}
+          pyqCount={mcqSummary.pyqCount}
+          practiceNonPyqCount={
+            mcqSummary.practiceNonPyqCount ??
+            Math.max(0, mcqSummary.totalMcqs - mcqSummary.pyqCount)
+          }
+          microNodes={microNodes}
+          sections={sections}
+          completedCheckSet={completedCheckSet}
+          weakCheckSet={weakCheckSet}
+          onCheckSolved={handleCheckSolved}
+          onBackToTopics={() => setViewMode("focus")}
+        />
       ) : (
         /* INTERACTIVE TOPIC READER */
         <div className="grid lg:grid-cols-[275px_minmax(0,1fr)] gap-5 items-start">

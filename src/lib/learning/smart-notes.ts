@@ -82,6 +82,9 @@ export interface ChapterSmartNoteDetailData {
   mcqSummary: {
     totalMcqs: number;
     pyqCount: number;
+    practiceNonPyqCount?: number;
+    coveredMicroConceptsCount?: number;
+    totalMicroConceptsCount?: number;
     topicIdsByMicroNodeId: Record<string, string>;
   };
   prevChapter: { id: string; slug: string; title: string } | null;
@@ -167,6 +170,9 @@ export async function loadSmartNotesHubData(
             .from("questions")
             .select("id, chapter_id, question_style, source_year")
             .eq("is_published", true)
+            .eq("is_archived", false)
+            .eq("is_verified", true)
+            .order("id", { ascending: true })
             .range(from, to)
       ),
     ]);
@@ -366,12 +372,18 @@ export async function loadChapterSmartNoteDetail({
       .select("*")
       .eq("user_id", userId)
       .eq("chapter_id", chapterId),
-    supabase
-      .from("chapters")
-      .select("id, slug, title, display_order")
-      .eq("subject_id", String(chapterRow.subject_id))
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
+    (() => {
+      let q = supabase
+        .from("chapters")
+        .select("id, slug, title, display_order, mec_section")
+        .eq("subject_id", String(chapterRow.subject_id))
+        .eq("is_published", true)
+        .order("display_order", { ascending: true });
+      if (chapterRow.mec_section) {
+        q = q.eq("mec_section", String(chapterRow.mec_section));
+      }
+      return q;
+    })(),
     fetchAllRows<{
       id: string;
       topic_id: string | null;
@@ -384,6 +396,9 @@ export async function loadChapterSmartNoteDetail({
         .select("id, topic_id, micro_concept_id, question_style, source_year")
         .eq("chapter_id", chapterId)
         .eq("is_published", true)
+        .eq("is_archived", false)
+        .eq("is_verified", true)
+        .order("id", { ascending: true })
         .range(from, to)
     ),
   ]);
@@ -527,13 +542,20 @@ export async function loadChapterSmartNoteDetail({
     microNodes,
     progress,
     bookmarks,
-    mcqSummary: {
-      totalMcqs: mcqs.length,
-      pyqCount: mcqs.filter(
+    mcqSummary: (() => {
+      const pyqCount = mcqs.filter(
         (q) => q.question_style === "pyq" || q.source_year !== null
-      ).length,
-      topicIdsByMicroNodeId: {},
-    },
+      ).length;
+      const mcNodes = microNodes.filter((n) => n.node_level === "micro_concept");
+      return {
+        totalMcqs: mcqs.length,
+        pyqCount,
+        practiceNonPyqCount: Math.max(0, mcqs.length - pyqCount),
+        coveredMicroConceptsCount: mcNodes.filter((m) => m.mcqCount > 0).length,
+        totalMicroConceptsCount: mcNodes.length,
+        topicIdsByMicroNodeId: {},
+      };
+    })(),
     prevChapter,
     nextChapter,
   };
