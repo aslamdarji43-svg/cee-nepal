@@ -47,6 +47,38 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
     },
     topicSections: [
       {
+        topicTitle: "Chapter Overview & Physical Chemistry Concept Map",
+        sectionType: "overview",
+        subtitle: "Connecting Mole Stoichiometry, Quantum Shells, States, Equilibrium, Kinetics & Electrochemistry",
+        shortSummary: "Roadmap unifying physical constants, equilibrium shifts, rate laws, and thermodynamic spontaneity.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Physical Chemistry Problem-Solving Flow",
+            layout: "linear",
+            nodes: [
+              { label: "Stoichiometry & Solutions", detail: "Convert g/L into moles ($n$), Molarity ($M$), Normality ($N = M\\times n$)" },
+              { label: "Atomic Structure & Bonding", detail: "Quantum $(n,l,m_l,m_s)$, VSEPR geometry, dipole $\\mu$" },
+              { label: "States & Equilibrium", detail: "$PV = nRT$, $K_p = K_c(RT)^{\\Delta n_g}$, Buffer $\\text{pH}$, $K_{sp}$" },
+              { label: "Kinetics, Thermo & Cells", detail: "$t_{1/2} = 0.693/k$, $\\Delta G = \\Delta H - T\\Delta S$, Nernst $E_{\\text{cell}}$" },
+            ],
+            caption: "Over one-third of all CEE Chemistry marks derive from Physical Chemistry rules and 1-step numericals.",
+          },
+          {
+            type: "bullet_card",
+            title: "Universal Gas Constant ($R$) Units & Equivalents",
+            keyTerm: "Constants Trap",
+            bullets: [
+              "**Use $R = 0.0821\\text{ L}\\cdot\\text{atm}/(\\text{mol}\\cdot\\text{K})$** in $PV = nRT$ when pressure is in atm and volume in litres.",
+              "**Use $R = 8.314\\text{ J}/(\\text{mol}\\cdot\\text{K})$** (or $\\approx 2\\text{ cal}/(\\text{mol}\\cdot\\text{K})$) in $\\Delta G^\\circ = -RT\\ln K$, activation energy $E_a$, and RMS speed.",
+              "**Temperature-Independent Concentrations:** **Molality ($m$)** and **Mole fraction ($\\chi$)** depend on mass only, so they never change with temperature (unlike Molarity $M$ or Normality $N$).",
+            ],
+            highlightNote: "1 Equivalent Weight $= \\frac{\\text{Molar Mass}}{n\\text{-factor}}$, where $n$-factor is electron change in redox or $\\text{H}^+/\\text{OH}^-$ exchanged in acid-base.",
+          },
+        ],
+      },
+      {
         topicTitle: "Basic Concepts and Stoichiometry",
         sectionType: "numerical",
         subtitle: "Mole concept, empirical formula, limiting reagent & percentage yield",
@@ -63,6 +95,17 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
               "Reaction ratio is $2:1$, so both reactants finish completely with $2\\text{ mol}$ $\\ce{H2O}$ ($36\\text{ g}$) formed.",
             ],
             finalAnswer: "$2\\text{ mol}$ ($36\\text{ g}$) of water.",
+          },
+          {
+            type: "formula_card",
+            title: "Concentration, Dilution & Equivalence Relations",
+            formulaLatex: "$$N = M \\times n\\text{-factor} \\quad | \\quad M_1 V_1 = M_2 V_2 \\quad | \\quad N_1 V_1 = N_2 V_2$$",
+            siUnit: "mol/L (Molarity), eq/L (Normality)",
+            variables: [
+              { symbol: "$m$", meaning: "Molality $= \\frac{\\text{moles solute}}{\\text{kg solvent}}$ (Temp-independent)", unit: "mol/kg" },
+              { symbol: "$\\chi_A$", meaning: "Mole fraction $\\frac{n_A}{n_A + n_B}$ ($\\sum \\chi_i = 1$)", unit: "dimensionless" },
+            ],
+            examTip: "To find the limiting reagent in 5 seconds, divide given moles of each reactant by its stoichiometric coefficient — the SMALLEST ratio runs out first!",
           },
         ],
       },
@@ -136,6 +179,17 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
               ["Face-Centred (FCC / CCP)", "4", "$r = a/(2\\sqrt{2})$", "74.0%"],
             ],
           },
+          {
+            type: "formula_card",
+            title: "Real Gas Compressibility & Colligative Elevation",
+            formulaLatex: "$$Z = \\frac{PV}{nRT} \\quad | \\quad \\left(P + \\frac{an^2}{V^2}\\right)(V - nb) = nRT \\quad | \\quad \\Delta T_b = i K_b m$$",
+            siUnit: "Z = 1 (Ideal gas)",
+            variables: [
+              { symbol: "$a$", meaning: "Intermolecular attraction parameter (high $a \\implies$ easier liquefaction)", unit: "atm·L²/mol²" },
+              { symbol: "$i$", meaning: "van 't Hoff factor ($2$ for NaCl, $3$ for $\\ce{CaCl2}$)", unit: "dimensionless" },
+            ],
+            examTip: "Gases deviate least from ideality (behave most ideal) at **High Temperature and Low Pressure**.",
+          },
         ],
       },
       {
@@ -153,6 +207,29 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
               "**Common Ion Effect & Precipitation:** Precipitate forms only when ionic product $Q_{sp} > K_{sp}$.",
               "**Salt Hydrolysis:** Salt of strong base + weak acid ($\\ce{CH3COONa}$) gives basic $\\text{pH} > 7$; $\\ce{NH4Cl}$ gives acidic $\\text{pH} < 7$.",
             ],
+          },
+          {
+            type: "formula_card",
+            title: "Equilibrium Constants & Buffer Equation",
+            formulaLatex: "$$K_p = K_c (RT)^{\\Delta n_g} \\quad | \\quad \\text{pH} = \\text{p}K_a + \\log\\frac{[\\text{Salt}]}{[\\text{Acid}]} \\quad | \\quad K_{sp}(\\ce{AB2}) = 4s^3$$",
+            siUnit: "mol/L (solubility $s$)",
+            variables: [
+              { symbol: "$\\Delta n_g$", meaning: "Moles of gaseous products minus gaseous reactants" },
+              { symbol: "$s$", meaning: "Molar solubility in saturated solution", unit: "mol/L" },
+            ],
+            examTip: "Equilibrium constant $K_{\\text{eq}}$ depends ONLY on temperature — never on catalyst, concentration, or pressure!",
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: Buffer pH & Le Chatelier Yield",
+            problemStatement:
+              "An acidic buffer contains $0.2\\text{ M}$ acetic acid ($\\text{p}K_a = 4.74$) and $0.2\\text{ M}$ sodium acetate. Find the $\\text{pH}$ of this buffer.",
+            steps: [
+              "Apply Henderson-Hasselbalch: $\\text{pH} = \\text{p}K_a + \\log\\frac{[\\text{Salt}]}{[\\text{Acid}]}$.",
+              "Since $[\\text{Salt}] = [\\text{Acid}] = 0.2\\text{ M}$, the ratio is $0.2/0.2 = 1$ and $\\log(1) = 0$.",
+              "Therefore $\\text{pH} = 4.74 + 0 = 4.74$ (maximum buffer capacity condition!).",
+            ],
+            finalAnswer: "$\\text{pH} = 4.74$ (half-neutralization point: $\\text{pH} = \\text{p}K_a$).",
           },
         ],
       },
@@ -253,6 +330,20 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Nitrogen ($1s^2 2s^2 2p^3$) has an extra-stable symmetrically **half-filled** $2p^3$ subshell compared to Oxygen ($2p^4$).",
           hint: "Compare Hund's exchange energy.",
         },
+        {
+          type: "flashcard",
+          id: "fc-physchem-3",
+          front: "How does molar solubility $s$ relate to $K_{sp}$ for $\\ce{Ag2CrO4}$ ($A_2B$ type)?",
+          back: "$K_{sp} = (2s)^2 (s) = 4s^3 \\implies s = (K_{sp}/4)^{1/3}$ (compare $\\ce{AgCl}$: $K_{sp} = s^2$).",
+          hint: "Count cation and anion stoichiometry ($2\\text{ Ag}^+ + 1\\text{ CrO}_4^{2-}$).",
+        },
+        {
+          type: "flashcard",
+          id: "fc-physchem-4",
+          front: "Using Faraday's First Law, how many Faradays of charge reduce $1\\text{ mol}$ $\\ce{Al^{3+}}$ to Al metal?",
+          back: "$3\\text{ Faradays}$ ($3 \\times 96500\\text{ C}$) because $\\ce{Al^{3+} + 3e- -> Al}$ needs 3 moles of electrons.",
+          hint: "Check ion charge $n = 3$.",
+        },
       ],
     },
   },
@@ -286,8 +377,49 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Both convert concentrated ores into metal oxides prior to reduction.",
         },
       ],
+      quickTable: {
+        title: "Common Vitriols, Mercury Salts & Alloys",
+        headers: ["Common Name", "Chemical Formula / Composition", "Key MEC Fact"],
+        rows: [
+          ["Blue Vitriol", "$\\ce{CuSO4.5H2O}$", "4 $\\ce{H2O}$ coordinated, 1 H-bonded (anhydrous is white)"],
+          ["White / Green Vitriol", "$\\ce{ZnSO4.7H2O}$ / $\\ce{FeSO4.7H2O}$", "Heptahydrate crystals"],
+          ["Calomel vs Corr. Sublimate", "$\\ce{Hg2Cl2}$ vs $\\ce{HgCl2}$", "Insoluble mild mercurous vs soluble toxic mercuric"],
+          ["Brass vs Bronze", "Cu + Zn (Brass) vs Cu + Sn (Bronze)", "German silver has Cu + Zn + Ni (**ZERO Ag**!)"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Inorganic Chemistry Map",
+        sectionType: "overview",
+        subtitle: "Unifying Non-Metal Trends, Metallurgy, CFT Complexes & Bio-Inorganic Pumps",
+        shortSummary: "Roadmap connecting periodic anomalies, extraction workflows, and trace-element biochemistry.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Inorganic Chemistry Concept Pillars",
+            layout: "linear",
+            nodes: [
+              { label: "Periodic Trends & Anomalies", detail: "Electronegativity ($F$), Electron Gain ($Cl > F$), Inert pair effect ($Tl^+, Pb^{2+}$)" },
+              { label: "Non-Metals & Oxoacids", detail: "$\\ce{H2SO4, HNO3, NH3, O3}$, acidic vs amphoteric vs neutral oxides" },
+              { label: "Extractive Metallurgy & CFT", detail: "Concentration $\\to$ Roasting/Calcination $\\to$ Smelting $\\to$ Refining; $t_{2g}/e_g$" },
+              { label: "Bio-Inorganic & Toxicity", detail: "$3\\ce{Na+}/2\\ce{K+}$ pump, $\\ce{Mg}$ (Chl), $\\ce{Fe}$ (Hb), Hg/Cd/Pb/As poisoning" },
+            ],
+            caption: "Memorizing 6 transition-metal salts and 4 heavy-metal toxicities covers nearly half of direct Inorganic MCQs.",
+          },
+          {
+            type: "bullet_card",
+            title: "Inert Pair Effect & Diagonal Relationships",
+            keyTerm: "Periodicity Exceptions",
+            bullets: [
+              "**Inert Pair Effect:** Down Groups 13, 14, 15, reluctance of $ns^2$ electrons to participate makes lower oxidation states ($\\text{Tl}^+, \\text{Pb}^{2+}, \\text{Bi}^{3+}$) more stable than $+3, +4, +5$.",
+              "**Diagonal Relationship:** $\\ce{Li} \\leftrightarrow \\ce{Mg}$, $\\ce{Be} \\leftrightarrow \\ce{Al}$, $\\ce{B} \\leftrightarrow \\ce{Si}$ share similar ionic charge/radius polarizing power.",
+            ],
+            highlightNote: "Electron affinity order in Halogens: $\\ce{Cl > F > Br > I}$ (compact $2p$ orbital on F causes inter-electronic repulsion).",
+          },
+        ],
+      },
       {
         topicTitle: "Chemistry of Non-Metals",
         sectionType: "concept",
@@ -295,6 +427,12 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
         shortSummary: "Nascent hydrogen, acidic/basic/amphoteric oxides, halogen oxoacids, and SO₂/H₂SO₄.",
         estimatedMinutes: 6,
         blocks: [
+          {
+            type: "diagram",
+            title: "Periodic Table Trends, s/p/d Blocks & Anomalies",
+            diagramKey: "periodic_trends_blocks",
+            caption: "Ionization energy and electronegativity rise across a period while atomic radius expands down a group.",
+          },
           {
             type: "comparison_table",
             title: "Important Oxides & Acids Classification",
@@ -365,6 +503,18 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
             examTip: "Check crystal field strength first: weak-field ligands keep high spin, while $\\ce{CN-/CO}$ pair up $t_{2g}$ electrons.",
           },
           {
+            type: "step_by_step",
+            title: "Worked Example: Spin-Only Magnetic Moment of $\\ce{Fe^{2+}}$ vs $\\ce{Fe^{3+}}$",
+            problemStatement:
+              "Compare the spin-only magnetic moments of aqueous high-spin $\\ce{Fe^{2+}}$ ($Z=26$) and $\\ce{Fe^{3+}}$ ions.",
+            steps: [
+              "Neutral Fe ($[\\text{Ar}] 3d^6 4s^2$) loses $4s^2$ electrons first: $\\ce{Fe^{2+}} = 3d^6$ ($4$ unpaired electrons), $\\ce{Fe^{3+}} = 3d^5$ ($5$ unpaired electrons).",
+              "Compute $\\mu(\\ce{Fe^{2+}}) = \\sqrt{4(4+2)} = \\sqrt{24} \\approx 4.90\\text{ BM}$.",
+              "Compute $\\mu(\\ce{Fe^{3+}}) = \\sqrt{5(5+2)} = \\sqrt{35} \\approx 5.92\\text{ BM}$.",
+            ],
+            finalAnswer: "$\\ce{Fe^{3+}}$ ($5.92\\text{ BM}$) is more strongly paramagnetic than $\\ce{Fe^{2+}}$ ($4.90\\text{ BM}$).",
+          },
+          {
             type: "reaction_pathway",
             title: "Balanced Blast Furnace & Extraction Equations",
             steps: [
@@ -427,6 +577,20 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Calomel = $\\ce{Hg2Cl2}$ (insoluble mild mercurous salt); Corrosive Sublimate = $\\ce{HgCl2}$ (water-soluble toxic mercuric salt).",
           hint: "Higher oxidation state $\\text{Hg}^{2+}$ is more covalent/toxic.",
         },
+        {
+          type: "flashcard",
+          id: "fc-inorg-3",
+          front: "How much Silver (Ag) is present in German Silver alloy?",
+          back: "**0% Silver!** German silver is purely Copper (~50%) + Zinc (~30%) + Nickel (~20%).",
+          hint: "Watch the classic naming trap.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-inorg-4",
+          front: "Which heavy metal causes Itai-Itai disease vs Minamata disease?",
+          back: "**Cadmium ($\\ce{Cd}$)** causes Itai-Itai bone softening; **Methylmercury ($\\ce{Hg}$)** causes Minamata neurological disease.",
+          hint: "Also check Lead (Plumbism) & Arsenic (Blackfoot).",
+        },
       ],
     },
   },
@@ -460,8 +624,51 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "$-\\text{OH}, -\\text{NH}_2, -\\text{OCH}_3, -\\text{CH}_3$ activate & direct o/p; $-\\text{NO}_2, -\\text{CHO}, -\\text{COOH}, -\\text{CN}$ deactivate & direct meta.",
         },
       ],
+      quickTable: {
+        title: "Named Organic Distinction Tests",
+        headers: ["Test / Reagent", "Positive Functional Group", "Key Visible Observation"],
+        rows: [
+          ["Lucas Reagent ($\\ce{ZnCl2/HCl}$)", "$3^\\circ > 2^\\circ > 1^\\circ$ Alcohols", "Immediate ($3^\\circ$), 5 min ($2^\\circ$), none ($1^\\circ$) cloudiness"],
+          ["Tollens' ($\\ce{[Ag(NH3)2]+}$)", "All Aldehydes (Aliphatic + Aromatic)", "Silver mirror on test-tube wall"],
+          ["Fehling's / Benedict's", "Aliphatic Aldehydes (NOT benzaldehyde)", "Brick-red $\\ce{Cu2O}$ precipitate"],
+          ["Iodoform ($\\ce{I2 + NaOH}$)", "$\\ce{CH3CO-}$ & $\\ce{CH3CH(OH)-}$ groups", "Yellow $\\ce{CHI3}$ antiseptic crystals"],
+          ["Carbylamine ($\\ce{CHCl3 + KOH}$)", "$1^\\circ$ Amines ONLY (aliphatic/aromatic)", "Foul-smelling isocyanide ($\\ce{R-NC}$) vapour"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Organic Chemistry Map",
+        sectionType: "overview",
+        subtitle: "Linking GOC Electronic Effects, Hydrocarbons, Halides, Oxygen & Nitrogen Functions",
+        shortSummary: "Synthetic reaction roadmap from basic hydrocarbon cracking to functionalized carbonyls and amines.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Organic Synthesis & Reactivity Roadmap",
+            layout: "linear",
+            nodes: [
+              { label: "GOC & Isomerism", detail: "Hybridization ($sp\\to sp^3$), $+I/+M$ stability, chirality ($R/S$, cis/trans)" },
+              { label: "Hydrocarbons & Benzene", detail: "Markovnikov ($\\ce{HX}$), ozonolysis, Benzene EAS ($\\text{o/p}$ vs $\\text{meta}$)" },
+              { label: "Haloalkanes & Alcohols", detail: "$S_N1$ vs $S_N2$, Williamsons ether, Phenol Reimer-Tiemann" },
+              { label: "Carbonyls, Acids & Amines", detail: "Nucleophilic addition, Aldol/Cannizzaro, Diazonium couplings" },
+            ],
+            caption: "Track electrophile vs nucleophile polarity at every functional carbon to predict mechanisms accurately.",
+          },
+          {
+            type: "bullet_card",
+            title: "Carbocation Stability, Acid Strength & Acidity Order",
+            keyTerm: "GOC Core Rank",
+            bullets: [
+              "**Acidic Hydrogen Order:** $-\\text{SO}_3\\text{H} > -\\text{COOH} > \\text{Phenol} > \\text{H}_2\\text{O} > \\text{ROH} > \\text{HC}\\equiv\\text{CH} > \\text{NH}_3 > \\text{Alkane}$.",
+              "**Alcohol Reactivity Order:** Esterification & Na-metal (acidic $\\text{O-H}$ cleavage): $1^\\circ > 2^\\circ > 3^\\circ$; Lucas / HX dehydration ($\\text{C-O}$ cleavage): $3^\\circ > 2^\\circ > 1^\\circ$.",
+              "**Phenol Acidity:** Electron-withdrawing $-\\text{NO}_2$ boosts acidity (**picric acid** 2,4,6-trinitrophenol decomposes $\\ce{NaHCO3}$ cleanly!).",
+            ],
+            highlightNote: "Electron-donating groups ($-\\text{CH}_3, -\\text{OCH}_3$) **weaken** carboxylic acid/phenol strength and **boost** aniline basicity.",
+          },
+        ],
+      },
       {
         topicTitle: "General Organic Chemistry",
         sectionType: "concept",
@@ -478,6 +685,16 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
               ["Distance Dependence", "Drops sharply after 3–4 carbons", "Transmitted equally along conjugated system"],
               ["Strength Order", "Weak, baseline", "Generally dominates over inductive (except halogens)"],
             ],
+          },
+          {
+            type: "formula_card",
+            title: "Degree of Unsaturation (Double Bond Equivalents)",
+            formulaLatex: "$$\\text{DU} = C + 1 - \\frac{H + X - N}{2}$$",
+            variables: [
+              { symbol: "$C, H$", meaning: "Number of Carbon and Hydrogen atoms" },
+              { symbol: "$X, N$", meaning: "Number of Halogens ($X$) and Nitrogen ($N$) atoms (ignore Oxygen!)" },
+            ],
+            examTip: "Each ring OR $\\pi$-bond adds $+1$ to DU (Benzene $\\ce{C6H6}$ has $\\text{DU} = 6+1-3 = 4$: 1 ring + 3 double bonds!).",
           },
         ],
       },
@@ -497,6 +714,18 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
               { substrate: "Ethyne ($\\ce{HC#CH}$)", reagent: "Ammoniacal $\\ce{AgNO3}$", condition: "Test", product: "White ppt $\\ce{Ag2C2}$", note: "Terminal alkyne acidity" },
               { substrate: "Benzene", reagent: "Conc. $\\ce{HNO3 + H2SO4}$", condition: "330 K", product: "Nitrobenzene", note: "Electrophile $\\ce{NO2+}$" },
             ],
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Example 1: Reductive Ozonolysis Back-Calculation",
+            problemStatement:
+              "An alkene undergoes reductive ozonolysis ($\\ce{O3}$, $\\ce{Zn/H2O}$) to yield an equimolar mixture of **acetaldehyde** ($\\ce{CH3CHO}$) and **acetone** ($\\ce{(CH3)2C=O}$). Identify the starting alkene.",
+            steps: [
+              "Write carbonyl products facing each other: $\\ce{CH3-CH=O}$ and $\\ce{O=C(CH3)2}$.",
+              "Remove the two oxygen atoms and fuse the doubly bonded carbons directly together.",
+              "Result: $\\ce{CH3-CH=C(CH3)2}$, whose IUPAC name is **2-methylbut-2-ene**.",
+            ],
+            finalAnswer: "**2-Methylbut-2-ene** ($\\ce{(CH3)2C=CHCH3}$).",
           },
         ],
       },
@@ -533,6 +762,17 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
               { substrate: "$\\ce{R-CONH2}$", reagent: "$\\ce{Br2 + 4KOH}$", product: "$\\ce{R-NH2}$ (1 less C)", note: "Hoffmann bromamide degradation" },
               { substrate: "Aniline", reagent: "$\\ce{CHCl3 + alc. KOH}$", product: "Phenyl isocyanide (foul smell)", note: "Carbylamine test (1° amine only)" },
             ],
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Example 2: Victor Meyer Test & Diazonium Synthesis",
+            problemStatement:
+              "How does the Victor Meyer sequence ($\\ce{P/I2} \\to \\ce{AgNO2} \\to \\ce{HNO2} \\to \\ce{KOH}$) distinguish $1^\\circ, 2^\\circ, 3^\\circ$ alcohols?",
+            steps: [
+              "Convert $\\ce{ROH} \\to \\ce{RI} \\to \\ce{RNO2}$ (nitroalkane).",
+              "React with nitrous acid ($\\ce{HNO2}$): $1^\\circ$ forms **nitrolic acid** (turns **blood red** in alkali); $2^\\circ$ forms **pseudonitrol** (turns **blue**); $3^\\circ$ stays **colourless**.",
+            ],
+            finalAnswer: "$1^\\circ$ Red, $2^\\circ$ Blue, $3^\\circ$ Colourless (**RBC = Red-Blue-Colourless**).",
           },
           {
             type: "knowledge_check",
@@ -589,6 +829,20 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Aldehydes with NO $\\alpha$-hydrogen ($\\ce{HCHO}$, $\\ce{C6H5CHO}$, $\\ce{(CH3)3CCHO}$): half oxidized to salt, half reduced to alcohol.",
           hint: "Count hydrogens on the carbon attached to $-\\text{CHO}$.",
         },
+        {
+          type: "flashcard",
+          id: "fc-org-3",
+          front: "Which reagent gives Phenols a violet/purple complex and reacts with $2,4$-DNP differently from alcohols?",
+          back: "**Neutral $\\ce{FeCl3}$** gives a characteristic **violet colour** with Phenol (whereas Ethanol does not); $2,4$-DNP detects aldehydes/ketones (orange/red hydrazone).",
+          hint: "Enolic $-\\text{OH}$ complexes with Fe(III).",
+        },
+        {
+          type: "flashcard",
+          id: "fc-org-4",
+          front: "How can $1^\\circ, 2^\\circ, 3^\\circ$ amines be separated cleanly in the lab (Hoffmann vs Hinsberg)?",
+          back: "**Hoffmann method** uses diethyl oxalate ($1^\\circ$ solid oxamide, $2^\\circ$ liquid oxamic ester, $3^\\circ$ no reaction); **Hinsberg reagent** ($\ce{C6H5SO2Cl}$) separates via KOH solubility.",
+          hint: "$1^\\circ$ sulfonamide has acidic N-H soluble in KOH.",
+        },
       ],
     },
   },
@@ -620,8 +874,50 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Haber uses Fe, Contact uses V₂O₅, Ostwald uses Pt-Rh.",
         },
       ],
+      quickTable: {
+        title: "Common Polymers, Monomers & Applied Reagents",
+        headers: ["Polymer / Material", "Monomer / Ingredients", "Medical / Industrial Use"],
+        rows: [
+          ["Nylon-6,6", "Adipic acid + Hexamethylenediamine", "Condensation polyamide; surgical sutures & bristles"],
+          ["Bakelite", "Phenol + Formaldehyde", "Cross-linked thermosetting electrical insulator"],
+          ["Teflon (PTFE)", "Tetrafluoroethene ($\\ce{CF2=CF2}$)", "Chemically inert non-stick coating"],
+          ["Natural Rubber / Neoprene", "cis-1,4-Polyisoprene / Chloroprene", "Vulcanized with 3–5% S for elasticity"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Applied Chemistry Map",
+        sectionType: "overview",
+        subtitle: "Connecting Heavy Chemical Plants, Polymers, Clinical Reagents, Colloids & Radioisotopes",
+        shortSummary: "Industrial manufacturing catalysts paired with polymers, pharmaceuticals, and medical radioisotopes.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "From Raw Feedstock to Applied Healthcare & Industry",
+            layout: "linear",
+            nodes: [
+              { label: "Catalytic Gas Plants", detail: "Haber ($\\ce{NH3}$), Contact ($\\ce{H2SO4}$), Ostwald ($\\ce{HNO3}$)" },
+              { label: "Bulk Solids & Brine", detail: "Solvay ($\\ce{Na2CO3}$), Diaphragm ($\\ce{NaOH/Cl2}$), Urea ($46.6\\%$ N), Cement" },
+              { label: "Polymers, Dyes & Drugs", detail: "Nylon-6,6, Bakelite, Aspirin, Chloropicrin, Chloretone" },
+              { label: "Colloids & Radioisotopes", detail: "Hardy-Schulze rule, isotonic saline, $^{60}\\text{Co}$, $^{131}\\text{I}$" },
+            ],
+            caption: "Look for direct monomer-to-polymer matching and catalyst-to-process questions in MEC Applied Chemistry.",
+          },
+          {
+            type: "bullet_card",
+            title: "Clinical Radioisotopes, Colloids & Drug Classes",
+            keyTerm: "Medical Applications",
+            bullets: [
+              "**Radioisotopes:** $^{131}\\text{I}$ treats thyroid goitre/cancer; $^{60}\\text{Co}$ radiotherapy; $^{99m}\\text{Tc}$ diagnostic imaging.",
+              "**Hardy-Schulze Coagulation Rule:** Higher charge on oppositely charged flocculating ion causes stronger precipitation ($\\ce{Al^{3+} > Ba^{2+} > Na+}$ for negative sols like $\\ce{As2S3}$).",
+              "**Gold Number:** Smaller Gold Number indicates **stronger** protective colloid power (**Gelatin** has very tiny gold number = strongest protector!).",
+            ],
+            highlightNote: "DDT and BHC are organochlorine pesticides; NPK fertilizers supply Nitrogen, Phosphorus, and Potassium.",
+          },
+        ],
+      },
       {
         topicTitle: "Chemical Industry and Industrial Manufacturing",
         sectionType: "visual",
@@ -660,6 +956,12 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
         shortSummary: "Key applications of heavy water, H₂O₂, CuO/Cu₂O, polymers, drugs, fertilizers, and osmotic pressure.",
         estimatedMinutes: 5,
         blocks: [
+          {
+            type: "diagram",
+            title: "Industrial Polymers, Monomers & Elastomers Map",
+            diagramKey: "polymer_monomer_map",
+            caption: "Distinguish zero-loss addition chains (Polythene, PVC, Teflon) from condensation step-growth polymers (Nylon-6,6, Bakelite).",
+          },
           {
             type: "bullet_card",
             title: "Applied Inorganic, Organic & Health Chemicals",
@@ -736,6 +1038,20 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "$40\\%$ aqueous solution of formaldehyde ($\\ce{HCHO}$), used to preserve biological specimens.",
           hint: "Also contains ~8% methanol stabilizer.",
         },
+        {
+          type: "flashcard",
+          id: "fc-app-3",
+          front: "Which radioisotope treats thyroid gland disorders and which emits therapeutic $\\gamma$-rays for tumours?",
+          back: "Iodine-131 ($^{131}\\text{I}$) for thyroid; Cobalt-60 ($^{60}\\text{Co}$) for cancer radiotherapy.",
+          hint: "Thyroid concentrates iodine.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-app-4",
+          front: "Differentiate Antipyretic vs Analgesic vs Antibiotic using one drug example each.",
+          back: "**Paracetamol/Aspirin** = Analgesic (pain) + Antipyretic (fever); **Penicillin/Amoxicillin** = Antibiotic (kills bacteria).",
+          hint: "Aspirin also acts as antiplatelet blood thinner.",
+        },
       ],
     },
   },
@@ -768,8 +1084,50 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Weak acid + Strong base (equiv pH > 7) → Phenolphthalein (8.3–10); Strong acid + Weak base (equiv pH < 7) → Methyl Orange (3.1–4.4).",
         },
       ],
+      quickTable: {
+        title: "Qualitative Cation Groups I–V Summary",
+        headers: ["Cation Group", "Group Reagent", "Precipitate Form & Example"],
+        rows: [
+          ["Group I", "Dilute $\\ce{HCl}$", "White Chlorides ($\\ce{AgCl, PbCl2, Hg2Cl2}$)"],
+          ["Group II", "$\\ce{H2S}$ in acidic dil. $\\ce{HCl}$", "Sulphides ($\\ce{CuS}$ black, $\\ce{CdS}$ yellow, $\\ce{Sb2S3}$ orange)"],
+          ["Group III", "$\\ce{NH4OH + NH4Cl}$", "Hydroxides ($\\ce{Fe(OH)3}$ reddish-brown, $\\ce{Al(OH)3}$ white gelatinous)"],
+          ["Group IV", "$\\ce{H2S}$ in basic $\\ce{NH4OH}$", "Sulphides ($\\ce{ZnS}$ white, $\\ce{MnS}$ buff, $\\ce{NiS/CoS}$ black)"],
+          ["Group V", "$\\ce{(NH4)2CO3}$ in $\\ce{NH4OH}$", "White Carbonates ($\\ce{BaCO3, SrCO3, CaCO3}$); **flame colours!**"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Analytical Chemistry Map",
+        sectionType: "overview",
+        subtitle: "Qualitative Cation/Hetero-Element Tests, Separation Methods & Volumetric Titrations",
+        shortSummary: "Diagnostic workflow connecting wet qualitative groups, chromatographic Rf, and titration equivalence.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Analytical Chemistry Identification Sequence",
+            layout: "linear",
+            nodes: [
+              { label: "Purify & Separate Mixture", detail: "Sublimation, fractional/vacuum distillation, chromatography ($R_f$)" },
+              { label: "Preliminary & Flame Tests", detail: "Volatile chlorides reveal $\\ce{Na, K, Ca, Ba, Cu}$ emission colours" },
+              { label: "Wet Cation Groups & Lassaigne", detail: "Groups I–V ($K_{sp}$ control); Na-fusion for N, S, X; Molisch/Biuret" },
+              { label: "Quantitative Volumetric Titration", detail: "$N_1 V_1 = N_2 V_2$: KMnO₄, Iodometry, EDTA hardness" },
+            ],
+            caption: "Common ion effect ($\text{NH}_4\text{Cl} + \text{NH}_4\text{OH}$ suppressing $[\text{OH}^-]$) ensures Group III precipitates before Group IV/Mg!",
+          },
+          {
+            type: "bullet_card",
+            title: "Beilstein & Silver Halide Precipitation Checks",
+            keyTerm: "Halogen Analysis",
+            bullets: [
+              "**Beilstein Test:** Copper wire gives green flame with halogen compounds (but **urea** also gives false positive!).",
+              "**Lassaigne's Halogen Precipitates ($\ce{AgNO3 + HNO3}$):** $\\ce{AgCl}$ = curdy white (soluble in $\\ce{NH4OH}$); $\\ce{AgBr}$ = pale yellow (sparingly soluble); $\\ce{AgI}$ = bright yellow (insoluble in $\\ce{NH4OH}$).",
+            ],
+            highlightNote: "Always acidify Lassaigne's extract with dil. $\\ce{HNO3}$ and boil before adding $\\ce{AgNO3}$ to expel $\\ce{HCN}$ / $\\ce{H2S}$ interference!",
+          },
+        ],
+      },
       {
         topicTitle: "Chemical Tests",
         sectionType: "visual",
@@ -813,6 +1171,18 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
               "**Paper Chromatography:** Partition principle; $R_f = \\frac{\\text{Distance moved by solute}}{\\text{Distance moved by solvent front}} \\le 1$.",
               "**Atmolysis:** Separates gases based on diffusion rates ($\\ce{^{235}UF6}$ vs $\\ce{^{238}UF6}$).",
             ],
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: Paper Chromatography Retention Factor ($R_f$)",
+            problemStatement:
+              "In ascending paper chromatography, the solvent front travels $12.0\\text{ cm}$ above the baseline while Amino Acid A moves $4.5\\text{ cm}$ and Amino Acid B moves $9.0\\text{ cm}$. Find their $R_f$ values.",
+            steps: [
+              "Apply $R_f = \\frac{\\text{Distance moved by component}}{\\text{Distance moved by solvent front}}$.",
+              "For Amino Acid A: $R_f(A) = \\frac{4.5}{12.0} = 0.375$.",
+              "For Amino Acid B: $R_f(B) = \\frac{9.0}{12.0} = 0.75$.",
+            ],
+            finalAnswer: "$R_f(A) = 0.375$, $R_f(B) = 0.75$ ($R_f$ is unitless and always $\\le 1$).",
           },
         ],
       },
@@ -905,6 +1275,20 @@ export const CHEMISTRY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           front: "What indicator & titrant measure permanent/total hardness of water via complexometry?",
           back: "Standard $\\ce{EDTA}$ titrant with **Eriochrome Black T (EBT)** indicator at $\\text{pH } 10$ buffer (wine-red $\\to$ steel blue endpoint).",
           hint: "Chelates $\\ce{Ca^{2+}}$ and $\\ce{Mg^{2+}}$.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-ana-3",
+          front: "Why is $\\ce{NH4Cl}$ added along with $\\ce{NH4OH}$ in Qualitative Group III?",
+          back: "Common $\\ce{NH4+}$ ions suppress $\\ce{NH4OH}$ ionization so low $[\\ce{OH-}]$ precipitates only low-$K_{sp}$ hydroxides ($\\ce{Fe^{3+}, Al^{3+}, Cr^{3+}}$) without precipitating $\\ce{Mg(OH)2}$!",
+          hint: "Classic Common Ion Effect application.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-ana-4",
+          front: "Which indicator is used when titrating a weak acid ($\\ce{CH3COOH}$) against a strong base ($\\ce{NaOH}$)?",
+          back: "**Phenolphthalein** (transitions around pH 8.3–10.0, matching the basic hydrolysis pH ~8.7 at equivalence point).",
+          hint: "Methyl orange changes in acidic pH 3.1–4.4 and misses the steep jump.",
         },
       ],
     },

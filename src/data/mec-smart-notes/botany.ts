@@ -29,8 +29,50 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Essential trace micronutrients vs C, H, O, N, P, K, Ca, Mg, S macronutrients.",
         },
       ],
+      quickTable: {
+        title: "Disaccharides & Storage Polysaccharides",
+        headers: ["Carbohydrate", "Monomers / Linkage", "Reducing Status & Note"],
+        rows: [
+          ["Maltose", "$\\alpha$-Glucose + $\\alpha$-Glucose ($\\alpha 1\\to 4$)", "**Reducing** (free C1); malt sugar"],
+          ["Lactose", "$\\beta$-Galactose + Glucose ($\\beta 1\\to 4$)", "**Reducing**; milk sugar"],
+          ["Sucrose", "$\\alpha$-Glucose + $\\beta$-Fructose ($\\alpha 1\\to\\beta 2$)", "**Non-reducing**; phloem translocation sugar"],
+          ["Starch vs Cellulose", "$\\alpha$-1,4/1,6 vs $\\beta$-1,4 Glucose", "Iodine turns Starch blue-black; Cellulose forms cell walls"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Basic Components Concept Map",
+        sectionType: "overview",
+        subtitle: "Linking Water, Plant Minerals, Carbs, Lipids, Proteins, Nucleic Acids & Enzymes",
+        shortSummary: "Biochemical foundations connecting inorganic minerals and macromolecular monomers to enzyme catalysis.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "From Micromolecules to Living Catalysis",
+            layout: "linear",
+            nodes: [
+              { label: "Water & Plant Minerals", detail: "Macro ($\\text{C,H,O,N,P,K,Ca,Mg,S}$) vs Micro ($\\text{Fe,Mn,Zn,Cu,B,Mo,Cl,Ni}$)" },
+              { label: "Carbs & Lipids", detail: "Glycosidic ($\\alpha/\\beta$) & ester bonds; phospholipids in bilayers" },
+              { label: "Proteins & Nucleic Acids", detail: "Peptide bonds (1°–4° folds); $3'–5'$ phosphodiester DNA/RNA" },
+              { label: "Enzyme Catalysis", detail: "Lower activation energy $E_a$; Competitive vs Non-competitive inhibition" },
+            ],
+            caption: "Look closely at reducing vs non-reducing sugars and mineral-enzyme cofactors in MEC questions.",
+          },
+          {
+            type: "bullet_card",
+            title: "Essential Mineral Deficiency Symptoms in Plants",
+            keyTerm: "Chlorosis vs Necrosis",
+            bullets: [
+              "**Mobile elements** ($\\text{N, P, K, Mg}$) show deficiency first in **older/lower leaves**; **Immobile elements** ($\\text{Ca, S, B, Fe}$) appear first in **young apical leaves**.",
+              "**Chlorosis** (yellowing due to chlorophyll loss): caused by deficiency of $\\text{N, K, Mg, S, Fe, Mn, Zn, Mo}$.",
+              "**Necrosis** (death of tissue): caused by $\\text{Ca, Mg, Cu, K}$ deficiency.",
+            ],
+            highlightNote: "Chitin (fungal cell wall & arthropod exoskeleton) is a nitrogenous polysaccharide polymer of **N-acetylglucosamine (NAG)**!",
+          },
+        ],
+      },
       {
         topicTitle: "Biomolecules and Minerals",
         sectionType: "visual",
@@ -38,6 +80,12 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
         shortSummary: "Biomolecule comparison chart + Michaelis-Menten saturation curve + mineral roles.",
         estimatedMinutes: 8,
         blocks: [
+          {
+            type: "diagram",
+            title: "Enzyme Catalysis, Activation Energy & Active-Site Fit",
+            diagramKey: "enzyme_lock_key",
+            caption: "Enzymes lower activation energy barrier Ea without altering reaction equilibrium ΔG.",
+          },
           {
             type: "comparison_table",
             title: "Core Biomolecules Comparison",
@@ -124,6 +172,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Molybdenum ($\\text{Mo}$) for nitrate reductase / nitrogenase; Manganese ($\\text{Mn}^{2+}$) + Chloride ($\\text{Cl}^-$) for oxygen-evolving photolysis of water.",
           hint: "Both are essential plant micronutrients.",
         },
+        {
+          type: "flashcard",
+          id: "fc-biomol-3",
+          front: "Why do mineral deficiency symptoms of Nitrogen or Magnesium appear first in **older leaves** while Calcium appears in **young buds**?",
+          back: "$\\text{N, P, K, Mg}$ are **mobile** (plants withdraw them from older leaves to feed growing tips); $\\text{Ca, B, Fe, S}$ are **immobile**!",
+          hint: "Think structural cell-wall Calcium pectate cannot relocate.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-biomol-4",
+          front: "Contrast Saturated vs Unsaturated fatty acids in membrane fluidity.",
+          back: "Unsaturated cis-double bonds introduce kinks preventing tight packing, keeping cell membranes **fluid** at cool temperatures.",
+          hint: "Compare solid butter vs liquid plant oil.",
+        },
       ],
     },
   },
@@ -170,6 +232,38 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
       },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Plant Biodiversity Roadmap",
+        sectionType: "overview",
+        subtitle: "Tracing Taxonomic Kingdoms, Microbes, Lower Cryptogams, Spermatophytes & Nepal Medicinal Flora",
+        shortSummary: "Evolutionary roadmap of vascularization, dominance shift (n → 2n), and 4 official MEC Angiosperm families.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Evolutionary Complexity Across Plant Groups",
+            layout: "linear",
+            nodes: [
+              { label: "Monera, Viruses & Fungi", detail: "Prokaryotes ($70\\text{S}$), acellular capsids, chitinous heterotrophs" },
+              { label: "Algae & Bryophytes", detail: "Dominant gametophyte ($n$); non-vascular thallus; water needed for gametes" },
+              { label: "Pteridophytes", detail: "First vascular ($\\text{xylem/phloem}$) land plants; dominant sporophyte ($2n$)" },
+              { label: "Gymnosperms & Angiosperms", detail: "Naked ovules ($n$ endosperm) $\\to$ Double fertilization ($3n$ endosperm) & flowers" },
+            ],
+            caption: "Carries 9/40 Botany questions — memorize dominant generation, stored food, and floral formulas cleanly.",
+          },
+          {
+            type: "bullet_card",
+            title: "Taxonomic Rules & Botanical Superlatives",
+            keyTerm: "Binomial Nomenclature",
+            bullets: [
+              "**Carolus Linnaeus** introduced Binomial Nomenclature (*Species Plantarum*, 1753; *Systema Naturae*). Always italicize/underline *Genus species* separately.",
+              "**Heterospory & Seed Habit:** First appeared in Pteridophytes (*Selaginella*, *Salvinia*) — evolutionary precursor to seed plants.",
+              "**Endosperm Contrast:** Gymnosperms have **haploid ($n$)** pre-fertilization endosperm; Angiosperms have **triploid ($3n$)** post-fertilization endosperm.",
+            ],
+            highlightNote: "Cyanobacteria (*Nostoc, Anabaena*) possess nitrogenase inside thick-walled anaerobic **heterocysts**.",
+          },
+        ],
+      },
       {
         topicTitle: "Classification Systems",
         sectionType: "concept",
@@ -397,6 +491,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Lichens lack protective cuticle/roots and absorb rainwater directly across the thallus, making $\\text{SO}_2$ destroy phycobiont chlorophyll rapidly.",
           hint: "Mutualism between phycobiont (alga) and mycobiont (fungus).",
         },
+        {
+          type: "flashcard",
+          id: "fc-biodiv-3",
+          front: "Which drug alkaloid is extracted from roots of *Rauwolfia serpentina* (Sarpagandha)?",
+          back: "**Reserpine** — clinically used to treat **hypertension (high blood pressure)** and as a mild tranquilizer.",
+          hint: "One of MEC's 5 Medicinal Plants of Nepal.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-biodiv-4",
+          front: "How is TMV genetic material different from T4 bacteriophage?",
+          back: "Tobacco Mosaic Virus (TMV) has **single-stranded RNA (ssRNA)**; T4 bacteriophage has **double-stranded DNA (dsDNA)**.",
+          hint: "Plant viruses usually have RNA; bacteriophages usually dsDNA.",
+        },
       ],
     },
   },
@@ -428,8 +536,49 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "*Shorea robusta* (Sal) dominates Terai Tropical; *Pinus/Schima* Subtropical; *Quercus/Rhododendron* Temperate; *Abies/Betula* Subalpine.",
         },
       ],
+      quickTable: {
+        title: "Succession Pioneer vs Climax & Inverted Pyramids",
+        headers: ["Ecological Item", "Classic Example", "MEC Key Fact"],
+        rows: [
+          ["Pyramid of Energy", "All ecosystems", "**Always Upright** (10% Lindeman transfer)"],
+          ["Pyramid of Biomass", "Pond / Marine ecosystem", "**Inverted** (fast-dividing phytoplankton < zooplankton mass)"],
+          ["Hydrosere vs Xerosere Pioneer", "Phytoplankton vs Crustose lichens", "Both end in Mesophytic **Climax Forest**"],
+          ["Invasive Weeds in Nepal", "*Eichhornia crassipes*, *Lantana*, *Mikania*", "Displace native aquatic & Chitwan wetland flora"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Ecology & Vegetation Map",
+        sectionType: "overview",
+        subtitle: "Linking Trophic Energetics, Biogeochemical Cycles, Pollution & Nepal Vegetation Zones",
+        shortSummary: "Visual framework connecting energy loss, nutrient cycling microbes, and altitudinal plant belts of Nepal.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Energy Flow vs Cyclic Nutrients in Ecosystems",
+            layout: "linear",
+            nodes: [
+              { label: "Solar GPP → NPP", detail: "Autotrophs capture ~1–5% PAR; $\\text{NPP} = \\text{GPP} - R$" },
+              { label: "10% Unidirectional Flow", detail: "Herbivores ($T_2$) $\\to$ Carnivores ($T_3$); ~90% heat lost per step" },
+              { label: "Decomposers & Cycles", detail: "Saprophytes return C, N, P continuously (cyclic unlike energy!)" },
+              { label: "Himalayan Altitudinal Belts", detail: "Terai Sal ($<1000\\text{ m}$) $\\to$ Rhododendron $\\to$ Alpine meadows" },
+            ],
+            caption: "Energy flows **unidirectionally** (always lost as heat), whereas mineral nutrients **cycle** indefinitely.",
+          },
+          {
+            type: "bullet_card",
+            title: "Greenhouse Gases & Photochemical Smog",
+            keyTerm: "Atmospheric Pollution",
+            bullets: [
+              "**Relative Greenhouse Contribution:** $\\ce{CO2}$ (~60%) $>$ $\\ce{CH4}$ (~20%) $>$ CFCs (~14%) $>$ $\\ce{N2O}$ (~6%).",
+              "**Classical Smog (London)** = smoke + fog + $\\ce{SO2}$ (reducing, cold); **Photochemical Smog (Los Angeles)** = $\\ce{NO_x}$ + hydrocarbons + sunlight $\\to$ **Ozone + PAN** (oxidizing, warm).",
+            ],
+            highlightNote: "1 molecule of reactive Chlorine free radical from CFCs destroys thousands of stratospheric $\\ce{O3}$ molecules catalytically.",
+          },
+        ],
+      },
       {
         topicTitle: "Ecosystem Ecology",
         sectionType: "concept",
@@ -457,6 +606,12 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
         shortSummary: "Nitrogen fixation-nitrification-denitrification chain and atmospheric pollutants.",
         estimatedMinutes: 4,
         blocks: [
+          {
+            type: "diagram",
+            title: "Ecological Energy Pyramid (10% Law) & Nitrogen Cycle",
+            diagramKey: "ecological_pyramids_cycles",
+            caption: "Energy always narrows upward (~10% per trophic step), while nitrifying bacteria convert ammonia to plant-available nitrates.",
+          },
           {
             type: "flowchart",
             title: "Nitrogen Cycle Microbial Steps",
@@ -540,6 +695,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Pioneer = Phytoplankton/unicellular algae; Seral stages = submerged → floating → reed swamp → marsh → scrub; Climax = Mesophytic Forest.",
           hint: "Water depth decreases steadily as humus builds.",
         },
+        {
+          type: "flashcard",
+          id: "fc-ecol-3",
+          front: "Which dominant tree characterizes Nepal's Tropical Terai belt (<1000 m) vs Temperate belt (2000–3000 m)?",
+          back: "Tropical Terai = ***Shorea robusta*** (Sal) & *Dalbergia sissoo*; Temperate = ***Rhododendron arboreum*** (Lali Gurans) & *Quercus* (Oak).",
+          hint: "Nepal's national flower thrives in Temperate mid-hills.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-ecol-4",
+          front: "Name the two bacteria converting Ammonia → Nitrite → Nitrate during Aerobic Nitrification.",
+          back: "*Nitrosomonas* oxidizes $\\text{NH}_4^+ \\to \\text{NO}_2^-$; *Nitrobacter* oxidizes $\\text{NO}_2^- \\to \\text{NO}_3^-$.",
+          hint: "Somonas first (nitrite), Bacter second (nitrate).",
+        },
       ],
     },
   },
@@ -572,8 +741,50 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Leptotene (condense) → Zygotene (synapsis) → Pachytene (crossing over) → Diplotene (chiasmata) → Diakinesis (terminalization).",
         },
       ],
+      quickTable: {
+        title: "Eukaryotic Cell Organelles by Membrane Count & Marker Function",
+        headers: ["Organelle", "Membrane Layers", "Key Marker Function"],
+        rows: [
+          ["Mitochondria / Chloroplast", "**Double** (circular DNA + 70S)", "ATP oxidative phosphorylation / Photosynthesis"],
+          ["ER & Golgi Apparatus", "**Single** (endomembrane)", "Protein/lipid synthesis (ER); Glycosylation & Acrosome (Golgi)"],
+          ["Lysosome & Peroxisome", "**Single**", "Acid hydrolases pH ~4.5 / H₂O₂ catalase & photorespiration"],
+          ["Ribosome & Centriole", "**Zero** (non-membranous)", "Translation (80S/70S); $9+0$ microtubule spindle aster"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Cell Biology Concept Map",
+        sectionType: "overview",
+        subtitle: "Linking Cell Membranes, Organelle Compartments, Chromosomes & Nuclear Division",
+        shortSummary: "Structural and functional plan separating prokaryotic cells, eukaryotic organelles, and mitotic/meiotic division.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Cell Structure to Cell Cycle Continuity",
+            layout: "linear",
+            nodes: [
+              { label: "Cell Theory & Fluid Mosaic", detail: "Phospholipid bilayer + intrinsic/peripheral proteins (Singer-Nicolson)" },
+              { label: "Endomembrane Coordination", detail: "Rough ER $\\to$ Golgi glycosylation $\\to$ Secretory vesicles / Lysosomes" },
+              { label: "Semiautonomous Energetics", detail: "Mitochondria & Plastids ($70\\text{S}$ + circular DNA)" },
+              { label: "G₁ → S → G₂ → M / Meiosis", detail: "DNA replicates in S ($2C\\to 4C$); Metaphase alignment; Anaphase segregation" },
+            ],
+            caption: "Note why Mitochondria, Chloroplasts, and Peroxisomes cooperate in C₃ plant photorespiration — though only ER/Golgi/Lysosome/Vacuole form the Endomembrane System!",
+          },
+          {
+            type: "bullet_card",
+            title: "Fluid Mosaic Membrane & Centromere Chromosome Types",
+            keyTerm: "Singer-Nicolson Model",
+            bullets: [
+              "**Plasma Membrane:** Semi-permeable phospholipid bilayer with **quasifluid** lipid layer allowing lateral protein movement.",
+              "**Chromosome Shapes (Anaphase):** **Metacentric** (V-shape, central centromere), **Sub-metacentric** (L-shape), **Acrocentric** (J-shape), **Telocentric** (I-shape, terminal).",
+              "**Quiescent ($G_0$) Stage:** Metabolically active non-dividing cells (e.g., mature heart muscle/neurons) exit G₁ into $G_0$.",
+            ],
+            highlightNote: "Mitochondrial cristae F₀–F₁ particles synthesize ATP via chemiosmotic proton gradient.",
+          },
+        ],
+      },
       {
         topicTitle: "Cell Fundamentals",
         sectionType: "concept",
@@ -685,6 +896,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Meiosis Anaphase I separates **homologous chromosomes** (centromeres stay intact, halves $2n\\to n$); Mitosis Anaphase splits centromeres separating **sister chromatids**.",
           hint: "Anaphase II behaves identically to Mitosis Anaphase.",
         },
+        {
+          type: "flashcard",
+          id: "fc-cell-3",
+          front: "What is the microtubule arrangement in a eukaryotic flagellum axoneme vs centriole?",
+          back: "Flagellum/cilium axoneme = **$9 + 2$** (9 peripheral doublets + 2 central singlets); Centriole/basal body = **$9 + 0$** (9 triplets, 0 central)!",
+          hint: "Remember '9 triplets, zero centre' for centriole.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-cell-4",
+          front: "Which plant structure prevents neighboring cell walls from separating and acts as cellular cement?",
+          back: "**Middle Lamella** composed chiefly of **Calcium pectate** (also Mg pectate).",
+          hint: "Softens during fruit ripening when pectinase breaks it down.",
+        },
       ],
     },
   },
@@ -718,13 +943,54 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Down's = Trisomy 21; Edward's = Trisomy 18; Klinefelter = 47,XXY; Turner = 45,XO.",
         },
       ],
+      quickTable: {
+        title: "Key Cross Ratios & Genetic Exceptions",
+        headers: ["Genetic Pattern", "F₂ Phenotypic Ratio", "Genotypic Ratio / Classic Example"],
+        rows: [
+          ["Mendel Monohybrid", "$3 : 1$", "$1 : 2 : 1$ (Pea height $TT, Tt, tt$)"],
+          ["Incomplete Dominance", "$1 : 2 : 1$", "$1 : 2 : 1$ (*Mirabilis jalapa* flower color)"],
+          ["Mendel Dihybrid", "$9 : 3 : 3 : 1$", "$9$ classes; Test cross $= 1:1:1:1$"],
+          ["Pleiotropy vs Polygenic", "1 gene → many traits vs many genes → 1 trait", "Phenylketonuria (pleiotropy); Human skin color (polygenic)"],
+        ],
+      },
     },
     topicSections: [
       {
+        topicTitle: "Chapter Overview & Genetics Roadmap",
+        sectionType: "overview",
+        subtitle: "Linking Molecular DNA/Operon Control, Mendelian Ratios, Linkage & Human Karyotypes",
+        shortSummary: "Cohesive flow from DNA replication and gene regulation to classical crosses and clinical karyotypes.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "From Molecular Gene to Inheritance Pedigree",
+            layout: "linear",
+            nodes: [
+              { label: "DNA Replication & Central Dogma", detail: "Semiconservative fork ($5'\\to 3'$), Lac operon, Triplet codon" },
+              { label: "Mendelian & Post-Mendelian Crosses", detail: "Dominance, Codominance ($I^A I^B$), Incomplete ($1:2:1$)" },
+              { label: "Linkage & Sex Inheritance", detail: "$\\text{Map unit} = \\%\text{ recombination}$; X-linked criss-cross" },
+              { label: "Mutations & Karyotypes", detail: "Polyploidy, Down (21), Edward (18), Klinefelter, Turner" },
+            ],
+            caption: "Remember: X-linked recessive disorders never pass directly from Father to Son (fathers pass Y to sons!).",
+          },
+          {
+            type: "bullet_card",
+            title: "Transcription, Translation & Wobble Essentials",
+            keyTerm: "Central Dogma",
+            bullets: [
+              "**Prokaryotic vs Eukaryotic Transcription:** Prokaryotes have one RNA Pol and coupled transcription–translation; Eukaryotes split RNA Pol I (rRNA), II (mRNA), III (tRNA) and require **5' capping, 3' poly-A tail, and intron splicing**.",
+              "**Reverse Transcription (Temin & Baltimore):** Retroviruses (e.g., HIV) synthesize DNA from RNA template using **Reverse Transcriptase**.",
+            ],
+            highlightNote: "Okazaki fragments are synthesized discontinuously on the lagging template strand ($3'\\to 5'$) in $5'\\to 3'$ direction.",
+          },
+        ],
+      },
+      {
         topicTitle: "Genetic Material",
         sectionType: "visual",
-        subtitle: "DNA/RNA structure, replication fork diagram, central dogma & genetic code",
-        shortSummary: "Interactive DNA replication fork diagram plus transcription/translation summary.",
+        subtitle: "DNA/RNA structure, replication fork diagram, central dogma, Lac operon & genetic code",
+        shortSummary: "Interactive DNA replication fork & Lac Operon gene regulation diagrams + transcription summary.",
         estimatedMinutes: 5,
         blocks: [
           {
@@ -732,6 +998,12 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
             title: "DNA Replication Fork (5' → 3' Synthesis)",
             diagramKey: "dna_replication_fork",
             caption: "DNA Polymerase always adds nucleotides at the 3'-OH end; Okazaki fragments on lagging strand are sealed by Ligase.",
+          },
+          {
+            type: "diagram",
+            title: "Lac Operon Inducible Gene Regulation",
+            diagramKey: "lac_operon_model",
+            caption: "Allolactose inducer binds and inactivates the repressor protein, allowing RNA polymerase to transcribe lacZ, lacY, and lacA.",
           },
         ],
       },
@@ -816,9 +1088,9 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
         blocks: [
           {
             type: "diagram",
-            title: "Lac Operon Inducible Gene Regulation",
-            diagramKey: "lac_operon_model",
-            caption: "Allolactose inducer binds and inactivates the repressor protein, allowing RNA polymerase to transcribe lacZ, lacY, and lacA.",
+            title: "Human Pedigree Inheritance & Must-Know Karyotypes",
+            diagramKey: "pedigree_karyotype_chart",
+            caption: "Autosomal recessive traits can skip generations, whereas X-linked traits show male bias and criss-cross transmission.",
           },
           {
             type: "comparison_table",
@@ -887,6 +1159,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "In dsDNA, $[A]=[T]$ and $[G]=[C]$, so $\\frac{A+G}{T+C} = 1$, whereas $(A+T)/(G+C)$ is species-specific!",
           hint: "Single-stranded DNA/RNA does not obey $[A]=[T]$.",
         },
+        {
+          type: "flashcard",
+          id: "fc-gen-3",
+          front: "Which Meselson-Stahl isotope proved semiconservative DNA replication in *E. coli*?",
+          back: "Heavy Nitrogen ($^{15}\\text{N}$) vs light ($^{14}\\text{N}$) separated by **CsCl density gradient centrifugation** (intermediate hybrid band in Gen 1).",
+          hint: "Not radioactive phosphorus — stable heavy nitrogen isotope!",
+        },
+        {
+          type: "flashcard",
+          id: "fc-gen-4",
+          front: "If $20\\%$ of dsDNA bases are Cytosine ($C$), what percentage is Adenine ($A$)?",
+          back: "$30\\%$! ($C = G = 20\\% \\implies C+G = 40\\%$, leaving $60\\%$ split equally as $A=30\\%, T=30\\%$).",
+          hint: "Subtract $(C+G)$ from $100\\%$ and divide by 2.",
+        },
       ],
     },
   },
@@ -916,8 +1202,50 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Exarch = protoxylem faces periphery; Endarch = protoxylem faces pith centre.",
         },
       ],
+      quickTable: {
+        title: "Vascular Bundle Arrangements & Plant Organ Mapping",
+        headers: ["Bundle Type", "Xylem–Phloem Arrangement", "Where Found"],
+        rows: [
+          ["Radial (Exarch)", "Xylem & Phloem on **alternate** radii", "All Monocot & Dicot **Roots**"],
+          ["Conjoint Collateral Open", "Phloem outer, Xylem inner + **Cambium**", "**Dicot Stems** (ring arrangement)"],
+          ["Conjoint Collateral Closed", "Phloem outer, Xylem inner, **NO Cambium**", "**Monocot Stems** & Leaves (scattered)"],
+          ["Bicollateral", "Phloem on BOTH outer & inner sides of Xylem", "**Cucurbitaceae** stem (*Cucurbita*)"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Plant Anatomy Map",
+        sectionType: "overview",
+        subtitle: "Connecting Meristems, Simple/Complex Tissues, Vascular Bundles & Secondary Growth",
+        shortSummary: "Diagnostic map of root, stem, leaf T.S. sections and cambial wood rings.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Structural Hierarchy of Plant Organs",
+            layout: "linear",
+            nodes: [
+              { label: "Meristems (Apical, Intercalary, Lateral)", detail: "Primary height growth vs secondary girth expansion" },
+              { label: "Simple & Complex Tissues", detail: "Parenchyma, Collenchyma, Sclerenchyma; Xylem & Phloem" },
+              { label: "Vascular Bundle Geometry", detail: "Radial (Root) vs Conjoint Open (Dicot) vs Closed (Monocot)" },
+              { label: "Secondary Growth & Bark", detail: "Vascular + Cork cambium (Phellem + Phellogen + Phelloderm = Periderm)" },
+            ],
+            caption: "Secondary wood annual rings form clearest in temperate regions due to seasonal springwood vs autumnwood contrast.",
+          },
+          {
+            type: "bullet_card",
+            title: "Heartwood vs Sapwood & Lenticels",
+            keyTerm: "Secondary Wood",
+            bullets: [
+              "**Heartwood (Duramen):** Dark central dead secondary xylem plugged by tannins, resins & **tyloses**; durable & decay-resistant (does **not** conduct water).",
+              "**Sapwood (Alburnum):** Lighter outer functional xylem actively conducting water and minerals.",
+              "**Lenticels:** Lens-shaped corky openings on woody stems permitting gaseous exchange.",
+            ],
+            highlightNote: "Springwood (early wood) has wider lumen vessels & lighter colour than dense autumnwood (late wood).",
+          },
+        ],
+      },
       {
         topicTitle: "Plant Tissues and Vascular Bundles",
         sectionType: "concept",
@@ -1014,6 +1342,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "**Collenchyma** (living, corner pectin-cellulose thickenings, bends without breaking in young dicot petioles) vs **Sclerenchyma** (dead, lignified walls: fibres & sclereids).",
           hint: "Parenchyma is thin-walled thin storage tissue.",
         },
+        {
+          type: "flashcard",
+          id: "fc-anat-3",
+          front: "Name the three concentric layers forming **Periderm** during cork-cambium secondary growth.",
+          back: "**Phellem** (outer cork, suberized) + **Phellogen** (cork cambium meristem) + **Phelloderm** (inner secondary cortex).",
+          hint: "Compare 'Periderm = 3 P-layers'.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-anat-4",
+          front: "Which vascular cells are dead at maturity inside **Phloem** (the only dead phloem element in angiosperms)?",
+          back: "**Phloem fibres (bast fibres)** — e.g. Jute, Hemp, Flax (whereas sieve tubes, companion cells, and phloem parenchyma are living!).",
+          hint: "In Xylem, only xylem parenchyma is living; in Phloem, only phloem fibres are dead!",
+        },
       ],
     },
   },
@@ -1047,8 +1389,51 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Auxin = apical dominance & rooting; Gibberellin = internode bolting & $\\alpha$-amylase malting; Cytokinin = cytokinesis & anti-senescence (Richmond-Lang).",
         },
       ],
+      quickTable: {
+        title: "Five Plant Hormones: Promoters vs Inhibitors",
+        headers: ["Hormone", "Precursor / Class", "Signature Physiological Role"],
+        rows: [
+          ["Auxin (IAA, NAA, 2,4-D)", "Tryptophan amino acid", "Apical dominance, adventitious rooting, $2,4$-D broadleaf herbicide"],
+          ["Gibberellin ($\\text{GA}_3$)", "Terpene derivative", "Bolting in rosettes, seedless grapes, barley $\\alpha$-amylase malting"],
+          ["Cytokinin (Zeatin, Kinetin)", "Purine (Adenine) derivative", "Cell division, lateral bud break, delays leaf senescence"],
+          ["Ethylene ($\\ce{C2H4}$)", "Methionine (gaseous)", "Fruit ripening, **triple response**, abscission, femaleness in cucumber"],
+          ["Abscisic Acid (ABA)", "Carotenoid (stress hormone)", "Closes stomata under drought, induces **seed dormancy** (antagonist to GA)"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Plant Physiology Roadmap",
+        sectionType: "overview",
+        subtitle: "Linking Water Potential, Transpiration Pull, C₃/C₄ Photosynthesis, Respiration & PGRs",
+        shortSummary: "Energetics and hormonal balance of living plants from water uptake to ATP synthesis.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Plant Physiological Integration Map",
+            layout: "linear",
+            nodes: [
+              { label: "Water Relations & Ascent", detail: "$\\Psi_w = \\Psi_s + \\Psi_p$; Xylem cohesion-tension pull; K⁺ stomatal gating" },
+              { label: "Photosynthesis (Z-Scheme → C₃/C₄)", detail: "Light ATP/NADPH $\\to$ Calvin ($3$-PGA) vs Kranz ($\\text{OAA}$)" },
+              { label: "Cellular Respiration (Glycolysis → ETS)", detail: "Oxidation to pyruvate, TCA matrix, ATP via chemiosmosis" },
+              { label: "PGRs, Photoperiodism & Dormancy", detail: "Auxin/GA/CK vs ABA/Ethylene; Florigen short/long day cues" },
+            ],
+            caption: "Note: Blue light stimulates K⁺ influx into guard cells opening stomata, whereas ABA triggers K⁺ efflux closing stomata.",
+          },
+          {
+            type: "bullet_card",
+            title: "Photoperiodism, Vernalization & Seed Germination Traps",
+            keyTerm: "Phytochrome (Pr / Pfr)",
+            bullets: [
+              "**Short-Day Plants (SDP):** Flower when **uninterrupted dark period** exceeds critical duration (flashing red light in the night breaks flowering!).",
+              "**Vernalization:** Low-temperature chilling treatment ($0–5^\\circ\\text{C}$) promoting early flowering in winter wheat/biennials.",
+              "**Stomatal Closing:** Driven by osmotic **ABA hormone** efflux of $\\text{K}^+$ and malate from guard cells.",
+            ],
+            highlightNote: "Wilting occurs when transpiration rate exceeds water absorption rate (temporary vs permanent wilting point).",
+          },
+        ],
+      },
       {
         topicTitle: "Water Relations",
         sectionType: "concept",
@@ -1130,9 +1515,9 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           },
           {
             type: "diagram",
-            title: "Chloroplast Light & Calvin Stroma Compartments",
-            diagramKey: "chloroplast_photosynthesis",
-            caption: "PS II photolysis and ATP/NADPH generation occur across thylakoid grana; CO₂ fixation (RuBisCO) occurs in stroma.",
+            title: "C3 vs C4 Kranz Anatomy & Transpiration Pull",
+            diagramKey: "c3_vs_c4_transpiration",
+            caption: "C4 plants isolate RuBisCO inside thick-walled bundle sheath cells so PEPcase concentrates CO₂ and eliminates photorespiration.",
           },
           {
             type: "knowledge_check",
@@ -1188,6 +1573,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "$\\text{C}_3$: **RuBP** (5C) + **RuBisCO** $\\to$ 3-PGA (3C). $\\text{C}_4$ (maize/sugarcane): Mesophyll **PEP** (3C) + **PEPcase** $\\to$ OAA (4C), minimizing photorespiration!",
           hint: "PEPcase has no oxygenase affinity!",
         },
+        {
+          type: "flashcard",
+          id: "fc-pphys-3",
+          front: "Why does cutting off the shoot apex cause lateral branches to sprout rapidly?",
+          back: "Removing apical **Auxin (IAA)** production releases **Apical Dominance**, allowing Cytokinins to stimulate axillary buds.",
+          hint: "Basis of tea-bush hedging and pruning!",
+        },
+        {
+          type: "flashcard",
+          id: "fc-pphys-4",
+          front: "Which three organelles collaborate sequentially during $\\text{C}_2$ Photorespiration?",
+          back: "**Chloroplast** $\\to$ **Peroxisome** $\\to$ **Mitochondria** (wastes ATP and loses 25% fixed carbon as $\\text{CO}_2$!).",
+          hint: "Mnemonic: CPM.",
+        },
       ],
     },
   },
@@ -1212,9 +1611,57 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
       mustKnowFormulas: [
         { title: "Double Fertilization Ploidy", latex: "$$\\text{Zygote } (2n) + \\text{Endosperm PEN } (3n)$$", unit: "Angiosperm unique" },
       ],
-      mnemonics: [],
+      mnemonics: [
+        {
+          title: "Embryo Sac Cell Layout",
+          hook: "3 Antipodals + 1 Central (2 Polar) + 3 Egg Apparatus (1 Egg + 2 Synergids) = 7 Cells, 8 Nuclei",
+          meaning: "Formed via 1 meiosis + 3 mitotic divisions from a single functional chalazal megaspore.",
+        },
+      ],
+      quickTable: {
+        title: "Dicot vs Monocot Embryo & Endosperm Types",
+        headers: ["Structure / Type", "Features", "Example"],
+        rows: [
+          ["Dicot vs Monocot Embryo", "2 cotyledons vs 1 shield **Scutellum** + Coleoptile/Coleorhiza", "Pea/Mustard vs Maize/Wheat"],
+          ["Nuclear Endosperm", "Free-nuclear mitoses without wall formation initially", "Coconut water ($3n$), Maize"],
+          ["Cellular & Helobial Endosperm", "Immediate wall formation / Split chamber intermediate", "Petunia (*Datura*) / Monocot Helobiae"],
+          ["Endospermous vs Non-endospermic", "Albuminous (persistent) vs Exalbuminous (consumed)", "Castor, Maize vs Pea, Bean"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Developmental Botany Map",
+        sectionType: "overview",
+        subtitle: "Microsporogenesis, Megasporogenesis, Outbreeding Devices, Double Fertilization & Embryogenesis",
+        shortSummary: "Visual timeline from pollen wall (*sporopollenin*) to triploid endosperm and mature seed.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Sexual Reproduction in Angiosperms Overview",
+            layout: "linear",
+            nodes: [
+              { label: "Anther & Ovule Gametes", detail: "Tapetum feeds pollen ($2/3$-celled); Ovule orthotropous/anatropous" },
+              { label: "Pollination Vectors", detail: "Anemophily (wind), Hydrophily (*Vallisneria*), Entomophily (insect)" },
+              { label: "Pollen–Pistil & Syngamy", detail: "Self-incompatibility check; Double fertilization ($2n + 3n$)" },
+              { label: "Embryo, Seed & Apomixis", detail: "Polyembryony (*Citrus*), Apomixis (seed without meiosis/syngamy)" },
+            ],
+            caption: "Note: **Tapetum** is the innermost nutritive anther wall layer; **Exine** sporopollenin is the toughest biological polymer!",
+          },
+          {
+            type: "bullet_card",
+            title: "Pollen Wall & Ovule Pore Orientations",
+            keyTerm: "Sporopollenin Exine",
+            bullets: [
+              "**Pollen Grain:** Outer sculpted **Exine** (**sporopollenin**, resistant to strong acids/enzymes, with germ pores) + inner pectocellulosic **Intine**.",
+              "**Anatropous Ovule:** Inverted $180^\\circ$ ovule placing micropyle close to funicle — most common type (~82% of Angiosperms).",
+              "**Pollen Tube Entry:** **Porogamy** (via micropyle, commonest), **Chalazogamy** (chalaza, *Casuarina*), **Mesogamy** (integuments, *Cucurbita*).",
+            ],
+            highlightNote: "100 pollen grains require $100/4 = 25$ meiotic divisions, whereas 100 eggs require $100$ meiotic divisions!",
+          },
+        ],
+      },
       {
         topicTitle: "Reproduction and Embryology of Angiosperms",
         sectionType: "visual",
@@ -1293,6 +1740,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "True = ripened ovary only (mango); False = thalamus/floral parts also swell (apple, strawberry, cashew); Parthenocarpic = seedless without fertilization (banana).",
           hint: "Check which floral whorl enlarges alongside ovary.",
         },
+        {
+          type: "flashcard",
+          id: "fc-devbot-3",
+          front: "How many meiotic divisions are required to produce $100$ wheat/maize grains (seeds)?",
+          back: "**$125$ meiotic divisions** ($100$ for $100$ functional megaspores/eggs + $100/4 = 25$ for $100$ pollen grains)!",
+          hint: "Remember 1 pollen mother cell gives 4 pollen; 1 megaspore mother cell gives only 1 functional egg.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-devbot-4",
+          front: "What is **Perisperm** in black pepper (*Piper*) or beet seeds?",
+          back: "Persistent diploid ($2n$) residual **nucellus** inside the seed alongside embryo and endosperm.",
+          hint: "Do not confuse $2n$ perisperm with $3n$ endosperm.",
+        },
       ],
     },
   },
@@ -1315,10 +1776,60 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
         "**Meristem tip culture** yields virus-free plants because apical meristem lacks vascular bundles and divides faster than viral spread.",
         "***Agrobacterium tumefaciens*** (**Ti plasmid**) acts as natural genetic engineer for dicot transgenic plants (Bt cotton, Golden Rice).",
       ],
-      mustKnowFormulas: [],
-      mnemonics: [],
+      mustKnowFormulas: [
+        { title: "Tissue Culture Hormone Morphogenesis", latex: "$$\\uparrow\\frac{\\text{Cytokinin}}{\\text{Auxin}} \\to \\text{Shoots} \\quad | \\quad \\uparrow\\frac{\\text{Auxin}}{\\text{Cytokinin}} \\to \\text{Roots}$$", unit: "Skoog-Miller rule" },
+      ],
+      mnemonics: [
+        {
+          title: "PCR Thermal Steps (D-A-E)",
+          hook: "Denature (94°C) → Anneal (55°C) → Extend (72°C Taq)",
+          meaning: "*Thermus aquaticus* Taq polymerase stays thermostable across 30+ PCR amplification cycles.",
+        },
+      ],
+      quickTable: {
+        title: "Plant Breeding & Biotechnology Key Tools",
+        headers: ["Tool / Method", "Agent / Principle", "Applied Output"],
+        rows: [
+          ["Somatic Hybridization", "PEG / Electrofusion of naked **protoplasts**", "Pomato (Potato + Tomato intergeneric hybrid)"],
+          ["Molecular Scissors", "Type II Restriction Endonucleases (e.g., *EcoRI*)", "Sticky palindromic ends cut for rDNA ligation"],
+          ["Biofortification / GM", "Cry1Ac (*Bacillus thuringiensis*) / Ti plasmid", "Insect-resistant **Bt cotton** & **Golden Rice** (Vit A)"],
+          ["Emasculation & Bagging", "Anther removal in bisexual bud + bagging", "Prevents self-pollination during controlled hybridization"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Applied Botany Concept Map",
+        sectionType: "overview",
+        subtitle: "Linking Micropropagation, Somatic Hybrids, Recombinant Crops, Biofertilizers & Crop Improvement",
+        shortSummary: "Roadmap of modern agricultural biotech from aseptic tissue culture to sustainable biofertilizers.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Applied Botany: Lab to Sustainable Field",
+            layout: "linear",
+            nodes: [
+              { label: "Totipotency & Tissue Culture", detail: "Explant $\\to$ Callus $\\to$ Auxin/CK organogenesis; Somaclonal variation" },
+              { label: "Genetic Engineering (rDNA)", detail: "Restriction enzymes + Ti plasmid / Gene gun (biolistics)" },
+              { label: "Crop Breeding & Hybrid Vigour", detail: "Emasculation, Green Revolution dwarf wheat/rice, Heterosis" },
+              { label: "Biofertilizers & Food Security", detail: "*Rhizobium*, *Azolla*, VAM fungi, Single Cell Protein (*Spirulina*)" },
+            ],
+            caption: "Skoog and Miller's hormone ratio rule and *Azolla*-*Anabaena* symbiosis are top MEC Applied Botany targets.",
+          },
+          {
+            type: "bullet_card",
+            title: "Cry-Genes, SCP & Green Revolution Milestones",
+            keyTerm: "Biotech & Breeding",
+            bullets: [
+              "**Bt Toxin (*Bacillus thuringiensis*):** Cry protoxin stays inactive inside bacteria, activated ONLY in the **alkaline midgut** of bollworm larvae (**CryIAc / CryIIAb** target cotton bollworm; **CryIAb** targets corn borer).",
+              "**Single Cell Protein (SCP):** *Spirulina* (blue-green alga) & *Methylophilus* yield protein-rich biomass rapidly.",
+              "**Green Revolution:** Dwarf wheat (*Norin-10* gene, Borlaug) and rice (*IR-8* / *Dee-geo-woo-gen*).",
+            ],
+            highlightNote: "Artificial synthetic seeds are produced by encapsulating somatic embryos inside **Sodium alginate** beads.",
+          },
+        ],
+      },
       {
         topicTitle: "Plant Biotechnology and Agriculture",
         sectionType: "visual",
@@ -1407,6 +1918,20 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
           front: "What does VAM (Vesicular-Arbuscular Mycorrhiza, *Glomus*) mainly absorb for host plants?",
           back: "**Phosphorus ($\\text{PO}_4^{3-}$)** alongside boosting drought tolerance and root disease resistance.",
           hint: "Fungal hyphae extend far beyond root-hair depletion zones.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-appbot-3",
+          front: "How is **Cybrid** (cytoplasmic hybrid) different from a standard **Somatic Hybrid**?",
+          back: "Somatic hybrid fuses both nuclei + cytoplasms of two protoplasts; **Cybrid** retains the nucleus of ONE parent paired with the mixed cytoplasm (organelles) of BOTH!",
+          hint: "Used to transfer cytoplasmic male sterility.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-appbot-4",
+          front: "Why does *Bacillus thuringiensis* Cry toxin NOT kill the bacteria that produce it?",
+          back: "Inside bacteria it exists as an inactive **protoxin**; only the **alkaline pH** inside insect midgut solubilizes and activates it to form midgut pores.",
+          hint: "Check insect gut pH!",
         },
       ],
     },

@@ -673,6 +673,426 @@ export function renderExtraSvgDiagram(
       );
     }
 
+    case "doppler_standing_wave": {
+      const parts: BuiltinPart[] = [
+        { id: "open_pipe", label: "Open Organ Pipe (f = nv / 2L)", detail: "Antinode (A) at both open ends; produces ALL harmonics (1 : 2 : 3...)." },
+        { id: "closed_pipe", label: "Closed Organ Pipe (f = (2k+1)v / 4L)", detail: "Node (N) at closed end, Antinode (A) at open end; produces ODD harmonics only (1 : 3 : 5...)." },
+        { id: "doppler", label: "Doppler Apparent Pitch", detail: "f' = f (v ± v_o) / (v ∓ v_s); approaching motion increases observed frequency." },
+      ];
+      return (
+        <DiagramFrame title="Organ Pipes Harmonics & Standing Wave Nodes" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 240" className="w-full h-auto max-h-56 text-slate-800 dark:text-slate-100">
+              <line x1="60" y1="60" x2="290" y2="60" stroke="#1E293B" strokeWidth="3" />
+              <line x1="60" y1="115" x2="290" y2="115" stroke="#1E293B" strokeWidth="3" />
+              <path d="M 60 65 Q 175 110 290 65" fill="none" stroke="#2563EB" strokeWidth="2.5" />
+              <path d="M 60 110 Q 175 65 290 110" fill="none" stroke="#2563EB" strokeWidth="2.5" />
+              <circle cx="175" cy="87.5" r="4.5" fill="#DC2626" />
+              <line x1="350" y1="60" x2="580" y2="60" stroke="#1E293B" strokeWidth="3" />
+              <line x1="350" y1="115" x2="580" y2="115" stroke="#1E293B" strokeWidth="3" />
+              <line x1="350" y1="60" x2="350" y2="115" stroke="#1E293B" strokeWidth="3" />
+              <path d="M 350 87.5 Q 465 55 580 62" fill="none" stroke="#059669" strokeWidth="2.5" />
+              <path d="M 350 87.5 Q 465 120 580 113" fill="none" stroke="#059669" strokeWidth="2.5" />
+              <circle cx="350" cy="87.5" r="4.5" fill="#DC2626" />
+              <path d="M 80 185 L 560 185" stroke="#94A3B8" strokeWidth="2" strokeDasharray="4,4" />
+              <circle cx="240" cy="185" r="14" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" />
+              <circle cx="430" cy="185" r="12" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="175" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#2563EB">Open Pipe: L = λ/2 (f₁ = v/2L)</text>
+                  <text x="175" y="135" textAnchor="middle" fontSize="11" fill="#DC2626">A — N — A (All Harmonics)</text>
+                  <text x="465" y="45" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#059669">Closed Pipe: L = λ/4 (f₁ = v/4L)</text>
+                  <text x="465" y="135" textAnchor="middle" fontSize="11" fill="#DC2626">N — A (Odd Harmonics Only)</text>
+                  <text x="240" y="189" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1D4ED8">S →</text>
+                  <text x="430" y="189" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#B45309">Obs</text>
+                  <text x="335" y="218" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">Source approaches Observer → compressed λ → higher apparent pitch f&apos;</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "periodic_trends_blocks": {
+      const parts: BuiltinPart[] = [
+        { id: "across_period", label: "Across Period (Left → Right)", detail: "Effective nuclear charge (Z_eff) rises: Atomic Radius ↓, Ionization Energy ↑, Electronegativity ↑." },
+        { id: "down_group", label: "Down Group (Top → Bottom)", detail: "New electron shells increase shielding: Atomic Radius ↑, Ionization Energy ↓, Metallic character ↑." },
+        { id: "exceptions", label: "CEE Exception Pair", detail: "Cl has MORE negative Electron Gain Enthalpy than F (compact 2p repulsion); N > O and Be > B in IE₁." },
+      ];
+      return (
+        <DiagramFrame title="Periodic Table Trends & Anomaly Map" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 230" className="w-full h-auto max-h-56 text-slate-800 dark:text-slate-100">
+              <rect x="85" y="45" width="460" height="135" rx="14" fill="#EFF6FF" fillOpacity="0.45" stroke="#1D4ED8" strokeWidth="2" />
+              <line x1="120" y1="30" x2="510" y2="30" stroke="#059669" strokeWidth="3" />
+              <polygon points="510,25 524,30 510,35" fill="#059669" />
+              <line x1="60" y1="60" x2="60" y2="170" stroke="#EA580C" strokeWidth="3" />
+              <polygon points="55,170 60,182 65,170" fill="#EA580C" />
+              <rect x="115" y="65" width="85" height="95" rx="8" fill="#DBEAFE" stroke="#2563EB" strokeWidth="1.5" />
+              <rect x="215" y="90" width="185" height="70" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+              <rect x="415" y="65" width="105" height="95" rx="8" fill="#DCFCE7" stroke="#059669" strokeWidth="1.5" />
+              {show && (
+                <>
+                  <text x="315" y="21" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#059669">Across Period: IE ↑, EN ↑, Non-metallic ↑ | Radius ↓</text>
+                  <text x="157" y="116" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1E40AF">s-Block</text>
+                  <text x="307" y="128" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#92400E">d-Block (Transition)</text>
+                  <text x="467" y="116" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#065F46">p-Block (F max EN)</text>
+                  <text x="467" y="136" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#DC2626">EA₁: Cl &gt; F</text>
+                  <text x="315" y="206" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#EA580C">Down Group: Shells ↑ → Atomic Radius ↑ | IE ↓ | Metallic Character ↑</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "polymer_monomer_map": {
+      const parts: BuiltinPart[] = [
+        { id: "addition", label: "Addition Polymerization", detail: "Unsaturated monomers link without losing small molecules: Polythene (ethene), PVC (vinyl chloride), Teflon (CF₂=CF₂)." },
+        { id: "condensation", label: "Condensation Polymerization", detail: "Step-growth releasing H₂O/CH₃OH/HCl: Nylon-6,6 (adipic acid + hexamethylenediamine), Bakelite, Terylene." },
+        { id: "elastomers", label: "Natural & Synthetic Rubbers", detail: "Natural rubber = cis-1,4-polyisoprene; Vulcanization adds 3–5% S cross-links; Neoprene = polychloroprene." },
+      ];
+      return (
+        <DiagramFrame title="Classification of Industrial Polymers & Monomers" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 220" className="w-full h-auto max-h-52 text-slate-800 dark:text-slate-100">
+              <rect x="30" y="35" width="180" height="145" rx="12" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2" />
+              <rect x="230" y="35" width="180" height="145" rx="12" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              <rect x="430" y="35" width="180" height="145" rx="12" fill="#DCFCE7" stroke="#059669" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="120" y="62" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1E40AF">Addition (Zero Loss)</text>
+                  <text x="120" y="88" textAnchor="middle" fontSize="11" fill="#1E293B">• Ethene → Polythene</text>
+                  <text x="120" y="112" textAnchor="middle" fontSize="11" fill="#1E293B">• Vinyl chloride → PVC</text>
+                  <text x="120" y="136" textAnchor="middle" fontSize="11" fill="#1E293B">• C₂F₄ → Teflon</text>
+                  <text x="120" y="160" textAnchor="middle" fontSize="11" fill="#1E293B">• Styrene → Polystyrene</text>
+                  <text x="320" y="62" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#92400E">Condensation (−H₂O)</text>
+                  <text x="320" y="88" textAnchor="middle" fontSize="11" fill="#1E293B">• Nylon-6,6 (Amide)</text>
+                  <text x="320" y="112" textAnchor="middle" fontSize="11" fill="#1E293B">• Terylene (Ester)</text>
+                  <text x="320" y="136" textAnchor="middle" fontSize="11" fill="#1E293B">• Bakelite (Thermoset)</text>
+                  <text x="320" y="160" textAnchor="middle" fontSize="11" fill="#1E293B">• Nylon-6 (Caprolactam)</text>
+                  <text x="520" y="62" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#065F46">Biopolymers &amp; Elastomers</text>
+                  <text x="520" y="88" textAnchor="middle" fontSize="11" fill="#1E293B">• Isoprene → Nat. Rubber</text>
+                  <text x="520" y="112" textAnchor="middle" fontSize="11" fill="#1E293B">• Chloroprene → Neoprene</text>
+                  <text x="520" y="136" textAnchor="middle" fontSize="11" fill="#1E293B">• Nucleotides → DNA/RNA</text>
+                  <text x="520" y="160" textAnchor="middle" fontSize="11" fill="#1E293B">• PHBV → Biodegradable</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "enzyme_lock_key": {
+      const parts: BuiltinPart[] = [
+        { id: "active_site", label: "Active Site & E-S Complex", detail: "Enzymes lower Activation Energy (Ea) by forming a transient Enzyme-Substrate complex without shifting equilibrium ΔG." },
+        { id: "comp_inhib", label: "Competitive Inhibition", detail: "Inhibitor mimics substrate at active site; V_max stays UNCHANGED while K_m INCREASES (reversible by excess substrate)." },
+        { id: "non_comp", label: "Non-Competitive Inhibition", detail: "Binds an allosteric site; K_m stays constant while V_max DECREASES." },
+      ];
+      return (
+        <DiagramFrame title="Enzyme Catalysis, Activation Energy & Inhibition" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 230" className="w-full h-auto max-h-56 text-slate-800 dark:text-slate-100">
+              <line x1="65" y1="190" x2="310" y2="190" stroke="currentColor" strokeWidth="2" />
+              <line x1="65" y1="30" x2="65" y2="190" stroke="currentColor" strokeWidth="2" />
+              <path d="M 80 120 Q 170 20 290 165" fill="none" stroke="#DC2626" strokeWidth="2.5" strokeDasharray="5,3" />
+              <path d="M 80 120 Q 170 75 290 165" fill="none" stroke="#059669" strokeWidth="3" />
+              <path d="M 370 75 L 445 75 L 445 100 L 420 100 L 420 128 L 445 128 L 445 155 L 370 155 Z" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2" />
+              <rect x="460" y="96" width="55" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              <rect x="530" y="96" width="80" height="36" rx="8" fill="#DCFCE7" stroke="#059669" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="180" y="42" fontSize="11" fontWeight="bold" fill="#DC2626">Uncatalyzed Eₐ</text>
+                  <text x="180" y="92" fontSize="11" fontWeight="bold" fill="#059669">Enzyme lowers Eₐ</text>
+                  <text x="185" y="210" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">Reaction Coordinate (ΔG unchanged)</text>
+                  <text x="405" y="176" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1D4ED8">Enzyme</text>
+                  <text x="488" y="148" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#B45309">Substrate</text>
+                  <text x="570" y="118" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#065F46">ES → E + P</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "ecological_pyramids_cycles": {
+      const parts: BuiltinPart[] = [
+        { id: "energy", label: "Pyramid of Energy (Always Upright)", detail: "Lindeman's 10% Law: only ~10% of chemical energy transfers to the next trophic level; ~90% lost as respiratory heat." },
+        { id: "inverted", label: "Inverted Pyramids", detail: "Pyramid of Biomass in Pond/Sea ecosystem is INVERTED; Pyramid of Number in Tree ecosystem (parasitic chain) is INVERTED." },
+        { id: "n_cycle", label: "Nitrogen Fixation & Nitrification", detail: "Rhizobium/Azotobacter fix N₂ → NH₃; Nitrosomonas oxidizes NH₃ → NO₂⁻; Nitrobacter oxidizes NO₂⁻ → NO₃⁻." },
+      ];
+      return (
+        <DiagramFrame title="Ecological Energy Pyramid (10% Law) & Nitrogen Cycle" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 230" className="w-full h-auto max-h-56 text-slate-800 dark:text-slate-100">
+              <polygon points="180,35 150,75 210,75" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2" />
+              <polygon points="150,75 120,115 240,115 210,75" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              <polygon points="120,115 90,155 270,155 240,115" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2" />
+              <polygon points="90,155 60,195 300,195 270,155" fill="#DCFCE7" stroke="#059669" strokeWidth="2" />
+              <rect x="355" y="42" width="250" height="38" rx="8" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="1.5" />
+              <rect x="355" y="96" width="250" height="38" rx="8" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+              <rect x="355" y="150" width="250" height="45" rx="8" fill="#DCFCE7" stroke="#059669" strokeWidth="1.5" />
+              {show && (
+                <>
+                  <text x="180" y="63" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#991B1B">T4 (10 J)</text>
+                  <text x="180" y="100" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#92400E">T3: 2° Consumer (100 J)</text>
+                  <text x="180" y="140" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1E40AF">T2: Herbivores (1,000 J)</text>
+                  <text x="180" y="180" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#065F46">T1: Producers (10,000 J)</text>
+                  <text x="480" y="65" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1E40AF">N₂ → NH₃ (Rhizobium / Azotobacter)</text>
+                  <text x="480" y="119" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#92400E">NH₃ → NO₂⁻ (Nitrosomonas) → NO₃⁻ (Nitrobacter)</text>
+                  <text x="480" y="177" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#065F46">Denitrification: NO₃⁻ → N₂ (Pseudomonas)</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "pedigree_karyotype_chart": {
+      const parts: BuiltinPart[] = [
+        { id: "autosomal_rec", label: "Autosomal Recessive (Skipped Generations)", detail: "Unaffected parents can have an affected child (e.g., Sickle-cell anaemia, PKU, Cystic fibrosis)." },
+        { id: "x_linked", label: "X-Linked Recessive (Criss-Cross)", detail: "Affects males far more than females; passes from father → carrier daughter → grandson (Haemophilia, Color blindness)." },
+        { id: "aneuploidy", label: "Chromosomal Disorders", detail: "Down syndrome = Trisomy 21 (47); Klinefelter = 47,XXY; Turner = 45,XO (monosomy)." },
+      ];
+      return (
+        <DiagramFrame title="Human Pedigree Symbols & Karyotype Inheritance" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 220" className="w-full h-auto max-h-52 text-slate-800 dark:text-slate-100">
+              <rect x="65" y="45" width="38" height="38" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2.5" />
+              <circle cx="170" cy="64" r="19" fill="#FCE7F3" stroke="#DB2777" strokeWidth="2.5" />
+              <line x1="103" y1="64" x2="151" y2="64" stroke="currentColor" strokeWidth="2" />
+              <line x1="127" y1="64" x2="127" y2="115" stroke="currentColor" strokeWidth="2" />
+              <line x1="75" y1="115" x2="185" y2="115" stroke="currentColor" strokeWidth="2" />
+              <line x1="75" y1="115" x2="75" y2="138" stroke="currentColor" strokeWidth="2" />
+              <line x1="185" y1="115" x2="185" y2="138" stroke="currentColor" strokeWidth="2" />
+              <rect x="56" y="138" width="38" height="38" fill="#1D4ED8" stroke="#1E3A8A" strokeWidth="2" />
+              <circle cx="185" cy="157" r="19" fill="#FFFFFF" stroke="#DB2777" strokeWidth="2.5" />
+              <circle cx="185" cy="157" r="7" fill="#DB2777" />
+              <rect x="275" y="40" width="330" height="150" rx="12" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="127" y="28" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1D4ED8">Parents (Square = ♂, Circle = ♀)</text>
+                  <text x="75" y="196" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1E40AF">Affected ♂</text>
+                  <text x="185" y="196" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#DB2777">Carrier ♀ (X-linked)</text>
+                  <text x="440" y="68" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#0B1F3A">MEC Must-Know Karyotypes</text>
+                  <text x="295" y="96" fontSize="11" fontWeight="bold" fill="#059669">• Down Syndrome: Trisomy 21 (47 chromosomes)</text>
+                  <text x="295" y="122" fontSize="11" fontWeight="bold" fill="#1D4ED8">• Klinefelter: 47, XXY (Barr body = 1, sterile ♂)</text>
+                  <text x="295" y="148" fontSize="11" fontWeight="bold" fill="#DC2626">• Turner Syndrome: 45, XO (0 Barr bodies, sterile ♀)</text>
+                  <text x="295" y="174" fontSize="11" fontWeight="bold" fill="#7C3AED">• Autosomal Recessive skips generations</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "c3_vs_c4_transpiration": {
+      const parts: BuiltinPart[] = [
+        { id: "c3", label: "C3 Cycle (Mesophyll Rubisco)", detail: "First stable product = 3-PGA (3C); Rubisco suffers photorespiration at high O₂/temperature (18 ATP + 12 NADPH per glucose)." },
+        { id: "c4", label: "C4 Kranz Anatomy (Bundle Sheath)", detail: "PEP carboxylase in mesophyll fixes CO₂ → OAA (4C) → malate transported to bundle sheath; ZERO photorespiration (30 ATP/glucose)." },
+        { id: "ascent", label: "Cohesion-Tension & Stomata", detail: "Dixon & Jolly's cohesion-tension pull drives xylem ascent; K⁺ influx into guard cells opens stomata." },
+      ];
+      return (
+        <DiagramFrame title="C3 vs C4 (Kranz Anatomy) & Transpiration Pull" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 225" className="w-full h-auto max-h-56 text-slate-800 dark:text-slate-100">
+              <rect x="35" y="40" width="265" height="145" rx="12" fill="#ECFDF5" stroke="#059669" strokeWidth="2" />
+              <rect x="335" y="40" width="270" height="145" rx="12" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" />
+              <circle cx="470" cy="115" r="38" fill="#DBEAFE" stroke="#1E40AF" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="167" y="64" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#065F46">C3 vs C4 Photosynthesis</text>
+                  <text x="52" y="92" fontSize="11" fontWeight="bold" fill="#047857">• C3 First Product: 3-PGA (3C)</text>
+                  <text x="52" y="116" fontSize="11" fontWeight="bold" fill="#047857">• C4 First Product: OAA (4C)</text>
+                  <text x="52" y="140" fontSize="11" fontWeight="bold" fill="#DC2626">• Photorespiration: Yes in C3, No in C4</text>
+                  <text x="52" y="164" fontSize="11" fontWeight="bold" fill="#1E293B">• Cost: 18 ATP (C3) vs 30 ATP (C4)</text>
+                  <text x="470" y="64" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1E40AF">Kranz Bundle Sheath (C4)</text>
+                  <text x="470" y="112" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1E3A8A">Calvin Cycle</text>
+                  <text x="470" y="126" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1E3A8A">(Rubisco)</text>
+                  <text x="470" y="172" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1D4ED8">Mesophyll PEPcase fixes HCO₃⁻ → OAA</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "coelom_symmetry_phylogeny": {
+      const parts: BuiltinPart[] = [
+        { id: "acoelomate", label: "Acoelomate (Platyhelminthes)", detail: "No body cavity between gut and body wall; solid parenchyma fills space." },
+        { id: "pseudocoel", label: "Pseudocoelomate (Nemathelminthes)", detail: "False cavity not lined by mesoderm peritoneum (scattered mesoderm pouches; e.g., Ascaris)." },
+        { id: "eucoelomate", label: "Eucoelomate (Annelida → Chordata)", detail: "True coelom completely lined by mesodermal epithelium on both sides." },
+      ];
+      return (
+        <DiagramFrame title="Animal Body Cavity Plans (Acoelomate to Eucoelomate)" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 220" className="w-full h-auto max-h-52 text-slate-800 dark:text-slate-100">
+              <circle cx="115" cy="100" r="62" fill="#FEE2E2" stroke="#DC2626" strokeWidth="2.5" />
+              <circle cx="115" cy="100" r="42" fill="#FCA5A5" stroke="#B91C1C" strokeWidth="1.5" />
+              <circle cx="115" cy="100" r="18" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              <circle cx="320" cy="100" r="62" fill="#DBEAFE" stroke="#2563EB" strokeWidth="2.5" />
+              <circle cx="320" cy="100" r="42" fill="#FFFFFF" stroke="#2563EB" strokeWidth="1.5" strokeDasharray="4,3" />
+              <circle cx="320" cy="100" r="18" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              <circle cx="525" cy="100" r="62" fill="#DCFCE7" stroke="#059669" strokeWidth="2.5" />
+              <circle cx="525" cy="100" r="45" fill="#A7F3D0" stroke="#059669" strokeWidth="2" />
+              <circle cx="525" cy="100" r="32" fill="#FFFFFF" stroke="#059669" strokeWidth="2" />
+              <circle cx="525" cy="100" r="18" fill="#FEF3C7" stroke="#D97706" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="115" y="104" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#92400E">Gut</text>
+                  <text x="115" y="182" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#DC2626">Acoelomate (Flatworms)</text>
+                  <text x="320" y="104" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#92400E">Gut</text>
+                  <text x="320" y="182" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1D4ED8">Pseudocoelom (Ascaris)</text>
+                  <text x="525" y="104" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#92400E">Gut</text>
+                  <text x="525" y="182" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#059669">True Coelom (Annelids+)</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "diagnostic_imaging_ec_mri": {
+      const parts: BuiltinPart[] = [
+        { id: "p_wave", label: "P Wave (Atrial Depolarization)", detail: "Electrical impulse spreads from SA node across atria causing atrial systole." },
+        { id: "qrs", label: "QRS Complex (Ventricular Depolarization)", detail: "Strongest spike marks depolarization sweeping ventricles prior to ventricular systole; QRS count gives heart rate." },
+        { id: "t_wave", label: "T Wave & Imaging Modalities", detail: "T wave = ventricular repolarization. Ultrasound & MRI use ZERO ionizing radiation (unlike X-ray & CT)." },
+      ];
+      return (
+        <DiagramFrame title="Standard ECG Waveform (P-QRS-T) & Medical Imaging Physics" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 220" className="w-full h-auto max-h-52 text-slate-800 dark:text-slate-100">
+              <path
+                d="M 40 120 L 90 120 Q 110 92 130 120 L 160 120 L 172 140 L 190 42 L 208 158 L 222 120 L 265 120 Q 295 82 325 120 L 365 120"
+                fill="none"
+                stroke="#DC2626"
+                strokeWidth="3"
+              />
+              <rect x="390" y="38" width="220" height="145" rx="12" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="110" y="88" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#DC2626">P</text>
+                  <text x="190" y="32" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1D4ED8">R (QRS)</text>
+                  <text x="295" y="78" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#059669">T</text>
+                  <text x="200" y="185" textAnchor="middle" fontSize="11" fontWeight="bold" fill="currentColor">P (Atrial depol) → QRS (Ventricular depol) → T (Repol)</text>
+                  <text x="500" y="64" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1E40AF">Imaging Radiation Check</text>
+                  <text x="405" y="92" fontSize="11" fontWeight="bold" fill="#DC2626">• X-ray / CT: Ionizing X-rays</text>
+                  <text x="405" y="116" fontSize="11" fontWeight="bold" fill="#059669">• MRI: Strong Magnet + Radio</text>
+                  <text x="405" y="140" fontSize="11" fontWeight="bold" fill="#059669">• USG: High-freq Sound Waves</text>
+                  <text x="405" y="164" fontSize="11" fontWeight="bold" fill="#7C3AED">• ELISA: Antigen–Antibody assay</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "biodiversity_conservation_pyramid": {
+      const parts: BuiltinPart[] = [
+        { id: "in_situ", label: "In-Situ Conservation (On-Site)", detail: "Protects species inside natural habitat: National Parks (Chitwan, Sagarmatha), Wildlife Reserves, Conservation Areas (ACAP)." },
+        { id: "ex_situ", label: "Ex-Situ Conservation (Off-Site)", detail: "Outside natural habitat: Botanical gardens, Zoos, Seed banks, Gene/Cryo-preservation (-196°C liquid N₂)." },
+        { id: "red_data", label: "IUCN Categories & Nepal Zones", detail: "IUCN Red List classifies Extinct, Critically Endangered, Endangered, Vulnerable; Nepal spans Terai (<1000m) to Nival (>5000m)." },
+      ];
+      return (
+        <DiagramFrame title="In-Situ vs Ex-Situ Conservation & Habitat Stratification" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 220" className="w-full h-auto max-h-52 text-slate-800 dark:text-slate-100">
+              <rect x="35" y="38" width="275" height="145" rx="12" fill="#DCFCE7" stroke="#059669" strokeWidth="2" />
+              <rect x="330" y="38" width="275" height="145" rx="12" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="172" y="64" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#065F46">In-Situ (Natural Habitat)</text>
+                  <text x="52" y="92" fontSize="11" fontWeight="bold" fill="#047857">• National Parks (e.g. Chitwan, Bardiya)</text>
+                  <text x="52" y="116" fontSize="11" fontWeight="bold" fill="#047857">• Wildlife &amp; Hunting Reserves</text>
+                  <text x="52" y="140" fontSize="11" fontWeight="bold" fill="#047857">• Biosphere Reserves &amp; Sacred Groves</text>
+                  <text x="52" y="164" fontSize="11" fontWeight="bold" fill="#065F46">• Ramsar Wetlands (Koshi Tappu)</text>
+                  <text x="467" y="64" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1E40AF">Ex-Situ (Off-Site Protection)</text>
+                  <text x="347" y="92" fontSize="11" fontWeight="bold" fill="#1E3A8A">• Zoological Parks &amp; Botanical Gardens</text>
+                  <text x="347" y="116" fontSize="11" fontWeight="bold" fill="#1E3A8A">• Seed Banks &amp; Tissue Culture</text>
+                  <text x="347" y="140" fontSize="11" fontWeight="bold" fill="#1E3A8A">• Cryopreservation (−196°C Liq. N₂)</text>
+                  <text x="347" y="164" fontSize="11" fontWeight="bold" fill="#1D4ED8">• Breeding Centres (Gharial / Vulture)</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "mat_direction_blood_tree": {
+      const parts: BuiltinPart[] = [
+        { id: "compass", label: "Net Displacement Compass", detail: "Resolve steps into (N − S) = Δy and (E − W) = Δx, then find shortest straight distance d = √(Δx² + Δy²)." },
+        { id: "right_left", label: "90° Turn Rule", detail: "Facing North: Right → East, Left → West. Clockwise turns add +90°; two opposite turns cancel out." },
+        { id: "pedigree", label: "Blood Relation Tree Notation", detail: "Use (+) for Male, (−) for Female, (=) for Married Couple, vertical drop for Parent → Child, horizontal bar for Siblings." },
+      ];
+      return (
+        <DiagramFrame title="MAT Compass Displacement & Blood-Relation Tree Map" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 220" className="w-full h-auto max-h-52 text-slate-800 dark:text-slate-100">
+              <line x1="160" y1="45" x2="160" y2="175" stroke="#1D4ED8" strokeWidth="2.5" />
+              <line x1="95" y1="110" x2="225" y2="110" stroke="#1D4ED8" strokeWidth="2.5" />
+              <line x1="160" y1="110" x2="215" y2="62" stroke="#DC2626" strokeWidth="2.5" strokeDasharray="4,3" />
+              <rect x="335" y="40" width="265" height="145" rx="12" fill="#F5F3FF" stroke="#7C3AED" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="160" y="34" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1D4ED8">N (Δy+)</text>
+                  <text x="160" y="195" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1D4ED8">S (Δy−)</text>
+                  <text x="78" y="114" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1D4ED8">W</text>
+                  <text x="242" y="114" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1D4ED8">E</text>
+                  <text x="220" y="56" fontSize="10" fontWeight="bold" fill="#DC2626">d = √(Δx² + Δy²)</text>
+                  <text x="467" y="66" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#6D28D9">Blood Relation Speed Symbols</text>
+                  <text x="355" y="96" fontSize="11" fontWeight="bold" fill="#1E293B">• A(+) = B(−) → Married Couple</text>
+                  <text x="355" y="122" fontSize="11" fontWeight="bold" fill="#1E293B">• A — B → Siblings (same generation)</text>
+                  <text x="355" y="148" fontSize="11" fontWeight="bold" fill="#1E293B">• Vertical ↓ → Child / Grandchild</text>
+                  <text x="355" y="172" fontSize="11" fontWeight="bold" fill="#6D28D9">• Solve backwards from &ldquo;my / speaker&rdquo;</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "mat_di_pie_ratio": {
+      const parts: BuiltinPart[] = [
+        { id: "angle_pct", label: "Degree ↔ Percentage Shortcut", detail: "360° = 100%, so 1% = 3.6° and 10% = 36°! Never waste time multiplying full totals when comparing ratios." },
+        { id: "pct_change", label: "Percentage Change & Successive %", detail: "% change = (Diff / Initial) × 100; successive changes +a% and −a% always yield net (−a²/100)% loss." },
+      ];
+      return (
+        <DiagramFrame title="Data Interpretation: Pie Chart Angle & Percentage Ratios" parts={parts}>
+          {(show) => (
+            <svg viewBox="0 0 640 220" className="w-full h-auto max-h-52 text-slate-800 dark:text-slate-100">
+              <circle cx="165" cy="110" r="68" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2.5" />
+              <path d="M 165 110 L 165 42 A 68 68 0 0 1 233 110 Z" fill="#10B981" stroke="#065F46" strokeWidth="2" />
+              <path d="M 165 110 L 233 110 A 68 68 0 0 1 112 152 Z" fill="#F59E0B" stroke="#B45309" strokeWidth="2" />
+              <rect x="290" y="42" width="310" height="140" rx="12" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="195" y="88" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#FFFFFF">90° = 25%</text>
+                  <text x="172" y="148" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#FFFFFF">36° = 10%</text>
+                  <text x="128" y="92" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1E3A8A">1% = 3.6°</text>
+                  <text x="445" y="68" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#1E40AF">Rapid MAT DI Conversions</text>
+                  <text x="310" y="96" fontSize="11" fontWeight="bold" fill="#065F46">• 360° = 100%  ⇒  18° = 5%  |  72° = 20%</text>
+                  <text x="310" y="122" fontSize="11" fontWeight="bold" fill="#1E293B">• Fraction Speed: 1/6 = 16.67%, 1/8 = 12.5%</text>
+                  <text x="310" y="148" fontSize="11" fontWeight="bold" fill="#DC2626">• Compare sector angles directly for ratio!</text>
+                  <text x="310" y="172" fontSize="11" fontWeight="bold" fill="#1D4ED8">• Net +x% then −x% = always −(x²/100)%</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
     default:
       return null;
   }

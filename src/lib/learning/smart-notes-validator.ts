@@ -69,6 +69,18 @@ export const VALID_SVG_DIAGRAM_KEYS: SvgDiagramKey[] = [
   "pcr_thermal_cycle",
   "mat_cube_net_spatial",
   "mat_venn_syllogism",
+  "doppler_standing_wave",
+  "periodic_trends_blocks",
+  "polymer_monomer_map",
+  "enzyme_lock_key",
+  "ecological_pyramids_cycles",
+  "pedigree_karyotype_chart",
+  "c3_vs_c4_transpiration",
+  "coelom_symmetry_phylogeny",
+  "diagnostic_imaging_ec_mri",
+  "biodiversity_conservation_pyramid",
+  "mat_direction_blood_tree",
+  "mat_di_pie_ratio",
 ];
 
 export const VALID_BLOCK_TYPES = new Set<SmartNoteBlock["type"]>([

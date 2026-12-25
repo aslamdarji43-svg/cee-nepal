@@ -48,6 +48,38 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
     },
     topicSections: [
       {
+        topicTitle: "Chapter Overview & Mechanics Concept Map",
+        sectionType: "overview",
+        subtitle: "Connecting Kinematics, Newton's Laws, Rotational Inertia, Fluids, SHM & Gravity",
+        shortSummary: "Big-picture roadmap unifying linear motion, rotational analogues, conservation laws, fluids, and oscillations.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Mechanics Problem-Solving Hierarchy",
+            layout: "linear",
+            nodes: [
+              { label: "Kinematics & Vectors", detail: "Check dimensions ($MLT$), resolve 2D projectile ($u\\cos\\theta, u\\sin\\theta$)" },
+              { label: "Forces & Collisions", detail: "Draw FBD, apply $\\vec{F}=m\\vec{a}$ & momentum conservation $\\sum p = \\text{const}$" },
+              { label: "Rotational Dynamics", detail: "Substitute $m\\to I$, $v\\to\\omega$, $F\\to\\tau$ ($\\tau = I\\alpha$)" },
+              { label: "Fluids, SHM & Gravity", detail: "Bernoulli ($P + \\frac{1}{2}\\rho v^2 + \\rho gh$), $a = -\\omega^2 x$, orbital $v_o, v_e$" },
+            ],
+            caption: "Over half of MEC Mechanics questions yield directly to conservation of energy, momentum, or dimensional symmetry.",
+          },
+          {
+            type: "bullet_card",
+            title: "High-Yield Mechanics Reference Anchors",
+            keyTerm: "Conservation Principles",
+            bullets: [
+              "**Impulse-Momentum Theorem:** Area under Force–Time ($F$–$t$) graph equals total change in linear momentum ($\\Delta p = F_{\\text{avg}} \\Delta t$).",
+              "**Relative Acceleration in Free Fall:** Two projectiles launched simultaneously in uniform gravity have **zero** relative acceleration ($\\vec{a}_{12} = 0$), so their relative path is a straight line!",
+              "**Bulk Modulus & Speed of Sound:** Solids have highest Young's modulus ($Y$); an ideal rigid body has $Y = \\infty$, while a purely plastic body has $Y = 0$.",
+            ],
+            highlightNote: "Before solving numerical options, check dimensional units — 1 or 2 wrong options can often be eliminated immediately!",
+          },
+        ],
+      },
+      {
         topicTitle: "Physical Quantities and Kinematics",
         sectionType: "visual",
         subtitle: "Dimensions, vectors, motion graphs & projectile motion",
@@ -150,7 +182,26 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
               "**Vertical Circular Motion:** Minimum speed at lowest point to loop the loop is $\\sqrt{5gr}$ and at highest point is $\\sqrt{gr}$.",
               "**Gravitation:** $g' = g(1 - \\frac{2h}{R})$ for small height $h \\ll R$, while $g_{\\text{depth}} = g(1 - \\frac{d}{R})$.",
               "**Elasticity:** Energy density $u = \\frac{1}{2} \\times \\text{stress} \\times \\text{strain} = \\frac{1}{2}Y(\\text{strain})^2$; Poisson's ratio $\\sigma \\in (0, 0.5)$ theoretically $(-1, 0.5)$.",
+              "**SHM Energy Split:** At displacement $x = \\pm A/\\sqrt{2}$, Kinetic Energy equals Potential Energy ($K = U = \\frac{1}{2}E_{\\text{total}}$); frequency of $K$ or $U$ oscillation is **$2f$**.",
             ],
+          },
+          {
+            type: "diagram",
+            title: "SHM Energy Balance: Kinetic vs Potential vs Total",
+            diagramKey: "shm_energy_graph",
+            caption: "Total mechanical energy ½kA² stays constant while KE peaks at equilibrium (x = 0) and PE peaks at extremes (±A).",
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: Simple Pendulum Lift & Cut Spring",
+            problemStatement:
+              "A second's pendulum ($T = 2\\text{ s}$ on Earth) is placed inside an elevator accelerating upwards at $a = 3g$. What is its new time period?",
+            steps: [
+              "Inside an upward-accelerating lift, effective gravity increases to $g_{\\text{eff}} = g + a$.",
+              "Substitute $a = 3g \\implies g_{\\text{eff}} = 4g$.",
+              "Since $T = 2\\pi\\sqrt{L/g_{\\text{eff}}} \\propto 1/\\sqrt{g_{\\text{eff}}}$, $T' = \\frac{T}{\\sqrt{4}} = \\frac{2}{2} = 1\\text{ s}$.",
+            ],
+            finalAnswer: "$T' = 1\\text{ s}$ (if the lift cable breaks in free fall, $g_{\\text{eff}} = 0 \\implies T = \\infty$, pendulum does not oscillate!).",
           },
           {
             type: "formula_card",
@@ -231,6 +282,20 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Smallest $I/(MR^2)$ reaches bottom fastest: Solid sphere ($2/5$) > Solid cylinder/disc ($1/2$) > Ring ($1$).",
           hint: "Acceleration $a = \\frac{g\\sin\\theta}{1 + I/(MR^2)}$.",
         },
+        {
+          type: "flashcard",
+          id: "fc-mech-3",
+          front: "If a stone reaches maximum height $H$ when thrown at $45^\\circ$, what is its horizontal Range $R$?",
+          back: "$R = 4H$ (since $R = \\frac{u^2}{g}$ and $H = \\frac{u^2}{4g}$ at $\\theta = 45^\\circ$; generally $\\tan\\theta = \\frac{4H}{R}$).",
+          hint: "Recall $\\tan\\theta = 4H/R$.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-mech-4",
+          front: "How does a spring pendulum's period change on the Moon vs Earth?",
+          back: "**Unchanged** ($T = 2\\pi\\sqrt{m/k}$ is independent of gravity $g$), whereas a simple pendulum slows down on the Moon ($T \\propto 1/\\sqrt{g}$).",
+          hint: "Check whether $g$ appears in $T$.",
+        },
       ],
     },
   },
@@ -278,6 +343,38 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
     },
     topicSections: [
       {
+        topicTitle: "Chapter Overview & Thermodynamics Concept Map",
+        sectionType: "overview",
+        subtitle: "Linking Temperature Scales, Thermal Expansion, KTG, First/Second Laws & Radiation",
+        shortSummary: "Roadmap from microscopic molecular kinetic energy ($3/2 k_B T$) to macroscopic engines.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Heat & Thermodynamics Progression",
+            layout: "linear",
+            nodes: [
+              { label: "Thermometry & Expansion", detail: "Scale conversions, $\\alpha:\\beta:\\gamma = 1:2:3$, calorimetry ($mc\\Delta T$)" },
+              { label: "Kinetic Theory of Gases", detail: "Molecular $v_{\\text{rms}} = \\sqrt{3RT/M}$, degrees of freedom ($f$)" },
+              { label: "First Law ($dQ = dU + PdV$)", detail: "Isochoric, Isobaric, Isothermal & Adiabatic P-V work" },
+              { label: "Carnot Engine & Radiation", detail: "$\\eta = 1 - T_2/T_1$ (Kelvin), Stefan $T^4$, Wien $\\lambda_m T = b$" },
+            ],
+            caption: "Always keep temperatures in Kelvin for Ideal Gas Law, RMS speeds, Stefan's law, and Carnot efficiency.",
+          },
+          {
+            type: "bullet_card",
+            title: "Radiation Laws & Heat Transfer Summary",
+            keyTerm: "Wien & Newton Cooling",
+            bullets: [
+              "**Wien's Displacement Law:** $\\lambda_m T = b$ ($b \\approx 2.898 \\times 10^{-3}\\text{ m}\\cdot\\text{K}$) — hotter stars shift peak emission toward **shorter (blue)** wavelengths.",
+              "**Kirchhoff's Radiation Law:** Good absorbers are strictly good emitters ($a_\\lambda = e_\\lambda$).",
+              "**Newton's Law of Cooling:** Rate of temperature drop $-\\frac{dT}{dt} \\propto (T_{\\text{avg}} - T_0)$ applies for small excess temperatures; high-temperature cooling shifts to $T^4 - T_0^4$.",
+            ],
+            highlightNote: "Conduction requires a medium without bulk flow, convection uses fluid motion, and radiation needs no medium ($c = 3\\times 10^8\\text{ m/s}$).",
+          },
+        ],
+      },
+      {
         topicTitle: "Thermometry, Heat Transfer and Expansion",
         sectionType: "concept",
         subtitle: "Thermometers, linear/cubical expansion, Stefan's law & gas kinetics",
@@ -306,6 +403,18 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
               { symbol: "$M$", meaning: "Molar mass in kg/mol", unit: "kg/mol" },
             ],
             examTip: "At equal $T$, lighter gases (like $\\text{H}_2$) have higher $v_{\\text{rms}}$ than heavier gases ($\\text{O}_2$).",
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: Newton's Law of Cooling",
+            problemStatement:
+              "A hot liquid cools from $70^\\circ\\text{C}$ to $60^\\circ\\text{C}$ in $5\\text{ min}$ inside a room at $25^\\circ\\text{C}$. How long will it take to cool from $60^\\circ\\text{C}$ to $50^\\circ\\text{C}$?",
+            steps: [
+              "Apply average excess form: $\\frac{T_i - T_f}{t} = K\\left(\\frac{T_i + T_f}{2} - T_0\\right)$.",
+              "Interval 1 ($70\\to 60$, avg $65^\\circ\\text{C}$): $\\frac{10}{5} = K(65 - 25) = 40K \\implies K = \\frac{1}{20}\\text{ min}^{-1}$.",
+              "Interval 2 ($60\\to 50$, avg $55^\\circ\\text{C}$): $\\frac{10}{t} = \\frac{1}{20}(55 - 25) = \\frac{30}{20} = 1.5 \\implies t = \\frac{10}{1.5} = 6.67\\text{ min}$.",
+            ],
+            finalAnswer: "$6\\text{ min } 40\\text{ s}$ (cools slower as excess temperature decreases).",
           },
         ],
       },
@@ -401,6 +510,20 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Both outer radius AND inner hole diameter EXPAND at the same coefficient $\\alpha$ (photographic enlargement!).",
           hint: "Thermal expansion scales every linear gap outward equally.",
         },
+        {
+          type: "flashcard",
+          id: "fc-thermo-3",
+          front: "What temperature reads the exact same number on both Celsius ($^\\circ\\text{C}$) and Fahrenheit ($^\\circ\\text{F}$) scales?",
+          back: "$-40^\\circ\\text{C} = -40^\\circ\\text{F}$ (found from $C/5 = (C - 32)/9 \\implies 9C = 5C - 160$).",
+          hint: "Substitute $F = C$ into $C/5 = (F-32)/9$.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-thermo-4",
+          front: "If $1\\text{ g}$ of ice at $0^\\circ\\text{C}$ mixes with $1\\text{ g}$ of steam at $100^\\circ\\text{C}$, what is the final equilibrium temperature?",
+          back: "$100^\\circ\\text{C}$! Ice needs only $80 + 100 = 180\\text{ cal}$ to melt & reach $100^\\circ\\text{C}$, whereas $1\\text{ g}$ steam condensing releases $540\\text{ cal}$ (leaving partial uncondensed steam at $100^\\circ\\text{C}$).",
+          hint: "Compare $80 + 100\\text{ cal}$ needed vs $540\\text{ cal}$ condensation latent heat.",
+        },
       ],
     },
   },
@@ -436,8 +559,48 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
           meaning: "Whenever motion brings source & observer closer, numerator increases (+) or denominator decreases (−) so pitch rises.",
         },
       ],
+      quickTable: {
+        title: "Mirrors & Thin Lenses Focal Sign Rules",
+        headers: ["Element", "Convex ($+$) Focal Sign", "Concave ($-$) Focal Sign", "Magnification of Real Image"],
+        rows: [
+          ["Spherical Mirror", "$f > 0$ (Diverging, always virtual)", "$f < 0$ (Converging)", "$m = -v/u$ (Inverted, real)"],
+          ["Thin Lens in Air", "$f > 0$ (Converging)", "$f < 0$ (Diverging, always virtual)", "$m = +v/u$ ($m < 0$ for real)"],
+        ],
+      },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Waves & Optics Roadmap",
+        sectionType: "overview",
+        subtitle: "Unifying Mechanical Sound Waves, Pipe Harmonics, Geometric Rays & Wave Interference",
+        shortSummary: "Visual path from standing sound waves to geometric thin lenses and physical wave optics.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Acoustics & Optics Concept Bridge",
+            layout: "linear",
+            nodes: [
+              { label: "Sound Speed & Organ Pipes", detail: "Laplace $v = \\sqrt{\\gamma P/\\rho}$; closed ($1:3:5$) vs open ($1:2:3$)" },
+              { label: "Doppler Pitch Shift", detail: "Apparent frequency $f' = f(v \\pm v_o)/(v \\mp v_s)$" },
+              { label: "Ray Optics (Mirrors & Lenses)", detail: "$1/f = 1/v - 1/u$, prism $\\delta = (\\mu-1)A$, compound power $P = P_1+P_2$" },
+              { label: "Wave Optics (YDSE & Polaroid)", detail: "Fringe width $\\beta = \\lambda D/d$, grating $d\\sin\\theta = n\\lambda$, Brewster $\\mu = \\tan i_p$" },
+            ],
+            caption: "Note that Polarization proves light is transverse, whereas Interference and Diffraction apply to all waves.",
+          },
+          {
+            type: "bullet_card",
+            title: "Optical Instruments & Prism Dispersion Essentials",
+            keyTerm: "Angular Magnification",
+            bullets: [
+              "**Simple Microscope:** $M = 1 + \\frac{D}{f}$ (relaxed eye: $M = D/f$, where least distance $D = 25\\text{ cm}$).",
+              "**Compound Microscope:** $M = \\frac{L}{f_o}\\left(1 + \\frac{D}{f_e}\\right)$ — short objective & short eyepiece.",
+              "**Astronomical Telescope (Normal adjustment):** $M = \\frac{f_o}{f_e}$ and tube length $L = f_o + f_e$ — large objective $f_o$, small eyepiece $f_e$.",
+            ],
+            highlightNote: "Minimum deviation through thin prism: $\\delta_{\\min} = (\\mu - 1)A$; violet deviates most ($\\mu_v > \\mu_r$).",
+          },
+        ],
+      },
       {
         topicTitle: "Waves and Acoustics",
         sectionType: "concept",
@@ -458,9 +621,9 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
           },
           {
             type: "diagram",
-            title: "SHM Energy Balance: Kinetic vs Potential",
-            diagramKey: "shm_energy_graph",
-            caption: "Wave sources oscillating in SHM split total energy ½kA² equally between KE and PE at displacement ±A/√2.",
+            title: "Open vs Closed Organ Pipe Harmonics & Doppler Shift",
+            diagramKey: "doppler_standing_wave",
+            caption: "Open pipes sustain all integer harmonics (1:2:3) while closed pipes sustain only odd harmonics (1:3:5).",
           },
           {
             type: "bullet_card",
@@ -513,6 +676,17 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
               { symbol: "$i_p$", meaning: "Polarizing angle (completely polarized reflected ray)" },
             ],
             examTip: "Diffraction grating equation: $d\\sin\\theta = n\\lambda$. Smaller aperture width widens the central diffraction maximum ($2\\lambda D/a$).",
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: YDSE Wavelength & Fringe Width",
+            problemStatement:
+              "In Young's double-slit experiment using $\\lambda = 600\\text{ nm}$, slit spacing $d = 1\\text{ mm}$ and screen distance $D = 1\\text{ m}$, calculate fringe width $\\beta$ in mm.",
+            steps: [
+              "Convert to SI: $\\lambda = 600 \\times 10^{-9}\\text{ m} = 6 \\times 10^{-7}\\text{ m}$, $d = 10^{-3}\\text{ m}$, $D = 1\\text{ m}$.",
+              "Apply $\\beta = \\frac{\\lambda D}{d} = \\frac{6 \\times 10^{-7} \\times 1}{10^{-3}} = 6 \\times 10^{-4}\\text{ m} = 0.6\\text{ mm}$.",
+            ],
+            finalAnswer: "$\\beta = 0.6\\text{ mm}$ (halving $d$ doubles fringe width to $1.2\\text{ mm}$).",
           },
           {
             type: "knowledge_check",
@@ -569,6 +743,20 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
           back: "Rayleigh scattering intensity $I \\propto 1/\\lambda^4$: short blue wavelengths scatter strongly overhead, leaving red at horizon.",
           hint: "Particle size $a \\ll \\lambda$.",
         },
+        {
+          type: "flashcard",
+          id: "fc-optics-3",
+          front: "An equiconvex glass lens ($\\mu = 1.5$) of focal length $20\\text{ cm}$ is cut vertically into two equal plano-convex halves. What is the focal length of each half?",
+          back: "$40\\text{ cm}$ ($P$ halves so $f$ doubles!), whereas cutting horizontally keeps $f = 20\\text{ cm}$ unchanged with $1/2$ brightness.",
+          hint: "Compare $1/f = (\\mu-1)(2/R)$ vs $(\\mu-1)(1/R)$.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-optics-4",
+          front: "If $I_1 = 4I_0$ and $I_2 = I_0$ interfere coherently, what is the $I_{\\max} : I_{\\min}$ intensity ratio?",
+          back: "$9 : 1$ since $\\left(\\frac{\\sqrt{4} + \\sqrt{1}}{\\sqrt{4} - \\sqrt{1}}\\right)^2 = (3/1)^2 = 9:1$.",
+          hint: "Always take square roots of intensities BEFORE adding/subtracting.",
+        },
       ],
     },
   },
@@ -615,6 +803,38 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
       },
     },
     topicSections: [
+      {
+        topicTitle: "Chapter Overview & Electromagnetism Map",
+        sectionType: "overview",
+        subtitle: "Linking DC Circuits, Thermoelectric Couples, Magnetic Fields, EMI & AC Resonance",
+        shortSummary: "Roadmap connecting Ohm's laws, Wheatstone nulling, Lorentz forces, Faraday induction, and AC impedance.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Current Electricity & Electromagnetism Flow",
+            layout: "linear",
+            nodes: [
+              { label: "Drift & DC Circuits", detail: "$I = n e A v_d$, Kirchhoff loops, Wheatstone & Potentiometer" },
+              { label: "Thermoelectric & Chemical", detail: "Seebeck emf ($T_n, T_i$) & Peltier junction heating" },
+              { label: "Magnetism & Lorentz Force", detail: "$\\vec{F} = q(\\vec{v}\\times\\vec{B})$, Dia/Para/Ferro, Hall voltage" },
+              { label: "EMI & Series LRC AC", detail: "Faraday $e = -d\\Phi/dt$, Transformers, Resonance $X_L = X_C$" },
+            ],
+            caption: "Use CIVIL to remember AC phase leads cleanly and Lenz's law to assign induced current direction.",
+          },
+          {
+            type: "bullet_card",
+            title: "Drift Velocity, Mobility & Temperature Coefficient",
+            keyTerm: "Microscopic Ohm's Law",
+            bullets: [
+              "**Drift velocity:** $v_d = \\frac{eE\\tau}{m} = \\frac{I}{neA}$ (very slow $\\sim 10^{-4}\\text{ m/s}$, though electric signal propagates at $c$).",
+              "**Temperature coefficient $\\alpha$:** Positive for **Metals** ($R$ rises with $T$), **Negative** for **Semiconductors** (Si, Ge, C) and **Electrolytes**, nearly zero for **Manganin/Constantan** (standard resistors).",
+              "**Maximum Power Transfer Theorem:** A cell ($\\mathcal{E}, r$) delivers maximum power $P_{\\max} = \\frac{\\mathcal{E}^2}{4r}$ when external load $R = r$ (at $50\\%$ efficiency).",
+            ],
+            highlightNote: "Fuse wire must have **low melting point** and **high specific resistance** (typically Sn-Pb alloy).",
+          },
+        ],
+      },
       {
         topicTitle: "DC Circuits, Thermoelectricity & AC",
         sectionType: "visual",
@@ -679,6 +899,28 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
             examTip: "Charged particle entering $\\perp$ to uniform $\\vec{B}$ moves in circle of radius $r = mv/(qB)$ with time period $T = 2\\pi m/(qB)$ independent of speed!",
           },
           {
+            type: "comparison_table",
+            title: "Galvanometer Conversions & Ideal Meters",
+            headers: ["Instrument", "Connection Method", "Resistance Modification", "Ideal Resistance"],
+            rows: [
+              ["Ammeter (measures $I$)", "Connected in **Series** with circuit", "Low Shunt $S = \\frac{I_g G}{I - I_g}$ in parallel", "$0\\,\\Omega$ (Zero)"],
+              ["Voltmeter (measures $V$)", "Connected in **Parallel** across load", "High Resistor $R = \\frac{V}{I_g} - G$ in series", "$\\infty\\,\\Omega$ (Infinite)"],
+              ["Potentiometer", "Null-deflection balance", "Measures true EMF ($I_{\\text{cell}} = 0$)", "Equivalent to $\\infty\\,\\Omega$"],
+            ],
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical: Series LRC Power Factor & Resonance",
+            problemStatement:
+              "An AC circuit has $R = 30\\,\\Omega$, inductive reactance $X_L = 70\\,\\Omega$, and capacitive reactance $X_C = 30\\,\\Omega$ connected across $V_{\\text{rms}} = 200\\text{ V}$. Find impedance $Z$ and power factor.",
+            steps: [
+              "Compute net reactance: $X_L - X_C = 70 - 30 = 40\\,\\Omega$.",
+              "Calculate impedance: $Z = \\sqrt{R^2 + (X_L - X_C)^2} = \\sqrt{30^2 + 40^2} = \\sqrt{2500} = 50\\,\\Omega$.",
+              "Power factor: $\\cos\\phi = \\frac{R}{Z} = \\frac{30}{50} = 0.6$ (current lags voltage since $X_L > X_C$).",
+            ],
+            finalAnswer: "$Z = 50\\,\\Omega$, $\\cos\\phi = 0.6$ ($I_{\\text{rms}} = 200/50 = 4\\text{ A}$).",
+          },
+          {
             type: "knowledge_check",
             id: "kc-em-1",
             prompt: "A transformer core is laminated primarily to reduce energy loss caused by:",
@@ -732,6 +974,20 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
           front: "What is the power factor $\\cos\\phi$ of a purely resistive vs series-resonant LRC AC circuit?",
           back: "Both have $\\cos\\phi = R/Z = 1$ (maximum active power dissipation $P = V_{\\text{rms}} I_{\\text{rms}}$).",
           hint: "At resonance $X_L = X_C \\implies Z = R$.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-em-3",
+          front: "Two long parallel wires carry electric currents in the SAME direction vs OPPOSITE directions — do they attract or repel?",
+          back: "**Same direction = Attract**; **Opposite direction = Repel** ($F/L = \\frac{\\mu_0 I_1 I_2}{2\\pi d}$; defines $1\\text{ Ampere}$!).",
+          hint: "Opposite to static like/unlike charges!",
+        },
+        {
+          type: "flashcard",
+          id: "fc-em-4",
+          front: "How is a cyclotron able to accelerate protons using a constant-frequency AC field even as their speed increases?",
+          back: "Circular revolution frequency $f = \\frac{qB}{2\\pi m}$ is completely **independent** of particle speed and radius ($v \\propto r$)! (Fails at relativistic $v$ or for electrons due to tiny $m$).",
+          hint: "Check $T = 2\\pi m / qB$.",
         },
       ],
     },
@@ -1128,6 +1384,38 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
     },
     topicSections: [
       {
+        topicTitle: "Chapter Overview & Modern Physics Roadmap",
+        sectionType: "overview",
+        subtitle: "Connecting Photons, Atomic Spectra, X-Rays, Nuclear Decay, Semiconductors & Quarks",
+        shortSummary: "Visual outline linking quantum electron physics, nuclear stability, p-n electronics, and cosmology.",
+        estimatedMinutes: 3,
+        blocks: [
+          {
+            type: "flowchart",
+            title: "Quantum to Cosmic Modern Physics Map",
+            layout: "linear",
+            nodes: [
+              { label: "Photons & Duality", detail: "Photoelectric $K_{\\max} = h\\nu - \\phi_0$, de Broglie $\\lambda = h/p$" },
+              { label: "Bohr Atom & X-Rays", detail: "H-spectrum series, Moseley $\\sqrt{\\nu}\\propto (Z-b)$, Bragg $2d\\sin\\theta = n\\lambda$" },
+              { label: "Nucleus & Radioactivity", detail: "Mass defect $\\Delta m c^2$, $N = N_0(1/2)^n$, Carbon-14 dating" },
+              { label: "Semiconductors & Quarks", detail: "p-n junction diode, NAND/NOR gates, $uud/udd$, Hubble $v = H_0 d$" },
+            ],
+            caption: "Remember: $hc \\approx 12400\\text{ eV}\\cdot\\text{\\AA}$ solves almost every photon & X-ray wavelength calculation in seconds!",
+          },
+          {
+            type: "bullet_card",
+            title: "Quick Quantum Constants & Conversion Traps",
+            keyTerm: "Photon Shortcut",
+            bullets: [
+              "**Energy-Wavelength Shortcut:** $E(\\text{eV}) = \\frac{12400}{\\lambda(\\text{\\AA})}$ — e.g., $4000\\text{ \\AA}$ violet photon has $E = 3.1\\text{ eV}$.",
+              "**Photoelectric Intensity vs Frequency Trap:** Increasing light brightness/intensity doubles electron count ($\\text{current}$), **without** raising $K_{\\max}$ or stopping potential $V_0$.",
+              "**Zener Diode Voltage Regulator:** Always operated in **Reverse Bias** breakdown region to maintain constant DC output voltage.",
+            ],
+            highlightNote: "Radioactive decay is strictly statistical ($N = N_0 e^{-\\lambda t}$) and completely unaffected by temperature, pressure, or chemical combination.",
+          },
+        ],
+      },
+      {
         topicTitle: "Nuclear Physics and Electron",
         sectionType: "concept",
         subtitle: "Nucleus binding energy, Thomson/Millikan & photoelectric effect",
@@ -1216,6 +1504,28 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
             finalAnswer: "$\\lambda = 1.227\\,\\text{\\AA}$ ($0.1227\\text{ nm}$).",
           },
           {
+            type: "comparison_table",
+            title: "Alpha ($\\alpha$), Beta ($\\beta^-$) & Gamma ($\\gamma$) Radiations",
+            headers: ["Property", "$\\alpha$ Particle ($^4_2\\text{He}$)", "$\\beta^-$ Particle ($^0_{-1}e$)", "$\\gamma$ Photon (EM Wave)"],
+            rows: [
+              ["Charge & Rest Mass", "$+2e$, $4\\text{ u}$", "$-1e$, $m_e$ ($1/1836\\text{ u}$)", "$0$ charge, $0$ rest mass"],
+              ["Ionizing vs Penetrating", "**Highest ionizing**, lowest range", "Moderate both", "Lowest ionizing, **highest penetrating**"],
+              ["Nuclear Shift ($A, Z$)", "$Z \\to Z-2$, $A \\to A-4$", "$Z \\to Z+1$, $A$ unchanged", "$A, Z$ unchanged"],
+            ],
+          },
+          {
+            type: "step_by_step",
+            title: "Worked Numerical 2: Radioactive Decay Half-Lives",
+            problemStatement:
+              "A radioactive isotope has half-life $T_{1/2} = 10\\text{ days}$. Starting from $64\\text{ mg}$, how much undecayed mass remains after $40\\text{ days}$, and what fraction decayed?",
+            steps: [
+              "Number of half-lives: $n = \\frac{t}{T_{1/2}} = \\frac{40}{10} = 4$.",
+              "Remaining mass: $N = N_0\\left(\\frac{1}{2}\\right)^n = 64 \\times \\left(\\frac{1}{2}\\right)^4 = \\frac{64}{16} = 4\\text{ mg}$.",
+              "Decayed fraction $= \\frac{64 - 4}{64} = \\frac{15}{16}$ ($93.75\\%$).",
+            ],
+            finalAnswer: "$4\\text{ mg}$ remains undecayed; $15/16$ ($93.75\\%$) decayed.",
+          },
+          {
             type: "knowledge_check",
             id: "kc-mod-1",
             prompt: "After 3 half-lives, what fraction of a radioactive sample remains undecayed?",
@@ -1269,6 +1579,20 @@ export const PHYSICS_SMART_NOTES: ChapterSmartNoteSeed[] = [
           front: "How is a NOT gate constructed using a single 2-input NAND or NOR gate?",
           back: "Tie both inputs together ($A = B$) — output becomes $\\overline{A\\cdot A} = \\bar{A}$ (or $\\overline{A+A} = \\bar{A}$).",
           hint: "Boolean idempotent law $A\\cdot A = A$.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-mod-3",
+          front: "If radius of $^{27}_{13}\\text{Al}$ nucleus is $3.6\\text{ fm}$, what is the radius of $^{125}_{52}\\text{Te}$?",
+          back: "$R = R_0 A^{1/3} \\implies R_2/R_1 = (125/27)^{1/3} = 5/3 \\implies R_2 = 3.6 \\times 5/3 = 6.0\\text{ fm}$.",
+          hint: "Cube root ratio $(A_2/A_1)^{1/3}$.",
+        },
+        {
+          type: "flashcard",
+          id: "fc-mod-4",
+          front: "Why does pure Silicon behave as an insulator at $0\\text{ K}$ ($-273^\\circ\\text{C}$)?",
+          back: "All covalent valence electrons remain tightly bound inside the valence band with zero thermal energy to cross the $1.1\\text{ eV}$ band gap into the conduction band.",
+          hint: "Compare thermal energy $k_B T = 0$ against forbidden gap $E_g$.",
         },
       ],
     },
