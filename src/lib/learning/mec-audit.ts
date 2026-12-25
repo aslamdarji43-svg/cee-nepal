@@ -17,6 +17,25 @@ const MEC_SECTION_TARGET_COUNTS: Record<CeeSectionKey, number> = {
   physics: 50,
   mat: 20,
 };
+
+function normalizeMecSectionKey(
+  rawSection: string | null | undefined,
+  subjectTitle?: string | null
+): CeeSectionKey {
+  const combined = `${rawSection ?? ""} ${subjectTitle ?? ""}`.toLowerCase();
+  if (combined.includes("zoology")) return "zoology";
+  if (combined.includes("botany")) return "botany";
+  if (combined.includes("chem")) return "chemistry";
+  if (combined.includes("phys")) return "physics";
+  if (
+    combined.includes("mat") ||
+    combined.includes("mental") ||
+    combined.includes("agility")
+  ) {
+    return "mat";
+  }
+  return "zoology";
+}
 import type {
   ChapterRecord,
   CognitiveLevel,
@@ -284,9 +303,12 @@ export async function loadMecMicroSyllabusExplorer(options?: {
         ),
   ]);
 
-  const ceeSubjectIds = new Set(
-    ((subjectsRes.data ?? []) as Array<{ id: string }>).map((s) => s.id)
-  );
+  const ceeSubjectsList = (subjectsRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+  }>;
+  const ceeSubjectIds = new Set(ceeSubjectsList.map((s) => s.id));
+  const ceeSubjectTitleMap = new Map(ceeSubjectsList.map((s) => [s.id, s.title]));
   const ceeChapters = ((chaptersRes.data ?? []) as ChapterRecord[]).filter((c) =>
     ceeSubjectIds.has(c.subject_id)
   );
@@ -492,7 +514,10 @@ export async function loadMecMicroSyllabusExplorer(options?: {
   let blueprintTotalWeight = 0;
 
   for (const chap of ceeChapters) {
-    const mecSection = (chap.mec_section ?? "zoology") as CeeSectionKey;
+    const mecSection = normalizeMecSectionKey(
+      chap.mec_section,
+      ceeSubjectTitleMap.get(chap.subject_id)
+    );
     const mecWeight = Number(chap.mec_question_weight ?? 0);
     blueprintTotalWeight += mecWeight;
 

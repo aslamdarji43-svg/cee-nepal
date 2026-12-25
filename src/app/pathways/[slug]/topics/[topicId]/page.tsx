@@ -10,7 +10,10 @@ import {
   ChevronRight,
   Clock,
   FileText,
+  Layers,
   PlayCircle,
+  Sparkles,
+  Target,
   Video,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -89,6 +92,106 @@ async function TopicDetailContent({
     currentIndex >= 0 && currentIndex < chapterTopics.length - 1
       ? chapterTopics[currentIndex + 1]
       : null;
+
+  interface TopicMicroNode {
+    id: string;
+    title: string;
+    node_level: "topic" | "subtopic" | "micro_concept";
+    parent_id: string | null;
+    coverage_status: string | null;
+    keywords: string[] | null;
+  }
+
+  let matchedMicroSections: Array<{
+    heading: string;
+    subtopics: Array<{
+      id: string;
+      title: string;
+      microConcepts: TopicMicroNode[];
+    }>;
+  }> = [];
+
+  if (supabase && pathway.slug === "cee-mecee-bl") {
+    const { data: microRows } = await supabase
+      .from("syllabus_micro_nodes")
+      .select("id, title, node_level, parent_id, coverage_status, keywords")
+      .eq("chapter_id", chapter.id)
+      .eq("is_published", true)
+      .order("display_order", { ascending: true });
+
+    const allNodes = (microRows ?? []) as TopicMicroNode[];
+    const normalizedTopic = topic.title.trim().toLowerCase();
+    const stopWords = new Set(["and", "of", "the", "in", "for", "with", "to", "a"]);
+    const topicTokens = normalizedTopic
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 3 && !stopWords.has(w));
+
+    const topicNodes = allNodes.filter((n) => n.node_level === "topic");
+    const subtopicNodes = allNodes.filter((n) => n.node_level === "subtopic");
+    const mcNodes = allNodes.filter((n) => n.node_level === "micro_concept");
+
+    const mcsBySub = new Map<string, TopicMicroNode[]>();
+    for (const mc of mcNodes) {
+      if (!mc.parent_id) continue;
+      const list = mcsBySub.get(mc.parent_id) ?? [];
+      list.push(mc);
+      mcsBySub.set(mc.parent_id, list);
+    }
+
+    const scoreTitle = (title: string) => {
+      const lower = title.toLowerCase();
+      if (lower === normalizedTopic) return 100;
+      if (lower.includes(normalizedTopic) || normalizedTopic.includes(lower)) return 50;
+      return topicTokens.filter((tk) => lower.includes(tk)).length;
+    };
+
+    const matchingSubtopics = subtopicNodes
+      .map((st) => ({ node: st, score: scoreTitle(st.title) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.node);
+
+    const matchingTopics = topicNodes
+      .map((tp) => ({ node: tp, score: scoreTitle(tp.title) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.node);
+
+    if (matchingSubtopics.length > 0) {
+      matchedMicroSections = [
+        {
+          heading: `Matched MEC Micro-Syllabus for "${topic.title}"`,
+          subtopics: matchingSubtopics.map((st) => ({
+            id: st.id,
+            title: st.title,
+            microConcepts: mcsBySub.get(st.id) ?? [],
+          })),
+        },
+      ];
+    } else if (matchingTopics.length > 0) {
+      matchedMicroSections = matchingTopics.map((tp) => ({
+        heading: tp.title,
+        subtopics: subtopicNodes
+          .filter((st) => st.parent_id === tp.id)
+          .map((st) => ({
+            id: st.id,
+            title: st.title,
+            microConcepts: mcsBySub.get(st.id) ?? [],
+          })),
+      }));
+    } else if (topicNodes.length > 0) {
+      matchedMicroSections = topicNodes.map((tp) => ({
+        heading: tp.title,
+        subtopics: subtopicNodes
+          .filter((st) => st.parent_id === tp.id)
+          .map((st) => ({
+            id: st.id,
+            title: st.title,
+            microConcepts: mcsBySub.get(st.id) ?? [],
+          })),
+      }));
+    }
+  }
 
   return (
     <main className="flex-1 mx-auto max-w-4xl w-full px-4 sm:px-6 lg:px-8 py-10 space-y-6">
@@ -193,6 +296,97 @@ async function TopicDetailContent({
           </div>
         )}
 
+        {/* Official MEC Micro-Syllabus Breakdown (populated automatically for CEE chapters) */}
+        {pathway.slug === "cee-mecee-bl" && (
+          <section className="rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-br from-blue-50/70 via-white to-cyan-50/40 dark:from-blue-950/30 dark:via-slate-900 dark:to-slate-900 p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100/80 dark:bg-blue-900/60 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
+                  <Layers className="h-3.5 w-3.5" />
+                  Official MEC Micro-Syllabus
+                </span>
+                <h2 className="font-display text-lg font-extrabold text-[#0B1F3A] dark:text-white">
+                  {chapter.title} — Micro-Concepts
+                </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/dashboard/notes/${chapter.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-3.5 py-2 text-xs font-bold text-white transition-opacity"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Open Smart Notes &amp; Diagrams
+                </Link>
+                <Link
+                  href="/dashboard/syllabus"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-[#0B1F3A] dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700"
+                >
+                  Full MEC Syllabus
+                </Link>
+              </div>
+            </div>
+
+            {matchedMicroSections.length > 0 ? (
+              <div className="space-y-4">
+                {matchedMicroSections.map((sec, sIdx) => (
+                  <div key={`${sec.heading}-${sIdx}`} className="space-y-2.5">
+                    <p className="text-xs font-extrabold uppercase tracking-wide text-[#1D4ED8] dark:text-cyan-300">
+                      {sec.heading}
+                    </p>
+                    <div className="grid grid-cols-1 gap-3">
+                      {sec.subtopics.map((st) => (
+                        <div
+                          key={st.id}
+                          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/90 p-4 space-y-2"
+                        >
+                          <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
+                            {st.title}
+                          </h3>
+                          {st.microConcepts.length > 0 && (
+                            <ul className="space-y-1.5 pl-1">
+                              {st.microConcepts.map((mc) => (
+                                <li
+                                  key={mc.id}
+                                  className="flex flex-wrap items-start justify-between gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300"
+                                >
+                                  <span className="flex items-start gap-2">
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-400 shrink-0 mt-1" />
+                                    <span>{mc.title}</span>
+                                  </span>
+                                  {mc.coverage_status && (
+                                    <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+                                      {mc.coverage_status.replace(/_/g, " ")}
+                                    </span>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Browse the complete structured micro-syllabus, diagrams, and solved formulas for{" "}
+                <strong>{chapter.title}</strong> using Smart Notes or the full MEC Syllabus Explorer.
+              </p>
+            )}
+
+            <div className="pt-1 flex flex-wrap items-center gap-2">
+              <Link
+                href={`/dashboard/practice?chapterId=${chapter.id}`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white"
+              >
+                <Target className="h-3.5 w-3.5" />
+                Practice {chapter.title} MCQs
+              </Link>
+            </div>
+          </section>
+        )}
+
         {/* Lessons List inside Topic */}
         <section className="space-y-3 pt-2">
           <h2 className="font-display text-lg font-extrabold text-[#0B1F3A] dark:text-white">
@@ -200,9 +394,21 @@ async function TopicDetailContent({
           </h2>
 
           {topicLessons.length === 0 ? (
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-6 text-center text-sm text-slate-600 dark:text-slate-400">
-              No published lessons in this topic yet. Administrators can add and
-              publish lessons from the Admin Curriculum Manager.
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-400">
+              <span>
+                {pathway.slug === "cee-mecee-bl"
+                  ? "Use Smart Notes & Diagrams above for full visual notes, or open a custom lesson once added by an administrator."
+                  : "No published lessons in this topic yet. Administrators can add and publish lessons from the Admin Curriculum Manager."}
+              </span>
+              {pathway.slug === "cee-mecee-bl" && (
+                <Link
+                  href={`/dashboard/notes/${chapter.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-3.5 py-2 text-xs font-bold text-white shrink-0"
+                >
+                  Open Smart Notes
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
             </div>
           ) : (
             <div className="space-y-3">
