@@ -1,21 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import type { SvgDiagramKey } from "@/types/smart-notes";
 import {
   DiagramFrame,
   UploadedDiagramViewer,
   type BuiltinPart,
 } from "./SvgDiagramFrame";
-import { renderExtraSvgDiagram } from "./SvgDiagramRegistryExtra";
+
+const LazyExtraSvgDiagram = dynamic(() => import("./SvgDiagramRegistryExtra"), {
+  loading: () => (
+    <div className="h-48 w-full rounded-xl bg-slate-100 dark:bg-slate-800/70 cee-shimmer" />
+  ),
+});
 
 export { UploadedDiagramViewer };
 
 export function BuiltinSvgDiagram({ diagramKey }: { diagramKey: SvgDiagramKey }) {
-  const extraDiagram = renderExtraSvgDiagram(diagramKey);
-  if (extraDiagram) {
-    return <>{extraDiagram}</>;
-  }
-
   switch (diagramKey) {
     case "projectile_motion": {
       const parts: BuiltinPart[] = [
@@ -500,6 +501,6 @@ export function BuiltinSvgDiagram({ diagramKey }: { diagramKey: SvgDiagramKey })
     }
 
     default:
-      return null;
+      return <LazyExtraSvgDiagram diagramKey={diagramKey} />;
   }
 }

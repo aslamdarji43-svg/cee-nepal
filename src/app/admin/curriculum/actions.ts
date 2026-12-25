@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/curriculum/repository";
@@ -43,6 +43,10 @@ async function getAuthorizedAdminClient() {
 }
 
 function revalidateCurriculumPaths() {
+  updateTag("curriculum");
+  updateTag("lessons");
+  updateTag("cee-homepage");
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/curriculum");
   revalidatePath("/pathways");

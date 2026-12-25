@@ -1,9 +1,8 @@
-const CACHE_NAME = "cee-nepal-pwa-v1";
+const CACHE_NAME = "cee-nepal-pwa-v2";
 const PRECACHE_URLS = [
   "/offline",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
-  "/images/cee-hero-illustration.jpg",
 ];
 
 self.addEventListener("install", (event) => {
@@ -74,6 +73,7 @@ self.addEventListener("fetch", (event) => {
   // Static JS/CSS/images/fonts: Cache-first / Stale-while-revalidate
   if (
     url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/_next/image") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname.startsWith("/images/")
   ) {

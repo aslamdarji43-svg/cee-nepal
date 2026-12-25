@@ -1,4 +1,7 @@
+import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import {
   SAMPLE_CHAPTERS,
   SAMPLE_LESSONS,
@@ -116,57 +119,37 @@ function getFallbackDataset(): CurriculumDataset {
   };
 }
 
-/**
- * Loads curriculum, lessons, resources, progress, and bookmarks from Supabase
- * (enforced by RLS), falling back cleanly if Supabase or migrations aren't applied yet.
- */
-export async function loadCurriculumDataset(
-  userId?: string | null,
-  options?: { includeDrafts?: boolean }
-): Promise<CurriculumDataset> {
-  const includeDrafts = options?.includeDrafts === true;
-  const supabase = await createServerSupabaseClient();
+interface PublicCurriculumCatalog {
+  isLiveDatabase: boolean;
+  hasLessonsSchema: boolean;
+  pathways: PathwayRecord[];
+  levels: ProgramLevelRecord[];
+  subjects: SubjectRecord[];
+  chapters: ChapterRecord[];
+  topics: TopicRecord[];
+  lessons: LessonRecord[];
+  lessonResources: LessonResourceRecord[];
+}
+
+async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("curriculum", "lessons");
+
+  const supabase = createPublicSupabaseClient();
   if (!supabase) {
-    return getFallbackDataset();
-  }
-
-  let pathwaysQ = supabase
-    .from("pathways")
-    .select("*")
-    .order("display_order", { ascending: true });
-  let levelsQ = supabase
-    .from("program_levels")
-    .select("*")
-    .order("display_order", { ascending: true });
-  let subjectsQ = supabase
-    .from("subjects")
-    .select("*")
-    .order("display_order", { ascending: true });
-  let chaptersQ = supabase
-    .from("chapters")
-    .select("*")
-    .order("display_order", { ascending: true });
-  let topicsQ = supabase
-    .from("topics")
-    .select("*")
-    .order("display_order", { ascending: true });
-  let lessonsQ = supabase
-    .from("lessons")
-    .select("*")
-    .order("display_order", { ascending: true });
-  let resourcesQ = supabase
-    .from("lesson_resources")
-    .select("*")
-    .order("display_order", { ascending: true });
-
-  if (!includeDrafts) {
-    pathwaysQ = pathwaysQ.eq("is_published", true);
-    levelsQ = levelsQ.eq("is_published", true);
-    subjectsQ = subjectsQ.eq("is_published", true);
-    chaptersQ = chaptersQ.eq("is_published", true);
-    topicsQ = topicsQ.eq("is_published", true);
-    lessonsQ = lessonsQ.eq("is_published", true);
-    resourcesQ = resourcesQ.eq("is_published", true);
+    const fb = getFallbackDataset();
+    return {
+      isLiveDatabase: fb.isLiveDatabase,
+      hasLessonsSchema: fb.hasLessonsSchema,
+      pathways: fb.pathways,
+      levels: fb.levels,
+      subjects: fb.subjects,
+      chapters: fb.chapters,
+      topics: fb.topics,
+      lessons: fb.lessons,
+      lessonResources: fb.lessonResources,
+    };
   }
 
   const [
@@ -175,49 +158,44 @@ export async function loadCurriculumDataset(
     subjectsRes,
     chaptersRes,
     topicsRes,
-    progressRes,
     lessonsRes,
     resourcesRes,
-    lessonProgressRes,
-    bookmarksRes,
   ] = await Promise.all([
-    pathwaysQ,
-    levelsQ,
-    subjectsQ,
-    chaptersQ,
-    topicsQ,
-    userId
-      ? supabase
-          .from("student_topic_progress")
-          .select("*")
-          .eq("user_id", userId)
-          .order("last_viewed_at", { ascending: false })
-      : Promise.resolve({
-          data: [] as StudentTopicProgressRecord[],
-          error: null,
-        }),
-    lessonsQ,
-    resourcesQ,
-    userId
-      ? supabase
-          .from("student_lesson_progress")
-          .select("*")
-          .eq("user_id", userId)
-          .order("last_accessed_at", { ascending: false })
-      : Promise.resolve({
-          data: [] as StudentLessonProgressRecord[],
-          error: null,
-        }),
-    userId
-      ? supabase
-          .from("lesson_bookmarks")
-          .select("*")
-          .eq("user_id", userId)
-          .order("created_at", { ascending: false })
-      : Promise.resolve({
-          data: [] as LessonBookmarkRecord[],
-          error: null,
-        }),
+    supabase
+      .from("pathways")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("program_levels")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("subjects")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("chapters")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("topics")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("lessons")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("lesson_resources")
+      .select("*")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
   ]);
 
   if (
@@ -227,11 +205,21 @@ export async function loadCurriculumDataset(
     chaptersRes.error ||
     topicsRes.error
   ) {
-    return getFallbackDataset();
+    const fb = getFallbackDataset();
+    return {
+      isLiveDatabase: fb.isLiveDatabase,
+      hasLessonsSchema: fb.hasLessonsSchema,
+      pathways: fb.pathways,
+      levels: fb.levels,
+      subjects: fb.subjects,
+      chapters: fb.chapters,
+      topics: fb.topics,
+      lessons: fb.lessons,
+      lessonResources: fb.lessonResources,
+    };
   }
 
   const hasLessonsSchema = !lessonsRes.error && !resourcesRes.error;
-
   return {
     isLiveDatabase: true,
     hasLessonsSchema,
@@ -240,20 +228,169 @@ export async function loadCurriculumDataset(
     subjects: (subjectsRes.data ?? []) as SubjectRecord[],
     chapters: (chaptersRes.data ?? []) as ChapterRecord[],
     topics: (topicsRes.data ?? []) as TopicRecord[],
-    lessons: hasLessonsSchema
-      ? ((lessonsRes.data ?? []) as LessonRecord[])
-      : [],
+    lessons: hasLessonsSchema ? ((lessonsRes.data ?? []) as LessonRecord[]) : [],
     lessonResources: hasLessonsSchema
       ? ((resourcesRes.data ?? []) as LessonResourceRecord[])
       : [],
-    progress: (progressRes.data ?? []) as StudentTopicProgressRecord[],
-    lessonProgress: !lessonProgressRes.error
-      ? ((lessonProgressRes.data ?? []) as StudentLessonProgressRecord[])
-      : [],
-    bookmarks: !bookmarksRes.error
-      ? ((bookmarksRes.data ?? []) as LessonBookmarkRecord[])
-      : [],
   };
+}
+
+/**
+ * Loads curriculum, lessons, resources, progress, and bookmarks from Supabase
+ * (enforced by RLS), using cached public catalog for published views and React.cache
+ * for per-request deduplication.
+ */
+const loadCurriculumDatasetImpl = cache(
+  async (
+    userId: string,
+    includeDrafts: boolean
+  ): Promise<CurriculumDataset> => {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) {
+      return getFallbackDataset();
+    }
+
+    if (!includeDrafts) {
+      const [catalog, progressRes, lessonProgressRes, bookmarksRes] =
+        await Promise.all([
+          loadCachedPublishedCatalog(),
+          userId
+            ? supabase
+                .from("student_topic_progress")
+                .select("*")
+                .eq("user_id", userId)
+                .order("last_viewed_at", { ascending: false })
+            : Promise.resolve({
+                data: [] as StudentTopicProgressRecord[],
+                error: null,
+              }),
+          userId
+            ? supabase
+                .from("student_lesson_progress")
+                .select("*")
+                .eq("user_id", userId)
+                .order("last_accessed_at", { ascending: false })
+            : Promise.resolve({
+                data: [] as StudentLessonProgressRecord[],
+                error: null,
+              }),
+          userId
+            ? supabase
+                .from("lesson_bookmarks")
+                .select("*")
+                .eq("user_id", userId)
+                .order("created_at", { ascending: false })
+            : Promise.resolve({
+                data: [] as LessonBookmarkRecord[],
+                error: null,
+              }),
+        ]);
+
+      return {
+        ...catalog,
+        progress: (progressRes.data ?? []) as StudentTopicProgressRecord[],
+        lessonProgress: !lessonProgressRes.error
+          ? ((lessonProgressRes.data ?? []) as StudentLessonProgressRecord[])
+          : [],
+        bookmarks: !bookmarksRes.error
+          ? ((bookmarksRes.data ?? []) as LessonBookmarkRecord[])
+          : [],
+      };
+    }
+
+    const [
+      pathwaysRes,
+      levelsRes,
+      subjectsRes,
+      chaptersRes,
+      topicsRes,
+      progressRes,
+      lessonsRes,
+      resourcesRes,
+      lessonProgressRes,
+      bookmarksRes,
+    ] = await Promise.all([
+      supabase.from("pathways").select("*").order("display_order", { ascending: true }),
+      supabase.from("program_levels").select("*").order("display_order", { ascending: true }),
+      supabase.from("subjects").select("*").order("display_order", { ascending: true }),
+      supabase.from("chapters").select("*").order("display_order", { ascending: true }),
+      supabase.from("topics").select("*").order("display_order", { ascending: true }),
+      userId
+        ? supabase
+            .from("student_topic_progress")
+            .select("*")
+            .eq("user_id", userId)
+            .order("last_viewed_at", { ascending: false })
+        : Promise.resolve({
+            data: [] as StudentTopicProgressRecord[],
+            error: null,
+          }),
+      supabase.from("lessons").select("*").order("display_order", { ascending: true }),
+      supabase.from("lesson_resources").select("*").order("display_order", { ascending: true }),
+      userId
+        ? supabase
+            .from("student_lesson_progress")
+            .select("*")
+            .eq("user_id", userId)
+            .order("last_accessed_at", { ascending: false })
+        : Promise.resolve({
+            data: [] as StudentLessonProgressRecord[],
+            error: null,
+          }),
+      userId
+        ? supabase
+            .from("lesson_bookmarks")
+            .select("*")
+            .eq("user_id", userId)
+            .order("created_at", { ascending: false })
+        : Promise.resolve({
+            data: [] as LessonBookmarkRecord[],
+            error: null,
+          }),
+    ]);
+
+    if (
+      pathwaysRes.error ||
+      levelsRes.error ||
+      subjectsRes.error ||
+      chaptersRes.error ||
+      topicsRes.error
+    ) {
+      return getFallbackDataset();
+    }
+
+    const hasLessonsSchema = !lessonsRes.error && !resourcesRes.error;
+
+    return {
+      isLiveDatabase: true,
+      hasLessonsSchema,
+      pathways: (pathwaysRes.data ?? []) as PathwayRecord[],
+      levels: (levelsRes.data ?? []) as ProgramLevelRecord[],
+      subjects: (subjectsRes.data ?? []) as SubjectRecord[],
+      chapters: (chaptersRes.data ?? []) as ChapterRecord[],
+      topics: (topicsRes.data ?? []) as TopicRecord[],
+      lessons: hasLessonsSchema
+        ? ((lessonsRes.data ?? []) as LessonRecord[])
+        : [],
+      lessonResources: hasLessonsSchema
+        ? ((resourcesRes.data ?? []) as LessonResourceRecord[])
+        : [],
+      progress: (progressRes.data ?? []) as StudentTopicProgressRecord[],
+      lessonProgress: !lessonProgressRes.error
+        ? ((lessonProgressRes.data ?? []) as StudentLessonProgressRecord[])
+        : [],
+      bookmarks: !bookmarksRes.error
+        ? ((bookmarksRes.data ?? []) as LessonBookmarkRecord[])
+        : [],
+    };
+  }
+);
+
+export async function loadCurriculumDataset(
+  userId?: string | null,
+  options?: { includeDrafts?: boolean }
+): Promise<CurriculumDataset> {
+  return loadCurriculumDatasetImpl(userId ?? "", options?.includeDrafts === true);
 }
 
 export function buildPathwaySummaries(

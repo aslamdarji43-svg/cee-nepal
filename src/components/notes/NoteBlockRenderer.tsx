@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import {
   AlertTriangle,
   ArrowRight,
@@ -18,9 +19,17 @@ import {
   XCircle,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
-import { NoteChartBlock } from "./NoteChartBlock";
 import { NoteFlowchart } from "./NoteFlowchart";
 import { BuiltinSvgDiagram, UploadedDiagramViewer } from "./SvgDiagramRegistry";
+
+const NoteChartBlock = dynamic(
+  () => import("./NoteChartBlock").then((mod) => mod.NoteChartBlock),
+  {
+    loading: () => (
+      <div className="h-64 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/70 cee-shimmer" />
+    ),
+  }
+);
 import type {
   FlashcardBlock,
   FormulaCardBlock,

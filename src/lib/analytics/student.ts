@@ -1,22 +1,37 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
+import { loadCurriculumDataset } from "@/lib/curriculum/repository";
 import {
   computeStudentAnalytics,
   type StudentAnalyticsReport,
 } from "./compute";
 import type {
   AttemptAnswerRecord,
-  ChapterRecord,
   ExamAttemptRecord,
-  LessonRecord,
-  PathwayRecord,
-  ProgramLevelRecord,
   QuestionRecord,
-  StudentLessonProgressRecord,
-  SubjectRecord,
-  TopicRecord,
 } from "@/types/database";
 
 export * from "./compute";
+
+async function loadCachedPublishedMicroConceptList(): Promise<
+  { id: string; title: string; chapter_id: string }[]
+> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("curriculum");
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from("syllabus_micro_nodes")
+    .select("id, title, chapter_id")
+    .eq("node_level", "micro_concept")
+    .eq("is_published", true);
+
+  return (data ?? []) as { id: string; title: string; chapter_id: string }[];
+}
 
 export async function loadStudentAnalyticsReport(
   userId: string,
@@ -39,67 +54,21 @@ export async function loadStudentAnalyticsReport(
     });
   }
 
-  const [
-    pathwaysRes,
-    levelsRes,
-    subjectsRes,
-    chaptersRes,
-    topicsRes,
-    lessonsRes,
-    attemptsRes,
-    lessonProgressRes,
-    microConceptsRes,
-  ] = await Promise.all([
-    supabase
-      .from("pathways")
-      .select("*")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("program_levels")
-      .select("*")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("subjects")
-      .select("*")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("chapters")
-      .select("*")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("topics")
-      .select("*")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("lessons")
-      .select("*")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
+  // Reuses cached published catalog + React.cache deduplication across Layout/Page
+  const [curriculum, microConcepts, attemptsRes] = await Promise.all([
+    loadCurriculumDataset(userId),
+    loadCachedPublishedMicroConceptList(),
     supabase
       .from("exam_attempts")
       .select("*")
       .eq("user_id", userId)
       .order("created_at", { ascending: true }),
-    supabase
-      .from("student_lesson_progress")
-      .select("*")
-      .eq("user_id", userId)
-      .order("last_accessed_at", { ascending: false }),
-    supabase
-      .from("syllabus_micro_nodes")
-      .select("id, title, chapter_id")
-      .eq("node_level", "micro_concept")
-      .eq("is_published", true),
   ]);
 
-  const pathways = (pathwaysRes.data ?? []) as PathwayRecord[];
   const activePathway =
-    pathways.find((p) => p.slug === pathwaySlug) ?? pathways[0] ?? null;
+    curriculum.pathways.find((p) => p.slug === pathwaySlug) ??
+    curriculum.pathways[0] ??
+    null;
 
   const attempts = !attemptsRes.error
     ? ((attemptsRes.data ?? []) as ExamAttemptRecord[])
@@ -138,23 +107,15 @@ export async function loadStudentAnalyticsReport(
 
   return computeStudentAnalytics({
     activePathway,
-    levels: (levelsRes.data ?? []) as ProgramLevelRecord[],
-    subjects: (subjectsRes.data ?? []) as SubjectRecord[],
-    chapters: (chaptersRes.data ?? []) as ChapterRecord[],
-    topics: (topicsRes.data ?? []) as TopicRecord[],
-    lessons: !lessonsRes.error ? ((lessonsRes.data ?? []) as LessonRecord[]) : [],
+    levels: curriculum.levels,
+    subjects: curriculum.subjects,
+    chapters: curriculum.chapters,
+    topics: curriculum.topics,
+    lessons: curriculum.lessons,
     attempts,
     answers,
     questions,
-    microConcepts: !microConceptsRes.error
-      ? ((microConceptsRes.data ?? []) as {
-          id: string;
-          title: string;
-          chapter_id: string;
-        }[])
-      : [],
-    lessonProgress: !lessonProgressRes.error
-      ? ((lessonProgressRes.data ?? []) as StudentLessonProgressRecord[])
-      : [],
+    microConcepts,
+    lessonProgress: curriculum.lessonProgress,
   });
 }

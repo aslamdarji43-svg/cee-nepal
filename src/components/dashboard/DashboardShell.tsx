@@ -39,7 +39,6 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FloatingAiWidget } from "@/components/ai/FloatingAiWidget";
-import { PageTransition } from "@/components/ui/MotionPrimitives";
 import { AvatarBadge } from "./AvatarBadge";
 import { getPathwayInfo } from "@/data/pathways";
 import type { StudentProfile } from "@/types/database";
@@ -342,7 +341,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
           tabIndex={-1}
           className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 max-w-6xl w-full mx-auto min-w-0 focus:outline-none"
         >
-          <PageTransition key={pathname}>{children}</PageTransition>
+          {children}
         </main>
       </div>
 

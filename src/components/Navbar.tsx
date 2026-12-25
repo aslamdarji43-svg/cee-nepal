@@ -63,6 +63,10 @@ function NavbarInner() {
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
 
+    const hasSessionCookie =
+      typeof document !== "undefined" && document.cookie.includes("sb-");
+    if (!hasSessionCookie) return;
+
     let active = true;
     const supabase = createBrowserSupabaseClient();
     supabase.auth.getUser().then(({ data }) => {

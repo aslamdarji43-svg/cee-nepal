@@ -1,4 +1,7 @@
+import { cache } from "react";
+import { cacheLife, cacheTag } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import type {
   AttemptAnswerRecord,
@@ -92,7 +95,11 @@ export interface AdminAssessmentsPayload {
 }
 
 export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
-  const supabase = await createServerSupabaseClient();
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("exams", "questions");
+
+  const supabase = createPublicSupabaseClient();
   if (!supabase) {
     return {
       hasExamsSchema: false,
@@ -516,21 +523,21 @@ export async function loadAttemptResults(
   };
 }
 
-export async function loadStudentTestHistory(
-  userId: string
-): Promise<ExamAttemptRecord[]> {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) return [];
+export const loadStudentTestHistory = cache(
+  async (userId: string): Promise<ExamAttemptRecord[]> => {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return [];
 
-  const { data, error } = await supabase
-    .from("exam_attempts")
-    .select("*")
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
+    const { data, error } = await supabase
+      .from("exam_attempts")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
 
-  if (error || !data) return [];
-  return data as ExamAttemptRecord[];
-}
+    if (error || !data) return [];
+    return data as ExamAttemptRecord[];
+  }
+);
 
 export async function loadAdminAssessments(): Promise<AdminAssessmentsPayload> {
   const supabase = await createServerSupabaseClient();

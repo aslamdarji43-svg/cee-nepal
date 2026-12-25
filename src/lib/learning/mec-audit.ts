@@ -1,4 +1,6 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import type { CeeSectionKey } from "@/lib/learning/engines";
 
@@ -206,6 +208,86 @@ interface RawQuestionRow {
   content_hash?: string | null;
 }
 
+async function loadCachedPublishedMecExplorerInputs(): Promise<{
+  pathwayId: string | null;
+  subjects: Array<{ id: string; title: string }>;
+  chapters: ChapterRecord[];
+  nodes: SyllabusMicroNodeRecord[];
+  questions: RawQuestionRow[];
+}> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("curriculum", "questions");
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) {
+    return { pathwayId: null, subjects: [], chapters: [], nodes: [], questions: [] };
+  }
+
+  const { data: pathwayRow } = await supabase
+    .from("pathways")
+    .select("id")
+    .eq("slug", "cee-mecee-bl")
+    .maybeSingle<{ id: string }>();
+
+  const pathwayId = pathwayRow?.id ?? null;
+  if (!pathwayId) {
+    return { pathwayId: null, subjects: [], chapters: [], nodes: [], questions: [] };
+  }
+
+  const [subjectsRes, chaptersRes, nodesRes, questionsRes] = await Promise.all([
+    supabase
+      .from("subjects")
+      .select("id, slug, title")
+      .eq("pathway_id", pathwayId)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("chapters")
+      .select("*")
+      .eq("is_official_mec", true)
+      .order("display_order", { ascending: true }),
+    fetchAllRows<SyllabusMicroNodeRecord>((from, to) =>
+      supabase
+        .from("syllabus_micro_nodes")
+        .select("*")
+        .eq("pathway_id", pathwayId)
+        .eq("is_published", true)
+        .order("display_order", { ascending: true })
+        .range(from, to)
+    ),
+    fetchAllRows<RawQuestionRow>((from, to) =>
+      supabase
+        .from("questions")
+        .select(
+          "id, subject_id, chapter_id, micro_concept_id, difficulty, cognitive_level, question_style, is_published, is_verified, is_archived, is_official_mec_eligible, source"
+        )
+        .eq("pathway_id", pathwayId)
+        .eq("is_archived", false)
+        .eq("is_published", true)
+        .eq("is_verified", true)
+        .order("id", { ascending: true })
+        .range(from, to)
+    ),
+  ]);
+
+  const ceeSubjectsList = (subjectsRes.data ?? []) as Array<{
+    id: string;
+    title: string;
+  }>;
+  const ceeSubjectIds = new Set(ceeSubjectsList.map((s) => s.id));
+  const ceeChapters = ((chaptersRes.data ?? []) as ChapterRecord[]).filter((c) =>
+    ceeSubjectIds.has(c.subject_id)
+  );
+
+  return {
+    pathwayId,
+    subjects: ceeSubjectsList,
+    chapters: ceeChapters,
+    nodes: (nodesRes.data ?? []) as SyllabusMicroNodeRecord[],
+    questions: (questionsRes.data ?? []) as RawQuestionRow[],
+  };
+}
+
 export async function loadMecMicroSyllabusExplorer(options?: {
   userId?: string | null;
   includeAdminAudit?: boolean;
@@ -243,78 +325,80 @@ export async function loadMecMicroSyllabusExplorer(options?: {
     return { pathwayId: null, sections: [], audit: emptyAudit };
   }
 
-  const { data: pathwayRow } = await supabase
-    .from("pathways")
-    .select("id")
-    .eq("slug", "cee-mecee-bl")
-    .maybeSingle<{ id: string }>();
+  let pathwayId: string | null = null;
+  let ceeSubjectsList: Array<{ id: string; title: string }> = [];
+  let ceeChapters: ChapterRecord[] = [];
+  let nodes: SyllabusMicroNodeRecord[] = [];
+  let questions: RawQuestionRow[] = [];
 
-  const pathwayId = pathwayRow?.id ?? null;
-  if (!pathwayId) {
-    return { pathwayId: null, sections: [], audit: emptyAudit };
+  if (!includeAdminAudit) {
+    const cached = await loadCachedPublishedMecExplorerInputs();
+    pathwayId = cached.pathwayId;
+    ceeSubjectsList = cached.subjects;
+    ceeChapters = cached.chapters;
+    nodes = cached.nodes;
+    questions = cached.questions;
+    if (!pathwayId) {
+      return { pathwayId: null, sections: [], audit: emptyAudit };
+    }
+  } else {
+    const { data: pathwayRow } = await supabase
+      .from("pathways")
+      .select("id")
+      .eq("slug", "cee-mecee-bl")
+      .maybeSingle<{ id: string }>();
+
+    pathwayId = pathwayRow?.id ?? null;
+    if (!pathwayId) {
+      return { pathwayId: null, sections: [], audit: emptyAudit };
+    }
+
+    const [subjectsRes, chaptersRes, nodesRes, questionsRes] = await Promise.all([
+      supabase
+        .from("subjects")
+        .select("id, slug, title")
+        .eq("pathway_id", pathwayId)
+        .order("display_order", { ascending: true }),
+      supabase
+        .from("chapters")
+        .select("*")
+        .eq("is_official_mec", true)
+        .order("display_order", { ascending: true }),
+      fetchAllRows<SyllabusMicroNodeRecord>((from, to) =>
+        supabase
+          .from("syllabus_micro_nodes")
+          .select("*")
+          .eq("pathway_id", pathwayId!)
+          .order("display_order", { ascending: true })
+          .range(from, to)
+      ),
+      fetchAllRows<RawQuestionRow>((from, to) =>
+        supabase
+          .from("questions")
+          .select(
+            "id, subject_id, chapter_id, micro_concept_id, question_text, difficulty, cognitive_level, question_style, is_published, is_verified, is_archived, is_official_mec_eligible, source, content_hash"
+          )
+          .eq("pathway_id", pathwayId!)
+          .eq("is_archived", false)
+          .order("id", { ascending: true })
+          .range(from, to)
+      ),
+    ]);
+
+    ceeSubjectsList = (subjectsRes.data ?? []) as Array<{
+      id: string;
+      title: string;
+    }>;
+    const ceeSubjectIds = new Set(ceeSubjectsList.map((s) => s.id));
+    ceeChapters = ((chaptersRes.data ?? []) as ChapterRecord[]).filter((c) =>
+      ceeSubjectIds.has(c.subject_id)
+    );
+    nodes = (nodesRes.data ?? []) as SyllabusMicroNodeRecord[];
+    questions = (questionsRes.data ?? []) as RawQuestionRow[];
   }
 
-  const [subjectsRes, chaptersRes, nodesRes, questionsRes] = await Promise.all([
-    supabase
-      .from("subjects")
-      .select("id, slug, title")
-      .eq("pathway_id", pathwayId)
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("chapters")
-      .select("*")
-      .eq("is_official_mec", true)
-      .order("display_order", { ascending: true }),
-    fetchAllRows<SyllabusMicroNodeRecord>((from, to) => {
-      let query = supabase
-        .from("syllabus_micro_nodes")
-        .select("*")
-        .eq("pathway_id", pathwayId)
-        .order("display_order", { ascending: true });
-      if (!includeAdminAudit) {
-        query = query.eq("is_published", true);
-      }
-      return query.range(from, to);
-    }),
-    includeAdminAudit
-      ? fetchAllRows<RawQuestionRow>((from, to) =>
-          supabase
-            .from("questions")
-            .select(
-              "id, subject_id, chapter_id, micro_concept_id, question_text, difficulty, cognitive_level, question_style, is_published, is_verified, is_archived, is_official_mec_eligible, source, content_hash"
-            )
-            .eq("pathway_id", pathwayId)
-            .eq("is_archived", false)
-            .order("id", { ascending: true })
-            .range(from, to)
-        )
-      : fetchAllRows<RawQuestionRow>((from, to) =>
-          supabase
-            .from("questions")
-            .select(
-              "id, subject_id, chapter_id, micro_concept_id, difficulty, cognitive_level, question_style, is_published, is_verified, is_archived, is_official_mec_eligible, source"
-            )
-            .eq("pathway_id", pathwayId)
-            .eq("is_archived", false)
-            .eq("is_published", true)
-            .eq("is_verified", true)
-            .order("id", { ascending: true })
-            .range(from, to)
-        ),
-  ]);
-
-  const ceeSubjectsList = (subjectsRes.data ?? []) as Array<{
-    id: string;
-    title: string;
-  }>;
-  const ceeSubjectIds = new Set(ceeSubjectsList.map((s) => s.id));
   const ceeSubjectTitleMap = new Map(ceeSubjectsList.map((s) => [s.id, s.title]));
-  const ceeChapters = ((chaptersRes.data ?? []) as ChapterRecord[]).filter((c) =>
-    ceeSubjectIds.has(c.subject_id)
-  );
   const chapterMap = new Map(ceeChapters.map((c) => [c.id, c]));
-  const nodes = (nodesRes.data ?? []) as SyllabusMicroNodeRecord[];
-  const questions = (questionsRes.data ?? []) as RawQuestionRow[];
 
   // Optional per-user mastery per micro-concept from completed attempts
   const userStatsByMicroConcept = new Map<

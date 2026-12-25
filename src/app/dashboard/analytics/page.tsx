@@ -19,7 +19,7 @@ import {
   WEAK_ACCURACY_THRESHOLD,
   type AssessmentStrength,
 } from "@/lib/analytics/student";
-import { PerformanceCharts } from "@/components/analytics/PerformanceCharts";
+import { LazyPerformanceCharts } from "@/components/analytics/LazyPerformanceCharts";
 import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 
@@ -242,7 +242,7 @@ export default async function StudentAnalyticsPage() {
           </section>
 
           {/* 2. Chronological Performance Trends Charts */}
-          <PerformanceCharts
+          <LazyPerformanceCharts
             testTrends={report.testTrends}
             subjectTrends={report.subjectTrends}
             subjectSeriesKeys={report.subjectSeriesKeys}

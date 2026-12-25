@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { logAdminAction } from "@/lib/admin/audit";
@@ -28,6 +28,7 @@ async function getAuthorizedAdmin() {
 }
 
 function revalidateSmartNotePaths(chapterId: string, chapterSlug?: string) {
+  updateTag("smart-notes");
   revalidatePath("/admin");
   revalidatePath("/admin/notes");
   revalidatePath("/dashboard/notes");

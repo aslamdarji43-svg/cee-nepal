@@ -9,7 +9,6 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
-import { saveSmartNoteProgressAction } from "@/app/dashboard/notes/actions";
 import {
   readProgressSyncQueue,
   replaceProgressSyncQueue,
@@ -101,6 +100,9 @@ export function OfflineSyncProvider() {
     if (queue.length === 0) return;
 
     setSyncState("syncing");
+    const { saveSmartNoteProgressAction } = await import(
+      "@/app/dashboard/notes/actions"
+    );
     const remaining = [];
     let syncedAny = false;
 
@@ -142,9 +144,19 @@ export function OfflineSyncProvider() {
     if (typeof window === "undefined") return;
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        // Service worker registration may fail on unsupported origins
-      });
+      const registerSw = () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {
+          // Service worker registration may fail on unsupported origins
+        });
+      };
+      const win = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      };
+      if (typeof win.requestIdleCallback === "function") {
+        win.requestIdleCallback(registerSw, { timeout: 2500 });
+      } else {
+        window.setTimeout(registerSw, 1200);
+      }
     }
 
     const handleBeforeInstallPrompt = (event: Event) => {

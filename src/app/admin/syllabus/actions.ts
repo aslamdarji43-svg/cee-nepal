@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { logAdminAction } from "@/lib/admin/audit";
@@ -21,6 +21,8 @@ async function getAdminContext() {
 }
 
 function revalidateAllSyllabusPaths() {
+  updateTag("curriculum");
+  updateTag("questions");
   revalidatePath("/admin");
   revalidatePath("/admin/syllabus");
   revalidatePath("/admin/assessments");

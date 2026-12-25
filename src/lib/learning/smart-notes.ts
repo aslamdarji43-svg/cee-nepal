@@ -1,4 +1,6 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import {
   normalizeChapterSmartNoteRow,
@@ -113,22 +115,15 @@ function inferSectionFromChapter(
   return "mat";
 }
 
-export async function loadSmartNotesHubData(
-  userId: string
-): Promise<SmartNotesHubData> {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return {
-      chapters: [],
-      continueReading: null,
-      totalChaptersWithNotes: 0,
-      completedChaptersCount: 0,
-      totalBookmarksCount: 0,
-      recentBookmarkedChapters: [],
-    };
-  }
+async function loadCachedSmartNotesHubCatalog() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("smart-notes", "curriculum", "questions");
 
-  const [notesRes, chaptersRes, subjectsRes, sectionsRes, progressRes, bookmarksRes, mcqsRes] =
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return null;
+
+  const [notesRes, chaptersRes, subjectsRes, sectionsRes, mcqsRes] =
     await Promise.all([
       supabase
         .from("chapter_smart_notes")
@@ -151,34 +146,72 @@ export async function loadSmartNotesHubData(
         .from("smart_note_sections")
         .select("id, chapter_id, section_type, is_published")
         .eq("is_published", true),
-      supabase
-        .from("smart_note_progress")
-        .select("chapter_id, percent_complete, last_read_at, completed_at")
-        .eq("user_id", userId),
-      supabase
-        .from("smart_note_bookmarks")
-        .select("id, chapter_id")
-        .eq("user_id", userId),
       fetchAllRows<{
         id: string;
         chapter_id: string | null;
         question_style: string | null;
         source_year: number | null;
-      }>(
-        (from, to) =>
-          supabase
-            .from("questions")
-            .select("id, chapter_id, question_style, source_year")
-            .eq("is_published", true)
-            .eq("is_archived", false)
-            .eq("is_verified", true)
-            .order("id", { ascending: true })
-            .range(from, to)
+      }>((from, to) =>
+        supabase
+          .from("questions")
+          .select("id, chapter_id, question_style, source_year")
+          .eq("is_published", true)
+          .eq("is_archived", false)
+          .eq("is_verified", true)
+          .order("id", { ascending: true })
+          .range(from, to)
       ),
     ]);
 
+  return {
+    notes: notesRes.data ?? [],
+    chapters: chaptersRes.data ?? [],
+    subjects: subjectsRes.data ?? [],
+    sections: sectionsRes.data ?? [],
+    mcqs: mcqsRes.data ?? [],
+  };
+}
+
+export async function loadSmartNotesHubData(
+  userId: string
+): Promise<SmartNotesHubData> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return {
+      chapters: [],
+      continueReading: null,
+      totalChaptersWithNotes: 0,
+      completedChaptersCount: 0,
+      totalBookmarksCount: 0,
+      recentBookmarkedChapters: [],
+    };
+  }
+
+  const [catalog, progressRes, bookmarksRes] = await Promise.all([
+    loadCachedSmartNotesHubCatalog(),
+    supabase
+      .from("smart_note_progress")
+      .select("chapter_id, percent_complete, last_read_at, completed_at")
+      .eq("user_id", userId),
+    supabase
+      .from("smart_note_bookmarks")
+      .select("id, chapter_id")
+      .eq("user_id", userId),
+  ]);
+
+  if (!catalog) {
+    return {
+      chapters: [],
+      continueReading: null,
+      totalChaptersWithNotes: 0,
+      completedChaptersCount: 0,
+      totalBookmarksCount: 0,
+      recentBookmarkedChapters: [],
+    };
+  }
+
   const ceeSubjects = new Map<string, { title: string }>();
-  for (const sub of subjectsRes.data ?? []) {
+  for (const sub of catalog.subjects) {
     const pw = Array.isArray(sub.pathways) ? sub.pathways[0] : sub.pathways;
     if (pw && (pw as { slug?: string }).slug === "cee-mecee-bl") {
       ceeSubjects.set(String(sub.id), { title: String(sub.title) });
@@ -186,12 +219,12 @@ export async function loadSmartNotesHubData(
   }
 
   const noteByChapter = new Map<string, Record<string, unknown>>();
-  for (const n of notesRes.data ?? []) {
+  for (const n of catalog.notes) {
     noteByChapter.set(String(n.chapter_id), n as Record<string, unknown>);
   }
 
   const sectionStats = new Map<string, { total: number; visual: number }>();
-  for (const sec of sectionsRes.data ?? []) {
+  for (const sec of catalog.sections) {
     const cid = String(sec.chapter_id);
     const curr = sectionStats.get(cid) ?? { total: 0, visual: 0 };
     curr.total += 1;
@@ -220,7 +253,7 @@ export async function loadSmartNotesHubData(
   }
 
   const mcqCountByChapter = new Map<string, { total: number; pyq: number }>();
-  for (const q of mcqsRes.data ?? []) {
+  for (const q of catalog.mcqs) {
     if (!q.chapter_id) continue;
     const cid = String(q.chapter_id);
     const curr = mcqCountByChapter.get(cid) ?? { total: 0, pyq: 0 };
@@ -230,7 +263,7 @@ export async function loadSmartNotesHubData(
   }
 
   const chapters: SmartNoteHubChapterItem[] = [];
-  for (const ch of chaptersRes.data ?? []) {
+  for (const ch of catalog.chapters) {
     const subInfo = ceeSubjects.get(String(ch.subject_id));
     if (!subInfo) continue;
 

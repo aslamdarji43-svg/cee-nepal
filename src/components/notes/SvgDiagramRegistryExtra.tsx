@@ -3,6 +3,14 @@
 import type { SvgDiagramKey } from "@/types/smart-notes";
 import { DiagramFrame, type BuiltinPart } from "./SvgDiagramFrame";
 
+export default function ExtraSvgDiagram({
+  diagramKey,
+}: {
+  diagramKey: SvgDiagramKey;
+}) {
+  return <>{renderExtraSvgDiagram(diagramKey)}</>;
+}
+
 export function renderExtraSvgDiagram(
   diagramKey: SvgDiagramKey
 ): React.ReactNode | null {

@@ -1,7 +1,7 @@
 "use server";
 
 import { createHash } from "crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { requireAdminProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/paginate";
@@ -40,6 +40,10 @@ async function getAdminContext() {
 }
 
 function revalidateAssessmentPaths() {
+  updateTag("questions");
+  updateTag("exams");
+  updateTag("cee-homepage");
+  revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/assessments");
   revalidatePath("/dashboard");

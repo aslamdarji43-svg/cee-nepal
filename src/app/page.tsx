@@ -320,6 +320,8 @@ export default function HomePage() {
                       alt="Medical entrance preparation visual showing anatomy textbook, stethoscope, microscope, DNA helix, chemistry rings, and physics atom"
                       width={960}
                       height={720}
+                      sizes="(max-width: 1024px) 100vw, 42vw"
+                      quality={78}
                       priority
                       className="w-full h-auto object-cover"
                     />

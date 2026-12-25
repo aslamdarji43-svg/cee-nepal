@@ -1,11 +1,24 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Maximize2, Sparkles, X } from "lucide-react";
+import { Loader2, Maximize2, Sparkles, X } from "lucide-react";
 import type { AiTriggerDetail } from "@/lib/ai/trigger";
 import type { AiChatMode } from "@/types/database";
-import { CeeAiWorkspace } from "./CeeAiWorkspace";
+
+const CeeAiWorkspace = dynamic(
+  () => import("./CeeAiWorkspace").then((mod) => mod.CeeAiWorkspace),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-full flex flex-col items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400 p-6">
+        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+        <span>Loading CEE Nepal AI assistant...</span>
+      </div>
+    ),
+  }
+);
 
 interface FloatingAiWidgetProps {
   userId: string;

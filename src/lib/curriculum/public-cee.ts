@@ -1,5 +1,5 @@
-import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { loadCurriculumDataset } from "@/lib/curriculum/repository";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { getCanonicalMecStats } from "@/data/mec-syllabus";
 
 export interface CeePublicSubjectOverview {
@@ -18,78 +18,114 @@ export interface CeePublicHomepageData {
   subjects: CeePublicSubjectOverview[];
 }
 
-export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
-  const dataset = await loadCurriculumDataset(null);
-  const ceePathway = dataset.pathways.find((p) => p.slug === "cee-mecee-bl");
-  const supabase = await createServerSupabaseClient();
+function getFallbackCeeHomepageStats(): CeePublicHomepageData {
+  const canonical = getCanonicalMecStats();
+  return {
+    totalPublishedMcqs: 0,
+    totalCeeChapters: canonical.totalChapters,
+    totalSubjectsDisplayed: 5,
+    subjects: [
+      {
+        key: "physics",
+        title: "Physics",
+        description:
+          "Mechanics, optics, thermodynamics, electrodynamics, and modern physics numericals aligned to CEE weightage.",
+        chaptersCount: canonical.sectionChapterCounts.Physics,
+        mcqCount: 0,
+        href: "/pathways/cee-mecee-bl",
+      },
+      {
+        key: "chemistry",
+        title: "Chemistry",
+        description:
+          "Physical chemistry numericals, inorganic periodicity, and high-yield organic reaction mechanisms.",
+        chaptersCount: canonical.sectionChapterCounts.Chemistry,
+        mcqCount: 0,
+        href: "/pathways/cee-mecee-bl",
+      },
+      {
+        key: "botany",
+        title: "Botany",
+        description:
+          "Cell biology, genetics, biodiversity, plant anatomy, physiology, and applied botany.",
+        chaptersCount: canonical.sectionChapterCounts.Botany,
+        mcqCount: 0,
+        href: "/pathways/cee-mecee-bl",
+      },
+      {
+        key: "zoology",
+        title: "Zoology",
+        description:
+          "Human physiology, animal classification, evolutionary biology, tissues, and immunology.",
+        chaptersCount: canonical.sectionChapterCounts.Zoology,
+        mcqCount: 0,
+        href: "/pathways/cee-mecee-bl",
+      },
+      {
+        key: "mat",
+        title: "Mental Ability Test (MAT)",
+        description:
+          "Verbal reasoning, quantitative aptitude, spatial puzzles, and timed CEE analytical drills.",
+        chaptersCount: canonical.sectionChapterCounts["Mental Agility Test (MAT)"],
+        mcqCount: 0,
+        href: "/pathways/cee-mecee-bl",
+      },
+    ],
+  };
+}
 
-  if (!ceePathway || !supabase) {
-    const canonical = getCanonicalMecStats();
-    return {
-      totalPublishedMcqs: 0,
-      totalCeeChapters: canonical.totalChapters,
-      totalSubjectsDisplayed: 5,
-      subjects: [
-        {
-          key: "physics",
-          title: "Physics",
-          description:
-            "Mechanics, optics, thermodynamics, electrodynamics, and modern physics numericals aligned to CEE weightage.",
-          chaptersCount: canonical.sectionChapterCounts.Physics,
-          mcqCount: 0,
-          href: "/pathways/cee-mecee-bl",
-        },
-        {
-          key: "chemistry",
-          title: "Chemistry",
-          description:
-            "Physical chemistry numericals, inorganic periodicity, and high-yield organic reaction mechanisms.",
-          chaptersCount: canonical.sectionChapterCounts.Chemistry,
-          mcqCount: 0,
-          href: "/pathways/cee-mecee-bl",
-        },
-        {
-          key: "botany",
-          title: "Botany",
-          description:
-            "Cell biology, genetics, biodiversity, plant anatomy, physiology, and applied botany.",
-          chaptersCount: canonical.sectionChapterCounts.Botany,
-          mcqCount: 0,
-          href: "/pathways/cee-mecee-bl",
-        },
-        {
-          key: "zoology",
-          title: "Zoology",
-          description:
-            "Human physiology, animal classification, evolutionary biology, tissues, and immunology.",
-          chaptersCount: canonical.sectionChapterCounts.Zoology,
-          mcqCount: 0,
-          href: "/pathways/cee-mecee-bl",
-        },
-        {
-          key: "mat",
-          title: "Mental Agility Test (MAT)",
-          description:
-            "Verbal reasoning, quantitative aptitude, spatial puzzles, and timed CEE analytical drills.",
-          chaptersCount: canonical.sectionChapterCounts["Mental Agility Test (MAT)"],
-          mcqCount: 0,
-          href: "/pathways/cee-mecee-bl",
-        },
-      ],
-    };
+export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("curriculum", "questions", "cee-homepage");
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) {
+    return getFallbackCeeHomepageStats();
   }
 
-  const ceeSubjects = dataset.subjects.filter(
-    (s) => s.pathway_id === ceePathway.id
-  );
+  const { data: ceePathway } = await supabase
+    .from("pathways")
+    .select("id")
+    .eq("slug", "cee-mecee-bl")
+    .eq("is_published", true)
+    .maybeSingle<{ id: string }>();
+
+  if (!ceePathway) {
+    return getFallbackCeeHomepageStats();
+  }
+
+  const [subjectsRes, countRowsRes] = await Promise.all([
+    supabase
+      .from("subjects")
+      .select("id, slug")
+      .eq("pathway_id", ceePathway.id)
+      .eq("is_published", true),
+    supabase.rpc("get_cee_public_subject_counts"),
+  ]);
+
+  const ceeSubjects = (subjectsRes.data ?? []) as { id: string; slug: string }[];
+  const subjectIds = ceeSubjects.map((s) => s.id);
+  const { data: ceeChaptersData } =
+    subjectIds.length > 0
+      ? await supabase
+          .from("chapters")
+          .select("id, slug, subject_id")
+          .in("subject_id", subjectIds)
+          .eq("is_published", true)
+      : { data: [] };
+
+  const ceeChapters = (ceeChaptersData ?? []) as {
+    id: string;
+    slug: string;
+    subject_id: string;
+  }[];
+
   const physicsSub = ceeSubjects.find((s) => s.slug === "physics");
   const chemSub = ceeSubjects.find((s) => s.slug === "chemistry");
   const bioSub = ceeSubjects.find((s) => s.slug === "biology");
   const matSub = ceeSubjects.find((s) => s.slug === "mat");
 
-  const ceeChapters = dataset.chapters.filter((c) =>
-    ceeSubjects.some((s) => s.id === c.subject_id)
-  );
   const bioChapters = bioSub
     ? ceeChapters.filter((c) => c.subject_id === bioSub.id)
     : [];
@@ -105,10 +141,7 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
   );
 
   // Fetch aggregate-only published CEE MCQ counts via public-safe RPC
-  const { data: countRows } = await supabase.rpc(
-    "get_cee_public_subject_counts"
-  );
-  const rows = (countRows ?? []) as {
+  const rows = (countRowsRes.data ?? []) as {
     subject_id: string;
     chapter_id: string | null;
     mcq_count: number | string;
