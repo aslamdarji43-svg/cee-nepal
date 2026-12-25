@@ -1,5 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
+import { getCanonicalMecStats } from "@/data/mec-syllabus";
 
 export interface CeePublicSubjectOverview {
   key: "physics" | "chemistry" | "botany" | "zoology" | "mat";
@@ -23,9 +24,10 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
   const supabase = await createServerSupabaseClient();
 
   if (!ceePathway || !supabase) {
+    const canonical = getCanonicalMecStats();
     return {
-      totalPublishedMcqs: 1564,
-      totalCeeChapters: 32,
+      totalPublishedMcqs: 0,
+      totalCeeChapters: canonical.totalChapters,
       totalSubjectsDisplayed: 5,
       subjects: [
         {
@@ -33,8 +35,8 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
           title: "Physics",
           description:
             "Mechanics, optics, thermodynamics, electrodynamics, and modern physics numericals aligned to CEE weightage.",
-          chaptersCount: 6,
-          mcqCount: 371,
+          chaptersCount: canonical.sectionChapterCounts.Physics,
+          mcqCount: 0,
           href: "/pathways/cee-mecee-bl",
         },
         {
@@ -42,8 +44,8 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
           title: "Chemistry",
           description:
             "Physical chemistry numericals, inorganic periodicity, and high-yield organic reaction mechanisms.",
-          chaptersCount: 5,
-          mcqCount: 415,
+          chaptersCount: canonical.sectionChapterCounts.Chemistry,
+          mcqCount: 0,
           href: "/pathways/cee-mecee-bl",
         },
         {
@@ -51,8 +53,8 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
           title: "Botany",
           description:
             "Cell biology, genetics, biodiversity, plant anatomy, physiology, and applied botany.",
-          chaptersCount: 9,
-          mcqCount: 320,
+          chaptersCount: canonical.sectionChapterCounts.Botany,
+          mcqCount: 0,
           href: "/pathways/cee-mecee-bl",
         },
         {
@@ -60,17 +62,17 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
           title: "Zoology",
           description:
             "Human physiology, animal classification, evolutionary biology, tissues, and immunology.",
-          chaptersCount: 8,
-          mcqCount: 353,
+          chaptersCount: canonical.sectionChapterCounts.Zoology,
+          mcqCount: 0,
           href: "/pathways/cee-mecee-bl",
         },
         {
           key: "mat",
-          title: "Mental Ability Test (MAT)",
+          title: "Mental Agility Test (MAT)",
           description:
             "Verbal reasoning, quantitative aptitude, spatial puzzles, and timed CEE analytical drills.",
-          chaptersCount: 4,
-          mcqCount: 104,
+          chaptersCount: canonical.sectionChapterCounts["Mental Agility Test (MAT)"],
+          mcqCount: 0,
           href: "/pathways/cee-mecee-bl",
         },
       ],

@@ -1,5 +1,6 @@
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { ProfileForm } from "@/components/dashboard/ProfileForm";
+import { SupportContactStrip } from "@/components/ui/SupportContactStrip";
 
 export const metadata = {
   title: "Student Profile",
@@ -26,6 +27,8 @@ export default async function ProfilePage() {
       <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 shadow-sm">
         <ProfileForm profile={profile} />
       </div>
+
+      <SupportContactStrip />
     </div>
   );
 }

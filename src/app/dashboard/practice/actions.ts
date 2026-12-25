@@ -40,6 +40,8 @@ export async function startCustomPracticeAction(
   const difficulty = String(formData.get("difficulty") ?? "all").trim();
   const preset = String(formData.get("preset") ?? "custom").trim();
   const sourceFilter = String(formData.get("sourceFilter") ?? "all").trim();
+  const sourceYearRaw = String(formData.get("sourceYear") ?? "all").trim();
+  const sourceYear = /^\d{4}$/.test(sourceYearRaw) ? Number(sourceYearRaw) : null;
   const viewMode = String(formData.get("viewMode") ?? "cbt").trim();
   const requestedCount = Math.min(
     100,
@@ -156,8 +158,14 @@ export async function startCustomPracticeAction(
         query = query.eq("question_style", "numerical");
       } else if (sourceFilter === "pyq_only") {
         query = query.or(
-          "source.ilike.%CEE%,source.ilike.%IOM%,source.ilike.%PAHS%,source.ilike.%BPKIHS%,source.ilike.%PYQ%"
+          "question_style.eq.pyq,source_year.not.is.null,source.ilike.%CEE%,source.ilike.%IOM%,source.ilike.%PAHS%,source.ilike.%BPKIHS%,source.ilike.%PYQ%"
         );
+      } else if (sourceFilter === "model_only") {
+        query = query.neq("question_style", "pyq").is("source_year", null);
+      }
+
+      if (sourceYear) {
+        query = query.eq("source_year", sourceYear);
       }
 
       if (restrictQuestionIds && restrictQuestionIds.length > 0) {

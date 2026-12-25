@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Globe, Mail, MessageSquare, PlayCircle } from "lucide-react";
+import { Globe, Mail, MessageCircle, MessageSquare, PlayCircle } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { SUPPORT_CONTACTS } from "@/data/support";
 
 export function Footer() {
   return (
@@ -20,13 +21,30 @@ export function Footer() {
               MECEE-BL, with dedicated NEB and PRC secondary portals.
             </p>
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <Link
-                href="/feedback"
-                aria-label="Contact and Support"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors"
+              <a
+                href={SUPPORT_CONTACTS.whatsappHref}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="WhatsApp Support"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600/90 hover:bg-emerald-500 px-3 py-2 text-xs font-bold text-white transition-colors"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                WhatsApp Support
+              </a>
+              <a
+                href={SUPPORT_CONTACTS.mailtoHref}
+                aria-label="Email Support"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-2 text-xs font-bold text-slate-100 transition-colors"
               >
                 <Mail className="h-3.5 w-3.5 text-cyan-300" />
-                Contact &amp; Support
+                Email Support
+              </a>
+              <Link
+                href="/feedback"
+                aria-label="Bug and Support Centre"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 px-3 py-2 text-xs font-semibold text-slate-200 transition-colors"
+              >
+                Report Bug / Question
               </Link>
               <Link
                 href="/dashboard/community"

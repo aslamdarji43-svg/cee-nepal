@@ -43,6 +43,7 @@ import {
   SubjectAnimatedProgressBar,
 } from "@/components/dashboard/DashboardAnimatedMetrics";
 import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
+import { SupportContactStrip } from "@/components/ui/SupportContactStrip";
 import type { LeaderboardEntry, StudyGoalRecord } from "@/types/database";
 
 export const metadata = {
@@ -754,6 +755,9 @@ export default async function DashboardPage({
           </Link>
         </div>
       </section>
+
+      {/* 6. OFFICIAL SUPPORT & BETA FEEDBACK */}
+      <SupportContactStrip compact />
     </div>
   );
 }

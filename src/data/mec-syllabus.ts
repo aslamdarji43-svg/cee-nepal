@@ -1466,3 +1466,59 @@ export function flattenMecMicroSyllabus(): FlattenedMecMicroNode[] {
 
   return rows;
 }
+
+export interface CanonicalMecStats {
+  totalChapters: number;
+  totalMockQuestions: number;
+  totalTopics: number;
+  totalSubtopics: number;
+  totalMicroConcepts: number;
+  sectionChapterCounts: Record<MecExamSectionKey, number>;
+  sectionQuestionWeights: Record<MecExamSectionKey, number>;
+}
+
+let cachedCanonicalMecStats: CanonicalMecStats | null = null;
+
+/**
+ * Single source of truth for MEC chapter, weightage, topic, subtopic, and
+ * micro-concept counts used across homepage, Smart Notes, Micro-Syllabus, and Analytics.
+ */
+export function getCanonicalMecStats(): CanonicalMecStats {
+  if (cachedCanonicalMecStats) return cachedCanonicalMecStats;
+
+  const flat = flattenMecMicroSyllabus();
+  const sectionChapterCounts: Record<MecExamSectionKey, number> = {
+    Zoology: 0,
+    Botany: 0,
+    Chemistry: 0,
+    Physics: 0,
+    "Mental Agility Test (MAT)": 0,
+  };
+  const sectionQuestionWeights: Record<MecExamSectionKey, number> = {
+    Zoology: 0,
+    Botany: 0,
+    Chemistry: 0,
+    Physics: 0,
+    "Mental Agility Test (MAT)": 0,
+  };
+
+  for (const ch of MEC_SYLLABUS_BLUEPRINT) {
+    sectionChapterCounts[ch.section] += 1;
+    sectionQuestionWeights[ch.section] += ch.questionWeight;
+  }
+
+  cachedCanonicalMecStats = {
+    totalChapters: MEC_SYLLABUS_BLUEPRINT.length,
+    totalMockQuestions: MEC_SYLLABUS_BLUEPRINT.reduce(
+      (sum, c) => sum + c.questionWeight,
+      0
+    ),
+    totalTopics: flat.filter((n) => n.nodeLevel === "topic").length,
+    totalSubtopics: flat.filter((n) => n.nodeLevel === "subtopic").length,
+    totalMicroConcepts: flat.filter((n) => n.nodeLevel === "micro_concept").length,
+    sectionChapterCounts,
+    sectionQuestionWeights,
+  };
+
+  return cachedCanonicalMecStats;
+}

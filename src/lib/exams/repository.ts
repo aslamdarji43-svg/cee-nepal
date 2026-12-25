@@ -26,6 +26,8 @@ export interface PracticeCatalog {
     | "difficulty"
     | "question_style"
     | "source"
+    | "source_year"
+    | "is_verified"
   >[];
 }
 
@@ -42,6 +44,8 @@ export interface AttemptReviewQuestion {
   questionText: string;
   imageUrl: string | null;
   difficulty: QuestionRecord["difficulty"];
+  chapterId: string | null;
+  chapterSlug: string | null;
   source: string | null;
   sourceYear: number | null;
   isVerified: boolean;
@@ -114,12 +118,14 @@ export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
         | "difficulty"
         | "question_style"
         | "source"
+        | "source_year"
+        | "is_verified"
       >
     >((from, to) =>
       supabase
         .from("questions")
         .select(
-          "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id, difficulty, question_style, source"
+          "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id, difficulty, question_style, source, source_year, is_verified"
         )
         .eq("is_published", true)
         .eq("is_archived", false)
@@ -150,6 +156,8 @@ export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
       | "difficulty"
       | "question_style"
       | "source"
+      | "source_year"
+      | "is_verified"
     >[],
   };
 }
@@ -348,7 +356,7 @@ export async function loadAttemptResults(
         .select("question_id, correct_label, explanation")
         .in("question_id", questionIds),
       supabase.from("subjects").select("id, title"),
-      supabase.from("chapters").select("id, title"),
+      supabase.from("chapters").select("id, title, slug"),
     ]);
 
   const questionMap = new Map(
@@ -375,6 +383,9 @@ export async function loadAttemptResults(
   );
   const chapterTitleMap = new Map(
     (chaptersRes.data ?? []).map((c) => [c.id as string, c.title as string])
+  );
+  const chapterSlugMap = new Map(
+    (chaptersRes.data ?? []).map((c) => [c.id as string, c.slug as string])
   );
 
   const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
@@ -445,6 +456,8 @@ export async function loadAttemptResults(
         questionText: q.question_text,
         imageUrl: q.image_url,
         difficulty: q.difficulty,
+        chapterId: q.chapter_id ?? null,
+        chapterSlug: q.chapter_id ? (chapterSlugMap.get(q.chapter_id) ?? null) : null,
         source: q.source ?? null,
         sourceYear: q.source_year ?? null,
         isVerified: q.is_verified !== false,

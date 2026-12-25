@@ -54,6 +54,8 @@ interface PracticeLauncherProps {
     | "difficulty"
     | "question_style"
     | "source"
+    | "source_year"
+    | "is_verified"
   >[];
   initialPreset?: string;
   initialChapterId?: string;
@@ -128,7 +130,17 @@ export function PracticeLauncher({
   const [sourceFilter, setSourceFilter] = useState(
     initialSourceFilter ?? "all"
   );
+  const [sourceYear, setSourceYear] = useState("all");
   const [questionCount, setQuestionCount] = useState("20");
+
+  const availableYears = useMemo(() => {
+    const years = new Set<number>();
+    for (const q of publishedQuestionMeta) {
+      if (pathwayId && q.pathway_id !== pathwayId) continue;
+      if (q.source_year) years.add(Number(q.source_year));
+    }
+    return Array.from(years).sort((a, b) => b - a);
+  }, [publishedQuestionMeta, pathwayId]);
 
   const [state, formAction, isPending] = useActionState(
     startCustomPracticeAction,
@@ -208,15 +220,30 @@ export function PracticeLauncher({
     }
     if (sourceFilter === "pyq_only") {
       const src = (q.source ?? "").toLowerCase();
-      if (
-        !src.includes("cee") &&
-        !src.includes("iom") &&
-        !src.includes("pahs") &&
-        !src.includes("bpkhis") &&
-        !src.includes("pyq")
-      ) {
-        return false;
-      }
+      const isPyq =
+        q.question_style === "pyq" ||
+        Boolean(q.source_year) ||
+        src.includes("cee") ||
+        src.includes("iom") ||
+        src.includes("pahs") ||
+        src.includes("bpkhis") ||
+        src.includes("pyq");
+      if (!isPyq) return false;
+    }
+    if (sourceFilter === "model_only") {
+      const src = (q.source ?? "").toLowerCase();
+      const isPyq =
+        q.question_style === "pyq" ||
+        Boolean(q.source_year) ||
+        src.includes("cee") ||
+        src.includes("iom") ||
+        src.includes("pahs") ||
+        src.includes("bpkhis") ||
+        src.includes("pyq");
+      if (isPyq) return false;
+    }
+    if (sourceYear !== "all" && String(q.source_year ?? "") !== sourceYear) {
+      return false;
     }
     if (sourceFilter === "incorrect_only" && !incorrectSet.has(q.id)) {
       return false;
@@ -485,7 +512,8 @@ export function PracticeLauncher({
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
               >
                 <option value="all">All Published MCQs</option>
-                <option value="pyq_only">Past-Year PYQs Only</option>
+                <option value="pyq_only">Authentic Past-Year PYQs Only</option>
+                <option value="model_only">Original Model Questions Only</option>
                 <option value="numerical_only">Numerical Problems Only</option>
                 <option value="incorrect_only">
                   My Unmastered Mistakes ({incorrectQuestionIds.length})
@@ -495,6 +523,31 @@ export function PracticeLauncher({
                 </option>
               </select>
             </div>
+
+            {availableYears.length > 0 && (
+              <div>
+                <label
+                  htmlFor="practice-source-year"
+                  className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5"
+                >
+                  PYQ Year
+                </label>
+                <select
+                  id="practice-source-year"
+                  name="sourceYear"
+                  value={sourceYear}
+                  onChange={(e) => setSourceYear(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm"
+                >
+                  <option value="all">All Years</option>
+                  {availableYears.map((yr) => (
+                    <option key={yr} value={String(yr)}>
+                      {yr}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div>
               <label

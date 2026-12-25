@@ -9,6 +9,8 @@ import {
   computeStudentAnalytics,
 } from "../src/lib/analytics/compute.ts";
 import { buildRankImprovementRoadmap } from "../src/lib/learning/roadmap.ts";
+import { getCanonicalMecStats } from "../src/data/mec-syllabus.ts";
+import { SUPPORT_CONTACTS } from "../src/data/support.ts";
 
 test("classifyQuestionSourceBadge cleanly separates PYQs, models, and unverified samples", () => {
   const pyq = classifyQuestionSourceBadge({
@@ -134,4 +136,22 @@ test("buildRankImprovementRoadmap stays honest with <10 MCQs and projects /200 w
   assert.equal(starterRoadmap.hasSufficientData, false);
   assert.equal(starterRoadmap.projectedScoreOutOf200, null);
   assert.ok(starterRoadmap.dailySteps.length >= 2);
+});
+
+test("getCanonicalMecStats and official support contacts remain consistent", () => {
+  const stats = getCanonicalMecStats();
+  assert.equal(stats.totalChapters, 32);
+  assert.equal(stats.totalMockQuestions, 200);
+  assert.equal(stats.sectionChapterCounts.Zoology, 8);
+  assert.equal(stats.sectionChapterCounts.Botany, 9);
+  assert.equal(stats.sectionChapterCounts.Chemistry, 5);
+  assert.equal(stats.sectionChapterCounts.Physics, 6);
+  assert.equal(stats.sectionChapterCounts["Mental Agility Test (MAT)"], 4);
+  assert.equal(stats.totalTopics, 92);
+  assert.equal(stats.totalMicroConcepts, 442);
+
+  assert.equal(SUPPORT_CONTACTS.whatsappRaw, "+9779817452019");
+  assert.equal(SUPPORT_CONTACTS.email, "aslamdarji43@gmail.com");
+  assert.ok(SUPPORT_CONTACTS.whatsappHref.startsWith("https://wa.me/9779817452019"));
+  assert.ok(SUPPORT_CONTACTS.mailtoHref.startsWith("mailto:aslamdarji43@gmail.com"));
 });

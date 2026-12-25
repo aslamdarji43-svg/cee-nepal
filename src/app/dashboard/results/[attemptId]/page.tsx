@@ -437,12 +437,37 @@ export default async function AttemptResultDetailPage({
                   })}
                 </div>
 
-                <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-4 space-y-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#0B1F3A]">
-                    <HelpCircle className="h-4 w-4 text-[#1D4ED8]" />
-                    <span>Explanation</span>
+                <div className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-4 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-[#0B1F3A] dark:text-white">
+                      <HelpCircle className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-400" />
+                      <span>Explanation &amp; Option Analysis</span>
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {q.chapterSlug && (
+                        <Link
+                          href={`/dashboard/notes/${q.chapterSlug}`}
+                          className="rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
+                        >
+                          Related Smart Notes →
+                        </Link>
+                      )}
+                      {q.chapterId && (
+                        <Link
+                          href={`/dashboard/practice?chapterId=${q.chapterId}`}
+                          className="rounded-lg bg-[#0B1F3A] dark:bg-[#1D4ED8] px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-90"
+                        >
+                          Practice Similar Qs →
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                  <div className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  {isIncorrect && q.selectedLabel && (
+                    <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
+                      Distractor Note: You picked option <strong>{q.selectedLabel}</strong>, which is ruled out below in favor of option <strong>{q.correctLabel}</strong>.
+                    </p>
+                  )}
+                  <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
                     <MathText
                       text={
                         q.explanation ||

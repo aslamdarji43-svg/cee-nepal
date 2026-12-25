@@ -13,7 +13,7 @@ const TIER_META: Record<
   { label: string; cardClass: string; badgeClass: string }
 > = {
   weak: {
-    label: "Weak (<55%)",
+    label: "Needs Improvement (<55%)",
     cardClass:
       "border-rose-300 dark:border-rose-900 bg-rose-50/80 dark:bg-rose-950/35",
     badgeClass: "bg-rose-600 text-white",
@@ -37,13 +37,13 @@ const TIER_META: Record<
     badgeClass: "bg-emerald-600 text-white",
   },
   insufficient: {
-    label: "Needs More Qs (<3)",
+    label: "Learning (<3 Qs)",
     cardClass:
       "border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/25",
     badgeClass: "bg-indigo-600 text-white",
   },
   unattempted: {
-    label: "Unattempted",
+    label: "Not Started",
     cardClass:
       "border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/70",
     badgeClass: "bg-slate-500 text-white",
