@@ -18,6 +18,7 @@ import {
 import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
 import { finalizeExamAttemptAction } from "@/app/dashboard/practice/actions";
+import { detectOmrMarkingIssues } from "@/lib/exams/scoring";
 import type {
   ExamAttemptRecord,
   OptionLabel,
@@ -29,6 +30,7 @@ interface ExamRoomClientProps {
   initialQuestions: SanitizedExamQuestion[];
   initialBookmarkedIds?: string[];
   serverNowIso: string;
+  initialViewMode?: "cbt" | "omr";
 }
 
 function formatCountdown(totalSeconds: number): string {
@@ -50,6 +52,7 @@ export function ExamRoomClient({
   initialQuestions,
   initialBookmarkedIds = [],
   serverNowIso,
+  initialViewMode = "cbt",
 }: ExamRoomClientProps) {
   const router = useRouter();
   const [questions, setQuestions] =
@@ -58,6 +61,11 @@ export function ExamRoomClient({
     () => new Set(initialBookmarkedIds)
   );
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [viewMode, setViewMode] = useState<"cbt" | "omr">(initialViewMode);
+  const [strictOmrLock, setStrictOmrLock] = useState<boolean>(initialViewMode === "omr");
+  const [omrWarning, setOmrWarning] = useState<string | null>(null);
+  const [doubleBubbleByQId, setDoubleBubbleByQId] = useState<Record<string, number>>({});
+  const [overwriteByQId, setOverwriteByQId] = useState<Record<string, number>>({});
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -150,22 +158,51 @@ export function ExamRoomClient({
     }
   }
 
-  function handleSelectOption(label: OptionLabel) {
-    const activeQ = questions[currentIndex];
-    if (!activeQ || submitting) return;
+  function handleBubbleForIndex(rowIndex: number, label: OptionLabel) {
+    const targetQ = questions[rowIndex];
+    if (!targetQ || submitting) return;
+
+    setOmrWarning(null);
+    if (
+      viewMode === "omr" &&
+      targetQ.selectedLabel &&
+      targetQ.selectedLabel !== label
+    ) {
+      if (strictOmrLock) {
+        setDoubleBubbleByQId((prev) => ({
+          ...prev,
+          [targetQ.questionId]: (prev[targetQ.questionId] ?? 0) + 1,
+        }));
+        setOmrWarning(
+          `OMR Double-Bubble Warning on Q${rowIndex + 1}: You already darkened (${targetQ.selectedLabel}). Tap "Clear Answer" first before re-bubbling, or disable Strict Lock.`
+        );
+        setCurrentIndex(rowIndex);
+        return;
+      }
+      setOverwriteByQId((prev) => ({
+        ...prev,
+        [targetQ.questionId]: (prev[targetQ.questionId] ?? 0) + 1,
+      }));
+    }
 
     setQuestions((prev) =>
       prev.map((q, idx) =>
-        idx === currentIndex ? { ...q, selectedLabel: label } : q
+        idx === rowIndex ? { ...q, selectedLabel: label } : q
       )
     );
-    void persistAnswerUpdate(activeQ.questionId, { selectedLabel: label });
+    setCurrentIndex(rowIndex);
+    void persistAnswerUpdate(targetQ.questionId, { selectedLabel: label });
+  }
+
+  function handleSelectOption(label: OptionLabel) {
+    handleBubbleForIndex(currentIndex, label);
   }
 
   function handleClearAnswer() {
     const activeQ = questions[currentIndex];
     if (!activeQ || submitting || !activeQ.selectedLabel) return;
 
+    setOmrWarning(null);
     setQuestions((prev) =>
       prev.map((q, idx) =>
         idx === currentIndex ? { ...q, selectedLabel: null } : q
@@ -191,6 +228,19 @@ export function ExamRoomClient({
   const answeredCount = questions.filter((q) => q.selectedLabel !== null).length;
   const unansweredCount = questions.length - answeredCount;
   const reviewCount = questions.filter((q) => q.markedForReview).length;
+
+  const omrAudit = useMemo(
+    () =>
+      detectOmrMarkingIssues(
+        questions.map((q, idx) => ({
+          questionNumber: idx + 1,
+          selectedLabel: q.selectedLabel,
+          doubleBubbleAttempts: doubleBubbleByQId[q.questionId] ?? 0,
+          overwriteCount: overwriteByQId[q.questionId] ?? 0,
+        }))
+      ),
+    [questions, doubleBubbleByQId, overwriteByQId]
+  );
 
   if (!currentQuestion) {
     return (
@@ -236,7 +286,32 @@ export function ExamRoomClient({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex rounded-xl bg-white/10 p-1 border border-white/15">
+            <button
+              type="button"
+              onClick={() => setViewMode("cbt")}
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
+                viewMode === "cbt"
+                  ? "bg-white text-[#0B1F3A]"
+                  : "text-blue-100 hover:text-white"
+              }`}
+            >
+              CBT View
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("omr")}
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
+                viewMode === "omr"
+                  ? "bg-cyan-400 text-[#0B1F3A]"
+                  : "text-blue-100 hover:text-white"
+              }`}
+            >
+              OMR Sheet
+            </button>
+          </div>
+
           <div
             className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-mono font-bold ${
               isLowTime
@@ -267,6 +342,25 @@ export function ExamRoomClient({
         >
           <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
           <span>{saveError}</span>
+        </div>
+      )}
+
+      {omrWarning && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs sm:text-sm text-rose-900 dark:text-rose-200 flex items-center justify-between gap-3"
+        >
+          <span className="flex items-center gap-2 font-semibold">
+            <AlertTriangle className="h-4 w-4 text-rose-600 shrink-0" />
+            {omrWarning}
+          </span>
+          <button
+            type="button"
+            onClick={() => setOmrWarning(null)}
+            className="text-xs font-bold underline shrink-0"
+          >
+            Dismiss
+          </button>
         </div>
       )}
 
@@ -412,63 +506,170 @@ export function ExamRoomClient({
           </div>
         </section>
 
-        {/* Question Navigation Palette */}
+        {/* Question Navigation Palette OR Realistic OMR Bubble Sheet */}
         <aside className="lg:col-span-4 rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
-              Question Palette
-            </h2>
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
-              {answeredCount}/{questions.length} Answered
-            </span>
-          </div>
+          {viewMode === "omr" ? (
+            <>
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div>
+                  <h2 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                    CEE OMR Answer Sheet
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {answeredCount}/{questions.length} bubbles darkened
+                  </p>
+                </div>
+                <label className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={strictOmrLock}
+                    onChange={(e) => setStrictOmrLock(e.target.checked)}
+                    className="rounded border-slate-300 text-[#1D4ED8]"
+                  />
+                  Strict Lock
+                </label>
+              </div>
 
-          <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
-            {questions.map((q, idx) => {
-              const isCurrent = idx === currentIndex;
-              const isAnswered = q.selectedLabel !== null;
-              const isReview = q.markedForReview;
+              {(omrAudit.hasAlignmentRisk ||
+                omrAudit.doubleBubbleCount > 0 ||
+                omrAudit.overwrittenCount > 0) && (
+                <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3 text-[11px] text-amber-900 dark:text-amber-200 space-y-1">
+                  <p className="font-extrabold flex items-center gap-1.5">
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                    OMR Marking-Error Detector
+                  </p>
+                  {omrAudit.hasAlignmentRisk && (
+                    <p>
+                      Alignment risk: Skipped row(s){" "}
+                      <strong>
+                        {omrAudit.skippedBetweenAnswered
+                          .slice(0, 6)
+                          .map((n) => `Q${n}`)
+                          .join(", ")}
+                        {omrAudit.skippedBetweenAnswered.length > 6 ? "…" : ""}
+                      </strong>{" "}
+                      before later answers — verify row alignment!
+                    </p>
+                  )}
+                  {(omrAudit.doubleBubbleCount > 0 || omrAudit.overwrittenCount > 0) && (
+                    <p>
+                      Double-bubble stops: <strong>{omrAudit.doubleBubbleCount}</strong> • Overwrites:{" "}
+                      <strong>{omrAudit.overwrittenCount}</strong>
+                    </p>
+                  )}
+                </div>
+              )}
 
-              let tileClass =
-                "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100";
-              if (isReview && isAnswered) {
-                tileClass =
-                  "border-amber-400 bg-blue-600 text-white ring-2 ring-amber-300";
-              } else if (isReview) {
-                tileClass = "border-amber-300 bg-amber-100 text-amber-900";
-              } else if (isAnswered) {
-                tileClass = "border-emerald-300 bg-emerald-600 text-white";
-              }
+              <div className="max-h-[420px] overflow-y-auto pr-1 space-y-1.5 rounded-2xl border border-rose-200/70 dark:border-slate-700 bg-rose-50/40 dark:bg-slate-900/70 p-2.5">
+                {questions.map((q, idx) => {
+                  const isCurrent = idx === currentIndex;
+                  const isSkippedBetween = omrAudit.skippedBetweenAnswered.includes(
+                    idx + 1
+                  );
+                  return (
+                    <div
+                      key={q.questionId}
+                      className={`flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 transition-colors ${
+                        isCurrent
+                          ? "bg-blue-100/90 dark:bg-blue-950/70 ring-1 ring-[#1D4ED8]"
+                          : isSkippedBetween
+                            ? "bg-amber-100/70 dark:bg-amber-950/40"
+                            : "bg-white/80 dark:bg-slate-950/60"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setCurrentIndex(idx)}
+                        className="text-xs font-extrabold tabular-nums text-[#0B1F3A] dark:text-slate-200 w-9 text-left hover:text-[#1D4ED8]"
+                      >
+                        Q{String(idx + 1).padStart(2, "0")}
+                      </button>
 
-              return (
-                <button
-                  key={q.questionId}
-                  type="button"
-                  onClick={() => setCurrentIndex(idx)}
-                  className={`h-10 rounded-xl border text-xs font-bold transition-all ${tileClass} ${
-                    isCurrent ? "ring-2 ring-offset-1 ring-[#0B1F3A]" : ""
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              );
-            })}
-          </div>
+                      <div className="flex items-center gap-2">
+                        {(["A", "B", "C", "D"] as const).map((lbl) => {
+                          const filled = q.selectedLabel === lbl;
+                          return (
+                            <button
+                              key={`${q.questionId}-${lbl}`}
+                              type="button"
+                              disabled={submitting}
+                              onClick={() => handleBubbleForIndex(idx, lbl)}
+                              aria-label={`Question ${idx + 1} option ${lbl}`}
+                              className={`h-7 w-7 rounded-full border-2 text-[11px] font-extrabold transition-all flex items-center justify-center ${
+                                filled
+                                  ? "border-[#0B1F3A] bg-[#0B1F3A] dark:border-cyan-400 dark:bg-cyan-400 dark:text-[#0B1F3A] text-white scale-105 shadow-sm"
+                                  : "border-rose-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-rose-700 dark:text-slate-300 hover:border-[#1D4ED8]"
+                              }`}
+                            >
+                              {lbl}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
+                  Question Palette
+                </h2>
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tabular-nums">
+                  {answeredCount}/{questions.length} Answered
+                </span>
+              </div>
 
-          <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
-            <div className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-emerald-600 inline-block" />
-              Answered ({answeredCount})
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="h-3 w-3 rounded bg-slate-200 inline-block" />
-              Unanswered ({unansweredCount})
-            </div>
-            <div className="flex items-center gap-1.5 col-span-2">
-              <span className="h-3 w-3 rounded bg-amber-200 border border-amber-400 inline-block" />
-              Marked for Review ({reviewCount})
-            </div>
-          </div>
+              <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
+                {questions.map((q, idx) => {
+                  const isCurrent = idx === currentIndex;
+                  const isAnswered = q.selectedLabel !== null;
+                  const isReview = q.markedForReview;
+
+                  let tileClass =
+                    "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100";
+                  if (isReview && isAnswered) {
+                    tileClass =
+                      "border-amber-400 bg-blue-600 text-white ring-2 ring-amber-300";
+                  } else if (isReview) {
+                    tileClass = "border-amber-300 bg-amber-100 text-amber-900";
+                  } else if (isAnswered) {
+                    tileClass = "border-emerald-300 bg-emerald-600 text-white";
+                  }
+
+                  return (
+                    <button
+                      key={q.questionId}
+                      type="button"
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`h-10 rounded-xl border text-xs font-bold transition-all ${tileClass} ${
+                        isCurrent ? "ring-2 ring-offset-1 ring-[#0B1F3A]" : ""
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600 dark:text-slate-400">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-3 w-3 rounded bg-emerald-600 inline-block" />
+                  Answered ({answeredCount})
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="h-3 w-3 rounded bg-slate-200 inline-block" />
+                  Unanswered ({unansweredCount})
+                </div>
+                <div className="flex items-center gap-1.5 col-span-2">
+                  <span className="h-3 w-3 rounded bg-amber-200 border border-amber-400 inline-block" />
+                  Marked for Review ({reviewCount})
+                </div>
+              </div>
+            </>
+          )}
 
           <button
             type="button"

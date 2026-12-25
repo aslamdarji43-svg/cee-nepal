@@ -21,6 +21,42 @@ export type AssessmentStrength =
   | "developing"
   | "strong";
 
+export type ChapterMasteryTier =
+  | "unattempted"
+  | "insufficient"
+  | "weak"
+  | "improving"
+  | "strong"
+  | "mastered";
+
+export function classifyChapterMasteryTier(
+  attempted: number,
+  accuracyPercent: number
+): ChapterMasteryTier {
+  if (attempted === 0) return "unattempted";
+  if (attempted < MIN_WEAK_ASSESSMENT_QUESTIONS) return "insufficient";
+  if (accuracyPercent < 55) return "weak";
+  if (accuracyPercent < 75) return "improving";
+  if (accuracyPercent < 90 || attempted < 5) return "strong";
+  return "mastered";
+}
+
+export interface ChapterMasteryHeatmapItem {
+  chapterId: string;
+  chapterSlug: string;
+  chapterTitle: string;
+  subjectId: string;
+  subjectTitle: string;
+  mecSection: string | null;
+  mecWeight: number;
+  questionsAttempted: number;
+  correctCount: number;
+  incorrectCount: number;
+  accuracyPercent: number;
+  tier: ChapterMasteryTier;
+  lastPracticedAt: string | null;
+}
+
 export interface StudentAnalyticsOverview {
   totalTestsAttempted: number;
   totalTestsCompleted: number;
@@ -112,6 +148,7 @@ export interface StudentAnalyticsReport {
   overview: StudentAnalyticsOverview;
   subjectAnalytics: SubjectAnalyticsItem[];
   chapterAnalytics: GranularAnalyticsItem[];
+  chapterHeatmap: ChapterMasteryHeatmapItem[];
   topicAnalytics: GranularAnalyticsItem[];
   microConceptAnalytics: GranularAnalyticsItem[];
   testTrends: TestTrendPoint[];
@@ -637,6 +674,33 @@ export function computeStudentAnalytics(
   );
   const pathwayLessonIds = new Set(pathwayLessons.map((l) => l.id));
 
+  const chapterHeatmap: ChapterMasteryHeatmapItem[] = pathwayChapters.map((chap) => {
+    const sub = subjectMap.get(chap.subject_id);
+    const bucket = chapterBuckets.get(chap.id);
+    const correctCount = bucket?.correct ?? 0;
+    const incorrectCount = bucket?.incorrect ?? 0;
+    const questionsAttempted = correctCount + incorrectCount;
+    const accuracyPercent =
+      questionsAttempted > 0
+        ? Number(((correctCount / questionsAttempted) * 100).toFixed(1))
+        : 0;
+    return {
+      chapterId: chap.id,
+      chapterSlug: chap.slug,
+      chapterTitle: chap.title,
+      subjectId: chap.subject_id,
+      subjectTitle: sub?.title ?? "Subject",
+      mecSection: chap.mec_section ?? null,
+      mecWeight: Number(chap.mec_question_weight ?? 0),
+      questionsAttempted,
+      correctCount,
+      incorrectCount,
+      accuracyPercent,
+      tier: classifyChapterMasteryTier(questionsAttempted, accuracyPercent),
+      lastPracticedAt: bucket?.lastDate ?? null,
+    };
+  });
+
   const pathwayLessonProgress = input.lessonProgress.filter((lp) =>
     pathwayLessonIds.has(lp.lesson_id)
   );
@@ -707,6 +771,7 @@ export function computeStudentAnalytics(
     },
     subjectAnalytics,
     chapterAnalytics,
+    chapterHeatmap,
     topicAnalytics,
     microConceptAnalytics,
     testTrends,

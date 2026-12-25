@@ -67,6 +67,7 @@ export function DashboardKpiStrip({
   currentStreak,
   todayStudyMinutes,
   overallAccuracyPercent,
+  totalCorrectAnswers,
   totalQuestionsAttempted,
   totalTestsCompleted,
   averageScorePercent,
@@ -78,6 +79,7 @@ export function DashboardKpiStrip({
   currentStreak: number;
   todayStudyMinutes: number;
   overallAccuracyPercent: number;
+  totalCorrectAnswers: number;
   totalQuestionsAttempted: number;
   totalTestsCompleted: number;
   averageScorePercent: number;
@@ -126,10 +128,16 @@ export function DashboardKpiStrip({
               </span>
             </div>
             <p className="font-display text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-2">
-              <AnimatedCounter value={overallAccuracyPercent} suffix="%" />
+              {totalQuestionsAttempted > 0 ? (
+                <AnimatedCounter value={overallAccuracyPercent} suffix="%" />
+              ) : (
+                "No data"
+              )}
             </p>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              {totalQuestionsAttempted} questions attempted
+              {totalQuestionsAttempted > 0
+                ? `${totalCorrectAnswers} correct / ${totalQuestionsAttempted} attempted`
+                : "Solve MCQs to measure real accuracy"}
             </p>
           </Link>
         </InteractiveCard>

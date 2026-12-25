@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
+import { ReportContentErrorButton } from "@/components/ui/ReportContentErrorButton";
 import { NoteBlockRenderer } from "./NoteBlockRenderer";
 import {
   saveFlashcardToRevisionDeckAction,
@@ -550,6 +551,11 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
               <Printer className="h-3.5 w-3.5" />
               Print / PDF
             </button>
+
+            <ReportContentErrorButton
+              resourceLabel={`${chapter.title} Smart Notes`}
+              contextRef={`smart_note:${chapter.slug}`}
+            />
 
             {/* Font size switcher */}
             <div className="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5">

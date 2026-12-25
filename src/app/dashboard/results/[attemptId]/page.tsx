@@ -11,10 +11,12 @@ import {
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadAttemptResults } from "@/lib/exams/repository";
+import { classifyQuestionSourceBadge } from "@/lib/exams/scoring";
 import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { MistakeTagQuickAction } from "@/components/learning/MistakeTagQuickAction";
+import { ReportContentErrorButton } from "@/components/ui/ReportContentErrorButton";
 import type {
   AttemptPercentileReport,
   MistakeErrorCategory,
@@ -312,16 +314,33 @@ export default async function AttemptResultDetailPage({
           {questions.map((q, idx) => {
             const isCorrect = q.isCorrect === true;
             const isIncorrect = q.isCorrect === false;
+            const sourceBadge = classifyQuestionSourceBadge({
+              source: q.source,
+              sourceYear: q.sourceYear,
+              isVerified: q.isVerified,
+              questionStyle: q.questionStyle,
+            });
 
             return (
               <article
                 key={q.questionId}
-                className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4"
+                className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-extrabold text-[#1D4ED8]">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300">
                       Question {idx + 1}
+                    </span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
+                        sourceBadge.kind === "verified_pyq"
+                          ? "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300"
+                          : sourceBadge.kind === "verified_model"
+                            ? "bg-cyan-50 dark:bg-cyan-950/60 border-cyan-200 dark:border-cyan-800 text-cyan-700 dark:text-cyan-300"
+                            : "bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300"
+                      }`}
+                    >
+                      {sourceBadge.label}
                     </span>
                     {isCorrect ? (
                       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
@@ -370,10 +389,14 @@ export default async function AttemptResultDetailPage({
                       prompt={`Explain this MCQ step by step and why option ${q.correctLabel} is correct (and why my pick "${q.selectedLabel ?? "Unanswered"}" differs):\n\nQuestion: ${q.questionText}\n${q.options.map((o) => `${o.optionLabel}) ${o.optionText}`).join("\n")}`}
                       contextRef={`question:${q.questionId}`}
                     />
+                    <ReportContentErrorButton
+                      resourceLabel={`MCQ #${idx + 1} (${sourceBadge.label})`}
+                      contextRef={`question:${q.questionId}`}
+                    />
                   </div>
                 </div>
 
-                <div className="text-sm sm:text-base font-medium text-[#0B1F3A] leading-relaxed">
+                <div className="text-sm sm:text-base font-medium text-[#0B1F3A] dark:text-white leading-relaxed">
                   <MathText text={q.questionText} />
                 </div>
 

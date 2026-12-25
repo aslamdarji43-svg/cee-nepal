@@ -42,6 +42,10 @@ export interface AttemptReviewQuestion {
   questionText: string;
   imageUrl: string | null;
   difficulty: QuestionRecord["difficulty"];
+  source: string | null;
+  sourceYear: number | null;
+  isVerified: boolean;
+  questionStyle: NonNullable<QuestionRecord["question_style"]>;
   options: {
     id: string;
     optionLabel: OptionLabel;
@@ -331,7 +335,7 @@ export async function loadAttemptResults(
       supabase
         .from("questions")
         .select(
-          "id, question_text, image_url, difficulty, subject_id, chapter_id"
+          "id, question_text, image_url, difficulty, subject_id, chapter_id, source, source_year, is_verified, question_style"
         )
         .in("id", questionIds),
       supabase
@@ -352,7 +356,16 @@ export async function loadAttemptResults(
       q.id as string,
       q as Pick<
         QuestionRecord,
-        "id" | "question_text" | "image_url" | "difficulty" | "subject_id" | "chapter_id"
+        | "id"
+        | "question_text"
+        | "image_url"
+        | "difficulty"
+        | "subject_id"
+        | "chapter_id"
+        | "source"
+        | "source_year"
+        | "is_verified"
+        | "question_style"
       >,
     ])
   );
@@ -388,7 +401,7 @@ export async function loadAttemptResults(
   >();
 
   const reviewQuestions: AttemptReviewQuestion[] = answers
-    .map((ans) => {
+    .map((ans): AttemptReviewQuestion | null => {
       const q = questionMap.get(ans.question_id);
       const sol = solutionMap.get(ans.question_id);
       if (!q || !sol) return null;
@@ -432,6 +445,12 @@ export async function loadAttemptResults(
         questionText: q.question_text,
         imageUrl: q.image_url,
         difficulty: q.difficulty,
+        source: q.source ?? null,
+        sourceYear: q.source_year ?? null,
+        isVerified: q.is_verified !== false,
+        questionStyle: (q.question_style ?? "conceptual") as NonNullable<
+          QuestionRecord["question_style"]
+        >,
         options: (optionsByQuestion.get(ans.question_id) ?? []).map((o) => ({
           id: o.id,
           optionLabel: o.option_label,

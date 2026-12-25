@@ -40,6 +40,7 @@ export async function startCustomPracticeAction(
   const difficulty = String(formData.get("difficulty") ?? "all").trim();
   const preset = String(formData.get("preset") ?? "custom").trim();
   const sourceFilter = String(formData.get("sourceFilter") ?? "all").trim();
+  const viewMode = String(formData.get("viewMode") ?? "cbt").trim();
   const requestedCount = Math.min(
     100,
     Math.max(1, Number(formData.get("questionCount") ?? 10) || 10)
@@ -242,7 +243,11 @@ export async function startCustomPracticeAction(
     return { error: slotsError.message };
   }
 
-  redirect(`/dashboard/practice/attempt/${attempt.id}`);
+  redirect(
+    viewMode === "omr"
+      ? `/dashboard/practice/attempt/${attempt.id}?view=omr`
+      : `/dashboard/practice/attempt/${attempt.id}`
+  );
 }
 
 export async function startConfiguredExamAction(formData: FormData) {
@@ -411,5 +416,8 @@ export async function finalizeExamAttemptAction(
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/results");
   revalidatePath("/dashboard/practice");
+  revalidatePath("/dashboard/mistakes");
+  revalidatePath("/dashboard/analytics");
+  revalidatePath("/dashboard/roadmap");
   return { redirectTo: `/dashboard/results/${attemptId}` };
 }

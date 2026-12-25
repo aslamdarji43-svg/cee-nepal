@@ -10,12 +10,15 @@ export const metadata = {
 
 export default async function AttemptExamPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ attemptId: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
-  const [{ userId }, { attemptId }] = await Promise.all([
+  const [{ userId }, { attemptId }, sp] = await Promise.all([
     requireAuthenticatedProfile("/dashboard/practice"),
     params,
+    searchParams,
   ]);
 
   const payload = await loadActiveAttemptForStudent(attemptId, userId);
@@ -48,6 +51,7 @@ export default async function AttemptExamPage({
       initialQuestions={payload.questions}
       initialBookmarkedIds={initialBookmarkedIds}
       serverNowIso={payload.serverNow}
+      initialViewMode={sp.view === "omr" ? "omr" : "cbt"}
     />
   );
 }

@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Compass,
-  Flame,
   Layers,
   Lightbulb,
   MessageSquare,
@@ -43,6 +42,7 @@ import {
   DashboardKpiStrip,
   SubjectAnimatedProgressBar,
 } from "@/components/dashboard/DashboardAnimatedMetrics";
+import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
 import type { LeaderboardEntry, StudyGoalRecord } from "@/types/database";
 
 export const metadata = {
@@ -221,7 +221,7 @@ export default async function DashboardPage({
   }[];
 
   const qotdTodayCount = (qotdTodayRes.data ?? []).length;
-  const publicRoomsCount = roomsCountRes.count ?? 10;
+  const publicRoomsCount = roomsCountRes.count ?? 0;
   const unresolvedMistakesCount = mistakesCountRes.count ?? 0;
   const dueRevisionsCount = dueRevisionCountRes.count ?? 0;
   const todayPlanRows = (todayPlanTasksRes.data ?? []) as Array<{
@@ -276,6 +276,9 @@ export default async function DashboardPage({
                   ? "CEE / MECEE-BL Medical Entrance Hub"
                   : `Active Portal: ${activeTitle}`}
               </span>
+            </div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-1 text-[11px] font-bold text-emerald-200 ml-0 sm:ml-2">
+              {dataset.isLiveDatabase ? "Live Student Data" : "Curriculum Preview (Sample Mode)"}
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
               {greeting}, {profile.full_name}
@@ -337,6 +340,7 @@ export default async function DashboardPage({
         currentStreak={currentStreak}
         todayStudyMinutes={todayStudyMinutes}
         overallAccuracyPercent={analytics.overview.overallAccuracyPercent}
+        totalCorrectAnswers={analytics.overview.correctAnswers}
         totalQuestionsAttempted={analytics.overview.totalQuestionsAttempted}
         totalTestsCompleted={analytics.overview.totalTestsCompleted}
         averageScorePercent={analytics.overview.averageScorePercent}
@@ -487,8 +491,8 @@ export default async function DashboardPage({
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     {sa && sa.questionsAttempted > 0
-                      ? `${sa.questionsAttempted} MCQs solved • ${sa.accuracyPercent}% accuracy`
-                      : "Start chapter MCQs to record accuracy"}
+                      ? `${sa.correctCount}/${sa.questionsAttempted} correct (${sa.accuracyPercent}%)`
+                      : "0 MCQs solved yet"}
                   </p>
                 </div>
 
@@ -505,7 +509,10 @@ export default async function DashboardPage({
         </div>
       </section>
 
-      {/* 4. RECENT MISTAKES, RECOMMENDED REVISION & DAILY STUDY TARGETS */}
+      {/* 4. CHAPTER MASTERY HEATMAP & RANK ROADMAP PREVIEW */}
+      <ChapterMasteryHeatmap chapters={analytics.chapterHeatmap} compact />
+
+      {/* 5. RECENT MISTAKES, RECOMMENDED REVISION & DAILY STUDY TARGETS */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Mistakes & Recommended Revision */}
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm space-y-4">

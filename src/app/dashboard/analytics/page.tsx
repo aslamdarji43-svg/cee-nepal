@@ -20,6 +20,7 @@ import {
   type AssessmentStrength,
 } from "@/lib/analytics/student";
 import { PerformanceCharts } from "@/components/analytics/PerformanceCharts";
+import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 
 export const metadata = {
@@ -302,6 +303,9 @@ export default async function StudentAnalyticsPage() {
               ))}
             </div>
           </section>
+
+          {/* 3B. Chapter Mastery Heatmap */}
+          <ChapterMasteryHeatmap chapters={report.chapterHeatmap} />
 
           {/* 4. Chapter & Topic Analytics + Weak Topic Rule */}
           <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
