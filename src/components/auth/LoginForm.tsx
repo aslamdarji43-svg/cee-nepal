@@ -29,11 +29,13 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(queryError);
+  const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setUnverifiedEmail(null);
 
     const trimmedEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
@@ -60,7 +62,13 @@ export function LoginForm() {
       });
 
       if (signInError) {
-        if (signInError.message.toLowerCase().includes("invalid login")) {
+        const lower = signInError.message.toLowerCase();
+        if (lower.includes("email not confirmed")) {
+          setUnverifiedEmail(trimmedEmail);
+          setError(
+            "Your email address is not verified yet. Enter your 6-digit OTP code to activate your account."
+          );
+        } else if (lower.includes("invalid login")) {
           setError("Incorrect email or password. Please check and try again.");
         } else {
           setError(signInError.message);
@@ -102,9 +110,19 @@ export function LoginForm() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 space-y-2"
         >
-          {error}
+          <p>{error}</p>
+          {unverifiedEmail && (
+            <div>
+              <Link
+                href={`/verify-email?email=${encodeURIComponent(unverifiedEmail)}&next=${encodeURIComponent(nextPath)}`}
+                className="inline-flex items-center rounded-lg bg-[#0B1F3A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#132E54]"
+              >
+                Verify Email with 6-Digit OTP →
+              </Link>
+            </div>
+          )}
         </div>
       )}
 

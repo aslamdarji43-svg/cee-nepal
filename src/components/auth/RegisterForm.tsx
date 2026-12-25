@@ -3,9 +3,8 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { isValidPathway, LEARNING_PATHWAYS } from "@/data/pathways";
 import type { LearningPathwayId } from "@/types/database";
 import { SupabaseSetupNotice } from "./SupabaseSetupNotice";
@@ -28,9 +27,6 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
-  const [verificationEmail, setVerificationEmail] = useState<string | null>(
-    null
-  );
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -67,59 +63,42 @@ export function RegisterForm() {
 
     setSubmitting(true);
     try {
-      const supabase = createBrowserSupabaseClient();
-      const redirectBase =
-        typeof window !== "undefined" ? window.location.origin : "";
-
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: trimmedEmail,
-        password,
-        options: {
-          emailRedirectTo: `${redirectBase}/auth/callback?next=/dashboard`,
-          // Role is never accepted from the client; the DB trigger assigns 'student'.
-          data: {
-            full_name: trimmedName,
-            learning_pathway: pathway,
-            username: username.trim() || null,
-            neb_level: pathway === "neb-pcb" ? nebLevel : null,
-          },
-        },
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: trimmedName,
+          email: trimmedEmail,
+          password,
+          pathway,
+          nebLevel: pathway === "neb-pcb" ? nebLevel : null,
+          username: username.trim() || null,
+        }),
       });
 
-      if (signUpError) {
-        setError(signUpError.message);
-        return;
-      }
+      const data = (await response.json()) as {
+        status?: "authenticated" | "verification_required";
+        email?: string;
+        redirectTo?: string;
+        error?: string;
+      };
 
-      if (data.session && data.user) {
-        const cleanHandle = username.trim();
-        await supabase
-          .from("profiles")
-          .update({
-            username: cleanHandle.length >= 3 ? cleanHandle : null,
-            neb_level: pathway === "neb-pcb" ? nebLevel : null,
-          })
-          .eq("id", data.user.id);
-      }
-
-      if (
-        data.user &&
-        Array.isArray(data.user.identities) &&
-        data.user.identities.length === 0
-      ) {
+      if (!response.ok) {
         setError(
-          "An account with this email already exists. Please sign in or reset your password."
+          data.error ?? "Unable to create your account right now. Please try again."
         );
         return;
       }
 
-      if (data.session) {
-        router.push("/dashboard");
+      if (data.status === "authenticated") {
+        router.push(data.redirectTo || "/dashboard");
         router.refresh();
         return;
       }
 
-      setVerificationEmail(trimmedEmail);
+      router.push(
+        `/verify-email?email=${encodeURIComponent(data.email ?? trimmedEmail)}&sent=1`
+      );
     } catch (err) {
       setError(
         err instanceof Error
@@ -129,30 +108,6 @@ export function RegisterForm() {
     } finally {
       setSubmitting(false);
     }
-  }
-
-  if (verificationEmail) {
-    return (
-      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950 space-y-3">
-        <div className="flex items-center gap-2 font-bold text-base">
-          <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0" />
-          <span>Confirm your email address</span>
-        </div>
-        <p className="leading-relaxed">
-          We sent a verification link to{" "}
-          <span className="font-semibold">{verificationEmail}</span>. Open that
-          link to activate your account and access your student dashboard.
-        </p>
-        <div className="pt-2">
-          <Link
-            href="/login"
-            className="inline-flex items-center justify-center rounded-lg bg-[#0B1F3A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123058]"
-          >
-            Go to Login
-          </Link>
-        </div>
-      </div>
-    );
   }
 
   return (

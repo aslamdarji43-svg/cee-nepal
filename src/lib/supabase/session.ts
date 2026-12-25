@@ -49,10 +49,25 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const isConfirmedUser = Boolean(user?.email_confirmed_at);
+
   if (!user && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (user && !isConfirmedUser && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
+    const verifyUrl = new URL("/verify-email", request.url);
+    if (user.email) {
+      verifyUrl.searchParams.set("email", user.email);
+    }
+    verifyUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(verifyUrl);
+  }
+
+  if (user && isConfirmedUser && pathname === "/verify-email") {
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   if (user && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
@@ -80,7 +95,7 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  if (user && AUTH_PAGES.includes(pathname)) {
+  if (user && isConfirmedUser && AUTH_PAGES.includes(pathname)) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 

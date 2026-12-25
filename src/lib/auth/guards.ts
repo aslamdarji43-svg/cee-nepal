@@ -30,6 +30,14 @@ export async function requireAuthenticatedProfile(
     redirect(`/login?next=${encodeURIComponent(nextPath)}`);
   }
 
+  if (!user.email_confirmed_at) {
+    const params = new URLSearchParams({ next: nextPath });
+    if (user.email) {
+      params.set("email", user.email);
+    }
+    redirect(`/verify-email?${params.toString()}`);
+  }
+
   const { data: existingProfile, error: profileError } = await supabase
     .from("profiles")
     .select("*")
