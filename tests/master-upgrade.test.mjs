@@ -12,16 +12,25 @@ import { buildRankImprovementRoadmap } from "../src/lib/learning/roadmap.ts";
 import { getCanonicalMecStats } from "../src/data/mec-syllabus.ts";
 import { SUPPORT_CONTACTS } from "../src/data/support.ts";
 
-test("classifyQuestionSourceBadge cleanly separates PYQs, models, and unverified samples", () => {
+test("classifyQuestionSourceBadge cleanly separates official PYQs, adapted PYQs, models, and unverified samples", () => {
   const pyq = classifyQuestionSourceBadge({
     source: "CEE 2024",
     sourceYear: 2024,
     isVerified: true,
     questionStyle: "pyq",
   });
-  assert.equal(pyq.kind, "verified_pyq");
-  assert.match(pyq.label, /Verified PYQ/);
+  assert.equal(pyq.kind, "official_pyq");
+  assert.match(pyq.label, /Official PYQ/);
   assert.match(pyq.label, /2024/);
+
+  const adapted = classifyQuestionSourceBadge({
+    source: "IOM / CEE PYQ",
+    sourceYear: null,
+    isVerified: true,
+    questionStyle: "pyq",
+  });
+  assert.equal(adapted.kind, "adapted_pyq");
+  assert.match(adapted.label, /Adapted PYQ/);
 
   const model = classifyQuestionSourceBadge({
     source: "MEC Model Bank",
@@ -30,7 +39,7 @@ test("classifyQuestionSourceBadge cleanly separates PYQs, models, and unverified
     questionStyle: "conceptual",
   });
   assert.equal(model.kind, "verified_model");
-  assert.match(model.label, /Verified Model/);
+  assert.match(model.label, /Model Question/);
 
   const sample = classifyQuestionSourceBadge({
     source: "Sample Set",

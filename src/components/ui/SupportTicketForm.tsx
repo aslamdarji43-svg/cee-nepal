@@ -24,7 +24,7 @@ export function SupportTicketForm({
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
   const [stepsToReproduce, setStepsToReproduce] = useState("");
-  const [screenshotName, setScreenshotName] = useState<string | null>(null);
+  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -58,11 +58,15 @@ export function SupportTicketForm({
       return;
     }
 
+    if (screenshotFile && screenshotFile.size > 3 * 1024 * 1024) {
+      setErrorMsg("Screenshot must be 3 MB or smaller (PNG, JPG, or WEBP).");
+      return;
+    }
+
     setSubmitting(true);
     const fullDescription = [
       `Category: ${selectedLabel}`,
       affectedPage.trim() ? `Affected Page / Feature: ${affectedPage.trim()}` : null,
-      screenshotName ? `Attached Screenshot Filename: ${screenshotName}` : null,
       "",
       "Description:",
       description.trim(),
@@ -75,18 +79,24 @@ export function SupportTicketForm({
       .slice(0, 2950);
 
     try {
+      const formData = new FormData();
+      formData.set("category", apiCategory);
+      formData.set("subject", `[${selectedLabel}] ${subject.trim()}`.slice(0, 155));
+      formData.set("description", fullDescription);
+      if (affectedPage.trim()) {
+        formData.set("affectedPage", affectedPage.trim().slice(0, 200));
+      }
+      if (screenshotFile) {
+        formData.set("screenshot", screenshotFile);
+      }
+
       const res = await fetch("/api/support/tickets", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          category: apiCategory,
-          subject: `[${selectedLabel}] ${subject.trim()}`.slice(0, 155),
-          description: fullDescription,
-        }),
+        body: formData,
       });
       const data = (await res.json().catch(() => null)) as {
         error?: string;
-        ticket?: { id?: string };
+        ticket?: { id?: string; attachment_path?: string | null };
       } | null;
 
       if (!res.ok) {
@@ -95,14 +105,18 @@ export function SupportTicketForm({
             "Could not save your ticket on the server. Please use WhatsApp or Email support below so your issue isn't missed."
         );
       } else {
+        const refId = data?.ticket?.id?.slice(0, 8) ?? "confirmed";
+        const attText = data?.ticket?.attachment_path
+          ? " with screenshot attached"
+          : "";
         setSuccessMsg(
-          `Support ticket saved (${data?.ticket?.id?.slice(0, 8) ?? "confirmed"}). Thank you for helping improve CEE Nepal!`
+          `Support ticket #${refId} saved${attText} for Admin review. Thank you for helping improve CEE Nepal!`
         );
         setSubject("");
         setAffectedPage("");
         setDescription("");
         setStepsToReproduce("");
-        setScreenshotName(null);
+        setScreenshotFile(null);
       }
     } catch {
       setErrorMsg(
@@ -124,7 +138,7 @@ export function SupportTicketForm({
         </h2>
         <p className="text-xs text-slate-600 dark:text-slate-400">
           {isAuthenticated
-            ? "Reports are stored directly in your CEE Nepal support queue."
+            ? "Reports (plus optional screenshots) are stored securely in PostgreSQL for Admin review."
             : "Sign in to submit directly into the database queue, or use WhatsApp/Email below without signing in."}
         </p>
       </div>
@@ -246,21 +260,22 @@ export function SupportTicketForm({
             htmlFor="support-screenshot"
             className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5"
           >
-            Screenshot Reference (Optional — send image directly on WhatsApp if needed)
+            Screenshot Upload (Optional PNG/JPG/WEBP ≤ 3 MB)
           </label>
           <input
             id="support-screenshot"
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/webp"
             onChange={(e) => {
-              const file = e.target.files?.[0];
-              setScreenshotName(file ? `${file.name} (${Math.round(file.size / 1024)} KB)` : null);
+              const file = e.target.files?.[0] ?? null;
+              setScreenshotFile(file);
             }}
             className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-xs text-slate-600 dark:text-slate-300"
           />
-          {screenshotName && (
+          {screenshotFile && (
             <p className="text-[11px] text-emerald-700 dark:text-emerald-300 mt-1">
-              Selected: {screenshotName}
+              Ready to upload: {screenshotFile.name} (
+              {Math.max(1, Math.round(screenshotFile.size / 1024))} KB)
             </p>
           )}
         </div>
@@ -320,7 +335,7 @@ export function SupportTicketForm({
           ) : (
             <Send className="h-4 w-4" />
           )}
-          Submit Report
+          {submitting ? "Submitting Report..." : "Submit Report"}
         </button>
       </div>
     </form>

@@ -83,8 +83,11 @@ export default async function MyLearningPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {activeSubjects.map((item) => (
                 <Link
-                  key={item.subject.id}
-                  href={`/pathways/${activeSummary.pathway.slug}/subjects/${item.subject.id}`}
+                  key={item.key ?? item.subject.id}
+                  href={
+                    item.href ??
+                    `/pathways/${activeSummary.pathway.slug}/subjects/${item.subject.id}`
+                  }
                   className="group rounded-2xl bg-white border border-slate-200 p-5 shadow-sm hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between"
                 >
                   <div>

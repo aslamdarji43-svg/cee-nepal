@@ -15,49 +15,107 @@ export function DashboardHeroProgressVisual({
   progressPercent,
   completedLessonsCount,
   totalLessonsCount,
+  smartNotesCompletedCount = 0,
+  smartNotesStartedCount = 0,
+  smartNotesTotalChapters = 32,
+  smartNotesProgressPercent = 0,
+  revisionMasteredCount = 0,
+  revisionTotalCount = 0,
+  dueRevisionsCount = 0,
   isCeePrimary,
 }: {
   progressPercent: number;
   completedLessonsCount: number;
   totalLessonsCount: number;
+  smartNotesCompletedCount?: number;
+  smartNotesStartedCount?: number;
+  smartNotesTotalChapters?: number;
+  smartNotesProgressPercent?: number;
+  revisionMasteredCount?: number;
+  revisionTotalCount?: number;
+  dueRevisionsCount?: number;
   isCeePrimary: boolean;
 }) {
+  const revisionPercent =
+    revisionTotalCount > 0
+      ? Math.round((revisionMasteredCount / revisionTotalCount) * 100)
+      : 0;
+
   return (
-    <div className="pt-4 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-      <div className="md:col-span-9 flex items-center gap-4">
-        <CircularProgressRing
-          percent={progressPercent}
-          size={62}
-          strokeWidth={6}
-          accentColor="#22D3EE"
-          label={`${progressPercent}%`}
-        />
-        <div className="flex-1 space-y-1.5 min-w-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-blue-100">
-            <span>
-              {isCeePrimary ? "CEE Preparation Progress" : "Pathway Completion"}{" "}
-              ({completedLessonsCount}/{totalLessonsCount} lessons completed)
-            </span>
-            <span className="font-extrabold text-cyan-300 tabular-nums">
-              {progressPercent}%
+    <div className="pt-4 border-t border-white/10 space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+        <div className="md:col-span-5 flex items-center gap-3.5">
+          <CircularProgressRing
+            percent={progressPercent}
+            size={56}
+            strokeWidth={6}
+            accentColor="#22D3EE"
+            label={`${progressPercent}%`}
+          />
+          <div className="flex-1 space-y-1 min-w-0">
+            <div className="flex items-center justify-between gap-2 text-xs font-semibold text-blue-100">
+              <span>Structured Lessons</span>
+              <span className="font-extrabold text-cyan-300 tabular-nums">
+                {completedLessonsCount}/{totalLessonsCount} ({progressPercent}%)
+              </span>
+            </div>
+            <AnimatedProgressBar
+              percent={progressPercent}
+              heightClass="h-2"
+              trackClassName="bg-white/15"
+              barClassName="bg-gradient-to-r from-[#38BDF8] to-[#22D3EE]"
+            />
+            <p className="text-[10px] text-blue-200/75">
+              Measures marked-completed lessons inside{" "}
+              {isCeePrimary ? "CEE courses" : "your pathway"}.
+            </p>
+          </div>
+        </div>
+
+        <div className="md:col-span-4 space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-blue-100">
+            <span>Smart Notes ({smartNotesStartedCount} started)</span>
+            <span className="font-extrabold text-emerald-300 tabular-nums">
+              {smartNotesCompletedCount}/{smartNotesTotalChapters} ch (
+              {smartNotesProgressPercent}%)
             </span>
           </div>
           <AnimatedProgressBar
-            percent={progressPercent}
-            heightClass="h-2.5"
+            percent={smartNotesProgressPercent}
+            heightClass="h-2"
             trackClassName="bg-white/15"
-            barClassName="bg-gradient-to-r from-[#38BDF8] to-[#22D3EE]"
+            barClassName="bg-gradient-to-r from-emerald-400 to-teal-300"
           />
+          <p className="text-[10px] text-blue-200/75">
+            Measures interactive chapters completed inside Smart Notes.
+          </p>
         </div>
-      </div>
 
-      <div className="md:col-span-3 flex items-center md:justify-end gap-3 text-xs text-cyan-200">
-        <Link
-          href="/dashboard/profile"
-          className="underline hover:text-white transition-colors"
-        >
-          Switch Pathway / Profile
-        </Link>
+        <div className="md:col-span-3 space-y-1 min-w-0">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-blue-100">
+            <span>Spaced Revision</span>
+            <span className="font-extrabold text-amber-300 tabular-nums">
+              {revisionTotalCount > 0
+                ? `${revisionMasteredCount}/${revisionTotalCount} (${revisionPercent}%)`
+                : "0 cards"}
+            </span>
+          </div>
+          <AnimatedProgressBar
+            percent={revisionPercent}
+            heightClass="h-2"
+            trackClassName="bg-white/15"
+            barClassName="bg-gradient-to-r from-amber-400 to-orange-300"
+          />
+          <div className="flex items-center justify-between text-[10px] text-blue-200/75">
+            <span>{dueRevisionsCount} due today</span>
+            <Link
+              href="/dashboard/profile"
+              className="underline text-cyan-200 hover:text-white transition-colors"
+            >
+              Switch Pathway
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );

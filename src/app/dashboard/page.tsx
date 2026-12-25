@@ -89,7 +89,8 @@ export default async function DashboardPage({
     qotdTodayRes,
     roomsCountRes,
     mistakesCountRes,
-    dueRevisionCountRes,
+    revisionAllRes,
+    smartNotesProgressRes,
     todayPlanTasksRes,
   ] = await Promise.all([
     loadCurriculumDataset(userId),
@@ -159,10 +160,15 @@ export default async function DashboardPage({
     supabase
       ? supabase
           .from("revision_cards")
-          .select("id", { count: "exact", head: true })
+          .select("id, interval_stage, due_npt_date")
           .eq("user_id", userId)
-          .lte("due_npt_date", todayNpt)
-      : Promise.resolve({ count: 0 }),
+      : Promise.resolve({ data: [] }),
+    supabase
+      ? supabase
+          .from("smart_note_progress")
+          .select("chapter_id, percent_complete, completed_at")
+          .eq("user_id", userId)
+      : Promise.resolve({ data: [] }),
     supabase
       ? supabase
           .from("study_plan_tasks")
@@ -224,7 +230,39 @@ export default async function DashboardPage({
   const qotdTodayCount = (qotdTodayRes.data ?? []).length;
   const publicRoomsCount = roomsCountRes.count ?? 0;
   const unresolvedMistakesCount = mistakesCountRes.count ?? 0;
-  const dueRevisionsCount = dueRevisionCountRes.count ?? 0;
+
+  const revisionCards = (revisionAllRes.data ?? []) as Array<{
+    id: string;
+    interval_stage: string;
+    due_npt_date: string;
+  }>;
+  const totalRevisionCardsCount = revisionCards.length;
+  const masteredRevisionCardsCount = revisionCards.filter(
+    (c) => c.interval_stage === "MASTERED"
+  ).length;
+  const dueRevisionsCount = revisionCards.filter(
+    (c) => c.due_npt_date <= todayNpt && c.interval_stage !== "MASTERED"
+  ).length;
+
+  const smartNoteRows = (smartNotesProgressRes.data ?? []) as Array<{
+    chapter_id: string;
+    percent_complete: number;
+    completed_at: string | null;
+  }>;
+  const smartNotesCompletedCount = smartNoteRows.filter(
+    (n) => Number(n.percent_complete ?? 0) >= 100 || Boolean(n.completed_at)
+  ).length;
+  const smartNotesStartedCount = smartNoteRows.filter(
+    (n) => Number(n.percent_complete ?? 0) > 0
+  ).length;
+  const totalCeeChaptersCount = Math.max(
+    1,
+    activeSummary?.chapterCount ?? 32
+  );
+  const smartNotesProgressPercent = Math.round(
+    (smartNotesCompletedCount / totalCeeChaptersCount) * 100
+  );
+
   const todayPlanRows = (todayPlanTasksRes.data ?? []) as Array<{
     id: string;
     is_completed: boolean;
@@ -327,11 +365,18 @@ export default async function DashboardPage({
           </div>
         </div>
 
-        {/* Overall Preparation Progress Bar */}
+        {/* Overall Preparation Progress Bar — clearly separated */}
         <DashboardHeroProgressVisual
           progressPercent={progressPercent}
           completedLessonsCount={completedLessonsCount}
           totalLessonsCount={totalLessonsCount}
+          smartNotesCompletedCount={smartNotesCompletedCount}
+          smartNotesStartedCount={smartNotesStartedCount}
+          smartNotesTotalChapters={totalCeeChaptersCount}
+          smartNotesProgressPercent={smartNotesProgressPercent}
+          revisionMasteredCount={masteredRevisionCardsCount}
+          revisionTotalCount={totalRevisionCardsCount}
+          dueRevisionsCount={dueRevisionsCount}
           isCeePrimary={isCeePrimary}
         />
       </section>
@@ -463,13 +508,39 @@ export default async function DashboardPage({
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 ${
+            activeSubjects.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+          } gap-4`}
+        >
           {activeSubjects.map((item) => {
-            const sa = subjectAnalyticsMap.get(item.subject.id);
+            let subCorrect = 0;
+            let subAttempted = 0;
+            if (item.key === "botany" || item.key === "zoology") {
+              const prefix = item.key === "botany" ? "botany-" : "zoology-";
+              for (const ch of analytics.chapterHeatmap) {
+                if (ch.chapterSlug.startsWith(prefix)) {
+                  subCorrect += ch.correctCount;
+                  subAttempted += ch.questionsAttempted;
+                }
+              }
+            } else {
+              const sa = subjectAnalyticsMap.get(item.subject.id);
+              subCorrect = sa?.correctCount ?? 0;
+              subAttempted = sa?.questionsAttempted ?? 0;
+            }
+            const subAccuracy =
+              subAttempted > 0
+                ? Number(((subCorrect / subAttempted) * 100).toFixed(1))
+                : 0;
+
             return (
               <Link
-                key={item.subject.id}
-                href={`/pathways/${activeSlug}/subjects/${item.subject.id}`}
+                key={item.key ?? item.subject.id}
+                href={
+                  item.href ??
+                  `/pathways/${activeSlug}/subjects/${item.subject.id}`
+                }
                 className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#1D4ED8] transition-all flex flex-col justify-between gap-3"
               >
                 <div>
@@ -481,9 +552,9 @@ export default async function DashboardPage({
                       <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
                         {item.level.title}
                       </span>
-                    ) : sa && sa.questionsAttempted > 0 ? (
+                    ) : subAttempted > 0 ? (
                       <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 text-[10px] font-bold text-[#1D4ED8] dark:text-blue-300">
-                        {sa.accuracyPercent}% Acc.
+                        {subAccuracy}% Acc.
                       </span>
                     ) : null}
                   </div>
@@ -491,15 +562,18 @@ export default async function DashboardPage({
                     {item.subject.title}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    {sa && sa.questionsAttempted > 0
-                      ? `${sa.correctCount}/${sa.questionsAttempted} correct (${sa.accuracyPercent}%)`
+                    {subAttempted > 0
+                      ? `${subCorrect}/${subAttempted} MCQs correct (${subAccuracy}%)`
                       : "0 MCQs solved yet"}
                   </p>
                 </div>
 
                 <div className="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-                    <span>Lesson Progress</span>
+                    <span>
+                      Lessons ({item.completedCount}/
+                      {item.lessonCount > 0 ? item.lessonCount : item.topicCount})
+                    </span>
                     <span className="tabular-nums">{item.progressPercent}%</span>
                   </div>
                   <SubjectAnimatedProgressBar percent={item.progressPercent} />

@@ -53,26 +53,32 @@ export async function loadStudentAnalyticsReport(
     supabase
       .from("pathways")
       .select("*")
+      .eq("is_published", true)
       .order("display_order", { ascending: true }),
     supabase
       .from("program_levels")
       .select("*")
+      .eq("is_published", true)
       .order("display_order", { ascending: true }),
     supabase
       .from("subjects")
       .select("*")
+      .eq("is_published", true)
       .order("display_order", { ascending: true }),
     supabase
       .from("chapters")
       .select("*")
+      .eq("is_published", true)
       .order("display_order", { ascending: true }),
     supabase
       .from("topics")
       .select("*")
+      .eq("is_published", true)
       .order("display_order", { ascending: true }),
     supabase
       .from("lessons")
       .select("*")
+      .eq("is_published", true)
       .order("display_order", { ascending: true }),
     supabase
       .from("exam_attempts")

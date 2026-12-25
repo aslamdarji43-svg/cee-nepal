@@ -60,13 +60,13 @@ export function calculateExamScore(
 }
 
 export interface QuestionSourceClassification {
-  kind: "verified_pyq" | "verified_model" | "unverified_sample";
+  kind: "official_pyq" | "adapted_pyq" | "verified_model" | "unverified_sample";
   label: string;
 }
 
 /**
- * Distinguishes verified Past-Year Questions (with source/year) from model
- * practice questions and unverified/sample questions transparently.
+ * Explicitly distinguishes Official PYQs (source + exam year), Adapted PYQs,
+ * Original Model questions, and Unverified questions awaiting review.
  */
 export function classifyQuestionSourceBadge(input: {
   source?: string | null;
@@ -76,6 +76,7 @@ export function classifyQuestionSourceBadge(input: {
 }): QuestionSourceClassification {
   const src = (input.source ?? "").trim();
   const isVerified = input.isVerified !== false;
+  const isAdapted = /\badapted\b/i.test(src);
   const isPyq =
     input.questionStyle === "pyq" ||
     Boolean(input.sourceYear) ||
@@ -84,24 +85,32 @@ export function classifyQuestionSourceBadge(input: {
   if (!isVerified) {
     return {
       kind: "unverified_sample",
-      label: src ? `Unverified Sample (${src})` : "Unverified / Sample Question",
+      label: src
+        ? `Unverified (${src}) — Awaiting Review`
+        : "Unverified — Awaiting Academic Review",
     };
   }
 
   if (isPyq) {
+    if (isAdapted || !input.sourceYear) {
+      return {
+        kind: "adapted_pyq",
+        label: src ? `Adapted PYQ • ${src}` : "Adapted PYQ",
+      };
+    }
     const yearSuffix = input.sourceYear ? ` ${input.sourceYear}` : "";
-    const prefix = src ? src : "Verified PYQ";
+    const prefix = src ? src : "CEE / IOM PYQ";
     return {
-      kind: "verified_pyq",
-      label: src.includes(String(input.sourceYear ?? ""))
-        ? `Verified PYQ • ${prefix}`
-        : `Verified PYQ • ${prefix}${yearSuffix}`,
+      kind: "official_pyq",
+      label: src.includes(String(input.sourceYear))
+        ? `Official PYQ • ${prefix}`
+        : `Official PYQ • ${prefix}${yearSuffix}`,
     };
   }
 
   return {
     kind: "verified_model",
-    label: src ? `Verified Model • ${src}` : "Verified Model Question",
+    label: src ? `Model Question • ${src}` : "Original Model Question",
   };
 }
 

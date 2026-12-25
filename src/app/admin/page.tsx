@@ -81,6 +81,13 @@ export default async function AdminPage() {
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
+            href="/admin/support"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-400 transition-colors"
+          >
+            Support &amp; Bug Queue
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
             href="/admin/curriculum"
             className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-blue-50 transition-colors"
           >

@@ -114,6 +114,7 @@ const ADMIN_LINKS: { href: string; label: string; icon: LucideIcon; exact?: bool
   { href: "/admin/materials", label: "Study Materials", icon: FileText },
   { href: "/admin/assessments", label: "Question Bank & Exams", icon: ClipboardCheck },
   { href: "/admin/qotd", label: "QOTD Scheduler", icon: Zap },
+  { href: "/admin/support", label: "Support & Bug Queue", icon: MessageSquare },
   { href: "/admin/students", label: "Students", icon: Users },
   { href: "/admin/analytics", label: "Platform Analytics", icon: BarChart3 },
 ];

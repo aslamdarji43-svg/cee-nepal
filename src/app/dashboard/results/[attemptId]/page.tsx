@@ -333,11 +333,13 @@ export default async function AttemptResultDetailPage({
                     </span>
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold border ${
-                        sourceBadge.kind === "verified_pyq"
+                        sourceBadge.kind === "official_pyq"
                           ? "bg-indigo-50 dark:bg-indigo-950/60 border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300"
-                          : sourceBadge.kind === "verified_model"
-                            ? "bg-cyan-50 dark:bg-cyan-950/60 border-cyan-200 dark:border-cyan-800 text-cyan-700 dark:text-cyan-300"
-                            : "bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300"
+                          : sourceBadge.kind === "adapted_pyq"
+                            ? "bg-violet-50 dark:bg-violet-950/60 border-violet-200 dark:border-violet-800 text-violet-700 dark:text-violet-300"
+                            : sourceBadge.kind === "verified_model"
+                              ? "bg-cyan-50 dark:bg-cyan-950/60 border-cyan-200 dark:border-cyan-800 text-cyan-700 dark:text-cyan-300"
+                              : "bg-amber-50 dark:bg-amber-950/60 border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300"
                       }`}
                     >
                       {sourceBadge.label}

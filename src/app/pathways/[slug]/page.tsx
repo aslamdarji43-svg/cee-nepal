@@ -75,7 +75,7 @@ function SubjectCard({
   return (
     <InteractiveCard className="h-full">
       <Link
-        href={`/pathways/${pathwaySlug}/subjects/${item.subject.id}`}
+        href={item.href ?? `/pathways/${pathwaySlug}/subjects/${item.subject.id}`}
         className="group h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-6 shadow-sm hover:border-[#1D4ED8] dark:hover:border-cyan-500/60 transition-colors"
       >
         <div>
@@ -454,10 +454,10 @@ async function PathwayDetailContent({
               Subjects in {pathway.short_title}
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5">
             {subjectStats.map((item) => (
               <SubjectCard
-                key={item.subject.id}
+                key={item.key ?? item.subject.id}
                 pathwaySlug={pathway.slug}
                 item={item}
                 showProgress={Boolean(userId)}

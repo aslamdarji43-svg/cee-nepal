@@ -48,6 +48,8 @@ export interface PathwaySummaryItem {
 }
 
 export interface SubjectStats {
+  key?: string;
+  href?: string;
   subject: SubjectRecord;
   level: ProgramLevelRecord | null;
   chapterCount: number;
@@ -119,11 +121,52 @@ function getFallbackDataset(): CurriculumDataset {
  * (enforced by RLS), falling back cleanly if Supabase or migrations aren't applied yet.
  */
 export async function loadCurriculumDataset(
-  userId?: string | null
+  userId?: string | null,
+  options?: { includeDrafts?: boolean }
 ): Promise<CurriculumDataset> {
+  const includeDrafts = options?.includeDrafts === true;
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return getFallbackDataset();
+  }
+
+  let pathwaysQ = supabase
+    .from("pathways")
+    .select("*")
+    .order("display_order", { ascending: true });
+  let levelsQ = supabase
+    .from("program_levels")
+    .select("*")
+    .order("display_order", { ascending: true });
+  let subjectsQ = supabase
+    .from("subjects")
+    .select("*")
+    .order("display_order", { ascending: true });
+  let chaptersQ = supabase
+    .from("chapters")
+    .select("*")
+    .order("display_order", { ascending: true });
+  let topicsQ = supabase
+    .from("topics")
+    .select("*")
+    .order("display_order", { ascending: true });
+  let lessonsQ = supabase
+    .from("lessons")
+    .select("*")
+    .order("display_order", { ascending: true });
+  let resourcesQ = supabase
+    .from("lesson_resources")
+    .select("*")
+    .order("display_order", { ascending: true });
+
+  if (!includeDrafts) {
+    pathwaysQ = pathwaysQ.eq("is_published", true);
+    levelsQ = levelsQ.eq("is_published", true);
+    subjectsQ = subjectsQ.eq("is_published", true);
+    chaptersQ = chaptersQ.eq("is_published", true);
+    topicsQ = topicsQ.eq("is_published", true);
+    lessonsQ = lessonsQ.eq("is_published", true);
+    resourcesQ = resourcesQ.eq("is_published", true);
   }
 
   const [
@@ -138,26 +181,11 @@ export async function loadCurriculumDataset(
     lessonProgressRes,
     bookmarksRes,
   ] = await Promise.all([
-    supabase
-      .from("pathways")
-      .select("*")
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("program_levels")
-      .select("*")
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("subjects")
-      .select("*")
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("chapters")
-      .select("*")
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("topics")
-      .select("*")
-      .order("display_order", { ascending: true }),
+    pathwaysQ,
+    levelsQ,
+    subjectsQ,
+    chaptersQ,
+    topicsQ,
     userId
       ? supabase
           .from("student_topic_progress")
@@ -168,14 +196,8 @@ export async function loadCurriculumDataset(
           data: [] as StudentTopicProgressRecord[],
           error: null,
         }),
-    supabase
-      .from("lessons")
-      .select("*")
-      .order("display_order", { ascending: true }),
-    supabase
-      .from("lesson_resources")
-      .select("*")
-      .order("display_order", { ascending: true }),
+    lessonsQ,
+    resourcesQ,
     userId
       ? supabase
           .from("student_lesson_progress")
@@ -307,34 +329,121 @@ export function buildSubjectStatsForPathway(
   );
   const levelMap = new Map(dataset.levels.map((l) => [l.id, l]));
 
-  return dataset.subjects
-    .filter((s) => s.pathway_id === pathwayId)
-    .map((subject) => {
-      const chapters = dataset.chapters.filter(
-        (c) => c.subject_id === subject.id
+  const activePathway = dataset.pathways.find((p) => p.id === pathwayId);
+  const baseSubjects = dataset.subjects.filter((s) => s.pathway_id === pathwayId);
+
+  const computeForSlice = (
+    subject: SubjectRecord,
+    sliceChapters: ChapterRecord[],
+    override?: { key: string; title: string; href: string }
+  ): SubjectStats => {
+    const chapterIds = new Set(sliceChapters.map((c) => c.id));
+    const topics = dataset.topics.filter((t) => chapterIds.has(t.chapter_id));
+    const topicIds = new Set(topics.map((t) => t.id));
+    const lessons = dataset.lessons.filter((l) => topicIds.has(l.topic_id));
+
+    const useLessons = lessons.length > 0;
+    const totalUnits = useLessons ? lessons.length : topics.length;
+    const completedCount = useLessons
+      ? lessons.filter((l) => completedLessonIds.has(l.id)).length
+      : topics.filter((t) => completedTopicIds.has(t.id)).length;
+
+    return {
+      key: override?.key ?? subject.slug,
+      href:
+        override?.href ??
+        `/pathways/${activePathway?.slug ?? "cee-mecee-bl"}/subjects/${subject.id}`,
+      subject: override ? { ...subject, title: override.title } : subject,
+      level: subject.level_id ? levelMap.get(subject.level_id) ?? null : null,
+      chapterCount: sliceChapters.length,
+      topicCount: topics.length,
+      lessonCount: lessons.length,
+      completedCount,
+      progressPercent:
+        totalUnits > 0 ? Math.round((completedCount / totalUnits) * 100) : 0,
+    };
+  };
+
+  if (activePathway?.slug === "cee-mecee-bl") {
+    const orderedStats: SubjectStats[] = [];
+    const physicsSub = baseSubjects.find((s) => s.slug === "physics");
+    const chemSub = baseSubjects.find((s) => s.slug === "chemistry");
+    const bioSub = baseSubjects.find((s) => s.slug === "biology");
+    const matSub = baseSubjects.find((s) => s.slug === "mat");
+
+    if (physicsSub) {
+      orderedStats.push(
+        computeForSlice(
+          physicsSub,
+          dataset.chapters.filter((c) => c.subject_id === physicsSub.id),
+          {
+            key: "physics",
+            title: "Physics",
+            href: `/pathways/cee-mecee-bl/subjects/${physicsSub.id}`,
+          }
+        )
       );
-      const chapterIds = new Set(chapters.map((c) => c.id));
-      const topics = dataset.topics.filter((t) => chapterIds.has(t.chapter_id));
-      const topicIds = new Set(topics.map((t) => t.id));
-      const lessons = dataset.lessons.filter((l) => topicIds.has(l.topic_id));
+    }
+    if (chemSub) {
+      orderedStats.push(
+        computeForSlice(
+          chemSub,
+          dataset.chapters.filter((c) => c.subject_id === chemSub.id),
+          {
+            key: "chemistry",
+            title: "Chemistry",
+            href: `/pathways/cee-mecee-bl/subjects/${chemSub.id}`,
+          }
+        )
+      );
+    }
+    if (bioSub) {
+      const bioChaps = dataset.chapters.filter((c) => c.subject_id === bioSub.id);
+      orderedStats.push(
+        computeForSlice(
+          bioSub,
+          bioChaps.filter((c) => c.slug.startsWith("botany-")),
+          {
+            key: "botany",
+            title: "Botany",
+            href: `/pathways/cee-mecee-bl/subjects/${bioSub.id}?branch=botany`,
+          }
+        )
+      );
+      orderedStats.push(
+        computeForSlice(
+          bioSub,
+          bioChaps.filter((c) => c.slug.startsWith("zoology-")),
+          {
+            key: "zoology",
+            title: "Zoology",
+            href: `/pathways/cee-mecee-bl/subjects/${bioSub.id}?branch=zoology`,
+          }
+        )
+      );
+    }
+    if (matSub) {
+      orderedStats.push(
+        computeForSlice(
+          matSub,
+          dataset.chapters.filter((c) => c.subject_id === matSub.id),
+          {
+            key: "mat",
+            title: "Mental Agility Test (MAT)",
+            href: `/pathways/cee-mecee-bl/subjects/${matSub.id}`,
+          }
+        )
+      );
+    }
+    if (orderedStats.length > 0) return orderedStats;
+  }
 
-      const useLessons = lessons.length > 0;
-      const totalUnits = useLessons ? lessons.length : topics.length;
-      const completedCount = useLessons
-        ? lessons.filter((l) => completedLessonIds.has(l.id)).length
-        : topics.filter((t) => completedTopicIds.has(t.id)).length;
-
-      return {
-        subject,
-        level: subject.level_id ? levelMap.get(subject.level_id) ?? null : null,
-        chapterCount: chapters.length,
-        topicCount: topics.length,
-        lessonCount: lessons.length,
-        completedCount,
-        progressPercent:
-          totalUnits > 0 ? Math.round((completedCount / totalUnits) * 100) : 0,
-      };
-    });
+  return baseSubjects.map((subject) =>
+    computeForSlice(
+      subject,
+      dataset.chapters.filter((c) => c.subject_id === subject.id)
+    )
+  );
 }
 
 export function buildChapterStatsForSubject(
