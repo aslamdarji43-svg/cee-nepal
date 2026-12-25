@@ -1,78 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import type { DiagramHotspot, SvgDiagramKey } from "@/types/smart-notes";
+import type { SvgDiagramKey } from "@/types/smart-notes";
+import {
+  DiagramFrame,
+  UploadedDiagramViewer,
+  type BuiltinPart,
+} from "./SvgDiagramFrame";
+import { renderExtraSvgDiagram } from "./SvgDiagramRegistryExtra";
 
-interface BuiltinPart {
-  id: string;
-  label: string;
-  detail: string;
-}
-
-function DiagramFrame({
-  title,
-  parts,
-  children,
-}: {
-  title: string;
-  parts: BuiltinPart[];
-  children: (showLabels: boolean, activePartId: string | null) => React.ReactNode;
-}) {
-  const [showLabels, setShowLabels] = useState(true);
-  const [activeId, setActiveId] = useState<string | null>(parts[0]?.id ?? null);
-  const activePart = parts.find((p) => p.id === activeId);
-
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
-          Interactive Vector Diagram • {title}
-        </span>
-        <button
-          type="button"
-          onClick={() => setShowLabels((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50"
-        >
-          {showLabels ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          {showLabels ? "Hide Labels (Self-Test)" : "Show Labels"}
-        </button>
-      </div>
-
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 p-3 overflow-hidden">
-        {children(showLabels, activeId)}
-      </div>
-
-      {parts.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap gap-1.5">
-            {parts.map((part, idx) => (
-              <button
-                key={part.id}
-                type="button"
-                onClick={() => setActiveId(part.id)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  activeId === part.id
-                    ? "bg-[#1D4ED8] text-white"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200"
-                }`}
-              >
-                {idx + 1}. {part.label}
-              </button>
-            ))}
-          </div>
-          {activePart && (
-            <p className="rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/70 dark:border-blue-900 px-3 py-2 text-xs text-[#0B1F3A] dark:text-blue-100">
-              <strong>{activePart.label}:</strong> {activePart.detail}
-            </p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
+export { UploadedDiagramViewer };
 
 export function BuiltinSvgDiagram({ diagramKey }: { diagramKey: SvgDiagramKey }) {
+  const extraDiagram = renderExtraSvgDiagram(diagramKey);
+  if (extraDiagram) {
+    return <>{extraDiagram}</>;
+  }
+
   switch (diagramKey) {
     case "projectile_motion": {
       const parts: BuiltinPart[] = [
@@ -556,95 +499,7 @@ export function BuiltinSvgDiagram({ diagramKey }: { diagramKey: SvgDiagramKey })
       );
     }
 
-    default: {
-      // Fallback compact clean concept graphic for additional diagram keys
-      return (
-        <DiagramFrame
-          title={diagramKey.replace(/_/g, " ")}
-          parts={[
-            {
-              id: "core",
-              label: "MEC Visual Concept Card",
-              detail: "Key schematic summary aligned to official MEC syllabus bullets.",
-            },
-          ]}
-        >
-          {(show) => (
-            <svg viewBox="0 0 640 200" className="w-full h-auto max-h-48 text-slate-800 dark:text-slate-100">
-              <rect x="40" y="30" width="560" height="140" rx="16" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="2.5" />
-              {show && (
-                <text x="320" y="105" textAnchor="middle" fontSize="18" fontWeight="bold" fill="#0B1F3A">
-                  {diagramKey.replace(/_/g, " ").toUpperCase()}
-                </text>
-              )}
-            </svg>
-          )}
-        </DiagramFrame>
-      );
-    }
+    default:
+      return null;
   }
-}
-
-export function UploadedDiagramViewer({
-  title,
-  imageUrl,
-  hotspots = [],
-}: {
-  title: string;
-  imageUrl: string;
-  hotspots?: DiagramHotspot[];
-}) {
-  const [showHotspots, setShowHotspots] = useState(true);
-  const [activeId, setActiveId] = useState<string | null>(hotspots[0]?.id ?? null);
-  const activeHotspot = hotspots.find((h) => h.id === activeId);
-
-  return (
-    <div className="space-y-3">
-      {hotspots.length > 0 && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => setShowHotspots((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold"
-          >
-            {showHotspots ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-            {showHotspots ? "Hide Diagram Pins" : "Show Diagram Pins"}
-          </button>
-        </div>
-      )}
-
-      <div className="relative rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={imageUrl}
-          alt={title}
-          loading="lazy"
-          className="w-full h-auto max-h-[380px] object-contain mx-auto"
-        />
-        {showHotspots &&
-          hotspots.map((spot, idx) => (
-            <button
-              key={spot.id}
-              type="button"
-              onClick={() => setActiveId(spot.id)}
-              style={{ left: `${spot.xPercent}%`, top: `${spot.yPercent}%` }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 h-6 w-6 rounded-full text-[11px] font-extrabold shadow-md border-2 border-white transition-transform hover:scale-110 ${
-                activeId === spot.id
-                  ? "bg-[#1D4ED8] text-white"
-                  : "bg-[#0B1F3A] text-white"
-              }`}
-              title={spot.label}
-            >
-              {idx + 1}
-            </button>
-          ))}
-      </div>
-
-      {activeHotspot && (
-        <p className="rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 px-3 py-2 text-xs text-[#0B1F3A] dark:text-blue-100">
-          <strong>{activeHotspot.label}:</strong> {activeHotspot.description}
-        </p>
-      )}
-    </div>
-  );
 }

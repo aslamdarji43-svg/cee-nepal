@@ -93,6 +93,15 @@ export interface ChapterRecord {
 
 export type SyllabusNodeLevel = "topic" | "subtopic" | "concept" | "micro_concept";
 
+export type SyllabusCoverageStatus =
+  | "not_started"
+  | "content_drafted"
+  | "diagram_completed"
+  | "explanation_reviewed"
+  | "mcqs_completed"
+  | "verified"
+  | "published";
+
 export interface SyllabusMicroNodeRecord {
   id: string;
   pathway_id: string;
@@ -106,6 +115,7 @@ export interface SyllabusMicroNodeRecord {
   description: string;
   is_official_mec: boolean;
   needs_admin_review: boolean;
+  coverage_status?: SyllabusCoverageStatus;
   official_source_ref: string;
   audit_note: string;
   keywords: string[];

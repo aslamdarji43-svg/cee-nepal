@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { NoteBlockRenderer } from "@/components/notes/NoteBlockRenderer";
 import {
+  VALID_COVERAGE_STATUSES,
   VALID_REVIEW_STATUSES,
   VALID_SECTION_TYPES,
   VALID_SVG_DIAGRAM_KEYS,
@@ -217,6 +218,10 @@ export function SmartNotesCmsClient({
   const [ovReviewStatus, setOvReviewStatus] = useState<SmartNoteReviewStatus>(
     currentBundle?.note?.review_status ?? "draft"
   );
+  const [ovCoverageStatus, setOvCoverageStatus] = useState<string>(
+    currentBundle?.note?.coverage_status ??
+      (currentBundle?.note?.is_published ? "published" : "content_drafted")
+  );
   const [ovPublished, setOvPublished] = useState(
     currentBundle?.note?.is_published ?? false
   );
@@ -272,6 +277,10 @@ export function SmartNotesCmsClient({
     );
     setOvOfficialAligned(bundle.note?.is_official_mec_aligned ?? true);
     setOvReviewStatus(bundle.note?.review_status ?? "draft");
+    setOvCoverageStatus(
+      bundle.note?.coverage_status ??
+        (bundle.note?.is_published ? "published" : "content_drafted")
+    );
     setOvPublished(bundle.note?.is_published ?? false);
     resetNewSectionForm();
   };
@@ -389,6 +398,7 @@ export function SmartNotesCmsClient({
         onePageRevision: onePage,
         isOfficialMecAligned: ovOfficialAligned,
         reviewStatus: ovReviewStatus,
+        coverageStatus: ovCoverageStatus,
         isPublished: ovPublished,
       });
 
@@ -884,6 +894,20 @@ export function SmartNotesCmsClient({
                       {VALID_REVIEW_STATUSES.map((st) => (
                         <option key={st} value={st}>
                           {st}
+                        </option>
+                      ))}
+                    </select>
+                    <label className="block text-[10px] font-bold text-slate-500 mt-1.5 mb-0.5">
+                      7-Stage Coverage Tracker
+                    </label>
+                    <select
+                      value={ovCoverageStatus}
+                      onChange={(e) => setOvCoverageStatus(e.target.value)}
+                      className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1.5 text-[11px] font-semibold"
+                    >
+                      {VALID_COVERAGE_STATUSES.map((st) => (
+                        <option key={st} value={st}>
+                          {st.replace(/_/g, " ")}
                         </option>
                       ))}
                     </select>

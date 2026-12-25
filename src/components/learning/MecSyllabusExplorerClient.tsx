@@ -459,6 +459,19 @@ export function MecSyllabusExplorerClient({
                                                 {mc.numericalQuestions} Numerical
                                               </span>
                                             )}
+                                            {mc.coverageStatus && (
+                                              <span
+                                                className={`rounded px-1.5 py-0.5 capitalize ${
+                                                  mc.coverageStatus === "published" || mc.coverageStatus === "verified"
+                                                    ? "bg-emerald-50 text-emerald-700"
+                                                    : mc.coverageStatus === "not_started"
+                                                    ? "bg-slate-100 text-slate-500"
+                                                    : "bg-amber-50 text-amber-800"
+                                                }`}
+                                              >
+                                                {mc.coverageStatus.replace(/_/g, " ")}
+                                              </span>
+                                            )}
                                             {mc.userAccuracyPercent !== null && (
                                               <span
                                                 className={`rounded px-1.5 py-0.5 ${

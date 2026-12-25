@@ -10,6 +10,9 @@ export async function saveSmartNoteProgressAction(input: {
   lastSectionId: string | null;
   completedSectionIds: string[];
   completedCheckIds: string[];
+  weakCheckIds?: string[];
+  highlightedBlockKeys?: string[];
+  chapterPersonalNote?: string;
   totalSectionsCount: number;
   fontSizePref: "sm" | "md" | "lg";
 }): Promise<{ ok: boolean; percentComplete?: number; error?: string }> {
@@ -20,6 +23,9 @@ export async function saveSmartNoteProgressAction(input: {
   const total = Math.max(1, input.totalSectionsCount);
   const uniqueSections = Array.from(new Set(input.completedSectionIds));
   const uniqueChecks = Array.from(new Set(input.completedCheckIds));
+  const uniqueWeakChecks = Array.from(new Set(input.weakCheckIds ?? []));
+  const uniqueHighlights = Array.from(new Set(input.highlightedBlockKeys ?? [])).slice(0, 200);
+  const chapterPersonalNote = (input.chapterPersonalNote ?? "").slice(0, 4000);
   const percentComplete = Math.min(
     100,
     Math.round((uniqueSections.length / total) * 100)
@@ -33,6 +39,9 @@ export async function saveSmartNoteProgressAction(input: {
       last_section_id: input.lastSectionId,
       completed_section_ids: uniqueSections,
       completed_check_ids: uniqueChecks,
+      weak_check_ids: uniqueWeakChecks,
+      highlighted_block_keys: uniqueHighlights,
+      chapter_personal_note: chapterPersonalNote,
       percent_complete: percentComplete,
       font_size_pref: input.fontSizePref,
       last_read_at: nowIso,

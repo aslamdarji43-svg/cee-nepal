@@ -51,6 +51,7 @@ export async function saveChapterSmartNoteAction(input: {
   onePageRevision: OnePageRevisionData;
   isOfficialMecAligned: boolean;
   reviewStatus: SmartNoteReviewStatus;
+  coverageStatus?: string;
   isPublished: boolean;
 }): Promise<{ ok: boolean; chapterNoteId?: string; error?: string }> {
   const { supabase, adminId } = await getAuthorizedAdmin();
@@ -69,6 +70,23 @@ export async function saveChapterSmartNoteAction(input: {
   )
     ? input.reviewStatus
     : "draft";
+  const coverageStatus =
+    input.coverageStatus &&
+    [
+      "not_started",
+      "content_drafted",
+      "diagram_completed",
+      "explanation_reviewed",
+      "mcqs_completed",
+      "verified",
+      "published",
+    ].includes(input.coverageStatus)
+      ? input.coverageStatus
+      : Boolean(input.isPublished)
+      ? "published"
+      : reviewStatus === "reviewed"
+      ? "explanation_reviewed"
+      : "content_drafted";
   const mins = Math.min(
     180,
     Math.max(1, Math.round(Number(input.estimatedReadingMinutes || 10)))
@@ -93,6 +111,7 @@ export async function saveChapterSmartNoteAction(input: {
         one_page_revision: onePage,
         is_official_mec_aligned: Boolean(input.isOfficialMecAligned),
         review_status: reviewStatus,
+        coverage_status: coverageStatus,
         is_published: Boolean(input.isPublished),
         updated_by: adminId,
       },

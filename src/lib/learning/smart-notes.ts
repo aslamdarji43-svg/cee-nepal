@@ -458,6 +458,16 @@ export async function loadChapterSmartNoteDetail({
         completed_check_ids: Array.isArray(progressRow.completed_check_ids)
           ? progressRow.completed_check_ids.map(String)
           : [],
+        weak_check_ids: Array.isArray(progressRow.weak_check_ids)
+          ? progressRow.weak_check_ids.map(String)
+          : [],
+        highlighted_block_keys: Array.isArray(progressRow.highlighted_block_keys)
+          ? progressRow.highlighted_block_keys.map(String)
+          : [],
+        chapter_personal_note:
+          typeof progressRow.chapter_personal_note === "string"
+            ? progressRow.chapter_personal_note
+            : "",
         percent_complete: Number(progressRow.percent_complete ?? 0),
         font_size_pref:
           progressRow.font_size_pref === "sm" || progressRow.font_size_pref === "lg"

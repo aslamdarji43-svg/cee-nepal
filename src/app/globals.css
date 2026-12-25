@@ -134,3 +134,23 @@ html.dark .cee-shimmer::after {
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  header,
+  nav,
+  aside,
+  footer,
+  .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  article,
+  section {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}

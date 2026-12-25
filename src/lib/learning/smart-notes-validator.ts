@@ -24,6 +24,16 @@ export const VALID_REVIEW_STATUSES: SmartNoteReviewStatus[] = [
   "published",
 ];
 
+export const VALID_COVERAGE_STATUSES = [
+  "not_started",
+  "content_drafted",
+  "diagram_completed",
+  "explanation_reviewed",
+  "mcqs_completed",
+  "verified",
+  "published",
+] as const;
+
 export const VALID_SVG_DIAGRAM_KEYS: SvgDiagramKey[] = [
   "projectile_motion",
   "pv_isothermal_adiabatic",
@@ -33,21 +43,32 @@ export const VALID_SVG_DIAGRAM_KEYS: SvgDiagramKey[] = [
   "capacitor_dielectric",
   "bohr_hydrogen_spectrum",
   "pn_junction_diode",
+  "shm_energy_graph",
+  "kirchhoff_lrc_resonance",
+  "logic_gates_truth",
   "atomic_orbitals_shapes",
   "electrochemical_cell",
   "sn1_vs_sn2_mechanism",
   "qualitative_flame_cation",
+  "chemical_equilibrium_catalyst",
   "mitochondria_atp",
   "chloroplast_photosynthesis",
   "flower_floral_parts",
   "monocot_vs_dicot_stem",
   "dna_replication_fork",
+  "bryophyte_life_cycle",
+  "lac_operon_model",
   "human_heart_chambers",
   "nephron_ultrafiltration",
   "neuron_synapse_impulse",
   "plasmodium_life_cycle",
   "earthworm_nephridia",
+  "homogeneous_vs_analogous",
+  "epithelial_tissues",
+  "antibody_igg_structure",
+  "pcr_thermal_cycle",
   "mat_cube_net_spatial",
+  "mat_venn_syllogism",
 ];
 
 export const VALID_BLOCK_TYPES = new Set<SmartNoteBlock["type"]>([
@@ -651,6 +672,13 @@ export function normalizeChapterSmartNoteRow(
     )
       ? (row.review_status as SmartNoteReviewStatus)
       : "draft",
+    coverage_status: VALID_COVERAGE_STATUSES.includes(
+      row.coverage_status as (typeof VALID_COVERAGE_STATUSES)[number]
+    )
+      ? (row.coverage_status as (typeof VALID_COVERAGE_STATUSES)[number])
+      : Boolean(row.is_published)
+      ? "published"
+      : "content_drafted",
     is_published: Boolean(row.is_published),
     created_by: typeof row.created_by === "string" ? row.created_by : null,
     updated_by: typeof row.updated_by === "string" ? row.updated_by : null,

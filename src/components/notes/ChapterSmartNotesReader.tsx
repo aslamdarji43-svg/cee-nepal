@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Award,
   Bookmark,
   BookOpen,
   CheckCircle2,
@@ -15,9 +16,13 @@ import {
   Eye,
   FileCheck2,
   FlaskConical,
+  Highlighter,
+  Image as ImageIcon,
   Layers,
   ListChecks,
   Menu,
+  NotebookPen,
+  Printer,
   Search,
   Sparkles,
   Type,
@@ -98,7 +103,9 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
   const [activeIndex, setActiveIndex] = useState(
     foundLastIdx >= 0 ? foundLastIdx : 0
   );
-  const [viewMode, setViewMode] = useState<"focus" | "all" | "revision">("focus");
+  const [viewMode, setViewMode] = useState<
+    "focus" | "all" | "visual_lab" | "revision"
+  >("focus");
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">(
     progress?.font_size_pref ?? "md"
   );
@@ -110,6 +117,15 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
   );
   const [completedCheckIds, setCompletedCheckIds] = useState<string[]>(
     progress?.completed_check_ids ?? []
+  );
+  const [weakCheckIds, setWeakCheckIds] = useState<string[]>(
+    progress?.weak_check_ids ?? []
+  );
+  const [highlightedBlockKeys, setHighlightedBlockKeys] = useState<string[]>(
+    progress?.highlighted_block_keys ?? []
+  );
+  const [chapterPersonalNote, setChapterPersonalNote] = useState<string>(
+    progress?.chapter_personal_note ?? ""
   );
   const [bookmarksMap, setBookmarksMap] = useState<Record<string, string>>(() => {
     const map: Record<string, string> = {};
@@ -132,6 +148,49 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
   const completedCheckSet = useMemo(
     () => new Set(completedCheckIds),
     [completedCheckIds]
+  );
+  const weakCheckSet = useMemo(() => new Set(weakCheckIds), [weakCheckIds]);
+  const highlightedBlockSet = useMemo(
+    () => new Set(highlightedBlockKeys),
+    [highlightedBlockKeys]
+  );
+
+  const visualLabItems = useMemo(() => {
+    const items: {
+      sectionId: string;
+      sectionTitle: string;
+      blockKey: string;
+      block: SmartNoteSectionRecord["content_blocks"][number];
+    }[] = [];
+    for (const sec of sections) {
+      sec.content_blocks.forEach((blk, bIdx) => {
+        if (
+          blk.type === "diagram" ||
+          blk.type === "flowchart" ||
+          blk.type === "comparison_table" ||
+          blk.type === "chart" ||
+          blk.type === "reaction_pathway"
+        ) {
+          items.push({
+            sectionId: sec.id,
+            sectionTitle: sec.title,
+            blockKey: `${sec.id}:${bIdx}`,
+            block: blk,
+          });
+        }
+      });
+    }
+    return items;
+  }, [sections]);
+
+  const totalKnowledgeChecks = useMemo(
+    () =>
+      sections.reduce(
+        (acc, sec) =>
+          acc + sec.content_blocks.filter((b) => b.type === "knowledge_check").length,
+        0
+      ),
+    [sections]
   );
 
   const percentComplete =
@@ -171,7 +230,10 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
     nextSections: string[],
     nextChecks: string[],
     targetSectionId: string | null,
-    nextFont: "sm" | "md" | "lg" = fontSize
+    nextFont: "sm" | "md" | "lg" = fontSize,
+    nextWeakChecks: string[] = weakCheckIds,
+    nextHighlights: string[] = highlightedBlockKeys,
+    nextChapterNote: string = chapterPersonalNote
   ) => {
     startTransition(async () => {
       const res = await saveSmartNoteProgressAction({
@@ -179,6 +241,9 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
         lastSectionId: targetSectionId,
         completedSectionIds: nextSections,
         completedCheckIds: nextChecks,
+        weakCheckIds: nextWeakChecks,
+        highlightedBlockKeys: nextHighlights,
+        chapterPersonalNote: nextChapterNote,
         totalSectionsCount: sections.length,
         fontSizePref: nextFont,
       });
@@ -197,15 +262,60 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
     persistProgress(updated, completedCheckIds, sectionId);
   };
 
-  const handleCheckSolved = (checkId: string) => {
-    if (completedCheckSet.has(checkId)) return;
-    const updatedChecks = [...completedCheckIds, checkId];
+  const handleCheckSolved = (checkId: string, isCorrect = true) => {
+    let updatedChecks = completedCheckIds;
+    let updatedWeak = weakCheckIds;
+
+    if (isCorrect) {
+      if (!completedCheckSet.has(checkId)) {
+        updatedChecks = [...completedCheckIds, checkId];
+      }
+      updatedWeak = weakCheckIds.filter((id) => id !== checkId);
+    } else {
+      if (!weakCheckSet.has(checkId)) {
+        updatedWeak = [...weakCheckIds, checkId];
+        setStatusBanner("Concept flagged in your Weak Concepts checklist below for revision.");
+      }
+    }
+
     setCompletedCheckIds(updatedChecks);
+    setWeakCheckIds(updatedWeak);
     persistProgress(
       completedSectionIds,
       updatedChecks,
-      currentSection?.id ?? null
+      currentSection?.id ?? null,
+      fontSize,
+      updatedWeak
     );
+  };
+
+  const handleToggleHighlight = (blockKey: string) => {
+    const exists = highlightedBlockSet.has(blockKey);
+    const updated = exists
+      ? highlightedBlockKeys.filter((k) => k !== blockKey)
+      : [...highlightedBlockKeys, blockKey];
+    setHighlightedBlockKeys(updated);
+    persistProgress(
+      completedSectionIds,
+      completedCheckIds,
+      currentSection?.id ?? null,
+      fontSize,
+      weakCheckIds,
+      updated
+    );
+  };
+
+  const handleSaveChapterPersonalNote = () => {
+    persistProgress(
+      completedSectionIds,
+      completedCheckIds,
+      currentSection?.id ?? null,
+      fontSize,
+      weakCheckIds,
+      highlightedBlockKeys,
+      chapterPersonalNote
+    );
+    setStatusBanner("Personal chapter notes saved.");
   };
 
   const handleSelectSection = (idx: number, sectionId: string) => {
@@ -380,7 +490,7 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
             </div>
 
             {/* View mode switcher */}
-            <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+            <div className="inline-flex flex-wrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 print:hidden">
               <button
                 type="button"
                 onClick={() => setViewMode("focus")}
@@ -405,6 +515,18 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
               </button>
               <button
                 type="button"
+                onClick={() => setViewMode("visual_lab")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "visual_lab"
+                    ? "bg-emerald-600 text-white"
+                    : "text-emerald-700 dark:text-emerald-300"
+                }`}
+              >
+                <ImageIcon className="h-3 w-3" />
+                Visual Lab ({visualLabItems.length})
+              </button>
+              <button
+                type="button"
                 onClick={() => setViewMode("revision")}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
                   viewMode === "revision"
@@ -416,6 +538,18 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                 1-Page Sheet
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined") window.print();
+              }}
+              className="hidden sm:inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 print:hidden"
+              title="Print chapter notes or save as PDF"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print / PDF
+            </button>
 
             {/* Font size switcher */}
             <div className="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 py-0.5">
@@ -459,6 +593,9 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                 Official MEC Syllabus Mapped
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300 capitalize">
+                Status: {(chapterNote.coverage_status ?? (chapterNote.is_published ? "published" : "content_drafted")).replace(/_/g, " ")}
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <Clock className="h-3.5 w-3.5" />
@@ -532,7 +669,53 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
       </section>
 
       {/* ONE-PAGE REVISION MODE */}
-      {viewMode === "revision" ? (
+      {viewMode === "visual_lab" ? (
+        <section className="rounded-3xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-emerald-100 dark:border-emerald-900">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+                Visual Learning Lab ({visualLabItems.length} Diagrams, Charts, Flowcharts &amp; Tables)
+              </span>
+              <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white mt-0.5">
+                {chapter.title} — All Visuals &amp; Schematics
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setViewMode("focus")}
+              className="rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-bold text-white"
+            >
+              Back to Topic View
+            </button>
+          </div>
+
+          {visualLabItems.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              No dedicated diagram blocks added for this chapter yet.
+            </p>
+          ) : (
+            <div className="space-y-5">
+              {visualLabItems.map((item) => (
+                <div key={item.blockKey} className="space-y-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    Topic: {item.sectionTitle}
+                  </p>
+                  <NoteBlockRenderer
+                    block={item.block}
+                    blockKey={item.blockKey}
+                    isHighlighted={highlightedBlockSet.has(item.blockKey)}
+                    onToggleHighlight={handleToggleHighlight}
+                    completedCheckIds={completedCheckSet}
+                    weakCheckIds={weakCheckSet}
+                    onCheckSolved={handleCheckSolved}
+                    onSaveFlashcard={handleSaveFlashcard}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : viewMode === "revision" ? (
         <section className="rounded-3xl border-2 border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-amber-200 dark:border-amber-900">
             <div>
@@ -939,15 +1122,22 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
 
                     {/* Blocks */}
                     <div className={`space-y-5 ${fontClass}`}>
-                      {sec.content_blocks.map((block, bIdx) => (
-                        <NoteBlockRenderer
-                          key={`${sec.id}-b-${bIdx}`}
-                          block={block}
-                          completedCheckIds={completedCheckSet}
-                          onCheckSolved={handleCheckSolved}
-                          onSaveFlashcard={handleSaveFlashcard}
-                        />
-                      ))}
+                      {sec.content_blocks.map((block, bIdx) => {
+                        const bKey = `${sec.id}:${bIdx}`;
+                        return (
+                          <NoteBlockRenderer
+                            key={`${sec.id}-b-${bIdx}`}
+                            block={block}
+                            blockKey={bKey}
+                            isHighlighted={highlightedBlockSet.has(bKey)}
+                            onToggleHighlight={handleToggleHighlight}
+                            completedCheckIds={completedCheckSet}
+                            weakCheckIds={weakCheckSet}
+                            onCheckSolved={handleCheckSolved}
+                            onSaveFlashcard={handleSaveFlashcard}
+                          />
+                        );
+                      })}
                     </div>
 
                     {/* Section Footer Quick Actions */}
@@ -1061,6 +1251,106 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                 </div>
               </section>
             )}
+
+            {/* Section 9: Chapter Completion, Personal Study Note & Next Activity */}
+            <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-400">
+                    Chapter Mastery &amp; Personal Study Space
+                  </span>
+                  <h3 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2 mt-0.5">
+                    <Award className="h-5 w-5 text-amber-500" />
+                    Chapter Completion Tracker
+                  </h3>
+                </div>
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                    percentComplete >= 100
+                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      : percentComplete > 0
+                      ? "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  }`}
+                >
+                  {percentComplete >= 100
+                    ? "Chapter Completed"
+                    : percentComplete > 0
+                    ? `${percentComplete}% Complete`
+                    : "In Progress"}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                  <p className="text-[11px] font-semibold text-slate-500">Topics Done</p>
+                  <p className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">
+                    {completedSectionIds.length} / {sections.length}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                  <p className="text-[11px] font-semibold text-slate-500">Checks Solved</p>
+                  <p className="text-lg font-extrabold text-emerald-600">
+                    {completedCheckIds.length} / {totalKnowledgeChecks}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                  <p className="text-[11px] font-semibold text-slate-500">Highlights &amp; Saved</p>
+                  <p className="text-lg font-extrabold text-amber-600 flex items-center gap-1">
+                    <Highlighter className="h-4 w-4" />
+                    {highlightedBlockKeys.length + Object.keys(bookmarksMap).length}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                  <p className="text-[11px] font-semibold text-slate-500">Needs Revision</p>
+                  <p className="text-lg font-extrabold text-rose-600">
+                    {weakCheckIds.length} checks
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2 print:hidden">
+                <label className="text-xs font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-1.5">
+                  <NotebookPen className="h-4 w-4 text-[#1D4ED8]" />
+                  Personal Chapter Summary &amp; Formula Scratchpad
+                </label>
+                <textarea
+                  rows={3}
+                  value={chapterPersonalNote}
+                  onChange={(e) => setChapterPersonalNote(e.target.value)}
+                  placeholder="Jot down your own shortcuts, traps to remember before MECEE-BL, or tough reactions from this chapter..."
+                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-xs sm:text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={handleSaveChapterPersonalNote}
+                    className="rounded-xl bg-[#0B1F3A] hover:bg-[#1D4ED8] dark:bg-blue-600 px-4 py-2 text-xs font-bold text-white transition-colors"
+                  >
+                    Save Chapter Note
+                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/dashboard/practice?chapterId=${chapter.id}`}
+                      className="inline-flex items-center gap-1 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-3.5 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300"
+                    >
+                      Attempt Chapter MCQs ({mcqSummary.totalMcqs})
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    {nextChapter && (
+                      <Link
+                        href={`/dashboard/notes/${nextChapter.slug}`}
+                        className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white"
+                      >
+                        Next: {nextChapter.title}
+                        <ChevronRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       )}

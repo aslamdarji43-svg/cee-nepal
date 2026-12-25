@@ -47,7 +47,14 @@ test("all 32 MEC chapters and all 92 official topics are covered by Smart Notes"
   assert.deepEqual(missing, []);
 });
 
-test("every Smart Note chapter has valid one-page revision data and valid blocks", () => {
+test("every Smart Note chapter meets enriched Physics/Chemistry/MAT/Bio quality & zero unimplemented SVG keys", async () => {
+  const fs = await import("node:fs");
+  const regMain = fs.readFileSync("src/components/notes/SvgDiagramRegistry.tsx", "utf8");
+  const regExtra = fs.readFileSync("src/components/notes/SvgDiagramRegistryExtra.tsx", "utf8");
+  const implementedSvgKeys = new Set(
+    [...(regMain + regExtra).matchAll(/case\s+"([^"]+)"/g)].map((m) => m[1])
+  );
+
   for (const ch of ALL_MEC_SMART_NOTES) {
     assert.ok(ch.title.trim().length > 5, `Title missing for ${ch.chapterSlug}`);
     assert.ok(ch.topicSections.length >= 1, `No sections for ${ch.chapterSlug}`);
@@ -59,9 +66,26 @@ test("every Smart Note chapter has valid one-page revision data and valid blocks
       ch.examFactsSection.blocks.length >= 1,
       `Exam facts missing for ${ch.chapterSlug}`
     );
+
+    const allBlocks = [
+      ...ch.topicSections.flatMap((s) => s.blocks),
+      ...ch.examFactsSection.blocks,
+    ];
+    const checkCount = allBlocks.filter((b) => b.type === "knowledge_check").length;
+    const flashCount = allBlocks.filter((b) => b.type === "flashcard").length;
+    assert.ok(
+      checkCount >= 3,
+      `Expected >=3 knowledge checks in ${ch.chapterSlug}, found ${checkCount}`
+    );
+    assert.ok(
+      flashCount >= 1,
+      `Expected >=1 flashcard in ${ch.chapterSlug}, found ${flashCount}`
+    );
+
     for (const sec of ch.topicSections) {
       for (let i = 0; i < sec.blocks.length; i++) {
-        const res = validateSmartNoteBlock(sec.blocks[i], i);
+        const blk = sec.blocks[i];
+        const res = validateSmartNoteBlock(blk, i);
         assert.equal(
           res.ok,
           true,
@@ -69,6 +93,12 @@ test("every Smart Note chapter has valid one-page revision data and valid blocks
             res.ok ? "" : res.error
           }`
         );
+        if (blk.type === "diagram" && blk.diagramKey) {
+          assert.ok(
+            implementedSvgKeys.has(blk.diagramKey),
+            `SVG key "${blk.diagramKey}" in ${ch.chapterSlug} is missing an SVG renderer!`
+          );
+        }
       }
     }
   }

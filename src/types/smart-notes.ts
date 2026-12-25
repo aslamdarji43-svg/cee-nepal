@@ -16,6 +16,15 @@ export type SmartNoteSectionType =
 
 export type SmartNoteReviewStatus = "draft" | "reviewed" | "published";
 
+export type SyllabusCoverageStatus =
+  | "not_started"
+  | "content_drafted"
+  | "diagram_completed"
+  | "explanation_reviewed"
+  | "mcqs_completed"
+  | "verified"
+  | "published";
+
 export type SvgDiagramKey =
   | "projectile_motion"
   | "pv_isothermal_adiabatic"
@@ -25,21 +34,32 @@ export type SvgDiagramKey =
   | "capacitor_dielectric"
   | "bohr_hydrogen_spectrum"
   | "pn_junction_diode"
+  | "shm_energy_graph"
+  | "kirchhoff_lrc_resonance"
+  | "logic_gates_truth"
   | "atomic_orbitals_shapes"
   | "electrochemical_cell"
   | "sn1_vs_sn2_mechanism"
   | "qualitative_flame_cation"
+  | "chemical_equilibrium_catalyst"
   | "mitochondria_atp"
   | "chloroplast_photosynthesis"
   | "flower_floral_parts"
   | "monocot_vs_dicot_stem"
   | "dna_replication_fork"
+  | "bryophyte_life_cycle"
+  | "lac_operon_model"
   | "human_heart_chambers"
   | "nephron_ultrafiltration"
   | "neuron_synapse_impulse"
   | "plasmodium_life_cycle"
   | "earthworm_nephridia"
-  | "mat_cube_net_spatial";
+  | "homogeneous_vs_analogous"
+  | "epithelial_tissues"
+  | "antibody_igg_structure"
+  | "pcr_thermal_cycle"
+  | "mat_cube_net_spatial"
+  | "mat_venn_syllogism";
 
 export interface BulletCardBlock {
   type: "bullet_card";
@@ -204,6 +224,7 @@ export interface ChapterSmartNoteRecord {
   one_page_revision: OnePageRevisionData;
   is_official_mec_aligned: boolean;
   review_status: SmartNoteReviewStatus;
+  coverage_status?: SyllabusCoverageStatus;
   is_published: boolean;
   created_by: string | null;
   updated_by: string | null;
@@ -237,6 +258,9 @@ export interface SmartNoteProgressRecord {
   last_section_id: string | null;
   completed_section_ids: string[];
   completed_check_ids: string[];
+  weak_check_ids?: string[];
+  highlighted_block_keys?: string[];
+  chapter_personal_note?: string;
   percent_complete: number;
   font_size_pref: "sm" | "md" | "lg";
   last_read_at: string;

@@ -21,6 +21,7 @@ import type {
   ChapterRecord,
   CognitiveLevel,
   QuestionStyle,
+  SyllabusCoverageStatus,
   SyllabusMicroNodeRecord,
 } from "@/types/database";
 
@@ -30,6 +31,7 @@ export interface MicroConceptSummary {
   title: string;
   isOfficialMec: boolean;
   needsAdminReview: boolean;
+  coverageStatus?: SyllabusCoverageStatus;
   officialSourceRef: string;
   auditNote: string;
   keywords: string[];
@@ -50,6 +52,7 @@ export interface SubtopicTreeNode {
   title: string;
   isOfficialMec: boolean;
   needsAdminReview: boolean;
+  coverageStatus?: SyllabusCoverageStatus;
   officialSourceRef: string;
   auditNote: string;
   totalQuestions: number;
@@ -63,6 +66,7 @@ export interface TopicTreeNode {
   title: string;
   isOfficialMec: boolean;
   needsAdminReview: boolean;
+  coverageStatus?: SyllabusCoverageStatus;
   officialSourceRef: string;
   auditNote: string;
   totalQuestions: number;
@@ -79,6 +83,7 @@ export interface ChapterCoverageSummary {
   mecSection: CeeSectionKey;
   mecWeight: number;
   isOfficialMec: boolean;
+  coverageStatus?: SyllabusCoverageStatus;
   officialSourceRef: string;
   approvedEligibleCount: number;
   totalQuestionCount: number;
@@ -560,6 +565,7 @@ export async function loadMecMicroSyllabusExplorer(options?: {
             title: mcNode.title,
             isOfficialMec: mcNode.is_official_mec,
             needsAdminReview: mcNode.needs_admin_review,
+            coverageStatus: mcNode.coverage_status,
             officialSourceRef: mcNode.official_source_ref,
             auditNote: mcNode.audit_note,
             keywords: mcNode.keywords ?? [],
@@ -584,6 +590,7 @@ export async function loadMecMicroSyllabusExplorer(options?: {
           title: stNode.title,
           isOfficialMec: stNode.is_official_mec,
           needsAdminReview: stNode.needs_admin_review,
+          coverageStatus: stNode.coverage_status,
           officialSourceRef: stNode.official_source_ref,
           auditNote: stNode.audit_note,
           totalQuestions: stTotalQ,
@@ -598,6 +605,7 @@ export async function loadMecMicroSyllabusExplorer(options?: {
         title: tNode.title,
         isOfficialMec: tNode.is_official_mec,
         needsAdminReview: tNode.needs_admin_review,
+        coverageStatus: tNode.coverage_status,
         officialSourceRef: tNode.official_source_ref,
         auditNote: tNode.audit_note,
         totalQuestions: topicTotalQ,

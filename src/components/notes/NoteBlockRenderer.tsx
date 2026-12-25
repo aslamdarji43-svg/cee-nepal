@@ -10,6 +10,7 @@ import {
   ChevronUp,
   FlaskConical,
   HelpCircle,
+  Highlighter,
   Lightbulb,
   RotateCw,
   Sigma,
@@ -29,8 +30,12 @@ import type {
 
 interface NoteBlockRendererProps {
   block: SmartNoteBlock;
+  blockKey?: string;
+  isHighlighted?: boolean;
+  onToggleHighlight?: (blockKey: string) => void;
   completedCheckIds?: Set<string>;
-  onCheckSolved?: (checkId: string) => void;
+  weakCheckIds?: Set<string>;
+  onCheckSolved?: (checkId: string, isCorrect?: boolean) => void;
   onSaveFlashcard?: (card: FlashcardBlock) => Promise<void> | void;
 }
 
@@ -170,11 +175,13 @@ function FlashcardView({
 function KnowledgeCheckView({
   block,
   isCompleted,
+  isWeak,
   onCheckSolved,
 }: {
   block: KnowledgeCheckBlock;
   isCompleted: boolean;
-  onCheckSolved?: (checkId: string) => void;
+  isWeak?: boolean;
+  onCheckSolved?: (checkId: string, isCorrect?: boolean) => void;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
   const answered = selected !== null;
@@ -187,12 +194,19 @@ function KnowledgeCheckView({
           <HelpCircle className="h-3.5 w-3.5" />
           Quick Concept Check
         </span>
-        {(isCompleted || (answered && isRight)) && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-200">
-            <CheckCircle2 className="h-3 w-3" />
-            Checked
-          </span>
-        )}
+        <div className="flex items-center gap-1.5">
+          {isWeak && !isRight && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-rose-100 dark:bg-rose-900/60 px-2.5 py-0.5 text-[11px] font-bold text-rose-700 dark:text-rose-200">
+              Needs Revision
+            </span>
+          )}
+          {(isCompleted || (answered && isRight)) && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 dark:bg-emerald-900 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-200">
+              <CheckCircle2 className="h-3 w-3" />
+              Mastered
+            </span>
+          )}
+        </div>
       </div>
 
       <p className="text-sm font-bold text-[#0B1F3A] dark:text-white leading-relaxed">
@@ -221,7 +235,7 @@ function KnowledgeCheckView({
               type="button"
               onClick={() => {
                 setSelected(idx);
-                if (onCheckSolved) onCheckSolved(block.id);
+                if (onCheckSolved) onCheckSolved(block.id, idx === block.correctIndex);
               }}
               className={`rounded-xl border px-3 py-2 text-left text-xs transition-colors flex items-start gap-2 ${btnStyle}`}
             >
@@ -267,23 +281,55 @@ function KnowledgeCheckView({
 
 export function NoteBlockRenderer({
   block,
+  blockKey,
+  isHighlighted = false,
+  onToggleHighlight,
   completedCheckIds,
+  weakCheckIds,
   onCheckSolved,
   onSaveFlashcard,
 }: NoteBlockRendererProps) {
+  const highlightButton =
+    blockKey && onToggleHighlight ? (
+      <button
+        type="button"
+        onClick={() => onToggleHighlight(blockKey)}
+        className={`inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold transition-colors print:hidden ${
+          isHighlighted
+            ? "bg-amber-200/80 text-amber-950 dark:bg-amber-500/30 dark:text-amber-200"
+            : "text-slate-400 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-slate-800"
+        }`}
+        title={isHighlighted ? "Remove highlight" : "Highlight key concept"}
+      >
+        <Highlighter className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">
+          {isHighlighted ? "Highlighted" : "Highlight"}
+        </span>
+      </button>
+    ) : null;
+
   switch (block.type) {
     case "bullet_card":
       return (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-2.5 shadow-sm">
+        <div
+          className={`rounded-2xl border p-4 sm:p-5 space-y-2.5 shadow-sm transition-colors ${
+            isHighlighted
+              ? "border-amber-300 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20"
+              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+          }`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
               <MathText text={block.title} />
             </h4>
-            {block.keyTerm && (
-              <span className="rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300">
-                <MathText text={block.keyTerm} />
-              </span>
-            )}
+            <div className="flex items-center gap-1.5">
+              {block.keyTerm && (
+                <span className="rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300">
+                  <MathText text={block.keyTerm} />
+                </span>
+              )}
+              {highlightButton}
+            </div>
           </div>
           <ul className="space-y-1.5 text-slate-700 dark:text-slate-200">
             {block.bullets.map((b, idx) => (
@@ -529,6 +575,7 @@ export function NoteBlockRenderer({
         <KnowledgeCheckView
           block={block}
           isCompleted={Boolean(completedCheckIds?.has(block.id))}
+          isWeak={Boolean(weakCheckIds?.has(block.id))}
           onCheckSolved={onCheckSolved}
         />
       );
