@@ -19,6 +19,13 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, "&#39;");
 }
 
+function formatProseSegment(segment: string): string {
+  return escapeHtml(segment)
+    .replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+?)`/g, '<code class="rounded bg-slate-100 dark:bg-slate-800 px-1 py-0.5 text-[0.9em]">$1</code>')
+    .replace(/\n/g, "<br />");
+}
+
 function renderMixedMathToHtml(input: string): string {
   // Match $$...$$ (display) or $...$ (inline) without crossing unescaped delimiters
   const pattern = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+?\$)/g;
@@ -28,7 +35,7 @@ function renderMixedMathToHtml(input: string): string {
   for (const match of input.matchAll(pattern)) {
     const index = match.index ?? 0;
     if (index > lastIndex) {
-      result += escapeHtml(input.slice(lastIndex, index)).replace(/\n/g, "<br />");
+      result += formatProseSegment(input.slice(lastIndex, index));
     }
 
     const token = match[0];
@@ -50,7 +57,7 @@ function renderMixedMathToHtml(input: string): string {
   }
 
   if (lastIndex < input.length) {
-    result += escapeHtml(input.slice(lastIndex)).replace(/\n/g, "<br />");
+    result += formatProseSegment(input.slice(lastIndex));
   }
 
   return result;

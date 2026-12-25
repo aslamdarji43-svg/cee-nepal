@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { MathText } from "@/components/math/MathText";
 import type { ChartBlock } from "@/types/smart-notes";
 
 export function NoteChartBlock({ block }: { block: ChartBlock }) {
@@ -22,44 +23,58 @@ export function NoteChartBlock({ block }: { block: ChartBlock }) {
           Visual Graph &amp; Trend
         </p>
         <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white mt-0.5">
-          {block.title}
+          <MathText text={block.title} />
         </h4>
       </div>
 
-      <div className="w-full h-60">
+      <div className="w-full h-64">
         <ResponsiveContainer width="100%" height="100%">
           {block.chartType === "bar" ? (
-            <BarChart data={block.data} margin={{ top: 10, right: 16, left: 0, bottom: 16 }}>
+            <BarChart data={block.data} margin={{ top: 8, right: 16, left: 10, bottom: 24 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis
                 dataKey={block.xKey}
                 tick={{ fontSize: 11 }}
-                label={{ value: block.xLabel, position: "insideBottom", offset: -8, fontSize: 11 }}
+                label={{ value: block.xLabel, position: "insideBottom", offset: -14, fontSize: 11 }}
               />
               <YAxis
+                width={58}
                 tick={{ fontSize: 11 }}
-                label={{ value: block.yLabel, angle: -90, position: "insideLeft", fontSize: 11 }}
+                label={{
+                  value: block.yLabel,
+                  angle: -90,
+                  position: "insideLeft",
+                  style: { textAnchor: "middle" },
+                  fontSize: 11,
+                }}
               />
               <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: 11 }} />
               {block.series.map((s) => (
                 <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} radius={[4, 4, 0, 0]} />
               ))}
             </BarChart>
           ) : (
-            <LineChart data={block.data} margin={{ top: 10, right: 16, left: 0, bottom: 16 }}>
+            <LineChart data={block.data} margin={{ top: 8, right: 16, left: 10, bottom: 24 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
               <XAxis
                 dataKey={block.xKey}
                 tick={{ fontSize: 11 }}
-                label={{ value: block.xLabel, position: "insideBottom", offset: -8, fontSize: 11 }}
+                label={{ value: block.xLabel, position: "insideBottom", offset: -14, fontSize: 11 }}
               />
               <YAxis
+                width={58}
                 tick={{ fontSize: 11 }}
-                label={{ value: block.yLabel, angle: -90, position: "insideLeft", fontSize: 11 }}
+                label={{
+                  value: block.yLabel,
+                  angle: -90,
+                  position: "insideLeft",
+                  style: { textAnchor: "middle" },
+                  fontSize: 11,
+                }}
               />
               <Tooltip />
-              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <Legend verticalAlign="top" height={28} wrapperStyle={{ fontSize: 11 }} />
               {block.series.map((s) => (
                 <Line
                   key={s.key}
@@ -78,7 +93,7 @@ export function NoteChartBlock({ block }: { block: ChartBlock }) {
 
       {block.caption && (
         <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-          {block.caption}
+          <MathText text={block.caption} />
         </p>
       )}
     </div>

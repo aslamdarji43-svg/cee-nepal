@@ -59,13 +59,13 @@ export function ChapterIntroductionBanner({
             <span
               className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-bold ${
                 isFullyCovered
-                  ? "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                  ? "bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-[#1D4ED8] dark:text-cyan-300"
                   : "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300"
               }`}
             >
               {isFullyCovered
-                ? "Complete Chapter Coverage"
-                : `Active Study Guide (${coveredMcCount}/${totalMcCount} MEC micro-concepts with MCQs)`}
+                ? `In Progress · ${coveredMcCount}/${totalMcCount} MEC MCs Mapped (${mcqSummary.totalMcqs} MCQs)`
+                : `In Progress · ${coveredMcCount}/${totalMcCount} MEC MCs with MCQs`}
             </span>
             <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
               {chapter.mec_weightage_questions}/200 MEC Qs ({weightPercent}%)

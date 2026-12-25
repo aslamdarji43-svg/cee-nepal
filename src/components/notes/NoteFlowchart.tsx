@@ -13,7 +13,7 @@ export function NoteFlowchart({ block }: { block: FlowchartBlock }) {
             {block.layout === "cycle" ? "Cyclic Process Map" : "Process Flowchart"}
           </span>
           <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-            {block.title}
+            <MathText text={block.title} />
           </h4>
         </div>
         {block.layout === "cycle" && (
@@ -55,7 +55,7 @@ export function NoteFlowchart({ block }: { block: FlowchartBlock }) {
 
       {block.caption && (
         <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-          {block.caption}
+          <MathText text={block.caption} />
         </p>
       )}
     </div>
