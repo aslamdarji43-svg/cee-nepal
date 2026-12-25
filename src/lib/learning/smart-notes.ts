@@ -130,13 +130,13 @@ export async function loadSmartNotesHubData(
       supabase
         .from("chapter_smart_notes")
         .select(
-          "id, chapter_id, pathway_id, subject_id, mec_section, title, summary_intro, estimated_reading_minutes, is_published, review_status"
+          "id, chapter_id, pathway_id, subject_id, mec_section, title, summary_intro, estimated_reading_minutes, is_published, review_status, coverage_status"
         )
         .eq("is_published", true),
       supabase
         .from("chapters")
         .select(
-          "id, subject_id, title, slug, description, display_order, is_published, mec_section, mec_weightage_questions"
+          "id, subject_id, title, slug, description, display_order, is_published, mec_section, mec_question_weight"
         )
         .eq("is_published", true)
         .order("display_order", { ascending: true }),
@@ -156,11 +156,16 @@ export async function loadSmartNotesHubData(
         .from("smart_note_bookmarks")
         .select("id, chapter_id")
         .eq("user_id", userId),
-      fetchAllRows<{ id: string; chapter_id: string | null; is_pyq: boolean }>(
+      fetchAllRows<{
+        id: string;
+        chapter_id: string | null;
+        question_style: string | null;
+        source_year: number | null;
+      }>(
         (from, to) =>
           supabase
             .from("questions")
-            .select("id, chapter_id, is_pyq")
+            .select("id, chapter_id, question_style, source_year")
             .eq("is_published", true)
             .range(from, to)
       ),
@@ -214,7 +219,7 @@ export async function loadSmartNotesHubData(
     const cid = String(q.chapter_id);
     const curr = mcqCountByChapter.get(cid) ?? { total: 0, pyq: 0 };
     curr.total += 1;
-    if (q.is_pyq) curr.pyq += 1;
+    if (q.question_style === "pyq" || q.source_year !== null) curr.pyq += 1;
     mcqCountByChapter.set(cid, curr);
   }
 
@@ -243,7 +248,7 @@ export async function loadSmartNotesHubData(
       subjectId: String(ch.subject_id),
       subjectTitle: subInfo.title,
       mecSection: section,
-      mecWeightageQuestions: Number(ch.mec_weightage_questions ?? 0),
+      mecWeightageQuestions: Number(ch.mec_question_weight ?? 0),
       noteTitle: String(note.title ?? ch.title),
       summaryIntro: String(note.summary_intro ?? ""),
       estimatedReadingMinutes: Number(note.estimated_reading_minutes ?? 10),
@@ -300,7 +305,7 @@ export async function loadChapterSmartNoteDetail({
   const chapterQuery = supabase
     .from("chapters")
     .select(
-      "id, slug, title, description, mec_section, mec_weightage_questions, subject_id, display_order, subjects!inner(id, title, pathway_id, pathways!inner(id, slug, title))"
+      "id, slug, title, description, mec_section, mec_question_weight, subject_id, display_order, subjects!inner(id, title, pathway_id, pathways!inner(id, slug, title))"
     );
 
   const { data: chapterRow, error: chError } = await (isUuid
@@ -346,7 +351,7 @@ export async function loadChapterSmartNoteDetail({
     sectionsQuery,
     supabase
       .from("syllabus_micro_nodes")
-      .select("id, title, node_level, parent_id, mec_question_weight, display_order")
+      .select("id, title, node_level, parent_id, display_order")
       .eq("chapter_id", chapterId)
       .eq("is_published", true)
       .order("display_order", { ascending: true }),
@@ -371,11 +376,12 @@ export async function loadChapterSmartNoteDetail({
       id: string;
       topic_id: string | null;
       micro_concept_id: string | null;
-      is_pyq: boolean;
+      question_style: string | null;
+      source_year: number | null;
     }>((from, to) =>
       supabase
         .from("questions")
-        .select("id, topic_id, micro_concept_id, is_pyq")
+        .select("id, topic_id, micro_concept_id, question_style, source_year")
         .eq("chapter_id", chapterId)
         .eq("is_published", true)
         .range(from, to)
@@ -391,7 +397,7 @@ export async function loadChapterSmartNoteDetail({
       const mid = String(q.micro_concept_id);
       const curr = countsByMicroId.get(mid) ?? { mcq: 0, pyq: 0 };
       curr.mcq += 1;
-      if (q.is_pyq) curr.pyq += 1;
+      if (q.question_style === "pyq" || q.source_year !== null) curr.pyq += 1;
       countsByMicroId.set(mid, curr);
     }
   }
@@ -427,7 +433,7 @@ export async function loadChapterSmartNoteDetail({
       title: String(n.title),
       node_level: n.node_level as SyllabusMicroNodeRecord["node_level"],
       parent_id: n.parent_id ? String(n.parent_id) : null,
-      mec_question_weight: Number(n.mec_question_weight ?? 0),
+      mec_question_weight: 0,
       mcqCount: sums.mcq,
       pyqCount: sums.pyq,
     };
@@ -503,7 +509,7 @@ export async function loadChapterSmartNoteDetail({
         chapterRow.mec_section ? String(chapterRow.mec_section) : null,
         sub ? String(sub.title) : ""
       ),
-      mec_weightage_questions: Number(chapterRow.mec_weightage_questions ?? 0),
+      mec_weightage_questions: Number(chapterRow.mec_question_weight ?? 0),
       subject_id: String(chapterRow.subject_id),
       subject_title: sub ? String(sub.title) : "Subject",
       pathway_id: sub ? String(sub.pathway_id) : "",
@@ -523,7 +529,9 @@ export async function loadChapterSmartNoteDetail({
     bookmarks,
     mcqSummary: {
       totalMcqs: mcqs.length,
-      pyqCount: mcqs.filter((q) => q.is_pyq).length,
+      pyqCount: mcqs.filter(
+        (q) => q.question_style === "pyq" || q.source_year !== null
+      ).length,
       topicIdsByMicroNodeId: {},
     },
     prevChapter,
@@ -555,7 +563,7 @@ export async function loadAdminSmartNotesDashboardData(): Promise<
     supabase
       .from("chapters")
       .select(
-        "id, slug, title, display_order, mec_section, mec_weightage_questions, subject_id, subjects!inner(id, title, pathway_id, pathways!inner(slug))"
+        "id, slug, title, display_order, mec_section, mec_question_weight, subject_id, subjects!inner(id, title, pathway_id, pathways!inner(slug))"
       )
       .order("display_order", { ascending: true }),
     supabase.from("chapter_smart_notes").select("*"),
@@ -611,7 +619,7 @@ export async function loadAdminSmartNotesDashboardData(): Promise<
         ch.mec_section ? String(ch.mec_section) : null,
         subjectTitle
       ),
-      mecWeightageQuestions: Number(ch.mec_weightage_questions ?? 0),
+      mecWeightageQuestions: Number(ch.mec_question_weight ?? 0),
       note: noteByChapter.get(chapterId) ?? null,
       sections: sectionsByChapter.get(chapterId) ?? [],
       topicNodes: topicsByChapter.get(chapterId) ?? [],
