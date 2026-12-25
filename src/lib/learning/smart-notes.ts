@@ -1,6 +1,5 @@
-import { cacheLife, cacheTag } from "next/cache";
+import { cache } from "react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import {
   normalizeChapterSmartNoteRow,
@@ -115,155 +114,122 @@ function inferSectionFromChapter(
   return "mat";
 }
 
-async function loadCachedSmartNotesHubCatalog() {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("smart-notes", "curriculum", "questions");
+export const loadSmartNotesHubData = cache(
+  async (userId: string): Promise<SmartNotesHubData> => {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) {
+      return {
+        chapters: [],
+        continueReading: null,
+        totalChaptersWithNotes: 0,
+        completedChaptersCount: 0,
+        totalBookmarksCount: 0,
+        recentBookmarkedChapters: [],
+      };
+    }
 
-  const supabase = createPublicSupabaseClient();
-  if (!supabase) return null;
-
-  const [notesRes, chaptersRes, subjectsRes, sectionsRes, mcqsRes] =
-    await Promise.all([
-      supabase
-        .from("chapter_smart_notes")
-        .select(
-          "id, chapter_id, pathway_id, subject_id, mec_section, title, summary_intro, estimated_reading_minutes, is_published, review_status, coverage_status"
-        )
-        .eq("is_published", true),
-      supabase
-        .from("chapters")
-        .select(
-          "id, subject_id, title, slug, description, display_order, is_published, mec_section, mec_question_weight"
-        )
-        .eq("is_published", true)
-        .order("display_order", { ascending: true }),
-      supabase
-        .from("subjects")
-        .select("id, title, pathway_id, pathways!inner(slug)")
-        .eq("is_published", true),
-      supabase
-        .from("smart_note_sections")
-        .select("id, chapter_id, section_type, is_published")
-        .eq("is_published", true),
-      fetchAllRows<{
-        id: string;
-        chapter_id: string | null;
-        question_style: string | null;
-        source_year: number | null;
-      }>((from, to) =>
+    const [notesRes, chaptersRes, subjectsRes, sectionsRes, progressRes, bookmarksRes, mcqsRes] =
+      await Promise.all([
         supabase
-          .from("questions")
-          .select("id, chapter_id, question_style, source_year")
+          .from("chapter_smart_notes")
+          .select(
+            "id, chapter_id, pathway_id, subject_id, mec_section, title, summary_intro, estimated_reading_minutes, is_published, review_status, coverage_status"
+          )
+          .eq("is_published", true),
+        supabase
+          .from("chapters")
+          .select(
+            "id, subject_id, title, slug, description, display_order, is_published, mec_section, mec_question_weight"
+          )
           .eq("is_published", true)
-          .eq("is_archived", false)
-          .eq("is_verified", true)
-          .order("id", { ascending: true })
-          .range(from, to)
-      ),
-    ]);
+          .order("display_order", { ascending: true }),
+        supabase
+          .from("subjects")
+          .select("id, title, pathway_id, pathways!inner(slug)")
+          .eq("is_published", true),
+        supabase
+          .from("smart_note_sections")
+          .select("id, chapter_id, section_type, is_published")
+          .eq("is_published", true),
+        supabase
+          .from("smart_note_progress")
+          .select("chapter_id, percent_complete, last_read_at, completed_at")
+          .eq("user_id", userId),
+        supabase
+          .from("smart_note_bookmarks")
+          .select("id, chapter_id")
+          .eq("user_id", userId),
+        fetchAllRows<{
+          id: string;
+          chapter_id: string | null;
+          question_style: string | null;
+          source_year: number | null;
+        }>((from, to) =>
+          supabase
+            .from("questions")
+            .select("id, chapter_id, question_style, source_year")
+            .eq("is_published", true)
+            .eq("is_archived", false)
+            .eq("is_verified", true)
+            .order("id", { ascending: true })
+            .range(from, to)
+        ),
+      ]);
 
-  return {
-    notes: notesRes.data ?? [],
-    chapters: chaptersRes.data ?? [],
-    subjects: subjectsRes.data ?? [],
-    sections: sectionsRes.data ?? [],
-    mcqs: mcqsRes.data ?? [],
-  };
-}
-
-export async function loadSmartNotesHubData(
-  userId: string
-): Promise<SmartNotesHubData> {
-  const supabase = await createServerSupabaseClient();
-  if (!supabase) {
-    return {
-      chapters: [],
-      continueReading: null,
-      totalChaptersWithNotes: 0,
-      completedChaptersCount: 0,
-      totalBookmarksCount: 0,
-      recentBookmarkedChapters: [],
-    };
-  }
-
-  const [catalog, progressRes, bookmarksRes] = await Promise.all([
-    loadCachedSmartNotesHubCatalog(),
-    supabase
-      .from("smart_note_progress")
-      .select("chapter_id, percent_complete, last_read_at, completed_at")
-      .eq("user_id", userId),
-    supabase
-      .from("smart_note_bookmarks")
-      .select("id, chapter_id")
-      .eq("user_id", userId),
-  ]);
-
-  if (!catalog) {
-    return {
-      chapters: [],
-      continueReading: null,
-      totalChaptersWithNotes: 0,
-      completedChaptersCount: 0,
-      totalBookmarksCount: 0,
-      recentBookmarkedChapters: [],
-    };
-  }
-
-  const ceeSubjects = new Map<string, { title: string }>();
-  for (const sub of catalog.subjects) {
-    const pw = Array.isArray(sub.pathways) ? sub.pathways[0] : sub.pathways;
-    if (pw && (pw as { slug?: string }).slug === "cee-mecee-bl") {
-      ceeSubjects.set(String(sub.id), { title: String(sub.title) });
+    const ceeSubjects = new Map<string, { title: string }>();
+    for (const sub of subjectsRes.data ?? []) {
+      const pw = Array.isArray(sub.pathways) ? sub.pathways[0] : sub.pathways;
+      if (pw && (pw as { slug?: string }).slug === "cee-mecee-bl") {
+        ceeSubjects.set(String(sub.id), { title: String(sub.title) });
+      }
     }
-  }
 
-  const noteByChapter = new Map<string, Record<string, unknown>>();
-  for (const n of catalog.notes) {
-    noteByChapter.set(String(n.chapter_id), n as Record<string, unknown>);
-  }
-
-  const sectionStats = new Map<string, { total: number; visual: number }>();
-  for (const sec of catalog.sections) {
-    const cid = String(sec.chapter_id);
-    const curr = sectionStats.get(cid) ?? { total: 0, visual: 0 };
-    curr.total += 1;
-    if (sec.section_type === "visual" || sec.section_type === "reasoning") {
-      curr.visual += 1;
+    const noteByChapter = new Map<string, Record<string, unknown>>();
+    for (const n of notesRes.data ?? []) {
+      noteByChapter.set(String(n.chapter_id), n as Record<string, unknown>);
     }
-    sectionStats.set(cid, curr);
-  }
 
-  const progressByChapter = new Map<
-    string,
-    { percent: number; lastReadAt: string | null; completedAt: string | null }
-  >();
-  for (const p of progressRes.data ?? []) {
-    progressByChapter.set(String(p.chapter_id), {
-      percent: Number(p.percent_complete ?? 0),
-      lastReadAt: typeof p.last_read_at === "string" ? p.last_read_at : null,
-      completedAt: typeof p.completed_at === "string" ? p.completed_at : null,
-    });
-  }
+    const sectionStats = new Map<string, { total: number; visual: number }>();
+    for (const sec of sectionsRes.data ?? []) {
+      const cid = String(sec.chapter_id);
+      const curr = sectionStats.get(cid) ?? { total: 0, visual: 0 };
+      curr.total += 1;
+      if (sec.section_type === "visual" || sec.section_type === "reasoning") {
+        curr.visual += 1;
+      }
+      sectionStats.set(cid, curr);
+    }
 
-  const bookmarkCountByChapter = new Map<string, number>();
-  for (const b of bookmarksRes.data ?? []) {
-    const cid = String(b.chapter_id);
-    bookmarkCountByChapter.set(cid, (bookmarkCountByChapter.get(cid) ?? 0) + 1);
-  }
+    const progressByChapter = new Map<
+      string,
+      { percent: number; lastReadAt: string | null; completedAt: string | null }
+    >();
+    for (const p of progressRes.data ?? []) {
+      progressByChapter.set(String(p.chapter_id), {
+        percent: Number(p.percent_complete ?? 0),
+        lastReadAt: typeof p.last_read_at === "string" ? p.last_read_at : null,
+        completedAt: typeof p.completed_at === "string" ? p.completed_at : null,
+      });
+    }
 
-  const mcqCountByChapter = new Map<string, { total: number; pyq: number }>();
-  for (const q of catalog.mcqs) {
-    if (!q.chapter_id) continue;
-    const cid = String(q.chapter_id);
-    const curr = mcqCountByChapter.get(cid) ?? { total: 0, pyq: 0 };
-    curr.total += 1;
-    if (q.question_style === "pyq" || q.source_year !== null) curr.pyq += 1;
-    mcqCountByChapter.set(cid, curr);
-  }
+    const bookmarkCountByChapter = new Map<string, number>();
+    for (const b of bookmarksRes.data ?? []) {
+      const cid = String(b.chapter_id);
+      bookmarkCountByChapter.set(cid, (bookmarkCountByChapter.get(cid) ?? 0) + 1);
+    }
 
-  const chapters: SmartNoteHubChapterItem[] = [];
-  for (const ch of catalog.chapters) {
+    const mcqCountByChapter = new Map<string, { total: number; pyq: number }>();
+    for (const q of mcqsRes.data ?? []) {
+      if (!q.chapter_id) continue;
+      const cid = String(q.chapter_id);
+      const curr = mcqCountByChapter.get(cid) ?? { total: 0, pyq: 0 };
+      curr.total += 1;
+      if (q.question_style === "pyq" || q.source_year !== null) curr.pyq += 1;
+      mcqCountByChapter.set(cid, curr);
+    }
+
+    const chapters: SmartNoteHubChapterItem[] = [];
+    for (const ch of chaptersRes.data ?? []) {
     const subInfo = ceeSubjects.get(String(ch.subject_id));
     if (!subInfo) continue;
 
@@ -316,17 +282,18 @@ export async function loadSmartNotesHubData(
     chapters[0] ??
     null;
 
-  return {
-    chapters,
-    continueReading,
-    totalChaptersWithNotes: chapters.length,
-    completedChaptersCount: chapters.filter((c) => c.percentComplete >= 100).length,
-    totalBookmarksCount: (bookmarksRes.data ?? []).length,
-    recentBookmarkedChapters: chapters
-      .filter((c) => c.bookmarkCount > 0)
-      .slice(0, 6),
-  };
-}
+    return {
+      chapters,
+      continueReading,
+      totalChaptersWithNotes: chapters.length,
+      completedChaptersCount: chapters.filter((c) => c.percentComplete >= 100).length,
+      totalBookmarksCount: (bookmarksRes.data ?? []).length,
+      recentBookmarkedChapters: chapters
+        .filter((c) => c.bookmarkCount > 0)
+        .slice(0, 6),
+    };
+  }
+);
 
 export async function loadChapterSmartNoteDetail({
   chapterIdOrSlug,

@@ -128,7 +128,6 @@ interface PublicCurriculumCatalog {
   chapters: ChapterRecord[];
   topics: TopicRecord[];
   lessons: LessonRecord[];
-  lessonResources: LessonResourceRecord[];
 }
 
 async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
@@ -148,7 +147,6 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
       chapters: fb.chapters,
       topics: fb.topics,
       lessons: fb.lessons,
-      lessonResources: fb.lessonResources,
     };
   }
 
@@ -159,7 +157,6 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
     chaptersRes,
     topicsRes,
     lessonsRes,
-    resourcesRes,
   ] = await Promise.all([
     supabase
       .from("pathways")
@@ -191,11 +188,6 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
       .select("*")
       .eq("is_published", true)
       .order("display_order", { ascending: true }),
-    supabase
-      .from("lesson_resources")
-      .select("*")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
   ]);
 
   if (
@@ -215,11 +207,10 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
       chapters: fb.chapters,
       topics: fb.topics,
       lessons: fb.lessons,
-      lessonResources: fb.lessonResources,
     };
   }
 
-  const hasLessonsSchema = !lessonsRes.error && !resourcesRes.error;
+  const hasLessonsSchema = !lessonsRes.error;
   return {
     isLiveDatabase: true,
     hasLessonsSchema,
@@ -229,16 +220,13 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
     chapters: (chaptersRes.data ?? []) as ChapterRecord[],
     topics: (topicsRes.data ?? []) as TopicRecord[],
     lessons: hasLessonsSchema ? ((lessonsRes.data ?? []) as LessonRecord[]) : [],
-    lessonResources: hasLessonsSchema
-      ? ((resourcesRes.data ?? []) as LessonResourceRecord[])
-      : [],
   };
 }
 
 /**
  * Loads curriculum, lessons, resources, progress, and bookmarks from Supabase
- * (enforced by RLS), using cached public catalog for published views and React.cache
- * for per-request deduplication.
+ * (enforced by RLS), using cached public catalog for published curriculum trees
+ * and React.cache for per-request deduplication.
  */
 const loadCurriculumDatasetImpl = cache(
   async (
@@ -249,6 +237,7 @@ const loadCurriculumDatasetImpl = cache(
       const catalog = await loadCachedPublishedCatalog();
       return {
         ...catalog,
+        lessonResources: [],
         progress: [],
         lessonProgress: [],
         bookmarks: [],
@@ -261,43 +250,57 @@ const loadCurriculumDatasetImpl = cache(
     }
 
     if (!includeDrafts) {
-      const [catalog, progressRes, lessonProgressRes, bookmarksRes] =
-        await Promise.all([
-          loadCachedPublishedCatalog(),
-          userId
-            ? supabase
-                .from("student_topic_progress")
-                .select("*")
-                .eq("user_id", userId)
-                .order("last_viewed_at", { ascending: false })
-            : Promise.resolve({
-                data: [] as StudentTopicProgressRecord[],
-                error: null,
-              }),
-          userId
-            ? supabase
-                .from("student_lesson_progress")
-                .select("*")
-                .eq("user_id", userId)
-                .order("last_accessed_at", { ascending: false })
-            : Promise.resolve({
-                data: [] as StudentLessonProgressRecord[],
-                error: null,
-              }),
-          userId
-            ? supabase
-                .from("lesson_bookmarks")
-                .select("*")
-                .eq("user_id", userId)
-                .order("created_at", { ascending: false })
-            : Promise.resolve({
-                data: [] as LessonBookmarkRecord[],
-                error: null,
-              }),
-        ]);
+      const [
+        catalog,
+        resourcesRes,
+        progressRes,
+        lessonProgressRes,
+        bookmarksRes,
+      ] = await Promise.all([
+        loadCachedPublishedCatalog(),
+        supabase
+          .from("lesson_resources")
+          .select("*")
+          .eq("is_published", true)
+          .order("display_order", { ascending: true }),
+        userId
+          ? supabase
+              .from("student_topic_progress")
+              .select("*")
+              .eq("user_id", userId)
+              .order("last_viewed_at", { ascending: false })
+          : Promise.resolve({
+              data: [] as StudentTopicProgressRecord[],
+              error: null,
+            }),
+        userId
+          ? supabase
+              .from("student_lesson_progress")
+              .select("*")
+              .eq("user_id", userId)
+              .order("last_accessed_at", { ascending: false })
+          : Promise.resolve({
+              data: [] as StudentLessonProgressRecord[],
+              error: null,
+            }),
+        userId
+          ? supabase
+              .from("lesson_bookmarks")
+              .select("*")
+              .eq("user_id", userId)
+              .order("created_at", { ascending: false })
+          : Promise.resolve({
+              data: [] as LessonBookmarkRecord[],
+              error: null,
+            }),
+      ]);
 
       return {
         ...catalog,
+        hasLessonsSchema: catalog.hasLessonsSchema && !resourcesRes.error,
+        lessonResources: !resourcesRes.error
+          ? ((resourcesRes.data ?? []) as LessonResourceRecord[])
+          : [],
         progress: (progressRes.data ?? []) as StudentTopicProgressRecord[],
         lessonProgress: !lessonProgressRes.error
           ? ((lessonProgressRes.data ?? []) as StudentLessonProgressRecord[])

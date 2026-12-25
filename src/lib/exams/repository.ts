@@ -1,7 +1,5 @@
 import { cache } from "react";
-import { cacheLife, cacheTag } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import type {
   AttemptAnswerRecord,
@@ -94,28 +92,63 @@ export interface AdminAssessmentsPayload {
   attempts: ExamAttemptRecord[];
 }
 
-export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("exams", "questions");
+export const loadPracticeCatalog = cache(
+  async (): Promise<PracticeCatalog> => {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) {
+      return {
+        hasExamsSchema: false,
+        publishedExams: [],
+        publishedQuestionMeta: [],
+      };
+    }
 
-  const supabase = createPublicSupabaseClient();
-  if (!supabase) {
+    const [examsRes, questionsRes] = await Promise.all([
+      supabase
+        .from("exams")
+        .select("*")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false }),
+      fetchAllRows<
+        Pick<
+          QuestionRecord,
+          | "id"
+          | "pathway_id"
+          | "subject_id"
+          | "chapter_id"
+          | "topic_id"
+          | "micro_concept_id"
+          | "difficulty"
+          | "question_style"
+          | "source"
+          | "source_year"
+          | "is_verified"
+        >
+      >((from, to) =>
+        supabase
+          .from("questions")
+          .select(
+            "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id, difficulty, question_style, source, source_year, is_verified"
+          )
+          .eq("is_published", true)
+          .eq("is_archived", false)
+          .order("id", { ascending: true })
+          .range(from, to)
+      ),
+    ]);
+
+    if (examsRes.error || questionsRes.error) {
+      return {
+        hasExamsSchema: false,
+        publishedExams: [],
+        publishedQuestionMeta: [],
+      };
+    }
+
     return {
-      hasExamsSchema: false,
-      publishedExams: [],
-      publishedQuestionMeta: [],
-    };
-  }
-
-  const [examsRes, questionsRes] = await Promise.all([
-    supabase
-      .from("exams")
-      .select("*")
-      .eq("is_published", true)
-      .order("created_at", { ascending: false }),
-    fetchAllRows<
-      Pick<
+      hasExamsSchema: true,
+      publishedExams: (examsRes.data ?? []) as ExamRecord[],
+      publishedQuestionMeta: (questionsRes.data ?? []) as Pick<
         QuestionRecord,
         | "id"
         | "pathway_id"
@@ -128,47 +161,10 @@ export async function loadPracticeCatalog(): Promise<PracticeCatalog> {
         | "source"
         | "source_year"
         | "is_verified"
-      >
-    >((from, to) =>
-      supabase
-        .from("questions")
-        .select(
-          "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id, difficulty, question_style, source, source_year, is_verified"
-        )
-        .eq("is_published", true)
-        .eq("is_archived", false)
-        .order("id", { ascending: true })
-        .range(from, to)
-    ),
-  ]);
-
-  if (examsRes.error || questionsRes.error) {
-    return {
-      hasExamsSchema: false,
-      publishedExams: [],
-      publishedQuestionMeta: [],
+      >[],
     };
   }
-
-  return {
-    hasExamsSchema: true,
-    publishedExams: (examsRes.data ?? []) as ExamRecord[],
-    publishedQuestionMeta: (questionsRes.data ?? []) as Pick<
-      QuestionRecord,
-      | "id"
-      | "pathway_id"
-      | "subject_id"
-      | "chapter_id"
-      | "topic_id"
-      | "micro_concept_id"
-      | "difficulty"
-      | "question_style"
-      | "source"
-      | "source_year"
-      | "is_verified"
-    >[],
-  };
-}
+);
 
 /**
  * Loads an active student attempt for the CBT exam room.

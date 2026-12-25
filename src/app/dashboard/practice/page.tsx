@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { cacheLife, cacheTag } from "next/cache";
 import { AlertCircle, ArrowRight, PlayCircle } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
 import {
@@ -21,29 +19,6 @@ type MicroConceptPracticeNode = Pick<
   SyllabusMicroNodeRecord,
   "id" | "chapter_id" | "node_level" | "title" | "is_published"
 >;
-
-async function loadCachedPublishedMicroConceptsForPractice(): Promise<
-  MicroConceptPracticeNode[]
-> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("curriculum");
-
-  const supabase = createPublicSupabaseClient();
-  if (!supabase) return [];
-
-  const { data } = await fetchAllRows<MicroConceptPracticeNode>((from, to) =>
-    supabase
-      .from("syllabus_micro_nodes")
-      .select("id, chapter_id, node_level, title, is_published")
-      .eq("node_level", "micro_concept")
-      .eq("is_published", true)
-      .order("display_order", { ascending: true })
-      .range(from, to)
-  );
-
-  return data ?? [];
-}
 
 export default async function PracticePage({
   searchParams,
@@ -64,12 +39,22 @@ export default async function PracticePage({
   ]);
 
   const supabase = await createServerSupabaseClient();
-  const [curriculum, catalog, history, microConcepts, mistakeRes, bookmarkRes] =
+  const [curriculum, catalog, history, microRes, mistakeRes, bookmarkRes] =
     await Promise.all([
       loadCurriculumDataset(userId),
       loadPracticeCatalog(),
       loadStudentTestHistory(userId),
-      loadCachedPublishedMicroConceptsForPractice(),
+      supabase
+        ? fetchAllRows<MicroConceptPracticeNode>((from, to) =>
+            supabase
+              .from("syllabus_micro_nodes")
+              .select("id, chapter_id, node_level, title, is_published")
+              .eq("node_level", "micro_concept")
+              .eq("is_published", true)
+              .order("display_order", { ascending: true })
+              .range(from, to)
+          )
+        : Promise.resolve({ data: [] as MicroConceptPracticeNode[], error: null }),
       supabase
         ? supabase
             .from("mistake_notebook_entries")
@@ -187,7 +172,7 @@ export default async function PracticePage({
         subjects={curriculum.subjects}
         chapters={curriculum.chapters}
         topics={curriculum.topics}
-        microConcepts={microConcepts}
+        microConcepts={microRes.data ?? []}
         incorrectQuestionIds={incorrectQuestionIds}
         bookmarkedQuestionIds={bookmarkedQuestionIds}
         publishedExams={catalog.publishedExams}
