@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { m, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Atom,
@@ -69,21 +68,13 @@ const SUBJECT_VISUALS: Record<
 
 export function HeroEntrance({
   children,
-  delay = 0,
 }: {
   children: ReactNode;
   delay?: number;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <m.div
-      initial={reduced ? false : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay, ease: [0.22, 1, 0.36, 1] }}
-    >
-      {children}
-    </m.div>
-  );
+  // Keep above-the-fold hero content immediately visible at SSR paint (opacity: 1)
+  // for optimal LCP and zero hydration delay on slower mobile connections.
+  return <div>{children}</div>;
 }
 
 export function LiveTelemetryStrip({
