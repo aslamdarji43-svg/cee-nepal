@@ -245,6 +245,16 @@ const loadCurriculumDatasetImpl = cache(
     userId: string,
     includeDrafts: boolean
   ): Promise<CurriculumDataset> => {
+    if (!includeDrafts && !userId) {
+      const catalog = await loadCachedPublishedCatalog();
+      return {
+        ...catalog,
+        progress: [],
+        lessonProgress: [],
+        bookmarks: [],
+      };
+    }
+
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return getFallbackDataset();

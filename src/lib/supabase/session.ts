@@ -25,6 +25,15 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
+  // Fast path: anonymous visitors on public routes have no Supabase session cookies
+  // to refresh, avoiding an unnecessary remote Auth verification call on every request.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  if (!hasAuthCookie && !matchesPrefix(pathname, PROTECTED_PREFIXES)) {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(config.url, config.anonKey, {

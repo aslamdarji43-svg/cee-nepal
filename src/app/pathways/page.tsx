@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { ArrowRight, BookOpen, CheckCircle2, Info, Layers } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -23,9 +24,16 @@ export const metadata = {
 };
 
 async function PathwaysContent() {
-  const supabase = await createServerSupabaseClient();
-  const userResult = supabase ? await supabase.auth.getUser() : null;
-  const userId = userResult?.data.user?.id ?? null;
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  let userId: string | null = null;
+  if (hasAuthCookie) {
+    const supabase = await createServerSupabaseClient();
+    const userResult = supabase ? await supabase.auth.getUser() : null;
+    userId = userResult?.data.user?.id ?? null;
+  }
 
   const dataset = await loadCurriculumDataset(userId);
   const summaries = buildPathwaySummaries(dataset);

@@ -321,7 +321,6 @@ export default function HomePage() {
                       width={960}
                       height={720}
                       sizes="(max-width: 1024px) 100vw, 42vw"
-                      quality={78}
                       priority
                       className="w-full h-auto object-cover"
                     />

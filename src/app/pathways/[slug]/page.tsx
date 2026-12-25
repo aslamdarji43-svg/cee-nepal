@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -143,9 +144,16 @@ async function PathwayDetailContent({
   searchParams: Promise<{ level?: string }>;
 }) {
   const [{ slug }, resolvedSearch] = await Promise.all([params, searchParams]);
-  const supabase = await createServerSupabaseClient();
-  const userResult = supabase ? await supabase.auth.getUser() : null;
-  const userId = userResult?.data.user?.id ?? null;
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  let userId: string | null = null;
+  if (hasAuthCookie) {
+    const supabase = await createServerSupabaseClient();
+    const userResult = supabase ? await supabase.auth.getUser() : null;
+    userId = userResult?.data.user?.id ?? null;
+  }
 
   const dataset = await loadCurriculumDataset(userId);
   const pathway = dataset.pathways.find((p) => p.slug === slug);
