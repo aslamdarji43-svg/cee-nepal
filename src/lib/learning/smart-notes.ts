@@ -128,7 +128,7 @@ export const loadSmartNotesHubData = cache(
       };
     }
 
-    const [notesRes, chaptersRes, subjectsRes, sectionsRes, progressRes, bookmarksRes, mcqsRes] =
+    const [notesRes, chaptersRes, subjectsRes, progressRes, bookmarksRes, summaryRes] =
       await Promise.all([
         supabase
           .from("chapter_smart_notes")
@@ -148,10 +148,6 @@ export const loadSmartNotesHubData = cache(
           .select("id, title, pathway_id, pathways!inner(slug)")
           .eq("is_published", true),
         supabase
-          .from("smart_note_sections")
-          .select("id, chapter_id, section_type, is_published")
-          .eq("is_published", true),
-        supabase
           .from("smart_note_progress")
           .select("chapter_id, percent_complete, last_read_at, completed_at")
           .eq("user_id", userId),
@@ -159,21 +155,7 @@ export const loadSmartNotesHubData = cache(
           .from("smart_note_bookmarks")
           .select("id, chapter_id")
           .eq("user_id", userId),
-        fetchAllRows<{
-          id: string;
-          chapter_id: string | null;
-          question_style: string | null;
-          source_year: number | null;
-        }>((from, to) =>
-          supabase
-            .from("questions")
-            .select("id, chapter_id, question_style, source_year")
-            .eq("is_published", true)
-            .eq("is_archived", false)
-            .eq("is_verified", true)
-            .order("id", { ascending: true })
-            .range(from, to)
-        ),
+        supabase.rpc("get_cee_chapter_summary_stats"),
       ]);
 
     const ceeSubjects = new Map<string, { title: string }>();
@@ -190,14 +172,23 @@ export const loadSmartNotesHubData = cache(
     }
 
     const sectionStats = new Map<string, { total: number; visual: number }>();
-    for (const sec of sectionsRes.data ?? []) {
-      const cid = String(sec.chapter_id);
-      const curr = sectionStats.get(cid) ?? { total: 0, visual: 0 };
-      curr.total += 1;
-      if (sec.section_type === "visual" || sec.section_type === "reasoning") {
-        curr.visual += 1;
-      }
-      sectionStats.set(cid, curr);
+    const mcqCountByChapter = new Map<string, { total: number; pyq: number }>();
+    for (const row of (summaryRes.data ?? []) as Array<{
+      chapter_id: string;
+      mcq_count: number | string;
+      pyq_count: number | string;
+      total_sections_count: number | string;
+      visual_sections_count: number | string;
+    }>) {
+      const cid = String(row.chapter_id);
+      sectionStats.set(cid, {
+        total: Number(row.total_sections_count ?? 0),
+        visual: Number(row.visual_sections_count ?? 0),
+      });
+      mcqCountByChapter.set(cid, {
+        total: Number(row.mcq_count ?? 0),
+        pyq: Number(row.pyq_count ?? 0),
+      });
     }
 
     const progressByChapter = new Map<
@@ -216,16 +207,6 @@ export const loadSmartNotesHubData = cache(
     for (const b of bookmarksRes.data ?? []) {
       const cid = String(b.chapter_id);
       bookmarkCountByChapter.set(cid, (bookmarkCountByChapter.get(cid) ?? 0) + 1);
-    }
-
-    const mcqCountByChapter = new Map<string, { total: number; pyq: number }>();
-    for (const q of mcqsRes.data ?? []) {
-      if (!q.chapter_id) continue;
-      const cid = String(q.chapter_id);
-      const curr = mcqCountByChapter.get(cid) ?? { total: 0, pyq: 0 };
-      curr.total += 1;
-      if (q.question_style === "pyq" || q.source_year !== null) curr.pyq += 1;
-      mcqCountByChapter.set(cid, curr);
     }
 
     const chapters: SmartNoteHubChapterItem[] = [];

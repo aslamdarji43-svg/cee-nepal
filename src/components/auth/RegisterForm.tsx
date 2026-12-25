@@ -126,7 +126,7 @@ export function RegisterForm() {
       <div>
         <label
           htmlFor="full-name"
-          className="block text-sm font-semibold text-slate-800 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
         >
           Full Name
         </label>
@@ -139,14 +139,14 @@ export function RegisterForm() {
           value={fullName}
           onChange={(e) => setFullName(e.target.value)}
           placeholder="e.g. Aarav Shrestha"
-          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
       <div>
         <label
           htmlFor="email"
-          className="block text-sm font-semibold text-slate-800 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
         >
           Email Address
         </label>
@@ -159,14 +159,14 @@ export function RegisterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="student@example.com"
-          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
       <div>
         <label
           htmlFor="learning-pathway"
-          className="block text-sm font-semibold text-slate-800 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
         >
           Selected Learning Pathway
         </label>
@@ -175,7 +175,7 @@ export function RegisterForm() {
           name="pathway"
           value={pathway}
           onChange={(e) => setPathway(e.target.value as LearningPathwayId)}
-          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         >
           {LEARNING_PATHWAYS.map((item) => (
             <option key={item.id} value={item.id}>
@@ -189,7 +189,7 @@ export function RegisterForm() {
         <div>
           <label
             htmlFor="neb-level"
-            className="block text-sm font-semibold text-slate-800 mb-1.5"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
           >
             NEB Class Level
           </label>
@@ -199,7 +199,7 @@ export function RegisterForm() {
             onChange={(e) =>
               setNebLevel(e.target.value as "class-11" | "class-12")
             }
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           >
             <option value="class-11">Class 11 Science (PCB)</option>
             <option value="class-12">Class 12 Science (PCB)</option>
@@ -210,7 +210,7 @@ export function RegisterForm() {
       <div>
         <label
           htmlFor="register-username"
-          className="block text-sm font-semibold text-slate-800 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
         >
           Public Username{" "}
           <span className="font-normal text-slate-400">
@@ -224,14 +224,14 @@ export function RegisterForm() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           placeholder="e.g. aarav_med"
-          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 
       <div>
         <label
           htmlFor="password"
-          className="block text-sm font-semibold text-slate-800 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
         >
           Password
         </label>
@@ -246,13 +246,13 @@ export function RegisterForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Minimum 8 characters"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" />
@@ -266,7 +266,7 @@ export function RegisterForm() {
       <div>
         <label
           htmlFor="confirm-password"
-          className="block text-sm font-semibold text-slate-800 mb-1.5"
+          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
         >
           Confirm Password
         </label>
@@ -279,7 +279,7 @@ export function RegisterForm() {
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           placeholder="Re-enter your password"
-          className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
         />
       </div>
 

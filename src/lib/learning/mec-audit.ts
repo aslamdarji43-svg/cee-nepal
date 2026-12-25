@@ -254,6 +254,446 @@ export async function loadMecMicroSyllabusExplorer(options?: {
     return { pathwayId: null, sections: [], audit: emptyAudit };
   }
 
+  // Fast path for student explorer: use pre-aggregated summary RPC (~220 compact rows)
+  // instead of paginating 1,865+ full question records on every /dashboard/syllabus visit.
+  if (!includeAdminAudit) {
+    const [subjectsRes, chaptersRes, nodesRes, mcCountsRes, attemptsRes] =
+      await Promise.all([
+        supabase
+          .from("subjects")
+          .select("id, slug, title")
+          .eq("pathway_id", pathwayId)
+          .order("display_order", { ascending: true }),
+        supabase
+          .from("chapters")
+          .select("*")
+          .eq("is_official_mec", true)
+          .order("display_order", { ascending: true }),
+        fetchAllRows<SyllabusMicroNodeRecord>((from, to) =>
+          supabase
+            .from("syllabus_micro_nodes")
+            .select("*")
+            .eq("pathway_id", pathwayId)
+            .eq("is_published", true)
+            .order("display_order", { ascending: true })
+            .range(from, to)
+        ),
+        supabase.rpc("get_cee_micro_concept_question_counts"),
+        userId
+          ? supabase
+              .from("exam_attempts")
+              .select("id")
+              .eq("user_id", userId)
+              .eq("pathway_id", pathwayId)
+              .in("status", ["submitted", "expired"])
+          : Promise.resolve({ data: [] as Array<{ id: string }> }),
+      ]);
+
+    const ceeSubjectsList = (subjectsRes.data ?? []) as Array<{
+      id: string;
+      title: string;
+    }>;
+    const ceeSubjectIds = new Set(ceeSubjectsList.map((s) => s.id));
+    const ceeSubjectTitleMap = new Map(
+      ceeSubjectsList.map((s) => [s.id, s.title])
+    );
+    const ceeChapters = ((chaptersRes.data ?? []) as ChapterRecord[]).filter(
+      (c) => ceeSubjectIds.has(c.subject_id)
+    );
+    const chapterMap = new Map(ceeChapters.map((c) => [c.id, c]));
+    const nodes = (nodesRes.data ?? []) as SyllabusMicroNodeRecord[];
+
+    const userStatsByMicroConcept = new Map<
+      string,
+      { attempted: number; correct: number }
+    >();
+    const attemptIds = ((attemptsRes.data ?? []) as Array<{ id: string }>).map(
+      (a) => a.id
+    );
+    if (userId && attemptIds.length > 0) {
+      const { data: answers } = await fetchAllRows<{
+        question_id: string;
+        selected_label: string | null;
+        is_correct: boolean | null;
+      }>((from, to) =>
+        supabase
+          .from("attempt_answers")
+          .select("question_id, selected_label, is_correct")
+          .in("attempt_id", attemptIds)
+          .not("selected_label", "is", null)
+          .range(from, to)
+      );
+
+      const answeredQuestionIds = Array.from(
+        new Set((answers ?? []).map((a) => a.question_id))
+      );
+      if (answeredQuestionIds.length > 0) {
+        const { data: qMcRows } = await supabase
+          .from("questions")
+          .select("id, micro_concept_id")
+          .in("id", answeredQuestionIds)
+          .not("micro_concept_id", "is", null);
+
+        const qMcMap = new Map<string, string>();
+        for (const row of (qMcRows ?? []) as Array<{
+          id: string;
+          micro_concept_id: string;
+        }>) {
+          qMcMap.set(row.id, row.micro_concept_id);
+        }
+
+        for (const ans of answers ?? []) {
+          const mcId = qMcMap.get(ans.question_id);
+          if (!mcId) continue;
+          const curr = userStatsByMicroConcept.get(mcId) ?? {
+            attempted: 0,
+            correct: 0,
+          };
+          curr.attempted += 1;
+          if (ans.is_correct === true) curr.correct += 1;
+          userStatsByMicroConcept.set(mcId, curr);
+        }
+      }
+    }
+
+    const chapterStats = new Map<
+      string,
+      {
+        approvedEligible: number;
+        total: number;
+        draft: number;
+        unverified: number;
+      }
+    >();
+    const mcStats = new Map<
+      string,
+      {
+        total: number;
+        approved: number;
+        draft: number;
+        unverified: number;
+        numerical: number;
+        pyq: number;
+      }
+    >();
+
+    let totalCeeQuestions = 0;
+    let approvedEligibleQuestions = 0;
+    let unmappedChapterQuestions = 0;
+    let unmappedMicroConceptQuestions = 0;
+    let numericalQuestions = 0;
+    let pyqQuestions = 0;
+
+    for (const row of (mcCountsRes.data ?? []) as Array<{
+      chapter_id: string | null;
+      micro_concept_id: string | null;
+      total_questions: number | string;
+      approved_eligible_questions: number | string;
+      pyq_questions: number | string;
+      numerical_questions: number | string;
+    }>) {
+      const total = Number(row.total_questions ?? 0);
+      const eligible = Number(row.approved_eligible_questions ?? 0);
+      const pyq = Number(row.pyq_questions ?? 0);
+      const num = Number(row.numerical_questions ?? 0);
+
+      totalCeeQuestions += total;
+      approvedEligibleQuestions += eligible;
+      pyqQuestions += pyq;
+      numericalQuestions += num;
+
+      if (!row.chapter_id || !chapterMap.has(row.chapter_id)) {
+        unmappedChapterQuestions += total;
+      }
+      if (!row.micro_concept_id) {
+        unmappedMicroConceptQuestions += total;
+      }
+
+      if (row.chapter_id) {
+        const cs = chapterStats.get(row.chapter_id) ?? {
+          approvedEligible: 0,
+          total: 0,
+          draft: 0,
+          unverified: 0,
+        };
+        cs.total += total;
+        if (chapterMap.has(row.chapter_id)) {
+          cs.approvedEligible += eligible;
+        }
+        chapterStats.set(row.chapter_id, cs);
+      }
+
+      if (row.micro_concept_id) {
+        const ms = mcStats.get(row.micro_concept_id) ?? {
+          total: 0,
+          approved: 0,
+          draft: 0,
+          unverified: 0,
+          numerical: 0,
+          pyq: 0,
+        };
+        ms.total += total;
+        ms.approved += total;
+        ms.numerical += num;
+        ms.pyq += pyq;
+        mcStats.set(row.micro_concept_id, ms);
+      }
+    }
+
+    const topicsByChapter = new Map<string, SyllabusMicroNodeRecord[]>();
+    const subtopicsByTopic = new Map<string, SyllabusMicroNodeRecord[]>();
+    const mcsBySubtopic = new Map<string, SyllabusMicroNodeRecord[]>();
+    let topicsCount = 0;
+    let subtopicsCount = 0;
+    let microConceptsCount = 0;
+    const flaggedOrganizationalNodes: MecAuditSummary["flaggedOrganizationalNodes"] = [];
+    const zeroQuestionMicroConcepts: MecAuditSummary["zeroQuestionMicroConcepts"] = [];
+    let coveredMicroConceptsCount = 0;
+
+    for (const node of nodes) {
+      if (node.needs_admin_review) {
+        const chap = chapterMap.get(node.chapter_id);
+        flaggedOrganizationalNodes.push({
+          id: node.id,
+          title: node.title,
+          nodeLevel: node.node_level,
+          chapterId: node.chapter_id,
+          chapterTitle: chap?.title ?? "Chapter",
+          auditNote: node.audit_note,
+        });
+      }
+      if (node.node_level === "topic") {
+        topicsCount += 1;
+        const list = topicsByChapter.get(node.chapter_id) ?? [];
+        list.push(node);
+        topicsByChapter.set(node.chapter_id, list);
+      } else if (node.node_level === "subtopic" && node.parent_id) {
+        subtopicsCount += 1;
+        const list = subtopicsByTopic.get(node.parent_id) ?? [];
+        list.push(node);
+        subtopicsByTopic.set(node.parent_id, list);
+      } else if (node.node_level === "micro_concept" && node.parent_id) {
+        microConceptsCount += 1;
+        const list = mcsBySubtopic.get(node.parent_id) ?? [];
+        list.push(node);
+        mcsBySubtopic.set(node.parent_id, list);
+
+        const ms = mcStats.get(node.id);
+        if ((ms?.approved ?? 0) > 0) {
+          coveredMicroConceptsCount += 1;
+        } else {
+          const chap = chapterMap.get(node.chapter_id);
+          zeroQuestionMicroConcepts.push({
+            id: node.id,
+            title: node.title,
+            chapterId: node.chapter_id,
+            chapterTitle: chap?.title ?? "Chapter",
+            mecSection: normalizeMecSectionKey(chap?.mec_section, null),
+          });
+        }
+      }
+    }
+
+    const sectionChaptersMap = new Map<CeeSectionKey, ChapterCoverageSummary[]>();
+    for (const key of MEC_SECTION_ORDER) {
+      sectionChaptersMap.set(key, []);
+    }
+
+    const underfilledChapters: MecAuditSummary["underfilledChapters"] = [];
+    let blueprintTotalWeight = 0;
+
+    for (const chap of ceeChapters) {
+      const subjectTitle = ceeSubjectTitleMap.get(chap.subject_id) ?? "";
+      const secKey = normalizeMecSectionKey(chap.mec_section, subjectTitle);
+      const weight = Math.max(0, Number(chap.mec_question_weight ?? 0));
+      blueprintTotalWeight += weight;
+
+      const cs = chapterStats.get(chap.id) ?? {
+        approvedEligible: 0,
+        total: 0,
+        draft: 0,
+        unverified: 0,
+      };
+      const shortfall = Math.max(0, weight - cs.approvedEligible);
+      if (shortfall > 0) {
+        underfilledChapters.push({
+          chapterId: chap.id,
+          chapterTitle: chap.title,
+          mecSection: secKey,
+          requiredWeight: weight,
+          approvedEligibleCount: cs.approvedEligible,
+          shortfall,
+        });
+      }
+
+      const rawTopics = topicsByChapter.get(chap.id) ?? [];
+      const topics: TopicTreeNode[] = rawTopics.map((tp) => {
+        const rawSubtopics = subtopicsByTopic.get(tp.id) ?? [];
+        let topicTotal = 0;
+        let topicApproved = 0;
+
+        const subtopics: SubtopicTreeNode[] = rawSubtopics.map((st) => {
+          const rawMcs = mcsBySubtopic.get(st.id) ?? [];
+          let stTotal = 0;
+          let stApproved = 0;
+
+          const microConcepts: MicroConceptSummary[] = rawMcs.map((mc) => {
+            const ms = mcStats.get(mc.id) ?? {
+              total: 0,
+              approved: 0,
+              draft: 0,
+              unverified: 0,
+              numerical: 0,
+              pyq: 0,
+            };
+            const uStat = userStatsByMicroConcept.get(mc.id) ?? {
+              attempted: 0,
+              correct: 0,
+            };
+            stTotal += ms.total;
+            stApproved += ms.approved;
+            return {
+              id: mc.id,
+              slug: mc.slug,
+              title: mc.title,
+              isOfficialMec: mc.is_official_mec,
+              needsAdminReview: mc.needs_admin_review,
+              coverageStatus: mc.coverage_status,
+              officialSourceRef: mc.official_source_ref,
+              auditNote: mc.audit_note,
+              keywords: mc.keywords ?? [],
+              totalQuestions: ms.total,
+              approvedQuestions: ms.approved,
+              draftQuestions: 0,
+              unverifiedQuestions: 0,
+              numericalQuestions: ms.numerical,
+              pyqQuestions: ms.pyq,
+              userAttempted: uStat.attempted,
+              userCorrect: uStat.correct,
+              userAccuracyPercent:
+                uStat.attempted > 0
+                  ? Math.round((uStat.correct / uStat.attempted) * 100)
+                  : null,
+            };
+          });
+
+          topicTotal += stTotal;
+          topicApproved += stApproved;
+          return {
+            id: st.id,
+            slug: st.slug,
+            title: st.title,
+            isOfficialMec: st.is_official_mec,
+            needsAdminReview: st.needs_admin_review,
+            coverageStatus: st.coverage_status,
+            officialSourceRef: st.official_source_ref,
+            auditNote: st.audit_note,
+            totalQuestions: stTotal,
+            approvedQuestions: stApproved,
+            microConcepts,
+          };
+        });
+
+        return {
+          id: tp.id,
+          slug: tp.slug,
+          title: tp.title,
+          isOfficialMec: tp.is_official_mec,
+          needsAdminReview: tp.needs_admin_review,
+          coverageStatus: tp.coverage_status,
+          officialSourceRef: tp.official_source_ref,
+          auditNote: tp.audit_note,
+          totalQuestions: topicTotal,
+          approvedQuestions: topicApproved,
+          subtopics,
+        };
+      });
+
+      const chapList = sectionChaptersMap.get(secKey) ?? [];
+      chapList.push({
+        id: chap.id,
+        subjectId: chap.subject_id,
+        slug: chap.slug,
+        title: chap.title,
+        description: chap.description,
+        mecSection: secKey,
+        mecWeight: weight,
+        isOfficialMec: chap.is_official_mec ?? true,
+        coverageStatus: (chap as { coverage_status?: SyllabusCoverageStatus })
+          .coverage_status,
+        officialSourceRef: chap.official_source_ref ?? "",
+        approvedEligibleCount: cs.approvedEligible,
+        totalQuestionCount: cs.total,
+        draftCount: 0,
+        unverifiedCount: 0,
+        shortfall,
+        readyForOfficialMock: shortfall === 0 && weight > 0,
+        topics,
+      });
+      sectionChaptersMap.set(secKey, chapList);
+    }
+
+    const sections: SectionCoverageSummary[] = MEC_SECTION_ORDER.map(
+      (secKey) => {
+        const chaps = sectionChaptersMap.get(secKey) ?? [];
+        const approvedCount = chaps.reduce(
+          (sum, c) => sum + c.approvedEligibleCount,
+          0
+        );
+        const totalCount = chaps.reduce(
+          (sum, c) => sum + c.totalQuestionCount,
+          0
+        );
+        const reqWeight = MEC_SECTION_TARGET_COUNTS[secKey];
+        return {
+          section: secKey,
+          label: SECTION_LABELS[secKey],
+          requiredWeight: reqWeight,
+          approvedEligibleCount: approvedCount,
+          totalQuestionCount: totalCount,
+          readyForOfficialMock:
+            chaps.length > 0 && chaps.every((c) => c.readyForOfficialMock),
+          chapters: chaps,
+        };
+      }
+    );
+
+    const isOfficialMockReady =
+      blueprintTotalWeight === 200 && underfilledChapters.length === 0;
+
+    return {
+      pathwayId,
+      sections,
+      audit: {
+        sectionsCount: sections.filter((s) => s.chapters.length > 0).length,
+        chaptersCount: ceeChapters.length,
+        topicsCount,
+        subtopicsCount,
+        microConceptsCount,
+        totalMicroNodes: nodes.length,
+        blueprintTotalWeight,
+        isOfficialMockReady,
+        totalCeeQuestions,
+        approvedEligibleQuestions,
+        draftQuestions: 0,
+        unverifiedQuestions: 0,
+        sampleExcludedQuestions: Math.max(
+          0,
+          totalCeeQuestions - approvedEligibleQuestions
+        ),
+        unmappedChapterQuestions,
+        unmappedMicroConceptQuestions,
+        numericalQuestions,
+        pyqQuestions,
+        coveredMicroConceptsCount,
+        zeroQuestionMicroConcepts,
+        underfilledChapters,
+        flaggedOrganizationalNodes,
+        duplicateGroups: [],
+      },
+    };
+  }
+
   const [subjectsRes, chaptersRes, nodesRes, questionsRes] = await Promise.all([
     supabase
       .from("subjects")

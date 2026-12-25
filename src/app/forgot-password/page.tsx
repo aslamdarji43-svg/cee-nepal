@@ -100,7 +100,7 @@ export default function ForgotPasswordPage() {
           <div>
             <label
               htmlFor="reset-email"
-              className="block text-sm font-semibold text-slate-800 mb-1.5"
+              className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
             >
               Email Address
             </label>
@@ -113,7 +113,7 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="student@example.com"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
             />
           </div>
 

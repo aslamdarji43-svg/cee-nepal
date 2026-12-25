@@ -22,7 +22,10 @@ import { LessonSidebar } from "@/components/curriculum/LessonSidebar";
 import { MathText } from "@/components/math/MathText";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { loadCurriculumDataset } from "@/lib/curriculum/repository";
+import {
+  loadCurriculumDataset,
+  loadLessonWrittenContent,
+} from "@/lib/curriculum/repository";
 import {
   recordLessonAccess,
   toggleLessonBookmarkAction,
@@ -73,20 +76,28 @@ async function LessonDetailContent({
     notFound();
   }
 
+  const [fetchedWrittenContent] = await Promise.all([
+    dataset.isLiveDatabase && !lesson.written_content
+      ? loadLessonWrittenContent(lesson.id)
+      : Promise.resolve(lesson.written_content),
+    userId && dataset.isLiveDatabase && dataset.hasLessonsSchema
+      ? recordLessonAccess({
+          userId,
+          pathwayId: pathway.id,
+          subjectId: subject.id,
+          chapterId: chapter.id,
+          topicId: topic.id,
+          lessonId: lesson.id,
+        })
+      : Promise.resolve(),
+  ]);
+
+  const effectiveWrittenContent =
+    fetchedWrittenContent ?? lesson.written_content ?? "";
+
   const level = subject.level_id
     ? dataset.levels.find((l) => l.id === subject.level_id) ?? null
     : null;
-
-  if (userId && dataset.isLiveDatabase && dataset.hasLessonsSchema) {
-    await recordLessonAccess({
-      userId,
-      pathwayId: pathway.id,
-      subjectId: subject.id,
-      chapterId: chapter.id,
-      topicId: topic.id,
-      lessonId: lesson.id,
-    });
-  }
 
   const chapterTopics = dataset.topics.filter(
     (t) => t.chapter_id === chapter.id
@@ -325,7 +336,7 @@ async function LessonDetailContent({
               <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 sm:p-6 text-sm sm:text-base text-slate-800 leading-relaxed">
                 <MathText
                   text={
-                    lesson.written_content ||
+                    effectiveWrittenContent ||
                     "Written lesson content is being prepared by our academic team."
                   }
                   className="block break-words"

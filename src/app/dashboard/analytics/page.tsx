@@ -67,14 +67,14 @@ export default async function StudentAnalyticsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-400">
             Student Performance &amp; Reporting
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
             Performance Analytics
           </h1>
-          <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs sm:text-sm text-slate-600">
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-0.5 font-semibold text-[#1D4ED8]">
+          <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-0.5 font-semibold text-[#1D4ED8] dark:text-cyan-300">
               <Compass className="h-3.5 w-3.5" />
               Pathway Scope: {report.pathway?.title ?? profile.learning_pathway}
             </span>
@@ -93,7 +93,7 @@ export default async function StudentAnalyticsPage() {
           />
           <Link
             href="/dashboard/results"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             Test History
           </Link>
@@ -249,12 +249,12 @@ export default async function StudentAnalyticsPage() {
           />
 
           {/* 3. Subject-Wise Analytics */}
-          <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
             <div>
-              <h2 className="text-lg font-bold text-[#0B1F3A]">
+              <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
                 Subject-Wise Analytics ({report.pathway?.short_title})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Calculated from your finalized examination answers in this
                 pathway.
               </p>
@@ -264,10 +264,10 @@ export default async function StudentAnalyticsPage() {
               {report.subjectAnalytics.map((sub) => (
                 <div
                   key={sub.subjectId}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#0B1F3A]">
+                    <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                       {sub.subjectTitle}
                     </h3>
                     {sub.improvementDelta !== null && (
@@ -308,13 +308,13 @@ export default async function StudentAnalyticsPage() {
           <ChapterMasteryHeatmap chapters={report.chapterHeatmap} />
 
           {/* 4. Chapter & Topic Analytics + Weak Topic Rule */}
-          <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
             <div className="space-y-2">
-              <h2 className="text-lg font-bold text-[#0B1F3A]">
+              <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
                 Chapter &amp; Topic Accuracy
               </h2>
-              <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[#0B1F3A]">
-                <Info className="h-4 w-4 text-[#1D4ED8] shrink-0 mt-0.5" />
+              <div className="rounded-xl border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[#0B1F3A] dark:text-slate-200">
+                <Info className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-400 shrink-0 mt-0.5" />
                 <p>
                   <strong>Weak-Topic Method:</strong> A chapter or topic is
                   labelled <strong>Needs Focus (Weak)</strong> only when you
@@ -482,14 +482,14 @@ export default async function StudentAnalyticsPage() {
 
       {/* 5. Rule-Based Study Recommendations & Integrated Learning Progress */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
           <div className="flex items-center gap-2">
-            <Lightbulb className="h-5 w-5 text-[#1D4ED8]" />
+            <Lightbulb className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-400" />
             <div>
-              <h2 className="text-base font-bold text-[#0B1F3A]">
+              <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
                 Rule-Based Study Recommendations
               </h2>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Generated deterministically from your real accuracy and attempt
                 counts.
               </p>
@@ -500,12 +500,12 @@ export default async function StudentAnalyticsPage() {
             {report.recommendations.map((rec) => (
               <div
                 key={rec.id}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2"
               >
-                <h3 className="text-sm font-bold text-[#0B1F3A]">
+                <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                   {rec.title}
                 </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {rec.message}
                 </p>
                 <Link
@@ -521,38 +521,38 @@ export default async function StudentAnalyticsPage() {
         </section>
 
         {/* Integrated Learning Progress (strictly separate from Exam Accuracy) */}
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-[#1D4ED8]" />
+            <BookOpen className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-400" />
             <div>
-              <h2 className="text-base font-bold text-[#0B1F3A]">
+              <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
                 Lesson &amp; Curriculum Progress
               </h2>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Tracked separately from examination accuracy.
               </p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-center">
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-              <p className="text-xl font-extrabold text-[#0B1F3A]">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+              <p className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
                 {learningIntegration.lessonsCompleted}
               </p>
-              <p className="text-[11px] text-slate-500">Lessons Completed</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Lessons Completed</p>
             </div>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-              <p className="text-xl font-extrabold text-[#0B1F3A]">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+              <p className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
                 {learningIntegration.lessonsRemaining}
               </p>
-              <p className="text-[11px] text-slate-500">Lessons Remaining</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Lessons Remaining</p>
             </div>
-            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 col-span-2 sm:col-span-1">
-              <p className="text-xl font-extrabold text-[#1D4ED8]">
+            <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 col-span-2 sm:col-span-1">
+              <p className="text-xl font-extrabold text-[#1D4ED8] dark:text-cyan-300">
                 {learningIntegration.chaptersCompleted} /{" "}
                 {learningIntegration.totalPublishedChapters}
               </p>
-              <p className="text-[11px] text-slate-500">Chapters Complete</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">Chapters Complete</p>
             </div>
           </div>
 

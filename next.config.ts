@@ -24,7 +24,6 @@ const nextConfig: NextConfig = {
       "lucide-react",
       "recharts",
       "framer-motion",
-      "katex",
     ],
   },
   async headers() {

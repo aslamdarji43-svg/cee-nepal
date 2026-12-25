@@ -185,7 +185,9 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
       .order("display_order", { ascending: true }),
     supabase
       .from("lessons")
-      .select("*")
+      .select(
+        "id, topic_id, slug, title, description, video_url, duration_minutes, display_order, is_published, created_at, updated_at"
+      )
       .eq("is_published", true)
       .order("display_order", { ascending: true }),
   ]);
@@ -211,6 +213,15 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
   }
 
   const hasLessonsSchema = !lessonsRes.error;
+  const lessonMetadata = hasLessonsSchema
+    ? ((lessonsRes.data ?? []) as Omit<LessonRecord, "written_content">[]).map(
+        (l) => ({
+          ...l,
+          written_content: "",
+        })
+      )
+    : [];
+
   return {
     isLiveDatabase: true,
     hasLessonsSchema,
@@ -219,8 +230,28 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
     subjects: (subjectsRes.data ?? []) as SubjectRecord[],
     chapters: (chaptersRes.data ?? []) as ChapterRecord[],
     topics: (topicsRes.data ?? []) as TopicRecord[],
-    lessons: hasLessonsSchema ? ((lessonsRes.data ?? []) as LessonRecord[]) : [],
+    lessons: lessonMetadata,
   };
+}
+
+/**
+ * Fetches full written_content for a single lesson on demand when the student opens it,
+ * avoiding downloading all 150 lesson bodies in catalog/navigation routes.
+ */
+export async function loadLessonWrittenContent(
+  lessonId: string
+): Promise<string | null> {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return null;
+
+  const { data, error } = await supabase
+    .from("lessons")
+    .select("written_content")
+    .eq("id", lessonId)
+    .maybeSingle<{ written_content: string }>();
+
+  if (error || !data) return null;
+  return data.written_content ?? "";
 }
 
 /**
@@ -231,9 +262,10 @@ async function loadCachedPublishedCatalog(): Promise<PublicCurriculumCatalog> {
 const loadCurriculumDatasetImpl = cache(
   async (
     userId: string,
-    includeDrafts: boolean
+    includeDrafts: boolean,
+    includeLessonContent: boolean
   ): Promise<CurriculumDataset> => {
-    if (!includeDrafts && !userId) {
+    if (!includeDrafts && !includeLessonContent && !userId) {
       const catalog = await loadCachedPublishedCatalog();
       return {
         ...catalog,
@@ -249,7 +281,7 @@ const loadCurriculumDatasetImpl = cache(
       return getFallbackDataset();
     }
 
-    if (!includeDrafts) {
+    if (!includeDrafts && !includeLessonContent) {
       const [
         catalog,
         resourcesRes,
@@ -401,9 +433,13 @@ const loadCurriculumDatasetImpl = cache(
 
 export async function loadCurriculumDataset(
   userId?: string | null,
-  options?: { includeDrafts?: boolean }
+  options?: { includeDrafts?: boolean; includeLessonContent?: boolean }
 ): Promise<CurriculumDataset> {
-  return loadCurriculumDatasetImpl(userId ?? "", options?.includeDrafts === true);
+  return loadCurriculumDatasetImpl(
+    userId ?? "",
+    options?.includeDrafts === true,
+    options?.includeLessonContent === true
+  );
 }
 
 export function buildPathwaySummaries(

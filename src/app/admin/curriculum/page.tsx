@@ -10,7 +10,10 @@ export const metadata = {
 
 export default async function AdminCurriculumPage() {
   const { userId } = await requireAdminProfile();
-  const dataset = await loadCurriculumDataset(userId, { includeDrafts: true });
+  const dataset = await loadCurriculumDataset(userId, {
+    includeDrafts: true,
+    includeLessonContent: true,
+  });
 
   return (
     <div className="space-y-6">
