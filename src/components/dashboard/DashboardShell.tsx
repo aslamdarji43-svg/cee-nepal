@@ -337,7 +337,11 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
           )}
         </AnimatePresence>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto min-w-0">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto min-w-0 focus:outline-none"
+        >
           <PageTransition key={pathname}>{children}</PageTransition>
         </main>
       </div>

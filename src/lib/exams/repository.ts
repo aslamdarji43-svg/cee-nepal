@@ -58,6 +58,7 @@ export interface AttemptReviewQuestion {
   selectedLabel: OptionLabel | null;
   correctLabel: OptionLabel;
   explanation: string;
+  optionExplanations: Partial<Record<OptionLabel, string>>;
   isCorrect: boolean | null;
   marksAwarded: number;
 }
@@ -353,7 +354,7 @@ export async function loadAttemptResults(
         .order("display_order", { ascending: true }),
       supabase
         .from("question_solutions")
-        .select("question_id, correct_label, explanation")
+        .select("question_id, correct_label, explanation, option_explanations")
         .in("question_id", questionIds),
       supabase.from("subjects").select("id, title"),
       supabase.from("chapters").select("id, title, slug"),
@@ -398,7 +399,10 @@ export async function loadAttemptResults(
   const solutionMap = new Map(
     (solutionsRes.data ?? []).map((s) => [
       s.question_id as string,
-      s as Pick<QuestionSolutionRecord, "question_id" | "correct_label" | "explanation">,
+      s as Pick<
+        QuestionSolutionRecord,
+        "question_id" | "correct_label" | "explanation" | "option_explanations"
+      >,
     ])
   );
 
@@ -472,6 +476,9 @@ export async function loadAttemptResults(
         selectedLabel: ans.selected_label,
         correctLabel: sol.correct_label,
         explanation: sol.explanation,
+        optionExplanations: (sol.option_explanations ?? {}) as Partial<
+          Record<OptionLabel, string>
+        >,
         isCorrect: ans.is_correct,
         marksAwarded: Number(ans.marks_awarded),
       };

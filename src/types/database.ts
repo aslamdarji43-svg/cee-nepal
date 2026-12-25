@@ -287,6 +287,7 @@ export interface QuestionSolutionRecord {
   question_id: string;
   correct_label: OptionLabel;
   explanation: string;
+  option_explanations?: Partial<Record<OptionLabel, string>> | null;
   created_at: string;
   updated_at: string;
 }

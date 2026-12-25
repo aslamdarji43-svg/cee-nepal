@@ -1,6 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { OfflineSyncProvider } from "@/components/pwa/OfflineSyncProvider";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0B1F3A",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -17,6 +24,12 @@ export const metadata: Metadata = {
     "CEE mock tests",
     "CEE previous-year questions",
   ],
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "CEE Nepal",
+  },
 };
 
 const THEME_INIT_SCRIPT = `(function(){try{if(localStorage.getItem('cee-nepal-theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}})();`;
@@ -32,7 +45,16 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#060F1E] dark:text-slate-100 transition-colors selection:bg-cyan-500/20 selection:text-[#0B1F3A] dark:selection:text-cyan-200 overflow-x-hidden">
-        <ThemeProvider>{children}</ThemeProvider>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[#0B1F3A] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-lg"
+        >
+          Skip to content
+        </a>
+        <ThemeProvider>
+          {children}
+          <OfflineSyncProvider />
+        </ThemeProvider>
       </body>
     </html>
   );

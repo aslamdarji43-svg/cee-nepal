@@ -11,6 +11,12 @@ import {
 import { buildRankImprovementRoadmap } from "../src/lib/learning/roadmap.ts";
 import { getCanonicalMecStats } from "../src/data/mec-syllabus.ts";
 import { SUPPORT_CONTACTS } from "../src/data/support.ts";
+import manifest from "../src/app/manifest.ts";
+import {
+  enqueueProgressSync,
+  readProgressSyncQueue,
+  replaceProgressSyncQueue,
+} from "../src/lib/pwa/offline-vault.ts";
 
 test("classifyQuestionSourceBadge cleanly separates official PYQs, adapted PYQs, models, and unverified samples", () => {
   const pyq = classifyQuestionSourceBadge({
@@ -163,4 +169,72 @@ test("getCanonicalMecStats and official support contacts remain consistent", () 
   assert.equal(SUPPORT_CONTACTS.email, "aslamdarji43@gmail.com");
   assert.ok(SUPPORT_CONTACTS.whatsappHref.startsWith("https://wa.me/9779817452019"));
   assert.ok(SUPPORT_CONTACTS.mailtoHref.startsWith("mailto:aslamdarji43@gmail.com"));
+});
+
+test("PWA manifest provides installable metadata, icons, and shortcuts", () => {
+  const m = manifest();
+  assert.equal(m.start_url, "/dashboard");
+  assert.equal(m.display, "standalone");
+  assert.equal(m.theme_color, "#0B1F3A");
+  assert.ok(Array.isArray(m.icons));
+  assert.ok(m.icons.some((i) => i.sizes === "192x192" && i.src === "/icons/icon-192.png"));
+  assert.ok(m.icons.some((i) => i.sizes === "512x512" && i.src === "/icons/icon-512.png"));
+  assert.ok(Array.isArray(m.shortcuts) && m.shortcuts.length >= 3);
+});
+
+test("offline progress sync queue deduplicates per chapter and clears cleanly", () => {
+  const storage = new Map();
+  const prevWindow = globalThis.window;
+  globalThis.window = {
+    localStorage: {
+      getItem: (k) => storage.get(k) ?? null,
+      setItem: (k, v) => {
+        storage.set(k, String(v));
+      },
+    },
+    dispatchEvent: () => true,
+  };
+  globalThis.CustomEvent = class CustomEvent {
+    constructor(name) {
+      this.type = name;
+    }
+  };
+
+  try {
+    replaceProgressSyncQueue([]);
+    enqueueProgressSync({
+      chapterId: "ch-1",
+      chapterSlug: "mechanics",
+      lastSectionId: "sec-1",
+      completedSectionIds: ["sec-1"],
+      completedCheckIds: [],
+      weakCheckIds: [],
+      highlightedBlockKeys: [],
+      chapterPersonalNote: "",
+      totalSectionsCount: 4,
+      fontSizePref: "md",
+    });
+    enqueueProgressSync({
+      chapterId: "ch-1",
+      chapterSlug: "mechanics",
+      lastSectionId: "sec-2",
+      completedSectionIds: ["sec-1", "sec-2"],
+      completedCheckIds: ["chk-1"],
+      weakCheckIds: [],
+      highlightedBlockKeys: [],
+      chapterPersonalNote: "Updated offline",
+      totalSectionsCount: 4,
+      fontSizePref: "lg",
+    });
+
+    const queue = readProgressSyncQueue();
+    assert.equal(queue.length, 1);
+    assert.equal(queue[0].lastSectionId, "sec-2");
+    assert.equal(queue[0].completedSectionIds.length, 2);
+
+    replaceProgressSyncQueue([]);
+    assert.equal(readProgressSyncQueue().length, 0);
+  } finally {
+    globalThis.window = prevWindow;
+  }
 });

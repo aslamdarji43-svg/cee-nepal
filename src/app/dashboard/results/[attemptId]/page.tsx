@@ -418,22 +418,33 @@ export default async function AttemptResultDetailPage({
                     const isRightOpt = opt.optionLabel === q.correctLabel;
                     const isPickedWrong =
                       opt.optionLabel === q.selectedLabel && !isRightOpt;
+                    const perOptWhy = q.optionExplanations?.[opt.optionLabel]?.trim();
 
                     return (
                       <div
                         key={opt.id}
-                        className={`rounded-xl border p-3 text-sm flex items-start gap-2.5 ${
+                        className={`rounded-xl border p-3 text-sm space-y-1.5 ${
                           isRightOpt
-                            ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+                            ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100"
                             : isPickedWrong
-                            ? "border-red-300 bg-red-50 text-red-950"
-                            : "border-slate-200 bg-slate-50/50 text-slate-700"
+                            ? "border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-950 dark:text-red-100"
+                            : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-200"
                         }`}
                       >
-                        <span className="font-extrabold shrink-0">
-                          {opt.optionLabel}.
-                        </span>
-                        <MathText text={opt.optionText} />
+                        <div className="flex items-start gap-2.5">
+                          <span className="font-extrabold shrink-0">
+                            {opt.optionLabel}.
+                          </span>
+                          <MathText text={opt.optionText} />
+                        </div>
+                        {perOptWhy && (
+                          <p className="pl-5 text-xs opacity-90 leading-relaxed">
+                            <strong>
+                              {isRightOpt ? "Why correct: " : "Why ruled out: "}
+                            </strong>
+                            <MathText text={perOptWhy} />
+                          </p>
+                        )}
                       </div>
                     );
                   })}

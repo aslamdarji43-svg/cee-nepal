@@ -91,7 +91,9 @@ export function AssessmentsManager({
   attempts,
 }: AssessmentsManagerProps) {
   const router = useRouter();
-  const [tab, setTab] = useState<"questions" | "import" | "exams">("questions");
+  const [tab, setTab] = useState<"questions" | "import" | "exams" | "audit">(
+    "questions"
+  );
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<AdminActionResult | null>(null);
 
@@ -133,6 +135,10 @@ export function AssessmentsManager({
   const [previewOptD, setPreviewOptD] = useState("");
   const [previewCorrect, setPreviewCorrect] = useState<OptionLabel>("A");
   const [previewExplanation, setPreviewExplanation] = useState("");
+  const [previewOptExpA, setPreviewOptExpA] = useState("");
+  const [previewOptExpB, setPreviewOptExpB] = useState("");
+  const [previewOptExpC, setPreviewOptExpC] = useState("");
+  const [previewOptExpD, setPreviewOptExpD] = useState("");
 
   // CSV Bulk Import state
   const [csvHeaderError, setCsvHeaderError] = useState<string | null>(null);
@@ -176,6 +182,46 @@ export function AssessmentsManager({
     () => new Map(solutions.map((s) => [s.question_id, s])),
     [solutions]
   );
+
+  const qualityAudit = useMemo(() => {
+    const active = questions.filter((q) => !q.is_archived);
+    const byHash = new Map<string, QuestionRecord[]>();
+    const missingOptions: QuestionRecord[] = [];
+    const missingExplanation: QuestionRecord[] = [];
+    let withPerOptionCount = 0;
+
+    for (const q of active) {
+      if (q.content_hash) {
+        const arr = byHash.get(q.content_hash) ?? [];
+        arr.push(q);
+        byHash.set(q.content_hash, arr);
+      }
+      const qOpts = optionsByQ.get(q.id) ?? [];
+      if (qOpts.length < 4 || qOpts.some((o) => !o.option_text.trim())) {
+        missingOptions.push(q);
+      }
+      const sol = solutionByQ.get(q.id);
+      if (!sol || sol.explanation.trim().length < 10) {
+        missingExplanation.push(q);
+      }
+      const oe = sol?.option_explanations ?? {};
+      if (oe.A || oe.B || oe.C || oe.D) {
+        withPerOptionCount += 1;
+      }
+    }
+
+    const duplicateGroups = Array.from(byHash.entries())
+      .filter(([, rows]) => rows.length > 1)
+      .map(([hash, rows]) => ({ hash, rows }));
+
+    return {
+      totalActive: active.length,
+      duplicateGroups,
+      missingOptions,
+      missingExplanation,
+      withPerOptionCount,
+    };
+  }, [questions, optionsByQ, solutionByQ]);
 
   const availableYears = useMemo(() => {
     const years = new Set<number>();
@@ -286,6 +332,10 @@ export function AssessmentsManager({
     setPreviewOptD("");
     setPreviewCorrect("A");
     setPreviewExplanation("");
+    setPreviewOptExpA("");
+    setPreviewOptExpB("");
+    setPreviewOptExpC("");
+    setPreviewOptExpD("");
     setQuestionFormOpen("new");
   }
 
@@ -310,6 +360,10 @@ export function AssessmentsManager({
     setPreviewOptD(optVal("D"));
     setPreviewCorrect(sol?.correct_label ?? "A");
     setPreviewExplanation(sol?.explanation ?? "");
+    setPreviewOptExpA(sol?.option_explanations?.A ?? "");
+    setPreviewOptExpB(sol?.option_explanations?.B ?? "");
+    setPreviewOptExpC(sol?.option_explanations?.C ?? "");
+    setPreviewOptExpD(sol?.option_explanations?.D ?? "");
     setQuestionFormOpen(q);
   }
 
@@ -537,6 +591,18 @@ export function AssessmentsManager({
         >
           <ClipboardList className="h-4 w-4" />
           Examinations ({exams.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab("audit")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
+            tab === "audit"
+              ? "bg-[#0B1F3A] text-white"
+              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+          }`}
+        >
+          <ShieldAlert className="h-4 w-4 text-amber-500" />
+          Quality &amp; Duplicates ({qualityAudit.duplicateGroups.length})
         </button>
       </div>
 
@@ -955,9 +1021,45 @@ export function AssessmentsManager({
                     rows={3}
                     value={previewExplanation}
                     onChange={(e) => setPreviewExplanation(e.target.value)}
-                    placeholder="Detailed explanation (released after submission)"
+                    placeholder="Overall explanation (released after submission)"
                     className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
                   />
+
+                  <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Option-by-Option Rationale (Optional — shown on Results Review)
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        name="optionExpA"
+                        value={previewOptExpA}
+                        onChange={(e) => setPreviewOptExpA(e.target.value)}
+                        placeholder="Why Option A is right/wrong..."
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        name="optionExpB"
+                        value={previewOptExpB}
+                        onChange={(e) => setPreviewOptExpB(e.target.value)}
+                        placeholder="Why Option B is right/wrong..."
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        name="optionExpC"
+                        value={previewOptExpC}
+                        onChange={(e) => setPreviewOptExpC(e.target.value)}
+                        placeholder="Why Option C is right/wrong..."
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                      <input
+                        name="optionExpD"
+                        value={previewOptExpD}
+                        onChange={(e) => setPreviewOptExpD(e.target.value)}
+                        placeholder="Why Option D is right/wrong..."
+                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                      />
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
@@ -2234,6 +2336,115 @@ export function AssessmentsManager({
                     </div>
                   )}
                 </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: QUESTION BANK QUALITY & DUPLICATE AUDIT */}
+      {tab === "audit" && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500">Active Questions</p>
+              <p className="text-2xl font-extrabold text-[#0B1F3A] mt-1">
+                {qualityAudit.totalActive}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-sm">
+              <p className="text-xs font-semibold text-amber-800">Duplicate Stems</p>
+              <p className="text-2xl font-extrabold text-amber-900 mt-1">
+                {qualityAudit.duplicateGroups.length} groups
+              </p>
+            </div>
+            <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm">
+              <p className="text-xs font-semibold text-rose-800">
+                Missing Options / Explanations
+              </p>
+              <p className="text-2xl font-extrabold text-rose-900 mt-1">
+                {qualityAudit.missingOptions.length +
+                  qualityAudit.missingExplanation.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm">
+              <p className="text-xs font-semibold text-emerald-800">
+                With A/B/C/D Rationale
+              </p>
+              <p className="text-2xl font-extrabold text-emerald-900 mt-1">
+                {qualityAudit.withPerOptionCount}
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+            <div>
+              <h3 className="text-base font-extrabold text-[#0B1F3A]">
+                Detected Duplicate Question Groups ({qualityAudit.duplicateGroups.length})
+              </h3>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Archive redundant duplicate rows cleanly while preserving past student attempts.
+              </p>
+            </div>
+
+            {qualityAudit.duplicateGroups.length === 0 ? (
+              <p className="text-xs text-emerald-700 font-semibold">
+                Zero active duplicate stems detected!
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {qualityAudit.duplicateGroups.slice(0, 20).map((grp) => (
+                  <div
+                    key={grp.hash}
+                    className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-2.5"
+                  >
+                    <p className="text-xs font-extrabold text-amber-900">
+                      {grp.rows.length} matching stems (hash {grp.hash.slice(0, 8)})
+                    </p>
+                    <div className="space-y-1.5">
+                      {grp.rows.map((q) => (
+                        <div
+                          key={q.id}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-[#0B1F3A] truncate">
+                              {q.question_text}
+                            </p>
+                            <p className="text-[11px] text-slate-500">
+                              {q.source || "No source"}{" "}
+                              {q.source_year ? `(${q.source_year})` : ""} •{" "}
+                              {q.is_published ? "Published" : "Draft"}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                openEditQuestion(q);
+                                setTab("questions");
+                              }}
+                              className="rounded-lg border border-slate-200 px-2.5 py-1 font-bold text-[#1D4ED8]"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                runAction(() =>
+                                  toggleQuestionFlagAction(q.id, "is_archived", true)
+                                )
+                              }
+                              className="rounded-lg bg-amber-600 px-2.5 py-1 font-bold text-white"
+                            >
+                              Archive Copy
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>

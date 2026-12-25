@@ -257,6 +257,16 @@ export async function saveQuestionAction(
       .upsert(optionRows, { onConflict: "question_id,option_label" });
     if (optError) return { error: optError.message };
 
+    const optionExpA = String(formData.get("optionExpA") ?? "").trim();
+    const optionExpB = String(formData.get("optionExpB") ?? "").trim();
+    const optionExpC = String(formData.get("optionExpC") ?? "").trim();
+    const optionExpD = String(formData.get("optionExpD") ?? "").trim();
+    const optionExplanations: Partial<Record<OptionLabel, string>> = {};
+    if (optionExpA) optionExplanations.A = optionExpA;
+    if (optionExpB) optionExplanations.B = optionExpB;
+    if (optionExpC) optionExplanations.C = optionExpC;
+    if (optionExpD) optionExplanations.D = optionExpD;
+
     const { error: solError } = await supabase
       .from("question_solutions")
       .upsert(
@@ -264,6 +274,7 @@ export async function saveQuestionAction(
           question_id: questionId,
           correct_label: correctLabel,
           explanation,
+          option_explanations: optionExplanations,
         },
         { onConflict: "question_id" }
       );

@@ -32,6 +32,8 @@ import { MathText } from "@/components/math/MathText";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { ReportContentErrorButton } from "@/components/ui/ReportContentErrorButton";
 import { NoteBlockRenderer } from "./NoteBlockRenderer";
+import { SaveOfflineChapterButton } from "./SaveOfflineChapterButton";
+import { enqueueProgressSync } from "@/lib/pwa/offline-vault";
 import {
   saveFlashcardToRevisionDeckAction,
   saveSmartNoteProgressAction,
@@ -236,20 +238,43 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
     nextHighlights: string[] = highlightedBlockKeys,
     nextChapterNote: string = chapterPersonalNote
   ) => {
-    startTransition(async () => {
-      const res = await saveSmartNoteProgressAction({
-        chapterId: chapter.id,
-        lastSectionId: targetSectionId,
-        completedSectionIds: nextSections,
-        completedCheckIds: nextChecks,
-        weakCheckIds: nextWeakChecks,
-        highlightedBlockKeys: nextHighlights,
-        chapterPersonalNote: nextChapterNote,
-        totalSectionsCount: sections.length,
-        fontSizePref: nextFont,
+    const payload = {
+      chapterId: chapter.id,
+      lastSectionId: targetSectionId,
+      completedSectionIds: nextSections,
+      completedCheckIds: nextChecks,
+      weakCheckIds: nextWeakChecks,
+      highlightedBlockKeys: nextHighlights,
+      chapterPersonalNote: nextChapterNote,
+      totalSectionsCount: sections.length,
+      fontSizePref: nextFont,
+    };
+
+    if (typeof navigator !== "undefined" && !navigator.onLine) {
+      enqueueProgressSync({
+        ...payload,
+        chapterSlug: chapter.slug,
       });
-      if (!res.ok && res.error) {
-        setStatusBanner(res.error);
+      setStatusBanner(
+        "Offline mode: progress saved locally and queued to sync when online."
+      );
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const res = await saveSmartNoteProgressAction(payload);
+        if (!res.ok && res.error) {
+          setStatusBanner(res.error);
+        }
+      } catch {
+        enqueueProgressSync({
+          ...payload,
+          chapterSlug: chapter.slug,
+        });
+        setStatusBanner(
+          "Connection interrupted: progress queued locally and will sync when back online."
+        );
       }
     });
   };
@@ -539,6 +564,8 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                 1-Page Sheet
               </button>
             </div>
+
+            <SaveOfflineChapterButton detail={data} />
 
             <button
               type="button"

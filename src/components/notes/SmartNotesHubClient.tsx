@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -11,10 +11,12 @@ import {
   Compass,
   FileText,
   FlaskConical,
+  HardDriveDownload,
   Layers,
   Search,
   Sparkles,
 } from "lucide-react";
+import { listOfflineSavedChapters } from "@/lib/pwa/offline-vault";
 import type { MecSection } from "@/types/smart-notes";
 import type {
   SmartNoteHubChapterItem,
@@ -56,6 +58,21 @@ export function SmartNotesHubClient({ data }: SmartNotesHubClientProps) {
     "all" | "in_progress" | "completed" | "bookmarked"
   >("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [offlineSlugs, setOfflineSlugs] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    const refreshOffline = () => {
+      const saved = listOfflineSavedChapters();
+      setOfflineSlugs(new Set(saved.map((item) => item.chapterSlug)));
+    };
+    refreshOffline();
+    window.addEventListener("cee-offline-sync-updated", refreshOffline);
+    window.addEventListener("storage", refreshOffline);
+    return () => {
+      window.removeEventListener("cee-offline-sync-updated", refreshOffline);
+      window.removeEventListener("storage", refreshOffline);
+    };
+  }, []);
 
   const filteredChapters = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -150,6 +167,13 @@ export function SmartNotesHubClient({ data }: SmartNotesHubClientProps) {
           >
             <BookOpenCheck className="h-3.5 w-3.5" />
             D1–D30 Flashcard Deck
+          </Link>
+          <Link
+            href="/offline"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold transition-colors"
+          >
+            <HardDriveDownload className="h-3.5 w-3.5" />
+            Offline Vault ({offlineSlugs.size})
           </Link>
         </div>
       </section>
@@ -284,7 +308,11 @@ export function SmartNotesHubClient({ data }: SmartNotesHubClientProps) {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredChapters.map((ch) => (
-            <ChapterSmartNoteCard key={ch.chapterId} chapter={ch} />
+            <ChapterSmartNoteCard
+              key={ch.chapterId}
+              chapter={ch}
+              isOfflineSaved={offlineSlugs.has(ch.chapterSlug)}
+            />
           ))}
         </div>
       )}
@@ -292,7 +320,13 @@ export function SmartNotesHubClient({ data }: SmartNotesHubClientProps) {
   );
 }
 
-function ChapterSmartNoteCard({ chapter }: { chapter: SmartNoteHubChapterItem }) {
+function ChapterSmartNoteCard({
+  chapter,
+  isOfflineSaved,
+}: {
+  chapter: SmartNoteHubChapterItem;
+  isOfflineSaved: boolean;
+}) {
   const secColor = chapter.mecSection
     ? SECTION_COLORS[chapter.mecSection]
     : "bg-slate-100 text-slate-700 border-slate-200";
@@ -310,6 +344,12 @@ function ChapterSmartNoteCard({ chapter }: { chapter: SmartNoteHubChapterItem })
             <span className="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300">
               {chapter.mecWeightageQuestions} MEC Qs
             </span>
+            {isOfflineSaved && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                <HardDriveDownload className="h-3 w-3" />
+                Offline
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
