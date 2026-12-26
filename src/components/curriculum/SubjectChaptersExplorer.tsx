@@ -25,6 +25,7 @@ export interface SubjectChapterCardItem {
   topicCount: number;
   status: "completed" | "in_progress" | "not_started";
   mecWeight?: number;
+  hasSmartNote?: boolean;
 }
 
 interface SubjectChaptersExplorerProps {
@@ -232,7 +233,7 @@ export function SubjectChaptersExplorer({
                           {item.topicCount === 1 ? "Topic" : "Topics"}
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
-                          {isCee && (
+                          {isCee && item.hasSmartNote && (
                             <Link
                               href={`/dashboard/notes/${item.slug}`}
                               className="inline-flex items-center gap-1 rounded-xl border border-cyan-300/60 dark:border-cyan-800 bg-cyan-50/70 dark:bg-cyan-950/40 px-3 py-1.5 text-xs font-bold text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100 dark:hover:bg-cyan-900/60 transition-colors"

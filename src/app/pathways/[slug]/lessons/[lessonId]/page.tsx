@@ -20,11 +20,12 @@ import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
 import { VideoPlayer } from "@/components/curriculum/VideoPlayer";
 import { LessonSidebar } from "@/components/curriculum/LessonSidebar";
 import { RichLessonContent } from "@/components/curriculum/RichLessonContent";
+import { StructuredLessonWorkspace } from "@/components/curriculum/StructuredLessonWorkspace";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   loadCurriculumDataset,
-  loadLessonWrittenContent,
+  loadLessonRichPayload,
 } from "@/lib/curriculum/repository";
 import {
   recordLessonAccess,
@@ -76,10 +77,21 @@ async function LessonDetailContent({
     notFound();
   }
 
-  const [fetchedWrittenContent] = await Promise.all([
-    dataset.isLiveDatabase && !lesson.written_content
-      ? loadLessonWrittenContent(lesson.id)
-      : Promise.resolve(lesson.written_content),
+  const [richPayload] = await Promise.all([
+    dataset.isLiveDatabase
+      ? loadLessonRichPayload({
+          lessonId: lesson.id,
+          chapterId: chapter.id,
+          topicId: topic.id,
+          isAuthenticated: Boolean(userId),
+        })
+      : Promise.resolve({
+          writtenContent: lesson.written_content ?? "",
+          structuredContent: lesson.structured_content ?? null,
+          miniExam: null,
+          practiceQuestions: [],
+          hasPublishedSmartNote: false,
+        }),
     userId && dataset.isLiveDatabase && dataset.hasLessonsSchema
       ? recordLessonAccess({
           userId,
@@ -93,7 +105,15 @@ async function LessonDetailContent({
   ]);
 
   const effectiveWrittenContent =
-    fetchedWrittenContent ?? lesson.written_content ?? "";
+    richPayload.writtenContent || lesson.written_content || "";
+  const subjectBranch =
+    pathway.slug === "cee-mecee-bl" && subject.slug === "biology"
+      ? chapter.slug.startsWith("botany-")
+        ? { label: "Botany", href: `/pathways/${pathway.slug}/subjects/${subject.id}?branch=botany` }
+        : chapter.slug.startsWith("zoology-")
+        ? { label: "Zoology", href: `/pathways/${pathway.slug}/subjects/${subject.id}?branch=zoology` }
+        : null
+      : null;
 
   const level = subject.level_id
     ? dataset.levels.find((l) => l.id === subject.level_id) ?? null
@@ -167,10 +187,10 @@ async function LessonDetailContent({
         )}
         <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
         <Link
-          href={`/pathways/${pathway.slug}/subjects/${subject.id}`}
+          href={subjectBranch?.href ?? `/pathways/${pathway.slug}/subjects/${subject.id}`}
           className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
-          {subject.title}
+          {subjectBranch?.label ?? subject.title}
         </Link>
         <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
         <Link
@@ -327,8 +347,8 @@ async function LessonDetailContent({
               <VideoPlayer videoUrl={lesson.video_url} title={lesson.title} />
             )}
 
-            {/* Written Lesson Content */}
-            <section className="space-y-3">
+            {/* Written / Visual Lesson Content */}
+            <section className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A] dark:text-white">
                   <BookOpen className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300" />
@@ -336,13 +356,15 @@ async function LessonDetailContent({
                 </div>
                 {pathway.slug === "cee-mecee-bl" && (
                   <div className="flex flex-wrap gap-2">
-                    <Link
-                      href={`/dashboard/notes/${chapter.slug}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300 hover:bg-blue-100"
-                    >
-                      Open Interactive Smart Notes &amp; Diagrams
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                    {richPayload.hasPublishedSmartNote && (
+                      <Link
+                        href={`/dashboard/notes/${chapter.slug}`}
+                        className="inline-flex items-center gap-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300 hover:bg-blue-100"
+                      >
+                        Open Interactive Smart Notes &amp; Diagrams
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
                     <Link
                       href={`/dashboard/practice?chapterId=${chapter.id}`}
                       className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
@@ -353,14 +375,26 @@ async function LessonDetailContent({
                   </div>
                 )}
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
-                <RichLessonContent
-                  content={
-                    effectiveWrittenContent ||
-                    "Written lesson content is being prepared by our academic team."
-                  }
+
+              {richPayload.structuredContent ? (
+                <StructuredLessonWorkspace
+                  lessonTitle={lesson.title}
+                  lessonPath={`/pathways/${pathway.slug}/lessons/${lesson.id}`}
+                  structured={richPayload.structuredContent}
+                  practiceQuestions={richPayload.practiceQuestions}
+                  miniExam={richPayload.miniExam}
+                  isAuthenticated={Boolean(userId)}
                 />
-              </div>
+              ) : (
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+                  <RichLessonContent
+                    content={
+                      effectiveWrittenContent ||
+                      "Written lesson content is being prepared by our academic team."
+                    }
+                  />
+                </div>
+              )}
             </section>
 
             {/* Downloadable PDF Resources */}

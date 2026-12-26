@@ -23,6 +23,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   buildChapterStatsForSubject,
   loadCurriculumDataset,
+  loadPublishedSmartNoteChapterSlugs,
 } from "@/lib/curriculum/repository";
 
 async function SubjectDetailContent({
@@ -40,7 +41,10 @@ async function SubjectDetailContent({
   const userResult = supabase ? await supabase.auth.getUser() : null;
   const userId = userResult?.data.user?.id ?? null;
 
-  const dataset = await loadCurriculumDataset(userId);
+  const [dataset, smartNoteSlugs] = await Promise.all([
+    loadCurriculumDataset(userId),
+    loadPublishedSmartNoteChapterSlugs(),
+  ]);
   const pathway = dataset.pathways.find((p) => p.slug === slug);
   const subject = dataset.subjects.find(
     (s) => s.id === subjectId && s.pathway_id === pathway?.id
@@ -97,6 +101,7 @@ async function SubjectDetailContent({
     topicCount: c.topicCount,
     status: c.status,
     mecWeight: c.chapter.mec_question_weight ?? 0,
+    hasSmartNote: smartNoteSlugs.has(c.chapter.slug),
   }));
 
   return (

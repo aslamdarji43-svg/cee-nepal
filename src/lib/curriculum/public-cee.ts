@@ -387,22 +387,10 @@ export async function loadFreeSampleLearningBundle(): Promise<FreeSampleLearning
   const supabase = createPublicSupabaseClient();
   if (!supabase) return empty;
 
-  const [noteRes, sectionsRes, lessonRes, mcqsRes] = await Promise.all([
-    supabase
-      .from("chapter_smart_notes")
-      .select("*")
-      .eq("chapter_id", empty.chapterId)
-      .eq("is_published", true)
-      .maybeSingle(),
-    supabase
-      .from("smart_note_sections")
-      .select("*")
-      .eq("chapter_id", empty.chapterId)
-      .eq("is_published", true)
-      .order("display_order", { ascending: true }),
+  const [lessonRes, mcqsRes] = await Promise.all([
     supabase
       .from("lessons")
-      .select("id, title")
+      .select("id, title, structured_content")
       .eq("is_free_sample", true)
       .eq("is_published", true)
       .limit(1)
@@ -410,9 +398,67 @@ export async function loadFreeSampleLearningBundle(): Promise<FreeSampleLearning
     supabase.rpc("get_public_sample_mcqs", { p_limit: 8 }),
   ]);
 
-  const allSections = (sectionsRes.data ?? []).map((row) =>
-    normalizeSmartNoteSectionRow(row as Record<string, unknown>)
-  );
+  let chapterNote: ChapterSmartNoteRecord | null = null;
+  let allSections: SmartNoteSectionRecord[] = [];
+
+  const structuredRaw =
+    lessonRes.data &&
+    typeof lessonRes.data.structured_content === "object" &&
+    lessonRes.data.structured_content !== null
+      ? (lessonRes.data.structured_content as Record<string, unknown>)
+      : null;
+
+  if (structuredRaw && Array.isArray(structuredRaw.sections)) {
+    chapterNote = normalizeChapterSmartNoteRow({
+      id: lessonRes.data?.id ?? empty.sampleLessonId,
+      chapter_id: empty.chapterId,
+      pathway_id: "",
+      subject_id: "",
+      mec_section: "botany",
+      title: structuredRaw.title ?? lessonRes.data?.title ?? empty.chapterTitle,
+      summary_intro: structuredRaw.summary_intro ?? "",
+      learning_objectives: structuredRaw.learning_objectives ?? [],
+      importance_note: structuredRaw.importance_note ?? null,
+      estimated_reading_minutes: structuredRaw.estimated_reading_minutes ?? 28,
+      one_page_revision: structuredRaw.one_page_revision ?? {},
+      is_official_mec_aligned: true,
+      review_status: "published",
+      coverage_status: "published",
+      is_published: true,
+    });
+
+    allSections = (structuredRaw.sections as Array<Record<string, unknown>>).map(
+      (sec, idx) =>
+        normalizeSmartNoteSectionRow({
+          ...sec,
+          chapter_id: empty.chapterId,
+          display_order: sec.display_order ?? idx + 1,
+          is_published: true,
+        })
+    );
+  } else {
+    const [noteRes, sectionsRes] = await Promise.all([
+      supabase
+        .from("chapter_smart_notes")
+        .select("*")
+        .eq("chapter_id", empty.chapterId)
+        .eq("is_published", true)
+        .maybeSingle(),
+      supabase
+        .from("smart_note_sections")
+        .select("*")
+        .eq("chapter_id", empty.chapterId)
+        .eq("is_published", true)
+        .order("display_order", { ascending: true }),
+    ]);
+
+    chapterNote = noteRes.data
+      ? normalizeChapterSmartNoteRow(noteRes.data as Record<string, unknown>)
+      : null;
+    allSections = (sectionsRes.data ?? []).map((row) =>
+      normalizeSmartNoteSectionRow(row as Record<string, unknown>)
+    );
+  }
 
   // Show Sections 1–4 (includes Introduction, Types of Cells, Plant vs Animal, & all 13 Organelles + 7 SVG diagrams)
   // while keeping Sections 5–8 (Comparisons, Glossary, 30 Exam Facts, 15 Traps, 10 Tricks) for free registered accounts.
@@ -446,9 +492,7 @@ export async function loadFreeSampleLearningBundle(): Promise<FreeSampleLearning
     sampleLessonTitle: lessonRes.data?.title
       ? String(lessonRes.data.title)
       : empty.sampleLessonTitle,
-    chapterNote: noteRes.data
-      ? normalizeChapterSmartNoteRow(noteRes.data as Record<string, unknown>)
-      : null,
+    chapterNote,
     previewSections,
     totalChapterSections: allSections.length,
     sampleMcqs,

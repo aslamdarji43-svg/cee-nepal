@@ -20,7 +20,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { loadCurriculumDataset } from "@/lib/curriculum/repository";
+import {
+  loadCurriculumDataset,
+  loadPublishedSmartNoteChapterSlugs,
+} from "@/lib/curriculum/repository";
 import {
   recordTopicVisit,
   toggleTopicCompletionAction,
@@ -36,7 +39,10 @@ async function TopicDetailContent({
   const userResult = supabase ? await supabase.auth.getUser() : null;
   const userId = userResult?.data.user?.id ?? null;
 
-  const dataset = await loadCurriculumDataset(userId);
+  const [dataset, smartNoteSlugs] = await Promise.all([
+    loadCurriculumDataset(userId),
+    loadPublishedSmartNoteChapterSlugs(),
+  ]);
   const pathway = dataset.pathways.find((p) => p.slug === slug);
   const topic = dataset.topics.find((t) => t.id === topicId);
   const chapter = topic
@@ -51,6 +57,17 @@ async function TopicDetailContent({
   if (!pathway || !subject || !chapter || !topic) {
     notFound();
   }
+
+  const hasSmartNote =
+    pathway.slug === "cee-mecee-bl" && smartNoteSlugs.has(chapter.slug);
+  const subjectBranch =
+    pathway.slug === "cee-mecee-bl" && subject.slug === "biology"
+      ? chapter.slug.startsWith("botany-")
+        ? { label: "Botany", href: `/pathways/${pathway.slug}/subjects/${subject.id}?branch=botany` }
+        : chapter.slug.startsWith("zoology-")
+        ? { label: "Zoology", href: `/pathways/${pathway.slug}/subjects/${subject.id}?branch=zoology` }
+        : null
+      : null;
 
   const level = subject.level_id
     ? dataset.levels.find((l) => l.id === subject.level_id) ?? null
@@ -218,10 +235,10 @@ async function TopicDetailContent({
         )}
         <ChevronRight className="h-4 w-4 text-slate-400" />
         <Link
-          href={`/pathways/${pathway.slug}/subjects/${subject.id}`}
+          href={subjectBranch?.href ?? `/pathways/${pathway.slug}/subjects/${subject.id}`}
           className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
-          {subject.title}
+          {subjectBranch?.label ?? subject.title}
         </Link>
         <ChevronRight className="h-4 w-4 text-slate-400" />
         <Link
@@ -310,13 +327,15 @@ async function TopicDetailContent({
                 </h2>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href={`/dashboard/notes/${chapter.slug}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-3.5 py-2 text-xs font-bold text-white transition-opacity"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Open Smart Notes &amp; Diagrams
-                </Link>
+                {hasSmartNote && (
+                  <Link
+                    href={`/dashboard/notes/${chapter.slug}`}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-3.5 py-2 text-xs font-bold text-white transition-opacity"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Open Smart Notes &amp; Diagrams
+                  </Link>
+                )}
                 <Link
                   href="/dashboard/syllabus"
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold text-[#0B1F3A] dark:text-white hover:bg-slate-50 dark:hover:bg-slate-700"
@@ -396,11 +415,11 @@ async function TopicDetailContent({
           {topicLessons.length === 0 ? (
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm text-slate-600 dark:text-slate-400">
               <span>
-                {pathway.slug === "cee-mecee-bl"
+                {hasSmartNote
                   ? "Use Smart Notes & Diagrams above for full visual notes, or open a custom lesson once added by an administrator."
                   : "No published lessons in this topic yet. Administrators can add and publish lessons from the Admin Curriculum Manager."}
               </span>
-              {pathway.slug === "cee-mecee-bl" && (
+              {hasSmartNote && (
                 <Link
                   href={`/dashboard/notes/${chapter.slug}`}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-3.5 py-2 text-xs font-bold text-white shrink-0"

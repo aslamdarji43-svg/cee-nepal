@@ -18,6 +18,7 @@ import type {
   LessonResourceRecord,
   PathwayRecord,
   ProgramLevelRecord,
+  StructuredLessonContent,
   StudentLessonProgressRecord,
   StudentTopicProgressRecord,
   SubjectRecord,
@@ -252,6 +253,193 @@ export async function loadLessonWrittenContent(
 
   if (error || !data) return null;
   return data.written_content ?? "";
+}
+
+export interface LessonRichPayload {
+  writtenContent: string;
+  structuredContent: StructuredLessonContent | null;
+  miniExam: {
+    id: string;
+    title: string;
+    description: string | null;
+    exam_type: string;
+    total_questions: number;
+    duration_minutes: number;
+    marks_per_correct: number;
+    negative_marks_per_wrong: number;
+    max_marks: number;
+  } | null;
+  practiceQuestions: Array<{
+    id: string;
+    question_text: string;
+    difficulty: "easy" | "medium" | "hard";
+    source: string;
+    options: Array<{
+      option_label: "A" | "B" | "C" | "D";
+      option_text: string;
+    }>;
+  }>;
+  hasPublishedSmartNote: boolean;
+}
+
+export async function loadPublishedSmartNoteChapterSlugs(): Promise<
+  Set<string>
+> {
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return new Set();
+
+  const { data, error } = await supabase
+    .from("chapter_smart_notes")
+    .select("chapters!inner(slug)")
+    .eq("is_published", true);
+
+  if (error || !data) return new Set();
+  const slugs = new Set<string>();
+  for (const row of data) {
+    const ch = Array.isArray(row.chapters) ? row.chapters[0] : row.chapters;
+    const slug = (ch as { slug?: string } | null)?.slug;
+    if (slug) slugs.add(String(slug));
+  }
+  return slugs;
+}
+
+export async function loadLessonRichPayload({
+  lessonId,
+  chapterId,
+  topicId,
+  isAuthenticated,
+}: {
+  lessonId: string;
+  chapterId: string;
+  topicId: string;
+  isAuthenticated: boolean;
+}): Promise<LessonRichPayload> {
+  const empty: LessonRichPayload = {
+    writtenContent: "",
+    structuredContent: null,
+    miniExam: null,
+    practiceQuestions: [],
+    hasPublishedSmartNote: false,
+  };
+
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return empty;
+
+  const [lessonRes, smartNoteRes] = await Promise.all([
+    supabase
+      .from("lessons")
+      .select("written_content, structured_content, mini_exam_id")
+      .eq("id", lessonId)
+      .maybeSingle<{
+        written_content: string | null;
+        structured_content: StructuredLessonContent | null;
+        mini_exam_id: string | null;
+      }>(),
+    supabase
+      .from("chapter_smart_notes")
+      .select("id")
+      .eq("chapter_id", chapterId)
+      .eq("is_published", true)
+      .maybeSingle<{ id: string }>(),
+  ]);
+
+  const writtenContent = lessonRes.data?.written_content ?? "";
+  const rawStructured = lessonRes.data?.structured_content ?? null;
+  const structuredContent =
+    rawStructured &&
+    Array.isArray(rawStructured.sections) &&
+    rawStructured.sections.length > 0
+      ? rawStructured
+      : null;
+  const miniExamId = lessonRes.data?.mini_exam_id ?? null;
+
+  let miniExam: LessonRichPayload["miniExam"] = null;
+  let practiceQuestions: LessonRichPayload["practiceQuestions"] = [];
+
+  if (isAuthenticated && structuredContent) {
+    const [examRes, qRes] = await Promise.all([
+      miniExamId
+        ? supabase
+            .from("exams")
+            .select(
+              "id, title, description, exam_type, total_questions, duration_minutes, marks_per_correct, negative_marks_per_wrong, max_marks"
+            )
+            .eq("id", miniExamId)
+            .eq("is_published", true)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+      supabase
+        .from("questions")
+        .select(
+          "id, question_text, difficulty, source, question_options(option_label, option_text, display_order)"
+        )
+        .eq("chapter_id", chapterId)
+        .eq("is_published", true)
+        .eq("is_verified", true)
+        .eq("is_archived", false)
+        .or(`topic_id.eq.${topicId},source.eq.Original CEE Nepal Botany Lesson Practice`)
+        .order("created_at", { ascending: true })
+        .limit(60),
+    ]);
+
+    if (examRes.data) {
+      const e = examRes.data as Record<string, unknown>;
+      miniExam = {
+        id: String(e.id),
+        title: String(e.title),
+        description: e.description ? String(e.description) : null,
+        exam_type: String(e.exam_type),
+        total_questions: Number(e.total_questions ?? 10),
+        duration_minutes: Number(e.duration_minutes ?? 10),
+        marks_per_correct: Number(e.marks_per_correct ?? 1),
+        negative_marks_per_wrong: Number(e.negative_marks_per_wrong ?? 0.25),
+        max_marks: Number(e.max_marks ?? 10),
+      };
+    }
+
+    const rawQuestions = (qRes.data ?? []) as Array<{
+      id: string;
+      question_text: string;
+      difficulty: string;
+      source: string | null;
+      question_options: Array<{
+        option_label: string;
+        option_text: string;
+        display_order: number;
+      }> | null;
+    }>;
+
+    // Prioritize the dedicated lesson practice questions (e.g. 25 Original CEE Nepal Botany Lesson Practice MCQs)
+    const originalLessonMcqs = rawQuestions.filter(
+      (q) => q.source === "Original CEE Nepal Botany Lesson Practice"
+    );
+    const chosenPool =
+      originalLessonMcqs.length > 0 ? originalLessonMcqs : rawQuestions;
+
+    practiceQuestions = chosenPool.map((q) => ({
+      id: String(q.id),
+      question_text: String(q.question_text),
+      difficulty:
+        q.difficulty === "easy" || q.difficulty === "hard"
+          ? q.difficulty
+          : "medium",
+      source: String(q.source ?? ""),
+      options: [...(q.question_options ?? [])]
+        .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+        .map((opt) => ({
+          option_label: (opt.option_label as "A" | "B" | "C" | "D") ?? "A",
+          option_text: String(opt.option_text),
+        })),
+    }));
+  }
+
+  return {
+    writtenContent,
+    structuredContent,
+    miniExam,
+    practiceQuestions,
+    hasPublishedSmartNote: Boolean(smartNoteRes.data),
+  };
 }
 
 /**

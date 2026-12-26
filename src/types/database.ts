@@ -143,6 +143,33 @@ export interface TopicRecord {
   updated_at: string;
 }
 
+import type {
+  OnePageRevisionData,
+  SmartNoteSectionRecord,
+} from "./smart-notes";
+
+export interface StructuredLessonSection {
+  id: string;
+  section_type: SmartNoteSectionRecord["section_type"];
+  title: string;
+  subtitle?: string | null;
+  short_summary?: string | null;
+  estimated_minutes?: number | null;
+  display_order: number;
+  is_official_mec?: boolean;
+  content_blocks: SmartNoteSectionRecord["content_blocks"];
+}
+
+export interface StructuredLessonContent {
+  title?: string;
+  summary_intro?: string;
+  learning_objectives?: string[];
+  importance_note?: string | null;
+  estimated_reading_minutes?: number | null;
+  one_page_revision?: OnePageRevisionData;
+  sections: StructuredLessonSection[];
+}
+
 export interface LessonRecord {
   id: string;
   topic_id: string;
@@ -150,6 +177,8 @@ export interface LessonRecord {
   title: string;
   description: string;
   written_content: string;
+  structured_content?: StructuredLessonContent | null;
+  mini_exam_id?: string | null;
   video_url: string | null;
   duration_minutes: number | null;
   display_order: number;

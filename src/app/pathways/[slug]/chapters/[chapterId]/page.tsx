@@ -3,18 +3,24 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowRight,
+  Bookmark,
   BookOpen,
   CheckCircle2,
   ChevronRight,
   Clock,
   Download,
   FileText,
+  PlayCircle,
+  Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { loadCurriculumDataset } from "@/lib/curriculum/repository";
+import {
+  loadCurriculumDataset,
+  loadPublishedSmartNoteChapterSlugs,
+} from "@/lib/curriculum/repository";
 
 async function ChapterDetailContent({
   params,
@@ -26,7 +32,10 @@ async function ChapterDetailContent({
   const userResult = supabase ? await supabase.auth.getUser() : null;
   const userId = userResult?.data.user?.id ?? null;
 
-  const dataset = await loadCurriculumDataset(userId);
+  const [dataset, smartNoteSlugs] = await Promise.all([
+    loadCurriculumDataset(userId),
+    loadPublishedSmartNoteChapterSlugs(),
+  ]);
   const pathway = dataset.pathways.find((p) => p.slug === slug);
   const chapter = dataset.chapters.find((c) => c.id === chapterId);
   const subject = chapter
@@ -44,6 +53,33 @@ async function ChapterDetailContent({
     : null;
   const topics = dataset.topics.filter((t) => t.chapter_id === chapter.id);
   const chapterTopicIds = new Set(topics.map((t) => t.id));
+  const topicOrderMap = new Map(topics.map((t, index) => [t.id, index]));
+  const topicTitleMap = new Map(topics.map((t) => [t.id, t.title]));
+  const chapterLessons = dataset.lessons
+    .filter((l) => chapterTopicIds.has(l.topic_id))
+    .sort((a, b) => {
+      const tDiff =
+        (topicOrderMap.get(a.topic_id) ?? 0) -
+        (topicOrderMap.get(b.topic_id) ?? 0);
+      if (tDiff !== 0) return tDiff;
+      return a.display_order - b.display_order;
+    });
+  const lessonProgressMap = new Map(
+    dataset.lessonProgress.map((p) => [p.lesson_id, p])
+  );
+  const bookmarkedLessonIds = new Set(
+    dataset.bookmarks.map((b) => b.lesson_id)
+  );
+  const hasSmartNote =
+    pathway.slug === "cee-mecee-bl" && smartNoteSlugs.has(chapter.slug);
+  const subjectBranch =
+    pathway.slug === "cee-mecee-bl" && subject.slug === "biology"
+      ? chapter.slug.startsWith("botany-")
+        ? { label: "Botany", href: `/pathways/${pathway.slug}/subjects/${subject.id}?branch=botany` }
+        : chapter.slug.startsWith("zoology-")
+        ? { label: "Zoology", href: `/pathways/${pathway.slug}/subjects/${subject.id}?branch=zoology` }
+        : null
+      : null;
   const chapterMaterials = dataset.lessonResources.filter(
     (r) =>
       r.chapter_id === chapter.id ||
@@ -82,10 +118,10 @@ async function ChapterDetailContent({
         )}
         <ChevronRight className="h-4 w-4 text-slate-400" />
         <Link
-          href={`/pathways/${pathway.slug}/subjects/${subject.id}`}
+          href={subjectBranch?.href ?? `/pathways/${pathway.slug}/subjects/${subject.id}`}
           className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
-          {subject.title}
+          {subjectBranch?.label ?? subject.title}
         </Link>
         <ChevronRight className="h-4 w-4 text-slate-400" />
         <span className="font-bold text-[#0B1F3A] dark:text-white">{chapter.title}</span>
@@ -110,7 +146,9 @@ async function ChapterDetailContent({
           <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 min-w-[230px] space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
               <span>Available Lessons</span>
-              <span className="text-[#0B1F3A] dark:text-white font-bold">{topics.length}</span>
+              <span className="text-[#0B1F3A] dark:text-white font-bold">
+                {chapterLessons.length > 0 ? chapterLessons.length : topics.length}
+              </span>
             </div>
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
               <span>Chapter Status</span>
@@ -124,11 +162,12 @@ async function ChapterDetailContent({
                 style={{ width: `${userId ? progressPercent : 0}%` }}
               />
             </div>
-            {pathway.slug === "cee-mecee-bl" && (
+            {hasSmartNote && (
               <Link
                 href={`/dashboard/notes/${chapter.slug}`}
                 className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-3 py-2 text-xs font-bold text-white transition-opacity"
               >
+                <Sparkles className="h-3.5 w-3.5" />
                 Open Smart Notes &amp; Diagrams
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -136,6 +175,81 @@ async function ChapterDetailContent({
           </div>
         </div>
       </section>
+
+      {/* Published Lessons Directly Under Chapter */}
+      {chapterLessons.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-extrabold text-[#0B1F3A] dark:text-white">
+              Lessons in This Chapter ({chapterLessons.length})
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {chapterLessons.map((lesson, lIdx) => {
+              const lProg = lessonProgressMap.get(lesson.id);
+              const lDone = lProg?.status === "completed";
+              const lSaved = bookmarkedLessonIds.has(lesson.id);
+              const topicLabel = topicTitleMap.get(lesson.topic_id);
+
+              return (
+                <Link
+                  key={lesson.id}
+                  href={`/pathways/${pathway.slug}/lessons/${lesson.id}`}
+                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#0D192B] border border-blue-200/80 dark:border-blue-900/60 p-5 sm:p-6 shadow-sm hover:border-[#1D4ED8] dark:hover:border-cyan-500/70 hover:shadow-md transition-all"
+                >
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300 tabular-nums">
+                        <PlayCircle className="h-3.5 w-3.5" />
+                        Lesson {String(lIdx + 1).padStart(2, "0")}
+                      </span>
+                      {topicLabel && (
+                        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+                          {topicLabel}
+                        </span>
+                      )}
+                      {lDone && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Completed
+                        </span>
+                      )}
+                      {lSaved && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#1D4ED8] dark:text-cyan-300">
+                          <Bookmark className="h-3 w-3 fill-current" />
+                          Bookmarked
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-display text-lg font-extrabold text-[#0B1F3A] dark:text-white group-hover:text-[#1D4ED8] dark:group-hover:text-cyan-300 transition-colors">
+                      {lesson.title}
+                    </h3>
+                    {lesson.description && (
+                      <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {lesson.description}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    {lesson.duration_minutes && (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <Clock className="h-3.5 w-3.5" />
+                        {lesson.duration_minutes} min
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-4 py-2 text-xs font-bold text-white group-hover:opacity-95 transition-opacity">
+                      Open Lesson
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Topics List */}
       <section className="space-y-4">
