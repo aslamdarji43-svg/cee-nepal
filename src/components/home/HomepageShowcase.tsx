@@ -100,39 +100,39 @@ export function HeroStudyPreviewCard() {
       </div>
 
       {/* Preview Mode Tabs */}
-      <div className="border-b border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0E1724] px-3 pt-2 flex gap-1 overflow-x-auto">
+      <div className="border-b border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0E1724] grid grid-cols-3 px-2 pt-1.5">
         <button
           type="button"
           onClick={() => setActiveTab("blueprint")}
-          className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center truncate ${
             activeTab === "blueprint"
               ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
           }`}
         >
-          1. Exam Blueprint (200 Qs)
+          1. Blueprint (200)
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("notes")}
-          className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center truncate ${
             activeTab === "notes"
               ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
           }`}
         >
-          2. Chapter Lesson Snippet
+          2. Lesson Snippet
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("mcq")}
-          className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center truncate ${
             activeTab === "mcq"
               ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
           }`}
         >
-          3. Sample MCQ Format
+          3. Sample MCQ
         </button>
       </div>
 
