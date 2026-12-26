@@ -158,7 +158,7 @@ export function CurriculumManager({
   return (
     <div className="space-y-6">
       {!isLiveDatabase && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-950 dark:text-amber-200">
           Database tables from Milestone 3 migration are not active yet. Run{" "}
           <code className="font-mono">
             supabase/migrations/202612170002_curriculum_and_progress.sql
@@ -170,27 +170,27 @@ export function CurriculumManager({
       {feedback?.error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300"
         >
           {feedback.error}
         </div>
       )}
 
       {feedback?.success && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+        <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
           <span>{feedback.success}</span>
         </div>
       )}
 
       {/* 1. Pathways Management */}
-      <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-[#0B1F3A]">
+            <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
               1. Learning Pathways ({pathways.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Create, edit, publish, or select a pathway to manage its classes,
               subjects, chapters, and topics.
             </p>
@@ -213,8 +213,8 @@ export function CurriculumManager({
                 key={pathway.id}
                 className={`rounded-xl border p-4 transition-all ${
                   isSelected
-                    ? "border-[#1D4ED8] bg-blue-50/40 ring-1 ring-[#1D4ED8]"
-                    : "border-slate-200 bg-slate-50/50"
+                    ? "border-[#1D4ED8] bg-blue-50/40 dark:bg-blue-950/40 ring-1 ring-[#1D4ED8]"
+                    : "border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -233,13 +233,13 @@ export function CurriculumManager({
                     }}
                     className="text-left flex-1"
                   >
-                    <span className="text-[11px] font-bold text-[#1D4ED8]">
+                    <span className="text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
                       {pathway.code}
                     </span>
-                    <p className="text-sm font-bold text-[#0B1F3A] mt-0.5">
+                    <p className="text-sm font-bold text-[#0B1F3A] dark:text-white mt-0.5">
                       {pathway.title}
                     </p>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       /{pathway.slug}
                     </p>
                   </button>
@@ -247,19 +247,19 @@ export function CurriculumManager({
                   <span
                     className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                       pathway.is_published
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-slate-200 text-slate-700"
+                        ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                        : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                     }`}
                   >
                     {pathway.is_published ? "Published" : "Draft"}
                   </span>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center gap-2">
+                <div className="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-800 flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setPathwayForm(pathway)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-[#1D4ED8]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Edit
@@ -276,7 +276,7 @@ export function CurriculumManager({
                         )
                       )
                     }
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-[#1D4ED8]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                   >
                     {pathway.is_published ? (
                       <>
@@ -304,7 +304,7 @@ export function CurriculumManager({
                         );
                       }
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 hover:text-red-800 ml-auto"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 ml-auto"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -319,9 +319,9 @@ export function CurriculumManager({
             onSubmit={(e) =>
               handleFormSubmit(e, savePathwayAction, () => setPathwayForm(null))
             }
-            className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3"
+            className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-4 space-y-3"
           >
-            <h3 className="text-sm font-bold text-[#0B1F3A]">
+            <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
               {pathwayForm === "new"
                 ? "Create New Pathway"
                 : `Edit Pathway: ${pathwayForm.title}`}
@@ -335,7 +335,7 @@ export function CurriculumManager({
                 required
                 defaultValue={pathwayForm === "new" ? "" : pathwayForm.title}
                 placeholder="Pathway Title"
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
               <input
                 name="shortTitle"
@@ -343,13 +343,13 @@ export function CurriculumManager({
                   pathwayForm === "new" ? "" : pathwayForm.short_title
                 }
                 placeholder="Short Title"
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
               <input
                 name="slug"
                 defaultValue={pathwayForm === "new" ? "" : pathwayForm.slug}
                 placeholder="URL slug (auto if blank)"
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
               <input
                 name="code"
@@ -357,7 +357,7 @@ export function CurriculumManager({
                   pathwayForm === "new" ? "PATHWAY" : pathwayForm.code
                 }
                 placeholder="Badge e.g. PATHWAY 04"
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -365,7 +365,7 @@ export function CurriculumManager({
                 name="audience"
                 defaultValue={pathwayForm === "new" ? "" : pathwayForm.audience}
                 placeholder="Target audience"
-                className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
               <input
                 name="displayOrder"
@@ -375,7 +375,7 @@ export function CurriculumManager({
                   pathwayForm === "new" ? pathways.length + 1 : pathwayForm.display_order
                 }
                 placeholder="Order"
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
             </div>
             <textarea
@@ -385,10 +385,10 @@ export function CurriculumManager({
                 pathwayForm === "new" ? "" : pathwayForm.description
               }
               placeholder="Pathway description"
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-4 text-xs font-semibold text-slate-700">
+              <div className="flex items-center gap-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
                 <label className="inline-flex items-center gap-1.5">
                   <input
                     type="checkbox"
@@ -414,14 +414,14 @@ export function CurriculumManager({
                 <button
                   type="button"
                   onClick={() => setPathwayForm(null)}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-3 py-1.5 text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3.5 py-1.5 text-xs font-semibold text-white"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] dark:bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white"
                 >
                   {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Save Pathway
@@ -434,14 +434,14 @@ export function CurriculumManager({
 
       {/* 2. Class Levels (when active pathway uses levels, e.g. NEB Class 11 & 12) */}
       {activePathway?.has_levels && (
-        <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-[#0B1F3A]">
+              <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
                 Class / Program Levels for {activePathway.short_title} (
                 {pathwayLevels.length})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Manage Class 11, Class 12, or other structured grade levels.
               </p>
             </div>
@@ -459,19 +459,19 @@ export function CurriculumManager({
             {pathwayLevels.map((level) => (
               <div
                 key={level.id}
-                className="rounded-xl border border-slate-200 p-4 flex items-center justify-between gap-3"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4 flex items-center justify-between gap-3"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#0B1F3A]">
+                  <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                     {level.title}
                   </p>
-                  <p className="text-xs text-slate-500">{level.description}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{level.description}</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => setLevelForm(level)}
-                    className="text-xs font-semibold text-slate-700 hover:text-[#1D4ED8]"
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                   >
                     Edit
                   </button>
@@ -484,7 +484,7 @@ export function CurriculumManager({
                         );
                       }
                     }}
-                    className="text-xs font-semibold text-red-600 hover:text-red-800"
+                    className="text-xs font-semibold text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
                   >
                     Delete
                   </button>
@@ -498,7 +498,7 @@ export function CurriculumManager({
               onSubmit={(e) =>
                 handleFormSubmit(e, saveLevelAction, () => setLevelForm(null))
               }
-              className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3"
+              className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-4 space-y-3"
             >
               <input type="hidden" name="pathwayId" value={activePathway.id} />
               {levelForm !== "new" && (
@@ -510,13 +510,13 @@ export function CurriculumManager({
                   required
                   defaultValue={levelForm === "new" ? "" : levelForm.title}
                   placeholder="Level Title e.g. Class 11"
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                 />
                 <input
                   name="slug"
                   defaultValue={levelForm === "new" ? "" : levelForm.slug}
                   placeholder="Slug (auto if blank)"
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                 />
                 <input
                   name="displayOrder"
@@ -527,17 +527,17 @@ export function CurriculumManager({
                       ? pathwayLevels.length + 1
                       : levelForm.display_order
                   }
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                 />
               </div>
               <input
                 name="description"
                 defaultValue={levelForm === "new" ? "" : levelForm.description}
                 placeholder="Level description"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
               <div className="flex items-center justify-between">
-                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                   <input
                     type="checkbox"
                     name="isPublished"
@@ -551,14 +551,14 @@ export function CurriculumManager({
                   <button
                     type="button"
                     onClick={() => setLevelForm(null)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold"
+                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-3 py-1.5 text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded-lg bg-[#0B1F3A] px-3.5 py-1.5 text-xs font-semibold text-white"
+                    className="rounded-lg bg-[#0B1F3A] dark:bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white"
                   >
                     Save Level
                   </button>
@@ -573,9 +573,9 @@ export function CurriculumManager({
       {activePathway && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Subjects Column */}
-          <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+          <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#0B1F3A]">
+              <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
                 2. Subjects ({pathwaySubjects.length})
               </h2>
               <button
@@ -595,7 +595,7 @@ export function CurriculumManager({
                     setSubjectForm(null)
                   )
                 }
-                className="rounded-xl border border-blue-200 bg-blue-50/40 p-3 space-y-2.5"
+                className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-3 space-y-2.5"
               >
                 <input type="hidden" name="pathwayId" value={activePathway.id} />
                 {subjectForm !== "new" && (
@@ -609,7 +609,7 @@ export function CurriculumManager({
                         ? pathwayLevels[0]?.id ?? ""
                         : subjectForm.level_id ?? ""
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
                   >
                     <option value="">No specific class</option>
                     {pathwayLevels.map((lvl) => (
@@ -624,13 +624,13 @@ export function CurriculumManager({
                   required
                   defaultValue={subjectForm === "new" ? "" : subjectForm.title}
                   placeholder="Subject title"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
                 <input
                   name="slug"
                   defaultValue={subjectForm === "new" ? "" : subjectForm.slug}
                   placeholder="Slug (auto)"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
                 <textarea
                   name="description"
@@ -639,9 +639,9 @@ export function CurriculumManager({
                     subjectForm === "new" ? "" : subjectForm.description
                   }
                   placeholder="Description"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
                   <label className="inline-flex items-center gap-1">
                     <input
                       type="checkbox"
@@ -661,21 +661,21 @@ export function CurriculumManager({
                         ? pathwaySubjects.length + 1
                         : subjectForm.display_order
                     }
-                    className="w-16 rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="w-16 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                   />
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setSubjectForm(null)}
-                    className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                    className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2.5 py-1 text-xs"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded bg-[#0B1F3A] px-3 py-1 text-xs font-semibold text-white"
+                    className="rounded bg-[#0B1F3A] dark:bg-blue-600 px-3 py-1 text-xs font-semibold text-white"
                   >
                     Save
                   </button>
@@ -685,7 +685,7 @@ export function CurriculumManager({
 
             <div className="space-y-2">
               {pathwaySubjects.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
                   No subjects yet for {activePathway.short_title}.
                 </p>
               ) : (
@@ -697,8 +697,8 @@ export function CurriculumManager({
                       key={sub.id}
                       className={`rounded-xl border p-3 ${
                         selected
-                          ? "border-[#1D4ED8] bg-blue-50/40"
-                          : "border-slate-200"
+                          ? "border-[#1D4ED8] bg-blue-50/40 dark:bg-blue-950/40"
+                          : "border-slate-200 dark:border-slate-800"
                       }`}
                     >
                       <button
@@ -713,30 +713,30 @@ export function CurriculumManager({
                         className="w-full text-left"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-bold text-[#0B1F3A]">
+                          <span className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                             {sub.title}
                           </span>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                               sub.is_published
-                                ? "bg-emerald-100 text-emerald-800"
-                                : "bg-slate-200 text-slate-700"
+                                ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                                : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                             }`}
                           >
                             {sub.is_published ? "Live" : "Draft"}
                           </span>
                         </div>
                         {lvl && (
-                          <p className="text-[11px] font-semibold text-[#1D4ED8] mt-0.5">
+                          <p className="text-[11px] font-semibold text-[#1D4ED8] dark:text-cyan-300 mt-0.5">
                             {lvl.title}
                           </p>
                         )}
                       </button>
-                      <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-3 text-[11px] font-semibold">
+                      <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3 text-[11px] font-semibold">
                         <button
                           type="button"
                           onClick={() => setSubjectForm(sub)}
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           Edit
                         </button>
@@ -751,7 +751,7 @@ export function CurriculumManager({
                               )
                             )
                           }
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           {sub.is_published ? "Unpublish" : "Publish"}
                         </button>
@@ -764,7 +764,7 @@ export function CurriculumManager({
                               );
                             }
                           }}
-                          className="text-red-600 hover:text-red-800 ml-auto"
+                          className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 ml-auto"
                         >
                           Delete
                         </button>
@@ -777,9 +777,9 @@ export function CurriculumManager({
           </section>
 
           {/* Chapters Column */}
-          <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+          <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#0B1F3A]">
+              <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
                 3. Chapters ({subjectChapters.length})
               </h2>
               {activeSubject && (
@@ -801,7 +801,7 @@ export function CurriculumManager({
                     setChapterForm(null)
                   )
                 }
-                className="rounded-xl border border-blue-200 bg-blue-50/40 p-3 space-y-2.5"
+                className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-3 space-y-2.5"
               >
                 <input type="hidden" name="subjectId" value={activeSubject.id} />
                 {chapterForm !== "new" && (
@@ -812,13 +812,13 @@ export function CurriculumManager({
                   required
                   defaultValue={chapterForm === "new" ? "" : chapterForm.title}
                   placeholder="Chapter title"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
                 <input
                   name="slug"
                   defaultValue={chapterForm === "new" ? "" : chapterForm.slug}
                   placeholder="Slug (auto)"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
                 <textarea
                   name="description"
@@ -827,9 +827,9 @@ export function CurriculumManager({
                     chapterForm === "new" ? "" : chapterForm.description
                   }
                   placeholder="Chapter description"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
                   <label className="inline-flex items-center gap-1">
                     <input
                       type="checkbox"
@@ -849,21 +849,21 @@ export function CurriculumManager({
                         ? subjectChapters.length + 1
                         : chapterForm.display_order
                     }
-                    className="w-16 rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className="w-16 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                   />
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setChapterForm(null)}
-                    className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                    className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2.5 py-1 text-xs"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded bg-[#0B1F3A] px-3 py-1 text-xs font-semibold text-white"
+                    className="rounded bg-[#0B1F3A] dark:bg-blue-600 px-3 py-1 text-xs font-semibold text-white"
                   >
                     Save
                   </button>
@@ -873,11 +873,11 @@ export function CurriculumManager({
 
             <div className="space-y-2">
               {!activeSubject ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
                   Select or create a subject first.
                 </p>
               ) : subjectChapters.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
                   No chapters yet in {activeSubject.title}.
                 </p>
               ) : (
@@ -888,8 +888,8 @@ export function CurriculumManager({
                       key={chap.id}
                       className={`rounded-xl border p-3 ${
                         selected
-                          ? "border-[#1D4ED8] bg-blue-50/40"
-                          : "border-slate-200"
+                          ? "border-[#1D4ED8] bg-blue-50/40 dark:bg-blue-950/40"
+                          : "border-slate-200 dark:border-slate-800"
                       }`}
                     >
                       <button
@@ -897,24 +897,24 @@ export function CurriculumManager({
                         onClick={() => setSelectedChapterId(chap.id)}
                         className="w-full text-left flex items-center justify-between gap-2"
                       >
-                        <span className="text-sm font-bold text-[#0B1F3A]">
+                        <span className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                           {chap.title}
                         </span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
                             chap.is_published
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-200 text-slate-700"
+                              ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                           }`}
                         >
                           {chap.is_published ? "Live" : "Draft"}
                         </span>
                       </button>
-                      <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-3 text-[11px] font-semibold">
+                      <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3 text-[11px] font-semibold">
                         <button
                           type="button"
                           onClick={() => setChapterForm(chap)}
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           Edit
                         </button>
@@ -929,7 +929,7 @@ export function CurriculumManager({
                               )
                             )
                           }
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           {chap.is_published ? "Unpublish" : "Publish"}
                         </button>
@@ -942,7 +942,7 @@ export function CurriculumManager({
                               );
                             }
                           }}
-                          className="text-red-600 hover:text-red-800 ml-auto"
+                          className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 ml-auto"
                         >
                           Delete
                         </button>
@@ -955,9 +955,9 @@ export function CurriculumManager({
           </section>
 
           {/* Topics Column */}
-          <section className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-4">
+          <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#0B1F3A]">
+              <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
                 4. Topics ({chapterTopics.length})
               </h2>
               {activeChapter && (
@@ -977,7 +977,7 @@ export function CurriculumManager({
                 onSubmit={(e) =>
                   handleFormSubmit(e, saveTopicAction, () => setTopicForm(null))
                 }
-                className="rounded-xl border border-blue-200 bg-blue-50/40 p-3 space-y-2.5"
+                className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-3 space-y-2.5"
               >
                 <input type="hidden" name="chapterId" value={activeChapter.id} />
                 {topicForm !== "new" && (
@@ -988,19 +988,19 @@ export function CurriculumManager({
                   required
                   defaultValue={topicForm === "new" ? "" : topicForm.title}
                   placeholder="Topic title"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
                 <input
                   name="slug"
                   defaultValue={topicForm === "new" ? "" : topicForm.slug}
                   placeholder="Slug (auto)"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
                 <input
                   name="summary"
                   defaultValue={topicForm === "new" ? "" : topicForm.summary}
                   placeholder="Short topic summary"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
                 <textarea
                   name="contentPreview"
@@ -1009,9 +1009,9 @@ export function CurriculumManager({
                     topicForm === "new" ? "" : topicForm.content_preview
                   }
                   placeholder="Topic outline / preview notes"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                 />
-                <div className="flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center justify-between text-xs gap-2 text-slate-700 dark:text-slate-300">
                   <label className="inline-flex items-center gap-1">
                     <input
                       type="checkbox"
@@ -1031,9 +1031,9 @@ export function CurriculumManager({
                         topicForm === "new" ? 15 : topicForm.estimated_minutes
                       }
                       title="Estimated minutes"
-                      className="w-14 rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                      className="w-14 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                     />
-                    <span className="text-[11px] text-slate-500">min</span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">min</span>
                     <input
                       name="displayOrder"
                       type="number"
@@ -1044,7 +1044,7 @@ export function CurriculumManager({
                           : topicForm.display_order
                       }
                       title="Display order"
-                      className="w-14 rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                      className="w-14 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                     />
                   </div>
                 </div>
@@ -1052,14 +1052,14 @@ export function CurriculumManager({
                   <button
                     type="button"
                     onClick={() => setTopicForm(null)}
-                    className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs"
+                    className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-2.5 py-1 text-xs"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded bg-[#0B1F3A] px-3 py-1 text-xs font-semibold text-white"
+                    className="rounded bg-[#0B1F3A] dark:bg-blue-600 px-3 py-1 text-xs font-semibold text-white"
                   >
                     Save
                   </button>
@@ -1069,11 +1069,11 @@ export function CurriculumManager({
 
             <div className="space-y-2">
               {!activeChapter ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
                   Select or create a chapter first.
                 </p>
               ) : chapterTopics.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
                   No topics yet in {activeChapter.title}.
                 </p>
               ) : (
@@ -1084,8 +1084,8 @@ export function CurriculumManager({
                       key={topic.id}
                       className={`rounded-xl border p-3 ${
                         selectedTopic
-                          ? "border-[#1D4ED8] bg-blue-50/40"
-                          : "border-slate-200"
+                          ? "border-[#1D4ED8] bg-blue-50/40 dark:bg-blue-950/40"
+                          : "border-slate-200 dark:border-slate-800"
                       }`}
                     >
                       <button
@@ -1097,28 +1097,28 @@ export function CurriculumManager({
                         className="w-full text-left flex items-start justify-between gap-2"
                       >
                         <div>
-                          <p className="text-sm font-bold text-[#0B1F3A]">
+                          <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                             {topic.title}
                           </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                             {topic.estimated_minutes} min
                           </p>
                         </div>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
                             topic.is_published
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-200 text-slate-700"
+                              ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                           }`}
                         >
                           {topic.is_published ? "Live" : "Draft"}
                         </span>
                       </button>
-                      <div className="mt-2 pt-2 border-t border-slate-100 flex items-center gap-3 text-[11px] font-semibold">
+                      <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3 text-[11px] font-semibold">
                         <button
                           type="button"
                           onClick={() => setTopicForm(topic)}
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           Edit
                         </button>
@@ -1133,7 +1133,7 @@ export function CurriculumManager({
                               )
                             )
                           }
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           {topic.is_published ? "Unpublish" : "Publish"}
                         </button>
@@ -1146,7 +1146,7 @@ export function CurriculumManager({
                               );
                             }
                           }}
-                          className="text-red-600 hover:text-red-800 ml-auto"
+                          className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 ml-auto"
                         >
                           Delete
                         </button>
@@ -1162,16 +1162,16 @@ export function CurriculumManager({
 
       {/* 4. Lessons & PDF Resources Management */}
       {activeTopic && (
-        <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-300">
                 Topic Selected: {activeTopic.title}
               </p>
-              <h2 className="text-lg font-bold text-[#0B1F3A] mt-0.5">
+              <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white mt-0.5">
                 5. Lessons &amp; PDF Resources ({topicLessons.length})
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Add multiple lessons per topic, attach YouTube/HTTPS video URLs,
                 write lesson notes, and upload PDF study resources.
               </p>
@@ -1187,7 +1187,7 @@ export function CurriculumManager({
           </div>
 
           {!hasLessonsSchema && isLiveDatabase && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+            <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-950 dark:text-amber-200">
               Run{" "}
               <code className="font-mono">
                 supabase/migrations/202612170003_lessons_resources_bookmarks.sql
@@ -1201,9 +1201,9 @@ export function CurriculumManager({
               onSubmit={(e) =>
                 handleFormSubmit(e, saveLessonAction, () => setLessonForm(null))
               }
-              className="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3"
+              className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-4 space-y-3"
             >
-              <h3 className="text-sm font-bold text-[#0B1F3A]">
+              <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                 {lessonForm === "new"
                   ? `Create Lesson in "${activeTopic.title}"`
                   : `Edit Lesson: ${lessonForm.title}`}
@@ -1219,13 +1219,13 @@ export function CurriculumManager({
                   required
                   defaultValue={lessonForm === "new" ? "" : lessonForm.title}
                   placeholder="Lesson title"
-                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                 />
                 <input
                   name="slug"
                   defaultValue={lessonForm === "new" ? "" : lessonForm.slug}
                   placeholder="URL slug (auto)"
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                 />
               </div>
 
@@ -1235,7 +1235,7 @@ export function CurriculumManager({
                   lessonForm === "new" ? "" : lessonForm.description
                 }
                 placeholder="Short lesson description"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1246,7 +1246,7 @@ export function CurriculumManager({
                     lessonForm === "new" ? "" : lessonForm.video_url ?? ""
                   }
                   placeholder="Video URL (https://youtube.com/... or Vimeo/MP4)"
-                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                 />
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -1259,7 +1259,7 @@ export function CurriculumManager({
                         : lessonForm.duration_minutes ?? ""
                     }
                     placeholder="Minutes"
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   />
                   <input
                     name="displayOrder"
@@ -1271,7 +1271,7 @@ export function CurriculumManager({
                         : lessonForm.display_order
                     }
                     placeholder="Order"
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
@@ -1283,11 +1283,11 @@ export function CurriculumManager({
                   lessonForm === "new" ? "" : lessonForm.written_content
                 }
                 placeholder="Written lesson content and key points..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                   <input
                     type="checkbox"
                     name="isPublished"
@@ -1301,14 +1301,14 @@ export function CurriculumManager({
                   <button
                     type="button"
                     onClick={() => setLessonForm(null)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold"
+                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-3 py-1.5 text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-3.5 py-1.5 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] dark:bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white"
                   >
                     {isPending && (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1324,7 +1324,7 @@ export function CurriculumManager({
             {/* Lessons List */}
             <div className="space-y-2.5">
               {topicLessons.length === 0 ? (
-                <p className="text-xs text-slate-500 py-4 text-center rounded-xl border border-dashed border-slate-200">
+                <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800">
                   No lessons in this topic yet. Click &ldquo;New Lesson&rdquo;
                   above.
                 </p>
@@ -1340,8 +1340,8 @@ export function CurriculumManager({
                       key={lesson.id}
                       className={`rounded-xl border p-3.5 ${
                         selected
-                          ? "border-[#1D4ED8] bg-blue-50/40"
-                          : "border-slate-200"
+                          ? "border-[#1D4ED8] bg-blue-50/40 dark:bg-blue-950/40"
+                          : "border-slate-200 dark:border-slate-800"
                       }`}
                     >
                       <button
@@ -1350,15 +1350,15 @@ export function CurriculumManager({
                         className="w-full text-left flex items-start justify-between gap-2"
                       >
                         <div>
-                          <p className="text-sm font-bold text-[#0B1F3A]">
+                          <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                             #{lesson.display_order} {lesson.title}
                           </p>
-                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 mt-1">
+                          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                             {lesson.duration_minutes && (
                               <span>{lesson.duration_minutes} min</span>
                             )}
                             {lesson.video_url && (
-                              <span className="inline-flex items-center gap-1 text-[#1D4ED8]">
+                              <span className="inline-flex items-center gap-1 text-[#1D4ED8] dark:text-cyan-300">
                                 <Video className="h-3 w-3" />
                                 Video
                               </span>
@@ -1372,19 +1372,19 @@ export function CurriculumManager({
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold shrink-0 ${
                             lesson.is_published
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-200 text-slate-700"
+                              ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                           }`}
                         >
                           {lesson.is_published ? "Live" : "Draft"}
                         </span>
                       </button>
 
-                      <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-3 text-[11px] font-semibold">
+                      <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3 text-[11px] font-semibold">
                         <button
                           type="button"
                           onClick={() => setLessonForm(lesson)}
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           Edit
                         </button>
@@ -1399,7 +1399,7 @@ export function CurriculumManager({
                               )
                             )
                           }
-                          className="text-slate-600 hover:text-[#1D4ED8]"
+                          className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                         >
                           {lesson.is_published ? "Unpublish" : "Publish"}
                         </button>
@@ -1412,7 +1412,7 @@ export function CurriculumManager({
                               );
                             }
                           }}
-                          className="text-red-600 hover:text-red-800 ml-auto"
+                          className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 ml-auto"
                         >
                           Delete
                         </button>
@@ -1424,13 +1424,13 @@ export function CurriculumManager({
             </div>
 
             {/* PDF Resources Panel for Selected Lesson */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-4">
               <div>
-                <h3 className="text-sm font-bold text-[#0B1F3A]">
+                <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                   PDF Resources for{" "}
                   {activeLesson ? activeLesson.title : "Selected Lesson"}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Upload PDF notes, chapter summaries, or formula sheets (max 20
                   MB, private storage).
                 </p>
@@ -1445,7 +1445,7 @@ export function CurriculumManager({
                         form.reset()
                       );
                     }}
-                    className="rounded-xl bg-white border border-slate-200 p-3.5 space-y-2.5"
+                    className="rounded-xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5"
                   >
                     <input
                       type="hidden"
@@ -1457,12 +1457,12 @@ export function CurriculumManager({
                         name="title"
                         required
                         placeholder="Resource title e.g. Formula Sheet"
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                       />
                       <select
                         name="resourceType"
                         defaultValue="pdf_notes"
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
                       >
                         <option value="pdf_notes">PDF Notes</option>
                         <option value="chapter_summary">Chapter Summary</option>
@@ -1479,11 +1479,11 @@ export function CurriculumManager({
                       type="file"
                       required
                       accept="application/pdf,.pdf"
-                      className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#1D4ED8]"
+                      className="block w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 dark:file:bg-blue-950/60 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#1D4ED8] dark:file:text-cyan-300"
                     />
 
                     <div className="flex items-center justify-between pt-1">
-                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                         <input
                           type="checkbox"
                           name="isPublished"
@@ -1504,20 +1504,20 @@ export function CurriculumManager({
 
                   <div className="space-y-2">
                     {activeLessonResources.length === 0 ? (
-                      <p className="text-xs text-slate-500 text-center py-2">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-2">
                         No PDF resources uploaded for this lesson yet.
                       </p>
                     ) : (
                       activeLessonResources.map((res) => (
                         <div
                           key={res.id}
-                          className="rounded-lg bg-white border border-slate-200 p-3 flex items-center justify-between gap-3"
+                          className="rounded-lg bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-3 flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-[#0B1F3A] truncate">
+                            <p className="text-xs font-bold text-[#0B1F3A] dark:text-white truncate">
                               {res.title}
                             </p>
-                            <p className="text-[11px] text-slate-500 truncate">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                               {res.file_name} •{" "}
                               {res.is_published ? "Published" : "Draft"}
                             </p>
@@ -1534,7 +1534,7 @@ export function CurriculumManager({
                                   )
                                 )
                               }
-                              className="text-slate-600 hover:text-[#1D4ED8]"
+                              className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                             >
                               {res.is_published ? "Hide" : "Publish"}
                             </button>
@@ -1549,7 +1549,7 @@ export function CurriculumManager({
                                   );
                                 }
                               }}
-                              className="text-red-600 hover:text-red-800"
+                              className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
                             >
                               Delete
                             </button>

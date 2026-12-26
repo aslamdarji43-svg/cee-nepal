@@ -50,8 +50,8 @@ export function QuestionBookmarkButton({
       aria-pressed={bookmarked}
       className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
         bookmarked
-          ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
-          : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-[#1D4ED8]"
+          ? "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60"
+          : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-500 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
       }`}
     >
       {pending ? (

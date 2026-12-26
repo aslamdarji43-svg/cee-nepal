@@ -147,47 +147,47 @@ async function LessonDetailContent({
       {/* Full Hierarchy Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-600"
+        className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400"
       >
-        <Link href="/pathways" className="hover:text-[#0B1F3A] font-medium">
+        <Link href="/pathways" className="hover:text-[#0B1F3A] dark:hover:text-white font-medium">
           Pathways
         </Link>
-        <ChevronRight className="h-4 w-4 text-slate-400" />
+        <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
         <Link
           href={`/pathways/${pathway.slug}`}
-          className="hover:text-[#0B1F3A] font-medium"
+          className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
           {pathway.short_title}
         </Link>
         {level && (
           <>
-            <ChevronRight className="h-4 w-4 text-slate-400" />
-            <span className="font-medium text-slate-700">{level.title}</span>
+            <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+            <span className="font-medium text-slate-700 dark:text-slate-300">{level.title}</span>
           </>
         )}
-        <ChevronRight className="h-4 w-4 text-slate-400" />
+        <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
         <Link
           href={`/pathways/${pathway.slug}/subjects/${subject.id}`}
-          className="hover:text-[#0B1F3A] font-medium"
+          className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
           {subject.title}
         </Link>
-        <ChevronRight className="h-4 w-4 text-slate-400" />
+        <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
         <Link
           href={`/pathways/${pathway.slug}/chapters/${chapter.id}`}
-          className="hover:text-[#0B1F3A] font-medium"
+          className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
           {chapter.title}
         </Link>
-        <ChevronRight className="h-4 w-4 text-slate-400" />
+        <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
         <Link
           href={`/pathways/${pathway.slug}/topics/${topic.id}`}
-          className="hover:text-[#0B1F3A] font-medium"
+          className="hover:text-[#0B1F3A] dark:hover:text-white font-medium"
         >
           {topic.title}
         </Link>
-        <ChevronRight className="h-4 w-4 text-slate-400" />
-        <span className="font-bold text-[#0B1F3A]">{lesson.title}</span>
+        <ChevronRight className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+        <span className="font-bold text-[#0B1F3A] dark:text-white">{lesson.title}</span>
       </nav>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -255,8 +255,8 @@ async function LessonDetailContent({
                       aria-pressed={isBookmarked}
                       className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
                         isBookmarked
-                          ? "border-blue-300 bg-blue-50 text-[#1D4ED8]"
-                          : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                          ? "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-cyan-300"
+                          : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
                       }`}
                     >
                       <Bookmark
@@ -301,7 +301,7 @@ async function LessonDetailContent({
                       className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
                         isCompleted
                           ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                          : "bg-[#0B1F3A] text-white hover:bg-[#123058]"
+                          : "bg-[#0B1F3A] dark:bg-blue-600 text-white hover:bg-[#123058] dark:hover:bg-blue-700"
                       }`}
                     >
                       <CheckCircle2 className="h-4 w-4" />
@@ -329,11 +329,11 @@ async function LessonDetailContent({
 
             {/* Written Lesson Content */}
             <section className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A]">
-                <BookOpen className="h-4 w-4 text-[#1D4ED8]" />
+              <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A] dark:text-white">
+                <BookOpen className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300" />
                 <span>Lesson Notes &amp; Explanation</span>
               </div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-5 sm:p-6 text-sm sm:text-base text-slate-800 leading-relaxed">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
                 <MathText
                   text={
                     effectiveWrittenContent ||
@@ -346,13 +346,13 @@ async function LessonDetailContent({
 
             {/* Downloadable PDF Resources */}
             <section className="space-y-3 pt-2">
-              <h2 className="text-sm font-bold text-[#0B1F3A] flex items-center gap-2">
-                <FileText className="h-4 w-4 text-[#1D4ED8]" />
+              <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+                <FileText className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300" />
                 Downloadable PDF Resources ({lessonResources.length})
               </h2>
 
               {!userId ? (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-600 flex flex-wrap items-center justify-between gap-3">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 flex flex-wrap items-center justify-between gap-3">
                   <span>
                     Sign in as a CEE Nepal student to view and download
                     attached PDF notes, formula sheets, and summaries.
@@ -361,13 +361,13 @@ async function LessonDetailContent({
                     href={`/login?next=${encodeURIComponent(
                       `/pathways/${pathway.slug}/lessons/${lesson.id}`
                     )}`}
-                    className="font-bold text-[#1D4ED8] hover:underline"
+                    className="font-bold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
                   >
                     Sign in
                   </Link>
                 </div>
               ) : lessonResources.length === 0 ? (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs sm:text-sm text-slate-500">
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                   No PDF notes or formula sheets attached to this lesson yet.
                 </div>
               ) : (
@@ -375,21 +375,21 @@ async function LessonDetailContent({
                   {lessonResources.map((resource) => (
                     <div
                       key={resource.id}
-                      className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
+                          <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
                             {RESOURCE_LABELS[resource.resource_type]}
                           </span>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-slate-500 dark:text-slate-400">
                             {formatFileSize(resource.file_size_bytes)}
                           </span>
                         </div>
-                        <p className="text-sm font-bold text-[#0B1F3A]">
+                        <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                           {resource.title}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
                           {resource.file_name}
                         </p>
                       </div>
@@ -399,7 +399,7 @@ async function LessonDetailContent({
                           href={`/api/resources/${resource.id}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-[#0B1F3A] hover:bg-slate-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
                         >
                           <ExternalLink className="h-3.5 w-3.5" />
                           View PDF
@@ -419,11 +419,11 @@ async function LessonDetailContent({
             </section>
 
             {/* Previous & Next Lesson Navigation */}
-            <div className="pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-6 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
               {prevLesson ? (
                 <Link
                   href={`/pathways/${pathway.slug}/lessons/${prevLesson.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Previous: {prevLesson.title}
@@ -431,7 +431,7 @@ async function LessonDetailContent({
               ) : (
                 <Link
                   href={`/pathways/${pathway.slug}/topics/${topic.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   Back to Topic

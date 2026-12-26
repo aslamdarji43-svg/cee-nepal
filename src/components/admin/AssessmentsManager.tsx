@@ -512,7 +512,7 @@ export function AssessmentsManager({
   return (
     <div className="space-y-6">
       {!hasExamsSchema && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-sm text-amber-950 dark:text-amber-200">
           Run{" "}
           <code className="font-mono">
             supabase/migrations/202612170004_mcq_and_exams.sql
@@ -528,21 +528,21 @@ export function AssessmentsManager({
       {feedback?.error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300"
         >
           {feedback.error}
         </div>
       )}
 
       {feedback?.success && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900 flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" />
+        <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
           <span>{feedback.success}</span>
         </div>
       )}
 
       {feedback?.failedRows && feedback.failedRows.length > 0 && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-1.5 text-xs text-red-900">
+        <div className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 space-y-1.5 text-xs text-red-900 dark:text-red-200">
           <p className="font-bold">
             Failed Rows During CSV Import ({feedback.failedRows.length}):
           </p>
@@ -555,14 +555,14 @@ export function AssessmentsManager({
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
         <button
           type="button"
           onClick={() => setTab("questions")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
             tab === "questions"
-              ? "bg-[#0B1F3A] text-white"
-              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "bg-[#0B1F3A] dark:bg-blue-600 text-white"
+              : "bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
           }`}
         >
           <HelpCircle className="h-4 w-4" />
@@ -573,8 +573,8 @@ export function AssessmentsManager({
           onClick={() => setTab("import")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
             tab === "import"
-              ? "bg-[#0B1F3A] text-white"
-              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "bg-[#0B1F3A] dark:bg-blue-600 text-white"
+              : "bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
           }`}
         >
           <FileSpreadsheet className="h-4 w-4" />
@@ -585,8 +585,8 @@ export function AssessmentsManager({
           onClick={() => setTab("exams")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
             tab === "exams"
-              ? "bg-[#0B1F3A] text-white"
-              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "bg-[#0B1F3A] dark:bg-blue-600 text-white"
+              : "bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
           }`}
         >
           <ClipboardList className="h-4 w-4" />
@@ -597,8 +597,8 @@ export function AssessmentsManager({
           onClick={() => setTab("audit")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-colors ${
             tab === "audit"
-              ? "bg-[#0B1F3A] text-white"
-              : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+              ? "bg-[#0B1F3A] dark:bg-blue-600 text-white"
+              : "bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
           }`}
         >
           <ShieldAlert className="h-4 w-4 text-amber-500" />
@@ -610,10 +610,10 @@ export function AssessmentsManager({
       {tab === "questions" && (
         <div className="space-y-5">
           {/* Search & Filters Bar */}
-          <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+          <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="relative flex-1 min-w-[220px]">
-                <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="h-4 w-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="search"
                   value={searchTerm}
@@ -622,7 +622,7 @@ export function AssessmentsManager({
                     setPage(1);
                   }}
                   placeholder="Search questions by text, source, or year..."
-                  className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 pl-9 pr-3 py-2 text-sm"
                 />
               </div>
 
@@ -646,7 +646,7 @@ export function AssessmentsManager({
                   setFilterTopic("");
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
               >
                 <option value="">All Pathways</option>
                 {pathways.map((p) => (
@@ -664,7 +664,7 @@ export function AssessmentsManager({
                   setFilterTopic("");
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
               >
                 <option value="">All Subjects</option>
                 {filterSubjects.map((s) => (
@@ -682,7 +682,7 @@ export function AssessmentsManager({
                   setFilterTopic("");
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs disabled:bg-slate-100"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs disabled:bg-slate-100 dark:disabled:bg-slate-900 dark:disabled:text-slate-500"
               >
                 <option value="">All Chapters</option>
                 {filterChapters.map((c) => (
@@ -699,7 +699,7 @@ export function AssessmentsManager({
                   setFilterTopic(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs disabled:bg-slate-100"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs disabled:bg-slate-100 dark:disabled:bg-slate-900 dark:disabled:text-slate-500"
               >
                 <option value="">All Topics</option>
                 {filterTopics.map((t) => (
@@ -715,7 +715,7 @@ export function AssessmentsManager({
                   setFilterDifficulty(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
               >
                 <option value="">All Difficulty</option>
                 <option value="easy">Easy</option>
@@ -731,7 +731,7 @@ export function AssessmentsManager({
                   );
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
               >
                 <option value="all">All Status</option>
                 <option value="published">Published</option>
@@ -747,7 +747,7 @@ export function AssessmentsManager({
                   );
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
               >
                 <option value="all">All Verification</option>
                 <option value="verified">Verified</option>
@@ -760,7 +760,7 @@ export function AssessmentsManager({
                   setFilterYear(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
               >
                 <option value="">All Years</option>
                 {availableYears.map((yr) => (
@@ -777,7 +777,7 @@ export function AssessmentsManager({
                     e.target.value as "newest" | "oldest" | "difficulty" | "marks"
                   )
                 }
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-2.5 py-1.5 text-xs"
               >
                 <option value="newest">Sort: Newest</option>
                 <option value="oldest">Sort: Oldest</option>
@@ -792,9 +792,9 @@ export function AssessmentsManager({
             <form
               key={questionFormOpen === "new" ? "new-question" : questionFormOpen.id}
               onSubmit={handleQuestionSubmit}
-              className="rounded-2xl border border-blue-200 bg-blue-50/40 p-5 sm:p-6 space-y-5"
+              className="rounded-2xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-5 sm:p-6 space-y-5"
             >
-              <h2 className="text-base font-bold text-[#0B1F3A]">
+              <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
                 {questionFormOpen === "new"
                   ? "Create MCQ Question"
                   : "Edit MCQ Question"}
@@ -821,7 +821,7 @@ export function AssessmentsManager({
                         setQChapterId("");
                         setQTopicId("");
                       }}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     >
                       {pathways.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -847,7 +847,7 @@ export function AssessmentsManager({
                           setQChapterId("");
                           setQTopicId("");
                         }}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                       >
                         <option value="">All Classes</option>
                         {qLevels.map((lv) => (
@@ -867,7 +867,7 @@ export function AssessmentsManager({
                         setQChapterId("");
                         setQTopicId("");
                       }}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     >
                       <option value="">Select Subject</option>
                       {qSubjects.map((s) => {
@@ -890,7 +890,7 @@ export function AssessmentsManager({
                         setQChapterId(e.target.value);
                         setQTopicId("");
                       }}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     >
                       <option value="">Optional Chapter</option>
                       {qChapters.map((c) => (
@@ -904,7 +904,7 @@ export function AssessmentsManager({
                       name="topicId"
                       value={qTopicId}
                       onChange={(e) => setQTopicId(e.target.value)}
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     >
                       <option value="">Optional Topic</option>
                       {qTopics.map((t) => (
@@ -922,7 +922,7 @@ export function AssessmentsManager({
                     value={previewStem}
                     onChange={(e) => setPreviewStem(e.target.value)}
                     placeholder="Question text (supports KaTeX $...$ and chemistry $\ce{H2SO4}$)"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                   />
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -932,7 +932,7 @@ export function AssessmentsManager({
                       value={previewOptA}
                       onChange={(e) => setPreviewOptA(e.target.value)}
                       placeholder="Option A"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                     />
                     <input
                       name="optionB"
@@ -940,7 +940,7 @@ export function AssessmentsManager({
                       value={previewOptB}
                       onChange={(e) => setPreviewOptB(e.target.value)}
                       placeholder="Option B"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                     />
                     <input
                       name="optionC"
@@ -948,7 +948,7 @@ export function AssessmentsManager({
                       value={previewOptC}
                       onChange={(e) => setPreviewOptC(e.target.value)}
                       placeholder="Option C"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                     />
                     <input
                       name="optionD"
@@ -956,7 +956,7 @@ export function AssessmentsManager({
                       value={previewOptD}
                       onChange={(e) => setPreviewOptD(e.target.value)}
                       placeholder="Option D"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                     />
                   </div>
 
@@ -967,7 +967,7 @@ export function AssessmentsManager({
                       onChange={(e) =>
                         setPreviewCorrect(e.target.value as OptionLabel)
                       }
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     >
                       <option value="A">Key: A</option>
                       <option value="B">Key: B</option>
@@ -982,7 +982,7 @@ export function AssessmentsManager({
                           ? "medium"
                           : questionFormOpen.difficulty
                       }
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     >
                       <option value="easy">Easy</option>
                       <option value="medium">Medium</option>
@@ -998,7 +998,7 @@ export function AssessmentsManager({
                         questionFormOpen === "new" ? 1 : questionFormOpen.marks
                       }
                       title="Marks for correct answer"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     />
 
                     <input
@@ -1012,7 +1012,7 @@ export function AssessmentsManager({
                           : questionFormOpen.negative_marks
                       }
                       title="Negative marks for wrong answer"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                     />
                   </div>
 
@@ -1022,11 +1022,11 @@ export function AssessmentsManager({
                     value={previewExplanation}
                     onChange={(e) => setPreviewExplanation(e.target.value)}
                     placeholder="Overall explanation (released after submission)"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                   />
 
-                  <div className="rounded-xl border border-slate-200 bg-white p-3 space-y-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-3 space-y-2">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                       Option-by-Option Rationale (Optional — shown on Results Review)
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1035,28 +1035,28 @@ export function AssessmentsManager({
                         value={previewOptExpA}
                         onChange={(e) => setPreviewOptExpA(e.target.value)}
                         placeholder="Why Option A is right/wrong..."
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                       />
                       <input
                         name="optionExpB"
                         value={previewOptExpB}
                         onChange={(e) => setPreviewOptExpB(e.target.value)}
                         placeholder="Why Option B is right/wrong..."
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                       />
                       <input
                         name="optionExpC"
                         value={previewOptExpC}
                         onChange={(e) => setPreviewOptExpC(e.target.value)}
                         placeholder="Why Option C is right/wrong..."
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                       />
                       <input
                         name="optionExpD"
                         value={previewOptExpD}
                         onChange={(e) => setPreviewOptExpD(e.target.value)}
                         placeholder="Why Option D is right/wrong..."
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-2.5 py-1.5 text-xs"
                       />
                     </div>
                   </div>
@@ -1070,7 +1070,7 @@ export function AssessmentsManager({
                           : questionFormOpen.source ?? ""
                       }
                       placeholder="Source (e.g., Original Sample / Faculty Note)"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-xs sm:text-sm"
                     />
                     <input
                       name="sourceYear"
@@ -1083,7 +1083,7 @@ export function AssessmentsManager({
                           : questionFormOpen.source_year ?? ""
                       }
                       placeholder="Year (optional, e.g. 2026)"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-xs sm:text-sm"
                     />
                   </div>
 
@@ -1094,18 +1094,18 @@ export function AssessmentsManager({
                       value={previewImageUrl}
                       onChange={(e) => setPreviewImageUrl(e.target.value)}
                       placeholder="Optional image URL (https://...)"
-                      className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-xs"
                     />
                     <input
                       name="imageFile"
                       type="file"
                       accept="image/*"
-                      className="block w-full text-xs text-slate-600"
+                      className="block w-full text-xs text-slate-600 dark:text-slate-300"
                     />
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700">
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
                       <label className="inline-flex items-center gap-1.5 cursor-pointer">
                         <input
                           type="checkbox"
@@ -1158,14 +1158,14 @@ export function AssessmentsManager({
                       <button
                         type="button"
                         onClick={() => setQuestionFormOpen(null)}
-                        className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-4 py-2 text-xs font-semibold"
                       >
                         Cancel
                       </button>
                       <button
                         type="submit"
                         disabled={isPending}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] px-4 py-2 text-xs font-bold text-white"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#0B1F3A] dark:bg-blue-600 px-4 py-2 text-xs font-bold text-white"
                       >
                         {isPending && (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1177,11 +1177,11 @@ export function AssessmentsManager({
                 </div>
 
                 {/* Right Student View Preview */}
-                <div className="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 space-y-4">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8]">
+                <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-300">
                     Student View Preview
                   </p>
-                  <div className="text-sm font-medium text-[#0B1F3A]">
+                  <div className="text-sm font-medium text-[#0B1F3A] dark:text-white">
                     <MathText
                       text={
                         previewStem || "Question stem preview appears here..."
@@ -1189,7 +1189,7 @@ export function AssessmentsManager({
                     />
                   </div>
                   {previewImageUrl.trim() && (
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-2 overflow-hidden">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2 overflow-hidden">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={previewImageUrl.trim()}
@@ -1211,8 +1211,8 @@ export function AssessmentsManager({
                         key={label}
                         className={`rounded-xl border p-2.5 text-xs flex items-start gap-2 ${
                           previewCorrect === label
-                            ? "border-emerald-300 bg-emerald-50"
-                            : "border-slate-200 bg-slate-50"
+                            ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200"
+                            : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
                         }`}
                       >
                         <span className="font-extrabold">{label}.</span>
@@ -1221,8 +1221,8 @@ export function AssessmentsManager({
                     ))}
                   </div>
                   {previewExplanation && (
-                    <div className="rounded-xl bg-blue-50 p-3 text-xs text-slate-700">
-                      <strong className="text-[#0B1F3A]">Explanation: </strong>
+                    <div className="rounded-xl bg-blue-50 dark:bg-blue-950/40 p-3 text-xs text-slate-700 dark:text-slate-200">
+                      <strong className="text-[#0B1F3A] dark:text-white">Explanation: </strong>
                       <MathText text={previewExplanation} />
                     </div>
                   )}
@@ -1232,10 +1232,10 @@ export function AssessmentsManager({
           )}
 
           {/* Paginated Question Bank Table */}
-          <div className="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+          <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
-                <thead className="bg-slate-50 text-left text-xs font-bold uppercase tracking-wider text-slate-500">
+              <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm">
+                <thead className="bg-slate-50 dark:bg-slate-900 text-left text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <tr>
                     <th className="px-4 py-3">Question</th>
                     <th className="px-4 py-3">Pathway / Subject</th>
@@ -1245,12 +1245,12 @@ export function AssessmentsManager({
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {paginatedQuestions.length === 0 ? (
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-4 py-8 text-center text-sm text-slate-500"
+                        className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400"
                       >
                         No questions match your current filters.
                       </td>
@@ -1262,18 +1262,18 @@ export function AssessmentsManager({
                       const sol = solutionByQ.get(q.id);
 
                       return (
-                        <tr key={q.id} className="hover:bg-slate-50/70">
+                        <tr key={q.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/60">
                           <td className="px-4 py-3 max-w-md">
-                            <div className="text-xs sm:text-sm font-medium text-[#0B1F3A] line-clamp-2">
+                            <div className="text-xs sm:text-sm font-medium text-[#0B1F3A] dark:text-white line-clamp-2">
                               <MathText text={q.question_text} />
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                          <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                             <div>
                               {path?.short_title} • {sub?.title}
                             </div>
                             {(q.source || q.source_year || q.image_url) && (
-                              <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400 dark:text-slate-500">
                                 {(q.source || q.source_year) && (
                                   <span>
                                     {q.source || "Source"}
@@ -1281,17 +1281,17 @@ export function AssessmentsManager({
                                   </span>
                                 )}
                                 {q.image_url && (
-                                  <span className="rounded bg-sky-50 px-1.5 py-0.5 font-semibold text-sky-700">
+                                  <span className="rounded bg-sky-50 dark:bg-sky-950/60 px-1.5 py-0.5 font-semibold text-sky-700 dark:text-sky-300">
                                     Diagram
                                   </span>
                                 )}
                               </div>
                             )}
                           </td>
-                          <td className="px-4 py-3 text-xs capitalize text-slate-700">
+                          <td className="px-4 py-3 text-xs capitalize text-slate-700 dark:text-slate-300">
                             {q.difficulty}
                           </td>
-                          <td className="px-4 py-3 text-xs font-bold text-emerald-700">
+                          <td className="px-4 py-3 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                             {sol?.correct_label ?? "—"}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
@@ -1299,10 +1299,10 @@ export function AssessmentsManager({
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                   q.is_archived
-                                    ? "bg-amber-100 text-amber-800"
+                                    ? "bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300"
                                     : q.is_published
-                                    ? "bg-emerald-100 text-emerald-800"
-                                    : "bg-slate-200 text-slate-700"
+                                    ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                                    : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                                 }`}
                               >
                                 {q.is_archived
@@ -1314,8 +1314,8 @@ export function AssessmentsManager({
                               <span
                                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                                   q.is_verified
-                                    ? "bg-blue-100 text-[#1D4ED8]"
-                                    : "bg-rose-100 text-rose-700"
+                                    ? "bg-blue-100 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-cyan-300"
+                                    : "bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300"
                                 }`}
                               >
                                 {q.is_verified ? "Verified" : "Unverified"}
@@ -1341,8 +1341,8 @@ export function AssessmentsManager({
                                 }
                                 className={
                                   q.is_verified
-                                    ? "text-[#1D4ED8] hover:text-slate-600"
-                                    : "text-rose-600 hover:text-emerald-700"
+                                    ? "text-[#1D4ED8] dark:text-cyan-300 hover:text-slate-600 dark:hover:text-slate-300"
+                                    : "text-rose-600 dark:text-rose-400 hover:text-emerald-700 dark:hover:text-emerald-300"
                                 }
                               >
                                 {q.is_verified ? (
@@ -1355,7 +1355,7 @@ export function AssessmentsManager({
                                 type="button"
                                 onClick={() => openEditQuestion(q)}
                                 title="Edit question"
-                                className="text-slate-600 hover:text-[#1D4ED8]"
+                                className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                               >
                                 <Pencil className="h-3.5 w-3.5" />
                               </button>
@@ -1371,7 +1371,7 @@ export function AssessmentsManager({
                                   )
                                 }
                                 title={q.is_published ? "Unpublish" : "Publish"}
-                                className="text-slate-600 hover:text-[#1D4ED8]"
+                                className="text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                               >
                                 {q.is_published ? (
                                   <EyeOff className="h-3.5 w-3.5" />
@@ -1391,7 +1391,7 @@ export function AssessmentsManager({
                                   )
                                 }
                                 title={q.is_archived ? "Unarchive" : "Archive"}
-                                className="text-slate-600 hover:text-amber-700"
+                                className="text-slate-600 dark:text-slate-300 hover:text-amber-700 dark:hover:text-amber-400"
                               >
                                 <Archive className="h-3.5 w-3.5" />
                               </button>
@@ -1407,7 +1407,7 @@ export function AssessmentsManager({
                                   }
                                 }}
                                 title="Delete"
-                                className="text-red-600 hover:text-red-800"
+                                className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -1422,7 +1422,7 @@ export function AssessmentsManager({
             </div>
 
             {/* Pagination Controls */}
-            <div className="px-4 py-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+            <div className="px-4 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
               <span>
                 Showing {paginatedQuestions.length} of{" "}
                 {filteredQuestions.length} questions (Page {currentPage} of{" "}
@@ -1433,7 +1433,7 @@ export function AssessmentsManager({
                   type="button"
                   disabled={currentPage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-slate-300 px-3 py-1 font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1 font-semibold disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -1441,7 +1441,7 @@ export function AssessmentsManager({
                   type="button"
                   disabled={currentPage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-lg border border-slate-300 px-3 py-1 font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1 font-semibold disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -1453,13 +1453,13 @@ export function AssessmentsManager({
 
       {/* TAB 2: BULK CSV QUESTION IMPORT */}
       {tab === "import" && (
-        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-5">
+        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-lg font-bold text-[#0B1F3A]">
+              <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
                 Bulk CSV Question Import
               </h2>
-              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
                 Download the CSV template, upload your file to validate every
                 row, review errors/duplicates, and confirm import explicitly.
               </p>
@@ -1467,29 +1467,29 @@ export function AssessmentsManager({
             <button
               type="button"
               onClick={handleDownloadCsvTemplate}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               <Download className="h-4 w-4" />
               Download CSV Template
             </button>
           </div>
 
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5">
-            <label className="block text-xs font-bold text-[#0B1F3A] mb-2">
+          <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-5">
+            <label className="block text-xs font-bold text-[#0B1F3A] dark:text-white mb-2">
               Upload CSV File (.csv)
             </label>
             <input
               type="file"
               accept=".csv,text/csv"
               onChange={(e) => void handleCsvFileChange(e)}
-              className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1D4ED8] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white"
+              className="block w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#1D4ED8] file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-white"
             />
           </div>
 
           {csvHeaderError && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+              className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300"
             >
               {csvHeaderError}
             </div>
@@ -1498,31 +1498,31 @@ export function AssessmentsManager({
           {csvValidationRows && (
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-                <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
-                  <p className="text-xl font-extrabold text-emerald-700">
+                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3">
+                  <p className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300">
                     {validCsvRows.length}
                   </p>
-                  <p className="text-xs text-emerald-800">Ready to Import</p>
+                  <p className="text-xs text-emerald-800 dark:text-emerald-200">Ready to Import</p>
                 </div>
-                <div className="rounded-xl bg-amber-50 border border-amber-200 p-3">
-                  <p className="text-xl font-extrabold text-amber-800">
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3">
+                  <p className="text-xl font-extrabold text-amber-800 dark:text-amber-300">
                     {duplicateCsvRows.length}
                   </p>
-                  <p className="text-xs text-amber-800">Duplicates Skipped</p>
+                  <p className="text-xs text-amber-800 dark:text-amber-200">Duplicates Skipped</p>
                 </div>
-                <div className="rounded-xl bg-red-50 border border-red-200 p-3">
-                  <p className="text-xl font-extrabold text-red-700">
+                <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 p-3">
+                  <p className="text-xl font-extrabold text-red-700 dark:text-red-300">
                     {invalidCsvRows.length}
                   </p>
-                  <p className="text-xs text-red-800">Invalid Rows</p>
+                  <p className="text-xs text-red-800 dark:text-red-200">Invalid Rows</p>
                 </div>
               </div>
 
               {(invalidCsvRows.length > 0 || duplicateCsvRows.length > 0) && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 space-y-2.5">
+                <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-                      <AlertTriangle className="h-4 w-4 text-amber-700" />
+                    <p className="text-xs font-bold text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
+                      <AlertTriangle className="h-4 w-4 text-amber-700 dark:text-amber-400" />
                       Validation Issues ({invalidCsvRows.length} invalid,{" "}
                       {duplicateCsvRows.length} duplicates) — Click &ldquo;Fix
                       Row&rdquo; on any item below to edit and re-validate live.
@@ -1534,7 +1534,7 @@ export function AssessmentsManager({
                       return (
                         <div
                           key={row.rowNumber}
-                          className="text-xs text-amber-950 bg-white rounded-xl p-3 border border-amber-200 space-y-2"
+                          className="text-xs text-amber-950 dark:text-slate-100 bg-white dark:bg-slate-950 rounded-xl p-3 border border-amber-200 dark:border-amber-800/80 space-y-2"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
@@ -1548,18 +1548,18 @@ export function AssessmentsManager({
                                   isEditing ? null : row.rowNumber
                                 )
                               }
-                              className="rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-900 hover:bg-amber-100"
+                              className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 px-2.5 py-1 text-[11px] font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60"
                             >
                               {isEditing ? "Done Editing" : "Fix Row"}
                             </button>
                           </div>
                           {!isEditing && (
-                            <p className="italic text-slate-600 truncate">
+                            <p className="italic text-slate-600 dark:text-slate-400 truncate">
                               {row.questionPreview}
                             </p>
                           )}
                           {isEditing && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-amber-100">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-amber-100 dark:border-slate-800">
                               <input
                                 value={row.raw.pathwaySlug}
                                 onChange={(e) =>
@@ -1568,7 +1568,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="pathway_slug"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.classSlug}
@@ -1578,7 +1578,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="class_slug (optional)"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.subjectSlug}
@@ -1588,7 +1588,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="subject_slug"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.chapterSlug}
@@ -1598,7 +1598,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="chapter_slug (optional)"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.questionText}
@@ -1608,7 +1608,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="question_text"
-                                className="sm:col-span-2 lg:col-span-4 rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="sm:col-span-2 lg:col-span-4 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.optionA}
@@ -1618,7 +1618,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="option_a"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.optionB}
@@ -1628,7 +1628,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="option_b"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.optionC}
@@ -1638,7 +1638,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="option_c"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <input
                                 value={row.raw.optionD}
@@ -1648,7 +1648,7 @@ export function AssessmentsManager({
                                   })
                                 }
                                 placeholder="option_d"
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               />
                               <select
                                 value={row.raw.correctOption.toUpperCase()}
@@ -1657,7 +1657,7 @@ export function AssessmentsManager({
                                     correctOption: e.target.value,
                                   })
                                 }
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               >
                                 <option value="">Correct: ?</option>
                                 <option value="A">Correct: A</option>
@@ -1672,7 +1672,7 @@ export function AssessmentsManager({
                                     difficulty: e.target.value,
                                   })
                                 }
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               >
                                 <option value="easy">easy</option>
                                 <option value="medium">medium</option>
@@ -1685,7 +1685,7 @@ export function AssessmentsManager({
                                     verified: e.target.value,
                                   })
                                 }
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               >
                                 <option value="false">verified: false</option>
                                 <option value="true">verified: true</option>
@@ -1697,7 +1697,7 @@ export function AssessmentsManager({
                                     publish: e.target.value,
                                   })
                                 }
-                                className="rounded border border-slate-300 px-2 py-1 text-xs"
+                                className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1 text-xs"
                               >
                                 <option value="false">publish: false (Draft)</option>
                                 <option value="true">publish: true</option>
@@ -1714,7 +1714,7 @@ export function AssessmentsManager({
               {validCsvRows.length > 0 && (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#0B1F3A]">
+                    <p className="text-xs font-bold text-[#0B1F3A] dark:text-white">
                       Preview Valid Questions ({validCsvRows.length}):
                     </p>
                     <div className="flex gap-1.5 text-[11px]">
@@ -1725,8 +1725,8 @@ export function AssessmentsManager({
                           onClick={() => setCsvViewFilter(mode)}
                           className={`rounded-lg px-2.5 py-1 font-semibold capitalize ${
                             csvViewFilter === mode
-                              ? "bg-[#0B1F3A] text-white"
-                              : "bg-slate-100 text-slate-700"
+                              ? "bg-[#0B1F3A] dark:bg-blue-600 text-white"
+                              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
                           }`}
                         >
                           {mode}
@@ -1740,9 +1740,9 @@ export function AssessmentsManager({
                       .map((row) => (
                         <div
                           key={row.rowNumber}
-                          className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-1"
+                          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3 text-xs space-y-1"
                         >
-                          <div className="flex flex-wrap justify-between gap-2 font-bold text-[#1D4ED8]">
+                          <div className="flex flex-wrap justify-between gap-2 font-bold text-[#1D4ED8] dark:text-cyan-300">
                             <span>
                               Row {row.rowNumber} • {row.pathwayTitle} •{" "}
                               {row.subjectTitle}
@@ -1755,7 +1755,7 @@ export function AssessmentsManager({
                               {row.isPublished ? "Publish" : "Draft"}
                             </span>
                           </div>
-                          <div className="text-[#0B1F3A]">
+                          <div className="text-[#0B1F3A] dark:text-white">
                             <MathText text={row.questionText} />
                           </div>
                         </div>
@@ -1765,7 +1765,7 @@ export function AssessmentsManager({
               )}
 
               {feedback?.failedRows && feedback.failedRows.length > 0 && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-1.5 text-xs text-red-900">
+                <div className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 p-4 space-y-1.5 text-xs text-red-900 dark:text-red-200">
                   <p className="font-bold">
                     Failed Rows During Server Import ({feedback.failedRows.length}):
                   </p>
@@ -1784,7 +1784,7 @@ export function AssessmentsManager({
                     setCsvValidationRows(null);
                     setCsvHeaderError(null);
                   }}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700"
+                  className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Cancel Import
                 </button>
@@ -1812,7 +1812,7 @@ export function AssessmentsManager({
       {tab === "exams" && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-600">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Configure exams, availability windows, question order, and review
               real student attempts &amp; scores.
             </p>
@@ -1832,9 +1832,9 @@ export function AssessmentsManager({
           {examFormOpen && (
             <form
               onSubmit={handleExamSubmit}
-              className="rounded-2xl border border-blue-200 bg-blue-50/40 p-5 sm:p-6 space-y-4"
+              className="rounded-2xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/40 dark:bg-blue-950/30 p-5 sm:p-6 space-y-4"
             >
-              <h2 className="text-base font-bold text-[#0B1F3A]">
+              <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
                 {examFormOpen === "new"
                   ? "Create Examination"
                   : `Edit Exam: ${examFormOpen.title}`}
@@ -1843,7 +1843,7 @@ export function AssessmentsManager({
                 <>
                   <input type="hidden" name="id" value={examFormOpen.id} />
                   {attempts.some((a) => a.exam_id === examFormOpen.id) && (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
                       This exam already has student attempts. Saving changes
                       creates a new exam version for future attempts while
                       preserving active and past attempts intact.
@@ -1858,7 +1858,7 @@ export function AssessmentsManager({
                   required
                   defaultValue={examFormOpen === "new" ? "" : examFormOpen.title}
                   placeholder="Exam title"
-                  className="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="sm:col-span-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
                 />
                 <select
                   name="examType"
@@ -1867,7 +1867,7 @@ export function AssessmentsManager({
                       ? "chapter_test"
                       : examFormOpen.exam_type
                   }
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                 >
                   <option value="topic_practice">Topic-wise Practice</option>
                   <option value="chapter_test">Chapter Test</option>
@@ -1883,19 +1883,19 @@ export function AssessmentsManager({
                   examFormOpen === "new" ? "" : examFormOpen.description
                 }
                 placeholder="Examination description"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-sm"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Pathway
                   </label>
                   <select
                     name="pathwayId"
                     value={ePathwayId}
                     onChange={(e) => setEPathwayId(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   >
                     {pathways.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -1906,7 +1906,7 @@ export function AssessmentsManager({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Subjects (hold Ctrl to select multiple)
                   </label>
                   <select
@@ -1915,7 +1915,7 @@ export function AssessmentsManager({
                     defaultValue={
                       examFormOpen === "new" ? [] : examFormOpen.subject_ids
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs h-24"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-1.5 text-xs h-24"
                   >
                     {eSubjects.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -1928,7 +1928,7 @@ export function AssessmentsManager({
 
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Questions
                   </label>
                   <input
@@ -1938,11 +1938,11 @@ export function AssessmentsManager({
                     defaultValue={
                       examFormOpen === "new" ? 10 : examFormOpen.total_questions
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Duration (min)
                   </label>
                   <input
@@ -1954,11 +1954,11 @@ export function AssessmentsManager({
                         ? 15
                         : examFormOpen.duration_minutes
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Marks / Correct
                   </label>
                   <input
@@ -1971,11 +1971,11 @@ export function AssessmentsManager({
                         ? 1
                         : examFormOpen.marks_per_correct
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Negative Marking
                   </label>
                   <input
@@ -1988,11 +1988,11 @@ export function AssessmentsManager({
                         ? 0.25
                         : examFormOpen.negative_marks_per_wrong
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Max Marks
                   </label>
                   <input
@@ -2004,14 +2004,14 @@ export function AssessmentsManager({
                       examFormOpen === "new" ? "" : examFormOpen.max_marks
                     }
                     placeholder="Auto"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Available From (Optional)
                   </label>
                   <input
@@ -2022,11 +2022,11 @@ export function AssessmentsManager({
                         ? examFormOpen.available_from.slice(0, 16)
                         : ""
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                     Available Until (Optional)
                   </label>
                   <input
@@ -2037,13 +2037,13 @@ export function AssessmentsManager({
                         ? examFormOpen.available_until.slice(0, 16)
                         : ""
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs"
                   />
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-4 text-xs font-semibold text-slate-700">
+                <div className="flex items-center gap-4 text-xs font-semibold text-slate-700 dark:text-slate-300">
                   <label className="inline-flex items-center gap-1.5">
                     <input
                       type="checkbox"
@@ -2072,14 +2072,14 @@ export function AssessmentsManager({
                   <button
                     type="button"
                     onClick={() => setExamFormOpen(null)}
-                    className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold"
+                    className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 px-4 py-2 text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded-lg bg-[#0B1F3A] px-4 py-2 text-xs font-bold text-white"
+                    className="rounded-lg bg-[#0B1F3A] dark:bg-blue-600 px-4 py-2 text-xs font-bold text-white"
                   >
                     Save Examination
                   </button>
@@ -2100,10 +2100,10 @@ export function AssessmentsManager({
                 return (
                   <div
                     key={exam.id}
-                    className={`rounded-2xl border bg-white p-4 shadow-sm space-y-2.5 ${
+                    className={`rounded-2xl border bg-white dark:bg-[#0D192B] p-4 shadow-sm space-y-2.5 ${
                       isSelected
                         ? "border-[#1D4ED8] ring-1 ring-[#1D4ED8]"
-                        : "border-slate-200"
+                        : "border-slate-200 dark:border-slate-800"
                     }`}
                   >
                     <button
@@ -2120,37 +2120,37 @@ export function AssessmentsManager({
                       className="w-full text-left"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-bold text-[#0B1F3A]">
+                        <span className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                           {exam.title}{" "}
-                          <span className="text-[11px] font-normal text-slate-400">
+                          <span className="text-[11px] font-normal text-slate-400 dark:text-slate-500">
                             v{exam.version ?? 1}
                           </span>
                         </span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                             exam.is_published
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-slate-200 text-slate-700"
+                              ? "bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300"
+                              : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                           }`}
                         >
                           {exam.is_published ? "Published" : "Draft"}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                         {exam.total_questions} Qs • {exam.duration_minutes} min •
                         +{exam.marks_per_correct} / -
                         {exam.negative_marks_per_wrong} • {pinnedCount} pinned
                       </p>
                     </button>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center gap-3 text-xs font-semibold">
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3 text-xs font-semibold">
                       <button
                         type="button"
                         onClick={() => {
                           setEPathwayId(exam.pathway_id);
                           setExamFormOpen(exam);
                         }}
-                        className="text-slate-700 hover:text-[#1D4ED8]"
+                        className="text-slate-700 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                       >
                         Edit
                       </button>
@@ -2161,7 +2161,7 @@ export function AssessmentsManager({
                             toggleExamPublishAction(exam.id, !exam.is_published)
                           )
                         }
-                        className="text-slate-700 hover:text-[#1D4ED8]"
+                        className="text-slate-700 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300"
                       >
                         {exam.is_published ? "Unpublish" : "Publish"}
                       </button>
@@ -2172,7 +2172,7 @@ export function AssessmentsManager({
                             runAction(() => deleteExamAction(exam.id));
                           }
                         }}
-                        className="text-red-600 hover:text-red-800 ml-auto"
+                        className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 ml-auto"
                       >
                         Delete
                       </button>
@@ -2185,28 +2185,28 @@ export function AssessmentsManager({
             {/* Right Panel: Ordered Question Assignment + Exam Attempt Stats */}
             {selectedExamForAssign && (
               <div className="space-y-5">
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 shadow-sm space-y-4">
                   <div>
-                    <h3 className="text-sm font-bold text-[#0B1F3A]">
+                    <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                       Ordered Questions: {selectedExamForAssign.title}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                       Check questions to assign and use Up/Down arrows to set
                       exact exam order.
                     </p>
                   </div>
 
                   {assignedIds.length > 0 && (
-                    <div className="space-y-1.5 max-h-44 overflow-y-auto border border-slate-200 rounded-xl p-2.5 bg-slate-50">
+                    <div className="space-y-1.5 max-h-44 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 bg-slate-50 dark:bg-slate-950">
                       {assignedIds.map((qId, idx) => {
                         const q = questions.find((item) => item.id === qId);
                         if (!q) return null;
                         return (
                           <div
                             key={qId}
-                            className="flex items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs"
+                            className="flex items-center justify-between gap-2 rounded-lg bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 px-2.5 py-1.5 text-xs"
                           >
-                            <span className="truncate font-medium text-[#0B1F3A]">
+                            <span className="truncate font-medium text-[#0B1F3A] dark:text-white">
                               #{idx + 1}. {q.question_text}
                             </span>
                             <div className="flex items-center gap-1 shrink-0">
@@ -2214,7 +2214,7 @@ export function AssessmentsManager({
                                 type="button"
                                 disabled={idx === 0}
                                 onClick={() => moveAssignedQuestion(idx, -1)}
-                                className="p-1 text-slate-600 hover:text-[#1D4ED8] disabled:opacity-30"
+                                className="p-1 text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300 disabled:opacity-30"
                               >
                                 <ArrowUp className="h-3.5 w-3.5" />
                               </button>
@@ -2222,7 +2222,7 @@ export function AssessmentsManager({
                                 type="button"
                                 disabled={idx === assignedIds.length - 1}
                                 onClick={() => moveAssignedQuestion(idx, 1)}
-                                className="p-1 text-slate-600 hover:text-[#1D4ED8] disabled:opacity-30"
+                                className="p-1 text-slate-600 dark:text-slate-300 hover:text-[#1D4ED8] dark:hover:text-cyan-300 disabled:opacity-30"
                               >
                                 <ArrowDown className="h-3.5 w-3.5" />
                               </button>
@@ -2245,7 +2245,7 @@ export function AssessmentsManager({
                         return (
                           <label
                             key={q.id}
-                            className="flex items-start gap-2.5 rounded-xl border border-slate-200 p-2.5 text-xs cursor-pointer hover:bg-slate-50"
+                            className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-2.5 text-xs cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-900"
                           >
                             <input
                               type="checkbox"
@@ -2261,7 +2261,7 @@ export function AssessmentsManager({
                               }}
                               className="mt-0.5"
                             />
-                            <span className="text-slate-700">
+                            <span className="text-slate-700 dark:text-slate-200">
                               <MathText text={q.question_text} />
                             </span>
                           </label>
@@ -2287,46 +2287,46 @@ export function AssessmentsManager({
                 </div>
 
                 {/* Exam Attempts & Statistics */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-                  <h3 className="text-sm font-bold text-[#0B1F3A]">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 shadow-sm space-y-3">
+                  <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                     Attempts &amp; Statistics ({selectedExamAttempts.length})
                   </h3>
                   <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                    <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-200">
-                      <p className="font-extrabold text-base text-[#0B1F3A]">
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-2.5 border border-slate-200 dark:border-slate-800">
+                      <p className="font-extrabold text-base text-[#0B1F3A] dark:text-white">
                         {selectedExamAttempts.length}
                       </p>
-                      <p className="text-slate-500">Total Attempts</p>
+                      <p className="text-slate-500 dark:text-slate-400">Total Attempts</p>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-200">
-                      <p className="font-extrabold text-base text-[#0B1F3A]">
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-2.5 border border-slate-200 dark:border-slate-800">
+                      <p className="font-extrabold text-base text-[#0B1F3A] dark:text-white">
                         {avgMarks}
                       </p>
-                      <p className="text-slate-500">Avg Marks</p>
+                      <p className="text-slate-500 dark:text-slate-400">Avg Marks</p>
                     </div>
-                    <div className="rounded-xl bg-slate-50 p-2.5 border border-slate-200">
-                      <p className="font-extrabold text-base text-[#1D4ED8]">
+                    <div className="rounded-xl bg-slate-50 dark:bg-slate-950 p-2.5 border border-slate-200 dark:border-slate-800">
+                      <p className="font-extrabold text-base text-[#1D4ED8] dark:text-cyan-300">
                         {avgAccuracy}%
                       </p>
-                      <p className="text-slate-500">Avg Accuracy</p>
+                      <p className="text-slate-500 dark:text-slate-400">Avg Accuracy</p>
                     </div>
                   </div>
 
                   {selectedExamAttempts.length === 0 ? (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
                       No attempts recorded for this exam yet.
                     </p>
                   ) : (
-                    <div className="divide-y divide-slate-100 max-h-44 overflow-y-auto text-xs">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-44 overflow-y-auto text-xs">
                       {selectedExamAttempts.slice(0, 10).map((att) => (
                         <div
                           key={att.id}
                           className="py-2 flex items-center justify-between gap-2"
                         >
-                          <span className="text-slate-600">
+                          <span className="text-slate-600 dark:text-slate-300">
                             {new Date(att.created_at).toLocaleString()} ({att.status})
                           </span>
-                          <span className="font-bold text-[#0B1F3A]">
+                          <span className="font-bold text-[#0B1F3A] dark:text-white">
                             {att.status === "in_progress"
                               ? "In Progress"
                               : `${att.marks_obtained}/${att.max_marks} (${att.accuracy_percent}%)`}
@@ -2346,49 +2346,49 @@ export function AssessmentsManager({
       {tab === "audit" && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500">Active Questions</p>
-              <p className="text-2xl font-extrabold text-[#0B1F3A] mt-1">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-4 shadow-sm">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Active Questions</p>
+              <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
                 {qualityAudit.totalActive}
               </p>
             </div>
-            <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-amber-800">Duplicate Stems</p>
-              <p className="text-2xl font-extrabold text-amber-900 mt-1">
+            <div className="rounded-2xl border border-amber-200 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/30 p-4 shadow-sm">
+              <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">Duplicate Stems</p>
+              <p className="text-2xl font-extrabold text-amber-900 dark:text-amber-200 mt-1">
                 {qualityAudit.duplicateGroups.length} groups
               </p>
             </div>
-            <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-rose-800">
+            <div className="rounded-2xl border border-rose-200 dark:border-rose-800/80 bg-rose-50/70 dark:bg-rose-950/30 p-4 shadow-sm">
+              <p className="text-xs font-semibold text-rose-800 dark:text-rose-300">
                 Missing Options / Explanations
               </p>
-              <p className="text-2xl font-extrabold text-rose-900 mt-1">
+              <p className="text-2xl font-extrabold text-rose-900 dark:text-rose-200 mt-1">
                 {qualityAudit.missingOptions.length +
                   qualityAudit.missingExplanation.length}
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-emerald-800">
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 shadow-sm">
+              <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                 With A/B/C/D Rationale
               </p>
-              <p className="text-2xl font-extrabold text-emerald-900 mt-1">
+              <p className="text-2xl font-extrabold text-emerald-900 dark:text-emerald-200 mt-1">
                 {qualityAudit.withPerOptionCount}
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 sm:p-6 shadow-sm space-y-4">
             <div>
-              <h3 className="text-base font-extrabold text-[#0B1F3A]">
+              <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white">
                 Detected Duplicate Question Groups ({qualityAudit.duplicateGroups.length})
               </h3>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 Archive redundant duplicate rows cleanly while preserving past student attempts.
               </p>
             </div>
 
             {qualityAudit.duplicateGroups.length === 0 ? (
-              <p className="text-xs text-emerald-700 font-semibold">
+              <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
                 Zero active duplicate stems detected!
               </p>
             ) : (
@@ -2396,22 +2396,22 @@ export function AssessmentsManager({
                 {qualityAudit.duplicateGroups.slice(0, 20).map((grp) => (
                   <div
                     key={grp.hash}
-                    className="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-2.5"
+                    className="rounded-xl border border-amber-200 dark:border-amber-800/80 bg-amber-50/40 dark:bg-amber-950/20 p-4 space-y-2.5"
                   >
-                    <p className="text-xs font-extrabold text-amber-900">
+                    <p className="text-xs font-extrabold text-amber-900 dark:text-amber-300">
                       {grp.rows.length} matching stems (hash {grp.hash.slice(0, 8)})
                     </p>
                     <div className="space-y-1.5">
                       {grp.rows.map((q) => (
                         <div
                           key={q.id}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white border border-slate-200 px-3 py-2 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 px-3 py-2 text-xs"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-[#0B1F3A] truncate">
+                            <p className="font-semibold text-[#0B1F3A] dark:text-white truncate">
                               {q.question_text}
                             </p>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400">
                               {q.source || "No source"}{" "}
                               {q.source_year ? `(${q.source_year})` : ""} •{" "}
                               {q.is_published ? "Published" : "Draft"}
@@ -2424,7 +2424,7 @@ export function AssessmentsManager({
                                 openEditQuestion(q);
                                 setTab("questions");
                               }}
-                              className="rounded-lg border border-slate-200 px-2.5 py-1 font-bold text-[#1D4ED8]"
+                              className="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-bold text-[#1D4ED8] dark:text-cyan-300"
                             >
                               Edit
                             </button>

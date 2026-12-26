@@ -19,12 +19,12 @@ interface PerformanceChartsProps {
 }
 
 const LINE_COLORS = [
-  "#1D4ED8",
-  "#0B1F3A",
-  "#059669",
-  "#D97706",
-  "#7C3AED",
-  "#DC2626",
+  "#3B82F6",
+  "#06B6D4",
+  "#10B981",
+  "#F59E0B",
+  "#8B5CF6",
+  "#EF4444",
 ];
 
 export function PerformanceCharts({
@@ -34,7 +34,7 @@ export function PerformanceCharts({
 }: PerformanceChartsProps) {
   if (testTrends.length === 0) {
     return (
-      <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center text-sm text-slate-500">
+      <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
         Complete at least one practice test or examination to view chronological
         score and accuracy trends.
       </div>
@@ -44,12 +44,12 @@ export function PerformanceCharts({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       {/* Chart 1: Score & Accuracy Trends */}
-      <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
         <div>
-          <h3 className="text-base font-bold text-[#0B1F3A]">
+          <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white">
             Score &amp; Accuracy Trend
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Chronological progression across your {testTrends.length} completed{" "}
             {testTrends.length === 1 ? "test" : "tests"}.
           </p>
@@ -61,20 +61,22 @@ export function PerformanceCharts({
               data={testTrends}
               margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#94A3B8" strokeOpacity={0.25} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: "#475569" }}
+                tick={{ fontSize: 11, fill: "#94A3B8" }}
               />
               <YAxis
                 domain={[0, 100]}
                 unit="%"
-                tick={{ fontSize: 11, fill: "#475569" }}
+                tick={{ fontSize: 11, fill: "#94A3B8" }}
               />
               <Tooltip
                 contentStyle={{
                   borderRadius: "12px",
-                  borderColor: "#CBD5E1",
+                  borderColor: "#334155",
+                  backgroundColor: "#0F172A",
+                  color: "#F8FAFC",
                   fontSize: "12px",
                 }}
               />
@@ -83,7 +85,7 @@ export function PerformanceCharts({
                 type="monotone"
                 dataKey="scorePercent"
                 name="Score (%)"
-                stroke="#0B1F3A"
+                stroke="#06B6D4"
                 strokeWidth={2.5}
                 dot={{ r: 4 }}
               />
@@ -91,7 +93,7 @@ export function PerformanceCharts({
                 type="monotone"
                 dataKey="accuracyPercent"
                 name="Accuracy (%)"
-                stroke="#1D4ED8"
+                stroke="#3B82F6"
                 strokeWidth={2.5}
                 dot={{ r: 4 }}
               />
@@ -101,18 +103,18 @@ export function PerformanceCharts({
       </section>
 
       {/* Chart 2: Subject Performance Over Time */}
-      <section className="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
         <div>
-          <h3 className="text-base font-bold text-[#0B1F3A]">
+          <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white">
             Subject Accuracy Over Time
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             Accuracy per subject across completed examinations.
           </p>
         </div>
 
         {subjectSeriesKeys.length === 0 ? (
-          <div className="h-64 flex items-center justify-center text-xs text-slate-500">
+          <div className="h-64 flex items-center justify-center text-xs text-slate-500 dark:text-slate-400">
             Subject breakdown will appear once questions are answered.
           </div>
         ) : (
@@ -122,20 +124,22 @@ export function PerformanceCharts({
                 data={subjectTrends}
                 margin={{ top: 8, right: 12, left: -12, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#94A3B8" strokeOpacity={0.25} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 11, fill: "#475569" }}
+                  tick={{ fontSize: 11, fill: "#94A3B8" }}
                 />
                 <YAxis
                   domain={[0, 100]}
                   unit="%"
-                  tick={{ fontSize: 11, fill: "#475569" }}
+                  tick={{ fontSize: 11, fill: "#94A3B8" }}
                 />
                 <Tooltip
                   contentStyle={{
                     borderRadius: "12px",
-                    borderColor: "#CBD5E1",
+                    borderColor: "#334155",
+                    backgroundColor: "#0F172A",
+                    color: "#F8FAFC",
                     fontSize: "12px",
                   }}
                 />

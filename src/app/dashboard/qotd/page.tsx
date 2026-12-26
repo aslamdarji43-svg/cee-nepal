@@ -41,7 +41,7 @@ export default async function QotdPage({
 
   if (!selectedPathway) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600">
+      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-8 text-center text-sm text-slate-600 dark:text-slate-300">
         No learning pathways are published yet.
       </div>
     );

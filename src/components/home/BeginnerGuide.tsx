@@ -144,10 +144,10 @@ export function QuickPathwayFinder() {
   const guidance = TRACK_GUIDANCE[selectedId];
 
   return (
-    <div className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
+    <div className="rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
       {/* Selector Tabs */}
-      <div className="border-b border-slate-200 bg-slate-50/80 p-3 sm:p-4">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-1 mb-2.5">
+      <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-3 sm:p-4">
+        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-2.5">
           Select what describes you best:
         </p>
         <div
@@ -166,13 +166,13 @@ export function QuickPathwayFinder() {
                 onClick={() => setSelectedId(pathway.id)}
                 className={`text-left rounded-xl px-4 py-3 border transition-all ${
                   active
-                    ? "bg-[#0B1F3A] text-white border-[#0B1F3A] shadow-sm"
-                    : "bg-white text-slate-700 border-slate-200 hover:border-blue-300 hover:bg-blue-50/40"
+                    ? "bg-[#0B1F3A] dark:bg-blue-600 text-white border-[#0B1F3A] dark:border-blue-600 shadow-sm"
+                    : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/40"
                 }`}
               >
                 <span
                   className={`block text-[10px] font-bold uppercase tracking-wider ${
-                    active ? "text-blue-300" : "text-[#1D4ED8]"
+                    active ? "text-blue-300" : "text-[#1D4ED8] dark:text-cyan-300"
                   }`}
                 >
                   {pathway.code}
@@ -189,30 +189,30 @@ export function QuickPathwayFinder() {
       {/* Guided Plan for Selected Pathway */}
       <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-5 space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1D4ED8]">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300">
             <Target className="h-3.5 w-3.5" />
             Recommended Roadmap: {activePathway.shortTitle}
           </div>
 
-          <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A]">
+          <h3 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] dark:text-white">
             {activePathway.title}
           </h3>
 
-          <p className="text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             {guidance.bestFor}
           </p>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
               Subjects Covered
             </p>
             <div className="flex flex-wrap gap-2">
               {guidance.subjects.map((subj) => (
                 <span
                   key={subj}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-[#0B1F3A]"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-[#0B1F3A] dark:text-slate-100"
                 >
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" />
                   {subj}
                 </span>
               ))}
@@ -229,7 +229,7 @@ export function QuickPathwayFinder() {
             </Link>
             <Link
               href={`/pathways/${activePathway.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B1F3A] hover:bg-slate-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               Preview Syllabus
             </Link>
@@ -237,7 +237,7 @@ export function QuickPathwayFinder() {
         </div>
 
         <div className="lg:col-span-7 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Your Direct Shortcuts (Zero Guesswork)
           </p>
           {guidance.firstSteps.map((step, index) => {
@@ -247,22 +247,22 @@ export function QuickPathwayFinder() {
               <Link
                 key={step.label}
                 href={step.href}
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 hover:border-blue-400 hover:bg-blue-50/40 transition-all"
+                className="group flex items-center justify-between gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/70 p-4 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/40 transition-all"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="h-10 w-10 rounded-xl bg-[#0B1F3A] text-white flex items-center justify-center shrink-0">
-                    <Icon className="h-4 w-4 text-blue-300" />
+                  <div className="h-10 w-10 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 text-white flex items-center justify-center shrink-0">
+                    <Icon className="h-4 w-4 text-blue-300 dark:text-white" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#0B1F3A]">
+                    <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                       {step.label}
                     </p>
-                    <p className="text-xs text-slate-600 mt-0.5">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                       {step.detail}
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] group-hover:border-blue-300 shrink-0">
+                <span className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300 group-hover:border-blue-300 shrink-0">
                   {step.action}
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
                 </span>
@@ -285,26 +285,26 @@ export function BeginnerFaqAccordion() {
         return (
           <div
             key={item.q}
-            className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] overflow-hidden"
           >
             <button
               type="button"
               onClick={() => setOpenIndex(isOpen ? null : idx)}
               aria-expanded={isOpen}
-              className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-slate-50/70 transition-colors"
+              className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/60 transition-colors"
             >
-              <span className="flex items-center gap-2.5 text-sm sm:text-base font-bold text-[#0B1F3A]">
-                <HelpCircle className="h-4 w-4 text-[#1D4ED8] shrink-0" />
+              <span className="flex items-center gap-2.5 text-sm sm:text-base font-bold text-[#0B1F3A] dark:text-white">
+                <HelpCircle className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300 shrink-0" />
                 {item.q}
               </span>
               <ChevronDown
-                className={`h-4 w-4 text-slate-500 shrink-0 transition-transform ${
+                className={`h-4 w-4 text-slate-500 dark:text-slate-400 shrink-0 transition-transform ${
                   isOpen ? "rotate-180" : ""
                 }`}
               />
             </button>
             {isOpen && (
-              <div className="px-5 pb-4 pt-0 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+              <div className="px-5 pb-4 pt-0 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-100 dark:border-slate-800">
                 <p className="pt-3">{item.a}</p>
               </div>
             )}

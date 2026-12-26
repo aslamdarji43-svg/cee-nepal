@@ -16,7 +16,7 @@ export default function AdminLayout({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-slate-50 p-6 sm:p-10 max-w-6xl mx-auto">
+        <div className="min-h-screen bg-slate-50 dark:bg-[#060F1E] p-6 sm:p-10 max-w-6xl mx-auto">
           <DashboardLoading />
         </div>
       }

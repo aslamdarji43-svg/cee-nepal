@@ -98,7 +98,7 @@ export default async function AttemptResultDetailPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/dashboard/results"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Test History
@@ -244,28 +244,28 @@ export default async function AttemptResultDetailPage({
       {(subjectBreakdown.length > 0 || chapterBreakdown.length > 0) && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {subjectBreakdown.length > 0 && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-              <h2 className="text-sm font-bold text-[#0B1F3A]">
+            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+              <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                 Subject-Wise Breakdown
               </h2>
-              <div className="divide-y divide-slate-100 text-xs">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {subjectBreakdown.map((item) => (
                   <div
                     key={item.id}
                     className="py-2.5 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <p className="font-bold text-[#0B1F3A]">{item.title}</p>
-                      <p className="text-slate-500">
+                      <p className="font-bold text-[#0B1F3A] dark:text-white">{item.title}</p>
+                      <p className="text-slate-500 dark:text-slate-400">
                         {item.correctCount} right • {item.incorrectCount} wrong
                         • {item.unansweredCount} skipped
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-extrabold text-[#1D4ED8]">
+                      <p className="font-extrabold text-[#1D4ED8] dark:text-cyan-300">
                         {item.accuracyPercent}%
                       </p>
-                      <p className="text-slate-500">{item.marksSum} marks</p>
+                      <p className="text-slate-500 dark:text-slate-400">{item.marksSum} marks</p>
                     </div>
                   </div>
                 ))}
@@ -274,27 +274,27 @@ export default async function AttemptResultDetailPage({
           )}
 
           {chapterBreakdown.length > 0 && (
-            <div className="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm space-y-3">
-              <h2 className="text-sm font-bold text-[#0B1F3A]">
+            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+              <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                 Chapter-Wise Breakdown
               </h2>
-              <div className="divide-y divide-slate-100 text-xs">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {chapterBreakdown.map((item) => (
                   <div
                     key={item.id}
                     className="py-2.5 flex items-center justify-between gap-2"
                   >
                     <div>
-                      <p className="font-bold text-[#0B1F3A]">{item.title}</p>
-                      <p className="text-slate-500">
+                      <p className="font-bold text-[#0B1F3A] dark:text-white">{item.title}</p>
+                      <p className="text-slate-500 dark:text-slate-400">
                         {item.correctCount}/{item.totalQuestions} correct
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-extrabold text-[#1D4ED8]">
+                      <p className="font-extrabold text-[#1D4ED8] dark:text-cyan-300">
                         {item.accuracyPercent}%
                       </p>
-                      <p className="text-slate-500">{item.marksSum} marks</p>
+                      <p className="text-slate-500 dark:text-slate-400">{item.marksSum} marks</p>
                     </div>
                   </div>
                 ))}
@@ -306,7 +306,7 @@ export default async function AttemptResultDetailPage({
 
       {/* Answer Key & Explanations Review */}
       <section className="space-y-4">
-        <h2 className="text-xl font-extrabold text-[#0B1F3A]">
+        <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
           Question Review &amp; Explanations ({questions.length})
         </h2>
 
@@ -345,17 +345,17 @@ export default async function AttemptResultDetailPage({
                       {sourceBadge.label}
                     </span>
                     {isCorrect ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Correct (+{q.marksAwarded})
                       </span>
                     ) : isIncorrect ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-red-50 border border-red-200 px-2.5 py-0.5 text-xs font-bold text-red-700">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 px-2.5 py-0.5 text-xs font-bold text-red-700 dark:text-red-300">
                         <XCircle className="h-3.5 w-3.5" />
                         Incorrect ({q.marksAwarded})
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-0.5 text-xs font-bold text-slate-600">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-0.5 text-xs font-bold text-slate-600 dark:text-slate-300">
                         <MinusCircle className="h-3.5 w-3.5" />
                         Unanswered (0)
                       </span>
@@ -363,13 +363,13 @@ export default async function AttemptResultDetailPage({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="text-xs font-semibold text-slate-500">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                       Your answer:{" "}
-                      <strong className="text-[#0B1F3A]">
+                      <strong className="text-[#0B1F3A] dark:text-white">
                         {q.selectedLabel ?? "None"}
                       </strong>{" "}
                       • Correct answer:{" "}
-                      <strong className="text-emerald-700">
+                      <strong className="text-emerald-700 dark:text-emerald-400">
                         {q.correctLabel}
                       </strong>
                     </span>
@@ -403,7 +403,7 @@ export default async function AttemptResultDetailPage({
                 </div>
 
                 {q.imageUrl && (
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={q.imageUrl}

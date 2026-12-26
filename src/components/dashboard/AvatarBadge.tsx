@@ -29,7 +29,7 @@ export function AvatarBadge({
       <img
         src={avatarUrl}
         alt={`${fullName}'s profile photo`}
-        className={`${dims} rounded-full object-cover border border-blue-200 bg-slate-100 shrink-0`}
+        className={`${dims} rounded-full object-cover border border-blue-200 dark:border-blue-800 bg-slate-100 dark:bg-slate-800 shrink-0`}
       />
     );
   }
@@ -37,7 +37,7 @@ export function AvatarBadge({
   return (
     <span
       aria-hidden="true"
-      className={`${dims} rounded-full bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white font-bold flex items-center justify-center shrink-0 ring-2 ring-blue-100`}
+      className={`${dims} rounded-full bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white font-bold flex items-center justify-center shrink-0 ring-2 ring-blue-100 dark:ring-blue-900`}
     >
       {getInitials(fullName)}
     </span>

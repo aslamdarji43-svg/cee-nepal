@@ -100,8 +100,8 @@ export function MecSyllabusAuditClient({
           role="status"
           className={`rounded-xl border px-4 py-3 text-xs font-semibold flex items-center gap-2 ${
             feedback.error
-              ? "border-red-200 bg-red-50 text-red-800"
-              : "border-emerald-200 bg-emerald-50 text-emerald-800"
+              ? "border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-300"
+              : "border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300"
           }`}
         >
           {feedback.error ? (
@@ -115,85 +115,85 @@ export function MecSyllabusAuditClient({
 
       {/* Summary Audit Cards */}
       <section className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-          <p className="text-[11px] font-bold text-slate-500 uppercase">
+        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
             Blueprint Sum
           </p>
           <p
             className={`text-2xl font-extrabold mt-1 ${
               audit.blueprintTotalWeight === 200
-                ? "text-emerald-700"
-                : "text-amber-700"
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-amber-700 dark:text-amber-400"
             }`}
           >
             {audit.blueprintTotalWeight}/200
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {audit.chaptersCount} MEC chapters
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-          <p className="text-[11px] font-bold text-slate-500 uppercase">
+        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
             Syllabus Nodes
           </p>
-          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-1">
+          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
             {audit.totalMicroNodes}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {audit.topicsCount}T • {audit.subtopicsCount}S •{" "}
             {audit.microConceptsCount}MC
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-          <p className="text-[11px] font-bold text-slate-500 uppercase">
+        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
             Official Mock Ready
           </p>
           <p
             className={`text-2xl font-extrabold mt-1 ${
-              audit.isOfficialMockReady ? "text-emerald-700" : "text-rose-700"
+              audit.isOfficialMockReady ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"
             }`}
           >
             {audit.isOfficialMockReady ? "YES" : "BLOCKED"}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             {audit.approvedEligibleQuestions} verified Qs
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-          <p className="text-[11px] font-bold text-slate-500 uppercase">
+        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
             Uncovered Concepts
           </p>
-          <p className="text-2xl font-extrabold text-amber-700 mt-1">
+          <p className="text-2xl font-extrabold text-amber-700 dark:text-amber-400 mt-1">
             {audit.zeroQuestionMicroConcepts.length}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             0-question gaps (honest)
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-          <p className="text-[11px] font-bold text-slate-500 uppercase">
+        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
             Draft / Unverified
           </p>
-          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-1">
+          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
             {audit.draftQuestions} / {audit.unverifiedQuestions}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Excluded until verified
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-sm">
-          <p className="text-[11px] font-bold text-slate-500 uppercase">
+        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+          <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase">
             Hash Duplicates
           </p>
-          <p className="text-2xl font-extrabold text-[#0B1F3A] mt-1">
+          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
             {audit.duplicateGroups.length}
           </p>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Exact normalized matches
           </p>
         </div>
@@ -229,8 +229,8 @@ export function MecSyllabusAuditClient({
             }
             className={`rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
               activeTab === t.id
-                ? "bg-[#0B1F3A] text-white"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                ? "bg-[#0B1F3A] dark:bg-blue-600 text-white"
+                : "bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
             }`}
           >
             {t.label}
@@ -241,14 +241,14 @@ export function MecSyllabusAuditClient({
       {/* TAB 1: Audit Report */}
       {activeTab === "audit" && (
         <div className="space-y-6">
-          <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 className="text-base font-extrabold text-[#0B1F3A] flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[#1D4ED8]" />
+          <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <h2 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
               MEC Mapping &amp; Governance Summary
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
-                <p className="font-bold text-[#0B1F3A]">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5 text-slate-700 dark:text-slate-300">
+                <p className="font-bold text-[#0B1F3A] dark:text-white">
                   Question Bank Integrity
                 </p>
                 <p>• Total Active CEE Questions: {audit.totalCeeQuestions}</p>
@@ -266,8 +266,8 @@ export function MecSyllabusAuditClient({
                   {audit.unmappedMicroConceptQuestions}
                 </p>
               </div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-4 space-y-1.5">
-                <p className="font-bold text-[#0B1F3A]">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 space-y-1.5 text-slate-700 dark:text-slate-300">
+                <p className="font-bold text-[#0B1F3A] dark:text-white">
                   Section Allocation vs Live Pool
                 </p>
                 {data.sections.map((sec) => (
@@ -282,41 +282,41 @@ export function MecSyllabusAuditClient({
             </div>
           </section>
 
-          <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+          <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-base font-extrabold text-[#0B1F3A]">
+                <h2 className="text-base font-extrabold text-[#0B1F3A] dark:text-white">
                   Organizational Breakdown Nodes Flagged for Review (
                   {audit.flaggedOrganizationalNodes.length})
                 </h2>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                   These items provide finer drill structure where the official MEC PDF only specifies section/category weights (e.g., MAT). Verify or approve each node explicitly.
                 </p>
               </div>
               <Link
                 href="/admin/assessments"
-                className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"
+                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-bold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 Open Question Bank →
               </Link>
             </div>
 
             {audit.flaggedOrganizationalNodes.length === 0 ? (
-              <p className="text-xs text-emerald-700 font-semibold">
+              <p className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
                 All syllabus nodes have been reviewed by an administrator.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden text-xs">
+              <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden text-xs">
                 {audit.flaggedOrganizationalNodes.map((node) => (
                   <div
                     key={node.id}
-                    className="p-3 flex flex-wrap items-center justify-between gap-3 bg-white"
+                    className="p-3 flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-950"
                   >
                     <div>
-                      <p className="font-bold text-[#0B1F3A]">
+                      <p className="font-bold text-[#0B1F3A] dark:text-white">
                         [{node.nodeLevel}] {node.title}
                       </p>
-                      <p className="text-slate-500">
+                      <p className="text-slate-500 dark:text-slate-400">
                         {node.chapterTitle} — {node.auditNote}
                       </p>
                     </div>
@@ -329,7 +329,7 @@ export function MecSyllabusAuditClient({
                             resolveMicroNodeReviewAction(node.id, false)
                           )
                         }
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                        className="rounded-lg border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50"
                       >
                         Approve as Organizational
                       </button>
@@ -356,17 +356,17 @@ export function MecSyllabusAuditClient({
 
       {/* TAB 2: Chapter Weightage Governance */}
       {activeTab === "weights" && (
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-extrabold text-[#0B1F3A]">
+              <h2 className="text-base font-extrabold text-[#0B1F3A] dark:text-white">
                 MEC 32-Chapter Question Weightage Editor
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
                 Total weight across all official MEC chapters must equal 200 to unlock Official 200-Q MEC Blueprint generation.
               </p>
             </div>
-            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-extrabold text-[#1D4ED8]">
+            <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300">
               Current Sum: {audit.blueprintTotalWeight} / 200 Qs
             </span>
           </div>
@@ -375,28 +375,28 @@ export function MecSyllabusAuditClient({
             {data.sections.map((sec) => (
               <div
                 key={sec.section}
-                className="rounded-xl border border-slate-200 overflow-hidden"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden"
               >
-                <div className="bg-slate-50 px-4 py-2.5 flex items-center justify-between text-xs font-extrabold text-[#0B1F3A]">
+                <div className="bg-slate-50 dark:bg-slate-900 px-4 py-2.5 flex items-center justify-between text-xs font-extrabold text-[#0B1F3A] dark:text-white">
                   <span>{sec.label}</span>
                   <span>
                     Section Weight: {sec.requiredWeight} Qs • Verified Pool:{" "}
                     {sec.approvedEligibleCount} Qs
                   </span>
                 </div>
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
                   {sec.chapters.map((chap) => (
                     <form
                       key={chap.id}
                       onSubmit={handleWeightSubmit}
-                      className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs bg-white"
+                      className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs bg-white dark:bg-slate-950"
                     >
                       <input type="hidden" name="chapterId" value={chap.id} />
                       <div className="min-w-[220px]">
-                        <p className="font-bold text-[#0B1F3A]">
+                        <p className="font-bold text-[#0B1F3A] dark:text-white">
                           {chap.title}
                         </p>
-                        <p className="text-slate-500">
+                        <p className="text-slate-500 dark:text-slate-400">
                           Approved Pool: {chap.approvedEligibleCount} Qs •
                           Drafts: {chap.draftCount} • Unverified:{" "}
                           {chap.unverifiedCount}
@@ -404,7 +404,7 @@ export function MecSyllabusAuditClient({
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <label className="text-slate-600 font-semibold">
+                        <label className="text-slate-600 dark:text-slate-300 font-semibold">
                           Weight:
                         </label>
                         <input
@@ -413,12 +413,12 @@ export function MecSyllabusAuditClient({
                           min={0}
                           max={100}
                           defaultValue={chap.mecWeight}
-                          className="w-20 rounded-lg border border-slate-300 px-2 py-1.5 text-xs font-bold text-center"
+                          className="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 px-2 py-1.5 text-xs font-bold text-center"
                         />
                         <button
                           type="submit"
                           disabled={isPending}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#0B1F3A] hover:bg-[#123058] px-3 py-1.5 font-bold text-white disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#0B1F3A] dark:bg-blue-600 hover:bg-[#123058] dark:hover:bg-blue-700 px-3 py-1.5 font-bold text-white disabled:opacity-50"
                         >
                           <Save className="h-3.5 w-3.5" />
                           Save
@@ -435,13 +435,13 @@ export function MecSyllabusAuditClient({
 
       {/* TAB 3: Uncovered Zero-Question Micro-Concepts */}
       {activeTab === "gaps" && (
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-          <h2 className="text-base font-extrabold text-[#0B1F3A] flex items-center gap-2">
-            <Layers className="h-5 w-5 text-amber-600" />
+        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h2 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+            <Layers className="h-5 w-5 text-amber-600 dark:text-amber-400" />
             Micro-Concepts With Zero Questions (
             {audit.zeroQuestionMicroConcepts.length})
           </h2>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             These official syllabus items currently have 0 mapped MCQs. We never generate unverified placeholder questions — use the Question Bank or CSV import to add genuine MCQs mapped to these micro-concepts.
           </p>
 
@@ -449,13 +449,13 @@ export function MecSyllabusAuditClient({
             {audit.zeroQuestionMicroConcepts.map((mc) => (
               <div
                 key={mc.id}
-                className="rounded-xl border border-slate-200 p-3 text-xs flex items-center justify-between gap-2 bg-slate-50/50"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 text-xs flex items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-950"
               >
                 <div className="min-w-0">
-                  <p className="font-bold text-[#0B1F3A] truncate">
+                  <p className="font-bold text-[#0B1F3A] dark:text-white truncate">
                     {mc.title}
                   </p>
-                  <p className="text-slate-500 uppercase text-[10px] font-semibold">
+                  <p className="text-slate-500 dark:text-slate-400 uppercase text-[10px] font-semibold">
                     {mc.mecSection} • {mc.chapterTitle}
                   </p>
                 </div>
@@ -473,18 +473,18 @@ export function MecSyllabusAuditClient({
 
       {/* TAB 4: Exact Hash Duplicates */}
       {activeTab === "duplicates" && (
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-          <h2 className="text-base font-extrabold text-[#0B1F3A] flex items-center gap-2">
-            <Copy className="h-5 w-5 text-[#1D4ED8]" />
+        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h2 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+            <Copy className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
             Exact Normalized Question Text Duplicates (
             {audit.duplicateGroups.length})
           </h2>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-slate-600 dark:text-slate-300">
             Questions sharing the same MD5 normalized text hash across the CEE pool. Archive redundant copies so students never see duplicate items in drills or mocks.
           </p>
 
           {audit.duplicateGroups.length === 0 ? (
-            <p className="text-xs font-semibold text-emerald-700">
+            <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               No duplicate question hashes found across the CEE pool.
             </p>
           ) : (
@@ -492,19 +492,19 @@ export function MecSyllabusAuditClient({
               {audit.duplicateGroups.map((grp) => (
                 <div
                   key={grp.contentHash}
-                  className="rounded-xl border border-slate-200 p-4 space-y-2 text-xs"
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-4 space-y-2 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-bold text-amber-800">
+                    <span className="rounded-full bg-amber-50 dark:bg-amber-950/60 px-2.5 py-0.5 font-bold text-amber-800 dark:text-amber-300">
                       {grp.count} copies share hash {grp.contentHash.slice(0, 10)}
                     </span>
                   </div>
-                  <p className="font-semibold text-[#0B1F3A]">{grp.excerpt}…</p>
+                  <p className="font-semibold text-[#0B1F3A] dark:text-white">{grp.excerpt}…</p>
                   <div className="flex flex-wrap gap-2">
                     {grp.sampleQuestionIds.map((qId, idx) => (
                       <div
                         key={qId}
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1"
+                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-slate-700 dark:text-slate-200"
                       >
                         <span className="font-mono text-[11px]">
                           {idx === 0 ? "Keep:" : "Copy:"} {qId.slice(0, 8)}
@@ -518,7 +518,7 @@ export function MecSyllabusAuditClient({
                                 archiveDuplicateQuestionAction(qId)
                               )
                             }
-                            className="inline-flex items-center gap-1 text-rose-700 font-bold hover:underline disabled:opacity-50"
+                            className="inline-flex items-center gap-1 text-rose-700 dark:text-rose-400 font-bold hover:underline disabled:opacity-50"
                           >
                             <Archive className="h-3 w-3" />
                             Archive Copy
@@ -536,16 +536,16 @@ export function MecSyllabusAuditClient({
 
       {/* TAB 5: Add Micro-Syllabus Node */}
       {activeTab === "add_node" && (
-        <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm space-y-4">
-          <h2 className="text-base font-extrabold text-[#0B1F3A] flex items-center gap-2">
-            <ClipboardCheck className="h-5 w-5 text-[#1D4ED8]" />
+        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <h2 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+            <ClipboardCheck className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
             Add Topic, Subtopic, or Micro-Concept
           </h2>
 
           <form onSubmit={handleAddNodeSubmit} className="space-y-4 max-w-2xl">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                <label className="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
                   Chapter
                 </label>
                 <select
@@ -555,7 +555,7 @@ export function MecSyllabusAuditClient({
                     setSelectedChapterId(e.target.value);
                     setParentId("");
                   }}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs"
                 >
                   {allChapters.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -566,7 +566,7 @@ export function MecSyllabusAuditClient({
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                <label className="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
                   Hierarchy Level
                 </label>
                 <select
@@ -576,7 +576,7 @@ export function MecSyllabusAuditClient({
                     setNodeLevel(e.target.value as SyllabusNodeLevel);
                     setParentId("");
                   }}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs"
                 >
                   <option value="topic">Topic</option>
                   <option value="subtopic">Subtopic</option>
@@ -587,7 +587,7 @@ export function MecSyllabusAuditClient({
 
             {nodeLevel !== "topic" && (
               <div>
-                <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+                <label className="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
                   Parent {nodeLevel === "subtopic" ? "Topic" : "Subtopic"}
                 </label>
                 <select
@@ -595,7 +595,7 @@ export function MecSyllabusAuditClient({
                   required
                   value={parentId}
                   onChange={(e) => setParentId(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                  className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 px-3 py-2 text-xs"
                 >
                   <option value="">Select parent node…</option>
                   {availableParentOptions.map((opt) => (
@@ -608,7 +608,7 @@ export function MecSyllabusAuditClient({
             )}
 
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+              <label className="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
                 Title
               </label>
               <input
@@ -618,12 +618,12 @@ export function MecSyllabusAuditClient({
                 value={nodeTitle}
                 onChange={(e) => setNodeTitle(e.target.value)}
                 placeholder="e.g., Bohr model energy quantization and spectral series"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-xs"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase text-slate-600 mb-1">
+              <label className="block text-xs font-bold uppercase text-slate-600 dark:text-slate-300 mb-1">
                 Auto-Mapping Keywords (comma-separated)
               </label>
               <input
@@ -632,17 +632,17 @@ export function MecSyllabusAuditClient({
                 value={nodeKeywords}
                 onChange={(e) => setNodeKeywords(e.target.value)}
                 placeholder="bohr, lyman, balmer, spectral, ionization"
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3 py-2 text-xs"
               />
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
               <input
                 type="checkbox"
                 name="isOfficialMec"
                 checked={isOfficialMec}
                 onChange={(e) => setIsOfficialMec(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded border-slate-300 dark:border-slate-600"
               />
               Verified directly against Official MEC Syllabus document
             </label>

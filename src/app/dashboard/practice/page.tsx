@@ -90,13 +90,13 @@ export default async function PracticePage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-300">
             MCQ Practice &amp; Examination Engine
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
             Practice Modes &amp; Examinations
           </h1>
-          <p className="text-sm text-slate-600 mt-1">
+          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
             Server-timed custom drills (Chapter, Multi-Chapter, Micro-Concept, PCB, MAT, PYQ, Numerical) and timed mock examinations.
           </p>
         </div>
@@ -104,19 +104,19 @@ export default async function PracticePage({
         <div className="flex flex-wrap gap-2">
           <Link
             href="/dashboard/syllabus"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs font-bold text-[#1D4ED8] hover:bg-blue-100"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 px-4 py-2.5 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300 hover:bg-blue-100 dark:hover:bg-blue-900/60"
           >
             MEC Micro-Syllabus
           </Link>
           <Link
             href="/dashboard/simulator"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#123058]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-[#123058] dark:hover:bg-blue-700"
           >
             Official 200-Q MEC Simulator
           </Link>
           <Link
             href="/dashboard/results"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-[#0B1F3A] hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D192B] px-4 py-2.5 text-xs font-bold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
           >
             Test History ({history.length})
             <ArrowRight className="h-3.5 w-3.5" />
@@ -127,7 +127,7 @@ export default async function PracticePage({
       {params.error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 flex items-center gap-2"
+          className="rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300 flex items-center gap-2"
         >
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{params.error}</span>
@@ -135,8 +135,8 @@ export default async function PracticePage({
       )}
 
       {activeAttempts.length > 0 && (
-        <section className="rounded-2xl border border-blue-200 bg-blue-50/70 p-5 space-y-3">
-          <h2 className="text-sm font-bold text-[#0B1F3A]">
+        <section className="rounded-2xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/70 dark:bg-blue-950/30 p-5 space-y-3">
+          <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
             In-Progress Attempts ({activeAttempts.length})
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -144,13 +144,13 @@ export default async function PracticePage({
               <Link
                 key={attempt.id}
                 href={`/dashboard/practice/attempt/${attempt.id}`}
-                className="rounded-xl bg-white border border-blue-200 p-4 flex items-center justify-between gap-3 hover:border-[#1D4ED8] transition-colors"
+                className="rounded-xl bg-white dark:bg-[#0D192B] border border-blue-200 dark:border-slate-800 p-4 flex items-center justify-between gap-3 hover:border-[#1D4ED8] transition-colors"
               >
                 <div>
-                  <p className="text-sm font-bold text-[#0B1F3A]">
+                  <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                     {attempt.title}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {attempt.total_questions} Qs • Expires{" "}
                     {new Date(attempt.expires_at).toLocaleTimeString()}
                   </p>
