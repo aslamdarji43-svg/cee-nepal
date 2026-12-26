@@ -19,7 +19,7 @@ import { Footer } from "@/components/Footer";
 import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
 import { VideoPlayer } from "@/components/curriculum/VideoPlayer";
 import { LessonSidebar } from "@/components/curriculum/LessonSidebar";
-import { MathText } from "@/components/math/MathText";
+import { RichLessonContent } from "@/components/curriculum/RichLessonContent";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -329,17 +329,36 @@ async function LessonDetailContent({
 
             {/* Written Lesson Content */}
             <section className="space-y-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A] dark:text-white">
-                <BookOpen className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300" />
-                <span>Lesson Notes &amp; Explanation</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-[#0B1F3A] dark:text-white">
+                  <BookOpen className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300" />
+                  <span>Lesson Notes &amp; Explanation</span>
+                </div>
+                {pathway.slug === "cee-mecee-bl" && (
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/dashboard/notes/${chapter.slug}`}
+                      className="inline-flex items-center gap-1 rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300 hover:bg-blue-100"
+                    >
+                      Open Interactive Smart Notes &amp; Diagrams
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <Link
+                      href={`/dashboard/practice?chapterId=${chapter.id}`}
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100"
+                    >
+                      Practice Chapter MCQs
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                )}
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
-                <MathText
-                  text={
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+                <RichLessonContent
+                  content={
                     effectiveWrittenContent ||
                     "Written lesson content is being prepared by our academic team."
                   }
-                  className="block break-words"
                 />
               </div>
             </section>
