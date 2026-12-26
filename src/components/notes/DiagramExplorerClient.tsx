@@ -86,7 +86,7 @@ export function DiagramExplorerClient({
             className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2.5 text-xs font-bold text-white shrink-0 w-fit"
           >
             <Sparkles className="h-4 w-4 text-amber-300" />
-            All 32 Chapter Smart Notes
+            Explore Smart Notes
           </Link>
         </div>
       </section>
