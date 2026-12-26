@@ -3,9 +3,14 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Mail, Smartphone } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isValidPathway, LEARNING_PATHWAYS } from "@/data/pathways";
+import {
+  COUNTRY_DIAL_CODES,
+  isValidPhoneNumber,
+  type OtpVerificationMethod,
+} from "@/lib/auth/otp-validation";
 import type { LearningPathwayId } from "@/types/database";
 import { SupabaseSetupNotice } from "./SupabaseSetupNotice";
 
@@ -15,9 +20,13 @@ export function RegisterForm() {
   const configured = isSupabaseConfigured();
 
   const initialPathway = searchParams.get("pathway");
+  const [verificationMethod, setVerificationMethod] =
+    useState<OtpVerificationMethod>("email");
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
+  const [countryCode, setCountryCode] = useState("+977");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [pathway, setPathway] = useState<LearningPathwayId>(
     isValidPathway(initialPathway) ? initialPathway : "cee-mecee-bl"
   );
@@ -41,8 +50,25 @@ export function RegisterForm() {
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setError("Please enter a valid email address.");
+    if (verificationMethod === "email") {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        setError("Please enter a valid email address.");
+        return;
+      }
+      if (phoneNumber.trim() && !isValidPhoneNumber(countryCode, phoneNumber)) {
+        setError(
+          "Your optional mobile number is invalid for the selected country code."
+        );
+        return;
+      }
+    } else if (!isValidPhoneNumber(countryCode, phoneNumber)) {
+      setError(
+        countryCode === "+977"
+          ? "Please enter a valid 10-digit Nepal mobile number (starting with 98, 97, or 96)."
+          : countryCode === "+91"
+          ? "Please enter a valid 10-digit India mobile number (starting with 6–9)."
+          : "Please enter a valid mobile number for the selected country code."
+      );
       return;
     }
 
@@ -67,8 +93,11 @@ export function RegisterForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          verificationMethod,
           fullName: trimmedName,
           email: trimmedEmail,
+          countryCode,
+          phoneNumber: phoneNumber.trim(),
           password,
           pathway,
           nebLevel: pathway === "neb-pcb" ? nebLevel : null,
@@ -78,7 +107,9 @@ export function RegisterForm() {
 
       const data = (await response.json()) as {
         status?: "authenticated" | "verification_required";
+        method?: OtpVerificationMethod;
         email?: string;
+        phone?: string;
         redirectTo?: string;
         error?: string;
       };
@@ -96,9 +127,15 @@ export function RegisterForm() {
         return;
       }
 
-      router.push(
-        `/verify-email?email=${encodeURIComponent(data.email ?? trimmedEmail)}&sent=1`
-      );
+      const verifyParams = new URLSearchParams({ sent: "1" });
+      if ((data.method ?? verificationMethod) === "phone") {
+        verifyParams.set("method", "phone");
+        if (data.phone) verifyParams.set("phone", data.phone);
+      } else {
+        verifyParams.set("method", "email");
+        verifyParams.set("email", data.email ?? trimmedEmail);
+      }
+      router.push(`/verify-email?${verifyParams.toString()}`);
     } catch (err) {
       setError(
         err instanceof Error
@@ -143,25 +180,113 @@ export function RegisterForm() {
         />
       </div>
 
-      <div>
-        <label
-          htmlFor="email"
-          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+      <div className="space-y-2">
+        <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
+          Choose Account Verification Method
+        </span>
+        <div
+          role="radiogroup"
+          aria-label="Account verification method"
+          className="grid grid-cols-2 gap-2"
         >
-          Email Address
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="student@example.com"
-          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-        />
+          <button
+            type="button"
+            onClick={() => {
+              setVerificationMethod("email");
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-bold transition-colors ${
+              verificationMethod === "email"
+                ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
+                : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
+            }`}
+          >
+            <Mail className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300 shrink-0" />
+            <span>Email (Gmail OTP)</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setVerificationMethod("phone");
+              setError(null);
+            }}
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-bold transition-colors ${
+              verificationMethod === "phone"
+                ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
+                : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
+            }`}
+          >
+            <Smartphone className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300 shrink-0" />
+            <span>Mobile (SMS OTP)</span>
+          </button>
+        </div>
+        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          Mobile verification is optional — you can verify with Gmail OTP now and link your phone anytime later in Profile Settings.
+        </p>
       </div>
+
+      {verificationMethod === "email" ? (
+        <div>
+          <label
+            htmlFor="email"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+          >
+            Email Address (6-Digit OTP Sent to Inbox)
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="student@gmail.com"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+          />
+        </div>
+      ) : (
+        <div>
+          <label
+            htmlFor="register-phone"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+          >
+            Mobile Number (6-Digit SMS OTP)
+          </label>
+          <div className="flex gap-2">
+            <select
+              aria-label="Country dial code"
+              value={countryCode}
+              onChange={(e) => setCountryCode(e.target.value)}
+              className="w-36 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            >
+              {COUNTRY_DIAL_CODES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+            <input
+              id="register-phone"
+              name="phoneNumber"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              required
+              value={phoneNumber}
+              onChange={(e) => setPhoneNumber(e.target.value)}
+              placeholder={
+                COUNTRY_DIAL_CODES.find((c) => c.code === countryCode)
+                  ?.placeholder ?? "98XXXXXXXX"
+              }
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            Enter without repeating {countryCode} (e.g. 9841XXXXXX for Nepal).
+          </p>
+        </div>
+      )}
 
       <div>
         <label

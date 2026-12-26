@@ -18,6 +18,7 @@ import {
   MailCheck,
   RefreshCw,
   ShieldCheck,
+  Smartphone,
 } from "lucide-react";
 import { SupabaseSetupNotice } from "@/components/auth/SupabaseSetupNotice";
 import {
@@ -27,11 +28,14 @@ import {
 import {
   isValidEmail,
   maskEmailAddress,
+  maskPhoneNumber,
   normalizeEmail,
   OTP_EXPIRY_MINUTES,
   OTP_LENGTH,
   OTP_RESEND_COOLDOWN_SECONDS,
+  parseE164PhoneNumber,
   sanitizeOtpInput,
+  type OtpVerificationMethod,
 } from "@/lib/auth/otp-validation";
 
 export function VerifyEmailForm() {
@@ -39,12 +43,20 @@ export function VerifyEmailForm() {
   const searchParams = useSearchParams();
   const configured = isSupabaseConfigured();
 
+  const initialMethod: OtpVerificationMethod =
+    searchParams.get("method") === "phone" ? "phone" : "email";
   const initialEmail = normalizeEmail(searchParams.get("email") ?? "");
+  const initialPhone = parseE164PhoneNumber(searchParams.get("phone") ?? "");
   const nextPath = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
-  const initialCooldown = searchParams.get("sent") === "1" ? OTP_RESEND_COOLDOWN_SECONDS : 0;
+  const initialCooldown =
+    searchParams.get("sent") === "1" ? OTP_RESEND_COOLDOWN_SECONDS : 0;
 
+  const [method, setMethod] = useState<OtpVerificationMethod>(initialMethod);
   const [email, setEmail] = useState(initialEmail);
-  const [editingEmail, setEditingEmail] = useState(!initialEmail);
+  const [phone, setPhone] = useState(initialPhone);
+  const [editingTarget, setEditingTarget] = useState(
+    initialMethod === "phone" ? !initialPhone : !initialEmail
+  );
   const [digits, setDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [cooldown, setCooldown] = useState<number>(initialCooldown);
   const [verifying, setVerifying] = useState(false);
@@ -64,13 +76,17 @@ export function VerifyEmailForm() {
   }, [cooldown]);
 
   useEffect(() => {
-    if (initialEmail && !editingEmail) {
+    if (!editingTarget) {
       inputRefs.current[0]?.focus();
     }
-  }, [initialEmail, editingEmail]);
+  }, [editingTarget]);
 
   const code = digits.join("");
   const isCodeComplete = code.length === OTP_LENGTH;
+  const hasValidTarget =
+    method === "phone"
+      ? Boolean(parseE164PhoneNumber(phone))
+      : isValidEmail(email);
 
   function focusBox(index: number) {
     const clamped = Math.max(0, Math.min(OTP_LENGTH - 1, index));
@@ -85,7 +101,11 @@ export function VerifyEmailForm() {
     setDigits((prev) => {
       const next = [...prev];
       const offsetStart = cleaned.length === OTP_LENGTH ? 0 : startIndex;
-      for (let i = 0; i < cleaned.length && offsetStart + i < OTP_LENGTH; i++) {
+      for (
+        let i = 0;
+        i < cleaned.length && offsetStart + i < OTP_LENGTH;
+        i++
+      ) {
         next[offsetStart + i] = cleaned[i] ?? "";
       }
       return next;
@@ -119,7 +139,10 @@ export function VerifyEmailForm() {
     }
   }
 
-  function handleBoxKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+  function handleBoxKeyDown(
+    index: number,
+    event: KeyboardEvent<HTMLInputElement>
+  ) {
     if (event.key === "Backspace") {
       event.preventDefault();
       setError(null);
@@ -153,7 +176,10 @@ export function VerifyEmailForm() {
     }
   }
 
-  function handleBoxPaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
+  function handleBoxPaste(
+    index: number,
+    event: ClipboardEvent<HTMLInputElement>
+  ) {
     event.preventDefault();
     const pasted = event.clipboardData.getData("text");
     setError(null);
@@ -172,10 +198,13 @@ export function VerifyEmailForm() {
       return;
     }
 
-    const normalizedEmail = normalizeEmail(email);
-    if (!isValidEmail(normalizedEmail)) {
-      setError("Please enter the valid email address you registered with.");
-      setEditingEmail(true);
+    if (!hasValidTarget) {
+      setError(
+        method === "phone"
+          ? "Please enter the valid mobile number (with country code e.g. +97798...) you registered with."
+          : "Please enter the valid email address you registered with."
+      );
+      setEditingTarget(true);
       return;
     }
 
@@ -190,7 +219,9 @@ export function VerifyEmailForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email: normalizedEmail,
+          method,
+          email: method === "email" ? normalizeEmail(email) : undefined,
+          phone: method === "phone" ? parseE164PhoneNumber(phone) : undefined,
           token: code,
           next: nextPath,
         }),
@@ -200,7 +231,6 @@ export function VerifyEmailForm() {
         verified?: boolean;
         redirectTo?: string;
         error?: string;
-        retryAfterSeconds?: number;
       };
 
       if (!response.ok || !data.verified) {
@@ -211,12 +241,16 @@ export function VerifyEmailForm() {
       }
 
       setSuccessMessage(
-        "Email verified! Redirecting you to your CEE Nepal student dashboard..."
+        method === "phone"
+          ? "Mobile number verified! Redirecting you to your CEE Nepal student dashboard..."
+          : "Email verified! Redirecting you to your CEE Nepal student dashboard..."
       );
       router.push(data.redirectTo || nextPath);
       router.refresh();
     } catch {
-      setError("Network error while verifying OTP. Please check your connection and try again.");
+      setError(
+        "Network error while verifying OTP. Please check your connection and try again."
+      );
     } finally {
       setVerifying(false);
     }
@@ -227,10 +261,13 @@ export function VerifyEmailForm() {
     setInfoMessage(null);
     setSuccessMessage(null);
 
-    const normalizedEmail = normalizeEmail(email);
-    if (!isValidEmail(normalizedEmail)) {
-      setError("Enter a valid email address first to resend your verification code.");
-      setEditingEmail(true);
+    if (!hasValidTarget) {
+      setError(
+        method === "phone"
+          ? "Enter your valid mobile number with country code first."
+          : "Enter a valid email address first to resend your verification code."
+      );
+      setEditingTarget(true);
       return;
     }
 
@@ -238,10 +275,17 @@ export function VerifyEmailForm() {
 
     setResending(true);
     try {
+      const normalizedEmail = normalizeEmail(email);
+      const parsedPhone = parseE164PhoneNumber(phone);
+
       const response = await fetch("/api/auth/resend-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: normalizedEmail }),
+        body: JSON.stringify({
+          method,
+          email: method === "email" ? normalizedEmail : undefined,
+          phone: method === "phone" ? parsedPhone : undefined,
+        }),
       });
 
       const data = (await response.json()) as {
@@ -252,17 +296,24 @@ export function VerifyEmailForm() {
       };
 
       if (!response.ok || !data.sent) {
-        if (typeof data.retryAfterSeconds === "number" && data.retryAfterSeconds > 0) {
+        if (
+          typeof data.retryAfterSeconds === "number" &&
+          data.retryAfterSeconds > 0
+        ) {
           setCooldown(data.retryAfterSeconds);
         }
-        setError(data.error ?? "Could not resend OTP right now. Please try again.");
+        setError(
+          data.error ?? "Could not resend OTP right now. Please try again."
+        );
         return;
       }
 
       setDigits(Array(OTP_LENGTH).fill(""));
       setCooldown(data.cooldownSeconds ?? OTP_RESEND_COOLDOWN_SECONDS);
       setInfoMessage(
-        `A fresh 6-digit verification code has been sent to ${maskEmailAddress(normalizedEmail)}.`
+        method === "phone"
+          ? `A fresh 6-digit SMS verification code has been sent to ${maskPhoneNumber(parsedPhone)}.`
+          : `A fresh 6-digit verification code has been sent to ${maskEmailAddress(normalizedEmail)}.`
       );
       window.requestAnimationFrame(() => focusBox(0));
     } catch {
@@ -276,26 +327,67 @@ export function VerifyEmailForm() {
     <form onSubmit={handleVerify} className="space-y-5" noValidate>
       {!configured && <SupabaseSetupNotice />}
 
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setMethod("email");
+            setEditingTarget(!email);
+            setError(null);
+          }}
+          className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+            method === "email"
+              ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
+              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+          }`}
+        >
+          <MailCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" />
+          Gmail / Email OTP
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setMethod("phone");
+            setEditingTarget(!phone);
+            setError(null);
+          }}
+          className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
+            method === "phone"
+              ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
+              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+          }`}
+        >
+          <Smartphone className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" />
+          Mobile SMS OTP
+        </button>
+      </div>
+
       <div className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-4 space-y-2">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0B1F3A] text-white dark:bg-blue-600">
-            <MailCheck className="h-4.5 w-4.5" />
+            {method === "phone" ? (
+              <Smartphone className="h-4.5 w-4.5" />
+            ) : (
+              <MailCheck className="h-4.5 w-4.5" />
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-              We&apos;ve sent a 6-digit verification code to your email address.
+              {method === "phone"
+                ? "We've sent a 6-digit SMS verification code to your mobile number."
+                : "We've sent a 6-digit verification code to your email address."}
             </p>
-            {email && !editingEmail ? (
+            {(method === "phone" ? phone : email) && !editingTarget ? (
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
                 <span className="inline-flex items-center rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-semibold text-[#0B1F3A] dark:text-blue-300">
-                  {email}
+                  {method === "phone" ? maskPhoneNumber(phone) : email}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setEditingEmail(true)}
+                  onClick={() => setEditingTarget(true)}
                   className="font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400"
                 >
-                  Change email
+                  Change {method === "phone" ? "number" : "email"}
                 </button>
               </div>
             ) : null}
@@ -303,32 +395,36 @@ export function VerifyEmailForm() {
         </div>
       </div>
 
-      {editingEmail && (
+      {editingTarget && (
         <div>
           <label
-            htmlFor="otp-email"
+            htmlFor="otp-target"
             className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5"
           >
-            Registered email address
+            {method === "phone"
+              ? "Registered mobile number (with country code e.g. +97798XXXXXXXX)"
+              : "Registered email address"}
           </label>
           <div className="flex gap-2">
             <input
-              id="otp-email"
-              type="email"
+              id="otp-target"
+              type={method === "phone" ? "tel" : "email"}
               required
-              autoComplete="email"
-              value={email}
+              value={method === "phone" ? phone : email}
               onChange={(event) => {
-                setEmail(event.target.value);
+                if (method === "phone") setPhone(event.target.value);
+                else setEmail(event.target.value);
                 setError(null);
               }}
-              placeholder="student@example.com"
+              placeholder={
+                method === "phone" ? "+97798XXXXXXXX" : "student@example.com"
+              }
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
             />
-            {isValidEmail(email) && (
+            {hasValidTarget && (
               <button
                 type="button"
-                onClick={() => setEditingEmail(false)}
+                onClick={() => setEditingTarget(false)}
                 className="shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 Use
@@ -423,7 +519,7 @@ export function VerifyEmailForm() {
           verifying ||
           !configured ||
           !isCodeComplete ||
-          !isValidEmail(email) ||
+          !hasValidTarget ||
           Boolean(successMessage)
         }
         className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-4 py-3 text-sm font-semibold text-white hover:bg-[#132E54] dark:hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
@@ -436,7 +532,9 @@ export function VerifyEmailForm() {
         <button
           type="button"
           onClick={handleResendOtp}
-          disabled={cooldown > 0 || resending || !configured || Boolean(successMessage)}
+          disabled={
+            cooldown > 0 || resending || !configured || Boolean(successMessage)
+          }
           className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2 text-xs font-semibold text-[#0B1F3A] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
           {resending ? (
@@ -448,8 +546,8 @@ export function VerifyEmailForm() {
             {resending
               ? "Sending new code..."
               : cooldown > 0
-                ? `Resend OTP in ${cooldown}s`
-                : "Resend OTP"}
+              ? `Resend OTP in ${cooldown}s`
+              : "Resend OTP"}
           </span>
         </button>
 

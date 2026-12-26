@@ -5,10 +5,14 @@ import {
   AUTH_RATE_LIMITS,
   getClientIp,
   isValidEmail,
+  isValidPhoneNumber,
   isValidUsername,
   mapSupabaseAuthError,
   maskEmailAddress,
+  maskPhoneNumber,
+  normalizeCountryDialCode,
   normalizeEmail,
+  normalizePhoneNumber,
   OTP_EXPIRY_MINUTES,
   OTP_RESEND_COOLDOWN_SECONDS,
   VALID_LEARNING_PATHWAYS,
@@ -26,10 +30,19 @@ export async function POST(request: Request) {
     );
   }
 
+  const verificationMethod =
+    body.verificationMethod === "phone" ? "phone" : "email";
   const fullName =
     typeof body.fullName === "string" ? body.fullName.trim() : "";
   const rawEmail = typeof body.email === "string" ? body.email : "";
   const email = normalizeEmail(rawEmail);
+  const countryCode = normalizeCountryDialCode(
+    typeof body.countryCode === "string" ? body.countryCode : "+977"
+  );
+  const rawPhone = typeof body.phoneNumber === "string" ? body.phoneNumber : "";
+  const e164Phone = rawPhone.trim()
+    ? normalizePhoneNumber(countryCode, rawPhone)
+    : "";
   const password = typeof body.password === "string" ? body.password : "";
   const pathway = typeof body.pathway === "string" ? body.pathway.trim() : "";
   const rawNebLevel =
@@ -44,11 +57,36 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isValidEmail(email)) {
-    return NextResponse.json(
-      { error: "Please enter a valid email address." },
-      { status: 400 }
-    );
+  if (verificationMethod === "email") {
+    if (!isValidEmail(email)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+    if (e164Phone && !isValidPhoneNumber(countryCode, rawPhone)) {
+      return NextResponse.json(
+        {
+          error:
+            "Optional mobile number format is invalid for the selected country code.",
+        },
+        { status: 400 }
+      );
+    }
+  } else {
+    if (!isValidPhoneNumber(countryCode, rawPhone)) {
+      return NextResponse.json(
+        {
+          error:
+            countryCode === "+977"
+              ? "Please enter a valid 10-digit Nepal mobile number (starting with 98, 97, or 96)."
+              : countryCode === "+91"
+              ? "Please enter a valid 10-digit India mobile number (starting with 6–9)."
+              : "Please enter a valid mobile number for the selected country code.",
+        },
+        { status: 400 }
+      );
+    }
   }
 
   if (password.length < 8 || password.length > 128) {
@@ -88,6 +126,7 @@ export async function POST(request: Request) {
     );
   }
 
+  const identifierKey = verificationMethod === "phone" ? e164Phone : email;
   const ip = getClientIp(request);
   const ipLimit = checkRateLimit(
     `auth:register:ip:${ip}`,
@@ -105,17 +144,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const emailLimit = checkRateLimit(
-    `auth:register:email:${email}`,
+  const targetLimit = checkRateLimit(
+    `auth:register:${verificationMethod}:${identifierKey}`,
     AUTH_RATE_LIMITS.registerMax,
     AUTH_RATE_LIMITS.registerWindowMs
   );
-  if (!emailLimit.allowed) {
+  if (!targetLimit.allowed) {
     return NextResponse.json(
       {
         code: "rate_limited",
-        error: `Please wait ${emailLimit.retryAfterSeconds} seconds before attempting registration for this email again.`,
-        retryAfterSeconds: emailLimit.retryAfterSeconds,
+        error: `Please wait ${targetLimit.retryAfterSeconds} seconds before attempting registration again.`,
+        retryAfterSeconds: targetLimit.retryAfterSeconds,
       },
       { status: 429 }
     );
@@ -129,19 +168,26 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data, error: signUpError } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      // Role is never accepted from the client; the DB trigger assigns 'student'.
-      data: {
-        full_name: fullName,
-        learning_pathway: pathway,
-        username: rawUsername || null,
-        neb_level: nebLevel,
-      },
-    },
-  });
+  const signupMetadata = {
+    full_name: fullName,
+    learning_pathway: pathway,
+    username: rawUsername || null,
+    neb_level: nebLevel,
+    phone_number: e164Phone || null,
+  };
+
+  const { data, error: signUpError } =
+    verificationMethod === "phone"
+      ? await supabase.auth.signUp({
+          phone: e164Phone,
+          password,
+          options: { data: signupMetadata },
+        })
+      : await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: signupMetadata },
+        });
 
   if (signUpError) {
     const mapped = mapSupabaseAuthError(signUpError.message);
@@ -161,7 +207,9 @@ export async function POST(request: Request) {
       {
         code: "already_registered",
         error:
-          "An account with this email is already registered. Please sign in or reset your password.",
+          verificationMethod === "phone"
+            ? "An account with this mobile number is already registered. Please sign in with your mobile number or use Email verification."
+            : "An account with this email is already registered. Please sign in or reset your password.",
       },
       { status: 409 }
     );
@@ -169,16 +217,21 @@ export async function POST(request: Request) {
 
   // Start a server-side cooldown window matching the initial OTP send.
   checkRateLimit(
-    `auth:resend:cooldown:${email}`,
+    `auth:resend:cooldown:${verificationMethod}:${identifierKey}`,
     1,
     AUTH_RATE_LIMITS.resendCooldownMs
   );
 
-  if (data.session && data.user?.email_confirmed_at) {
+  if (
+    data.session &&
+    (data.user?.email_confirmed_at || data.user?.phone_confirmed_at)
+  ) {
     return NextResponse.json(
       {
         status: "authenticated",
-        email,
+        method: verificationMethod,
+        email: email || undefined,
+        phone: e164Phone || undefined,
         redirectTo: "/dashboard",
       },
       { status: 200 }
@@ -188,8 +241,13 @@ export async function POST(request: Request) {
   return NextResponse.json(
     {
       status: "verification_required",
-      email,
-      maskedEmail: maskEmailAddress(email),
+      method: verificationMethod,
+      email: verificationMethod === "email" ? email : undefined,
+      phone: verificationMethod === "phone" ? e164Phone : undefined,
+      maskedDestination:
+        verificationMethod === "phone"
+          ? maskPhoneNumber(e164Phone)
+          : maskEmailAddress(email),
       cooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
       expiresInMinutes: OTP_EXPIRY_MINUTES,
     },

@@ -58,7 +58,9 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isConfirmedUser = Boolean(user?.email_confirmed_at);
+  const isConfirmedUser = Boolean(
+    user?.email_confirmed_at || user?.phone_confirmed_at
+  );
 
   if (!user && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
     const loginUrl = new URL("/login", request.url);
@@ -68,7 +70,14 @@ export async function updateSession(request: NextRequest) {
 
   if (user && !isConfirmedUser && matchesPrefix(pathname, PROTECTED_PREFIXES)) {
     const verifyUrl = new URL("/verify-email", request.url);
-    if (user.email) {
+    if (user.phone && !user.email) {
+      verifyUrl.searchParams.set("method", "phone");
+      verifyUrl.searchParams.set(
+        "phone",
+        user.phone.startsWith("+") ? user.phone : `+${user.phone}`
+      );
+    } else if (user.email) {
+      verifyUrl.searchParams.set("method", "email");
       verifyUrl.searchParams.set("email", user.email);
     }
     verifyUrl.searchParams.set("next", pathname);

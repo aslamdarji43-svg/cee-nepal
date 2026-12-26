@@ -7,8 +7,10 @@ import {
   isValidEmail,
   mapSupabaseAuthError,
   maskEmailAddress,
+  maskPhoneNumber,
   normalizeEmail,
   OTP_RESEND_COOLDOWN_SECONDS,
+  parseE164PhoneNumber,
 } from "@/lib/auth/otp-validation";
 
 export async function POST(request: Request) {
@@ -22,16 +24,27 @@ export async function POST(request: Request) {
     );
   }
 
+  const method = body.method === "phone" ? "phone" : "email";
   const rawEmail = typeof body.email === "string" ? body.email : "";
   const email = normalizeEmail(rawEmail);
+  const rawPhone = typeof body.phone === "string" ? body.phone : "";
+  const phone = parseE164PhoneNumber(rawPhone);
 
-  if (!isValidEmail(email)) {
+  if (method === "email" && !isValidEmail(email)) {
     return NextResponse.json(
       { error: "Please enter a valid email address." },
       { status: 400 }
     );
   }
 
+  if (method === "phone" && !phone) {
+    return NextResponse.json(
+      { error: "Please enter a valid mobile number with country code." },
+      { status: 400 }
+    );
+  }
+
+  const identifier = method === "phone" ? phone : email;
   const ip = getClientIp(request);
   const ipHourlyLimit = checkRateLimit(
     `auth:resend:ip:${ip}`,
@@ -50,7 +63,7 @@ export async function POST(request: Request) {
   }
 
   const cooldownLimit = checkRateLimit(
-    `auth:resend:cooldown:${email}`,
+    `auth:resend:cooldown:${method}:${identifier}`,
     1,
     AUTH_RATE_LIMITS.resendCooldownMs
   );
@@ -65,18 +78,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const hourlyEmailLimit = checkRateLimit(
-    `auth:resend:hourly:${email}`,
+  const hourlyTargetLimit = checkRateLimit(
+    `auth:resend:hourly:${method}:${identifier}`,
     AUTH_RATE_LIMITS.resendHourlyMax,
     AUTH_RATE_LIMITS.resendHourlyWindowMs
   );
-  if (!hourlyEmailLimit.allowed) {
+  if (!hourlyTargetLimit.allowed) {
     return NextResponse.json(
       {
         code: "rate_limited",
         error:
-          "Maximum OTP resend limit reached for this hour. Please check your spam folder or try again later.",
-        retryAfterSeconds: hourlyEmailLimit.retryAfterSeconds,
+          "Maximum OTP resend limit reached for this hour. Please wait a bit before trying again.",
+        retryAfterSeconds: hourlyTargetLimit.retryAfterSeconds,
       },
       { status: 429 }
     );
@@ -90,10 +103,16 @@ export async function POST(request: Request) {
     );
   }
 
-  const { error: resendError } = await supabase.auth.resend({
-    type: "signup",
-    email,
-  });
+  const { error: resendError } =
+    method === "phone"
+      ? await supabase.auth.resend({
+          type: "sms",
+          phone,
+        })
+      : await supabase.auth.resend({
+          type: "signup",
+          email,
+        });
 
   if (resendError) {
     const mapped = mapSupabaseAuthError(resendError.message);
@@ -106,8 +125,11 @@ export async function POST(request: Request) {
   return NextResponse.json(
     {
       sent: true,
-      email,
-      maskedEmail: maskEmailAddress(email),
+      method,
+      email: method === "email" ? email : undefined,
+      phone: method === "phone" ? phone : undefined,
+      maskedDestination:
+        method === "phone" ? maskPhoneNumber(phone) : maskEmailAddress(email),
       cooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
     },
     { status: 200 }

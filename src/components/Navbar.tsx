@@ -22,14 +22,19 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 const PRIMARY_LINKS = [
   { href: "/", label: "Home" },
   { href: "/pathways/cee-mecee-bl", label: "CEE Preparation", featured: true },
+  { href: "/sample", label: "Free Sample" },
   { href: "/dashboard/notes", label: "Smart Notes" },
-  { href: "/dashboard/study-tracker", label: "Study Tracker" },
   { href: "/dashboard/leaderboard", label: "Leaderboard" },
   { href: "/dashboard/qotd", label: "Daily Challenge" },
   { href: "/dashboard/ai", label: "AI Assistant" },
 ];
 
 const MORE_LEARNING_LINKS = [
+  {
+    href: "/dashboard/study-tracker",
+    label: "Study Tracker",
+    note: "Daily focus blocks & NPT streak protection",
+  },
   {
     href: "/dashboard/community",
     label: "Doubt Community",

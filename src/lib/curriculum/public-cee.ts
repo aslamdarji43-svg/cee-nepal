@@ -1,6 +1,15 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import { getCanonicalMecStats } from "@/data/mec-syllabus";
+import {
+  normalizeChapterSmartNoteRow,
+  normalizeSmartNoteSectionRow,
+} from "@/lib/learning/smart-notes-validator";
+import type {
+  ChapterSmartNoteRecord,
+  SmartNoteSectionRecord,
+} from "@/types/smart-notes";
+import type { LearningPathwayId } from "@/types/database";
 
 export interface CeePublicSubjectOverview {
   key: "physics" | "chemistry" | "botany" | "zoology" | "mat";
@@ -238,5 +247,210 @@ export async function loadCeeHomepageStats(): Promise<CeePublicHomepageData> {
     totalCeeChapters: ceeChapters.length,
     totalSubjectsDisplayed: 5,
     subjects,
+  };
+}
+
+export interface PublicContentVerificationStats {
+  verifiedMcqs: number;
+  verifiedPyqs: number;
+  originalMcqs: number;
+  publishedSmartNotes: number;
+  publishedLessons: number;
+  lastUpdatedAt: string | null;
+}
+
+export interface PublicTestimonialItem {
+  id: string;
+  displayName: string;
+  pathway: LearningPathwayId;
+  targetBatch: string;
+  quote: string;
+  rating: number;
+  isFeatured: boolean;
+  createdAt: string;
+}
+
+export interface PublicHomepageTrustData {
+  verificationStats: PublicContentVerificationStats;
+  testimonials: PublicTestimonialItem[];
+}
+
+export async function loadPublicHomepageTrustData(): Promise<PublicHomepageTrustData> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("cee-homepage", "testimonials", "questions");
+
+  const fallbackStats: PublicContentVerificationStats = {
+    verifiedMcqs: 0,
+    verifiedPyqs: 0,
+    originalMcqs: 0,
+    publishedSmartNotes: 0,
+    publishedLessons: 0,
+    lastUpdatedAt: null,
+  };
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) {
+    return { verificationStats: fallbackStats, testimonials: [] };
+  }
+
+  const [statsRes, testimonialsRes] = await Promise.all([
+    supabase.rpc("get_public_content_verification_stats"),
+    supabase
+      .from("student_testimonials")
+      .select(
+        "id, display_name, pathway, target_batch, quote, rating, is_featured, created_at"
+      )
+      .eq("status", "approved")
+      .order("is_featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(6),
+  ]);
+
+  const rawStat = Array.isArray(statsRes.data) ? statsRes.data[0] : statsRes.data;
+  const verificationStats: PublicContentVerificationStats = rawStat
+    ? {
+        verifiedMcqs: Number(rawStat.verified_mcqs ?? 0),
+        verifiedPyqs: Number(rawStat.verified_pyqs ?? 0),
+        originalMcqs: Number(rawStat.original_mcqs ?? 0),
+        publishedSmartNotes: Number(rawStat.published_smart_notes ?? 0),
+        publishedLessons: Number(rawStat.published_lessons ?? 0),
+        lastUpdatedAt: rawStat.last_updated_at
+          ? String(rawStat.last_updated_at)
+          : null,
+      }
+    : fallbackStats;
+
+  const testimonials: PublicTestimonialItem[] = (testimonialsRes.data ?? []).map(
+    (row) => ({
+      id: String(row.id),
+      displayName: String(row.display_name),
+      pathway: (row.pathway as LearningPathwayId) ?? "cee-mecee-bl",
+      targetBatch: String(row.target_batch ?? ""),
+      quote: String(row.quote),
+      rating: Number(row.rating ?? 5),
+      isFeatured: Boolean(row.is_featured),
+      createdAt: String(row.created_at),
+    })
+  );
+
+  return { verificationStats, testimonials };
+}
+
+export interface PublicSampleMcqOption {
+  option_label: "A" | "B" | "C" | "D";
+  option_text: string;
+}
+
+export interface PublicSampleMcqItem {
+  id: string;
+  question_text: string;
+  difficulty: "easy" | "medium" | "hard";
+  source: string;
+  source_year: number | null;
+  cognitive_level: string;
+  subject_title: string;
+  chapter_title: string;
+  mec_section: string;
+  options: PublicSampleMcqOption[];
+}
+
+export interface FreeSampleLearningBundle {
+  chapterId: string;
+  chapterSlug: string;
+  chapterTitle: string;
+  sampleLessonId: string | null;
+  sampleLessonTitle: string | null;
+  chapterNote: ChapterSmartNoteRecord | null;
+  previewSections: SmartNoteSectionRecord[];
+  totalChapterSections: number;
+  sampleMcqs: PublicSampleMcqItem[];
+}
+
+export async function loadFreeSampleLearningBundle(): Promise<FreeSampleLearningBundle> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("cee-sample", "questions");
+
+  const empty: FreeSampleLearningBundle = {
+    chapterId: "01fc2b68-d1fa-4078-adca-d947cc931640",
+    chapterSlug: "botany-cell-biology",
+    chapterTitle: "Cell – The Basic Unit of Life",
+    sampleLessonId: "4ded6a5b-bbda-4f34-8778-d7bf1e871cf5",
+    sampleLessonTitle: "Cell – The Basic Unit of Life",
+    chapterNote: null,
+    previewSections: [],
+    totalChapterSections: 0,
+    sampleMcqs: [],
+  };
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return empty;
+
+  const [noteRes, sectionsRes, lessonRes, mcqsRes] = await Promise.all([
+    supabase
+      .from("chapter_smart_notes")
+      .select("*")
+      .eq("chapter_id", empty.chapterId)
+      .eq("is_published", true)
+      .maybeSingle(),
+    supabase
+      .from("smart_note_sections")
+      .select("*")
+      .eq("chapter_id", empty.chapterId)
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("lessons")
+      .select("id, title")
+      .eq("is_free_sample", true)
+      .eq("is_published", true)
+      .limit(1)
+      .maybeSingle(),
+    supabase.rpc("get_public_sample_mcqs", { p_limit: 8 }),
+  ]);
+
+  const allSections = (sectionsRes.data ?? []).map((row) =>
+    normalizeSmartNoteSectionRow(row as Record<string, unknown>)
+  );
+
+  // Show Sections 1–4 (includes Introduction, Types of Cells, Plant vs Animal, & all 13 Organelles + 7 SVG diagrams)
+  // while keeping Sections 5–8 (Comparisons, Glossary, 30 Exam Facts, 15 Traps, 10 Tricks) for free registered accounts.
+  const previewSections = allSections.slice(0, 4);
+
+  const sampleMcqs: PublicSampleMcqItem[] = (
+    (mcqsRes.data ?? []) as Array<Record<string, unknown>>
+  ).map((row) => ({
+    id: String(row.id),
+    question_text: String(row.question_text),
+    difficulty:
+      row.difficulty === "easy" || row.difficulty === "hard"
+        ? row.difficulty
+        : "medium",
+    source: String(row.source ?? ""),
+    source_year: row.source_year === null ? null : Number(row.source_year),
+    cognitive_level: String(row.cognitive_level ?? "understanding"),
+    subject_title: String(row.subject_title ?? "CEE Science"),
+    chapter_title: String(row.chapter_title ?? "Sample Chapter"),
+    mec_section: String(row.mec_section ?? "CEE"),
+    options: Array.isArray(row.options)
+      ? (row.options as PublicSampleMcqOption[])
+      : [],
+  }));
+
+  return {
+    chapterId: empty.chapterId,
+    chapterSlug: empty.chapterSlug,
+    chapterTitle: empty.chapterTitle,
+    sampleLessonId: lessonRes.data?.id ? String(lessonRes.data.id) : empty.sampleLessonId,
+    sampleLessonTitle: lessonRes.data?.title
+      ? String(lessonRes.data.title)
+      : empty.sampleLessonTitle,
+    chapterNote: noteRes.data
+      ? normalizeChapterSmartNoteRow(noteRes.data as Record<string, unknown>)
+      : null,
+    previewSections,
+    totalChapterSections: allSections.length,
+    sampleMcqs,
   };
 }

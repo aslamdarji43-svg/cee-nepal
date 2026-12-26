@@ -96,6 +96,22 @@ export function Footer() {
               </li>
               <li>
                 <Link
+                  href="/sample"
+                  className="hover:text-cyan-300 transition-colors"
+                >
+                  Free Sample Notes &amp; MCQs
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/#verification-policy"
+                  className="hover:text-cyan-300 transition-colors"
+                >
+                  Content Verification Policy
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/dashboard/practice"
                   className="hover:text-cyan-300 transition-colors"
                 >

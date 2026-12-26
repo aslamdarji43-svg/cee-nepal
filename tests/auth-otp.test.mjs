@@ -5,10 +5,14 @@ import test from "node:test";
 import {
   isValidEmail,
   isValidOtpCode,
+  isValidPhoneNumber,
   isValidUsername,
   mapSupabaseAuthError,
   maskEmailAddress,
+  maskPhoneNumber,
   normalizeEmail,
+  normalizePhoneNumber,
+  parseE164PhoneNumber,
   sanitizeOtpInput,
   VALID_LEARNING_PATHWAYS,
 } from "../src/lib/auth/otp-validation.ts";
@@ -78,4 +82,35 @@ test("Branded OTP email template uses 6-digit Token placeholder, logo, expiry, f
   }
 
   assert.equal(CEE_NEPAL_EMAIL_SUBJECT, "Your CEE Nepal Verification Code");
+});
+
+test("Phone number normalization, validation, and masking support Nepal (+977) and India (+91)", () => {
+  assert.equal(normalizePhoneNumber("+977", "9841234567"), "+9779841234567");
+  assert.equal(normalizePhoneNumber("977", "09841-234-567"), "+9779841234567");
+  assert.equal(normalizePhoneNumber("+977", "+977 9841234567"), "+9779841234567");
+  assert.equal(normalizePhoneNumber("+91", "9876543210"), "+919876543210");
+
+  assert.equal(isValidPhoneNumber("+977", "9841234567"), true);
+  assert.equal(isValidPhoneNumber("+977", "9765432109"), true);
+  assert.equal(isValidPhoneNumber("+977", "1234567890"), false);
+  assert.equal(isValidPhoneNumber("+977", "98412345"), false);
+
+  assert.equal(isValidPhoneNumber("+91", "9876543210"), true);
+  assert.equal(isValidPhoneNumber("+91", "5123456789"), false);
+
+  assert.equal(parseE164PhoneNumber("+977 984-123-4567"), "+9779841234567");
+  assert.equal(parseE164PhoneNumber("12345"), "");
+
+  assert.equal(maskPhoneNumber("+9779841234567"), "+977 98••••567");
+  assert.equal(maskPhoneNumber("+919876543210"), "+91 98••••210");
+});
+
+test("Supabase auth error mapper distinguishes phone unconfirmed and SMS provider disabled", () => {
+  const unconfirmedPhone = mapSupabaseAuthError("Phone not confirmed");
+  assert.equal(unconfirmedPhone.code, "phone_not_confirmed");
+  assert.equal(unconfirmedPhone.status, 403);
+
+  const smsDisabled = mapSupabaseAuthError("Unsupported phone provider / phone_provider_disabled");
+  assert.equal(smsDisabled.code, "sms_provider_unavailable");
+  assert.equal(smsDisabled.status, 503);
 });

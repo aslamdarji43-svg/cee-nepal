@@ -6,6 +6,9 @@ export interface StudentProfile {
   id: string;
   full_name: string;
   email: string;
+  phone_number?: string | null;
+  email_verified_at?: string | null;
+  phone_verified_at?: string | null;
   avatar_url: string | null;
   learning_pathway: string;
   username?: string | null;
@@ -809,6 +812,24 @@ export interface AttemptPercentileReport {
   percentile?: number;
   averageScorePercent?: number;
   topScorePercent?: number;
+}
+
+export type TestimonialStatus = "pending" | "approved" | "rejected";
+
+export interface StudentTestimonialRecord {
+  id: string;
+  user_id: string;
+  display_name: string;
+  pathway: LearningPathwayId;
+  target_batch: string;
+  quote: string;
+  rating: number;
+  status: TestimonialStatus;
+  is_featured: boolean;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 

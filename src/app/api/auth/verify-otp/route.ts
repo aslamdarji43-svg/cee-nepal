@@ -9,6 +9,7 @@ import {
   isValidOtpCode,
   mapSupabaseAuthError,
   normalizeEmail,
+  parseE164PhoneNumber,
   sanitizeOtpInput,
 } from "@/lib/auth/otp-validation";
 
@@ -23,8 +24,11 @@ export async function POST(request: Request) {
     );
   }
 
+  const method = body.method === "phone" ? "phone" : "email";
   const rawEmail = typeof body.email === "string" ? body.email : "";
   const email = normalizeEmail(rawEmail);
+  const rawPhone = typeof body.phone === "string" ? body.phone : "";
+  const phone = parseE164PhoneNumber(rawPhone);
   const rawToken = typeof body.token === "string" ? body.token : "";
   const token = sanitizeOtpInput(rawToken);
   const nextPath = getSafeRedirectPath(
@@ -32,9 +36,16 @@ export async function POST(request: Request) {
     "/dashboard"
   );
 
-  if (!isValidEmail(email)) {
+  if (method === "email" && !isValidEmail(email)) {
     return NextResponse.json(
       { error: "Please provide the email address you registered with." },
+      { status: 400 }
+    );
+  }
+
+  if (method === "phone" && !phone) {
+    return NextResponse.json(
+      { error: "Please provide the mobile number you registered with." },
       { status: 400 }
     );
   }
@@ -49,6 +60,7 @@ export async function POST(request: Request) {
     );
   }
 
+  const identifier = method === "phone" ? phone : email;
   const ip = getClientIp(request);
   const ipLimit = checkRateLimit(
     `auth:verify:ip:${ip}`,
@@ -66,17 +78,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const emailLimit = checkRateLimit(
-    `auth:verify:email:${email}`,
+  const targetLimit = checkRateLimit(
+    `auth:verify:${method}:${identifier}`,
     AUTH_RATE_LIMITS.verifyMax,
     AUTH_RATE_LIMITS.verifyWindowMs
   );
-  if (!emailLimit.allowed) {
+  if (!targetLimit.allowed) {
     return NextResponse.json(
       {
         code: "rate_limited",
-        error: `Too many incorrect verification attempts. Please wait ${emailLimit.retryAfterSeconds} seconds or request a new OTP.`,
-        retryAfterSeconds: emailLimit.retryAfterSeconds,
+        error: `Too many incorrect verification attempts. Please wait ${targetLimit.retryAfterSeconds} seconds or request a new OTP.`,
+        retryAfterSeconds: targetLimit.retryAfterSeconds,
       },
       { status: 429 }
     );
@@ -90,11 +102,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data, error: verifyError } = await supabase.auth.verifyOtp({
-    email,
-    token,
-    type: "signup",
-  });
+  const { data, error: verifyError } =
+    method === "phone"
+      ? await supabase.auth.verifyOtp({
+          phone,
+          token,
+          type: "sms",
+        })
+      : await supabase.auth.verifyOtp({
+          email,
+          token,
+          type: "signup",
+        });
 
   if (verifyError) {
     const mapped = mapSupabaseAuthError(verifyError.message);
@@ -109,7 +128,7 @@ export async function POST(request: Request) {
       {
         code: "verification_incomplete",
         error:
-          "Email verification did not create an active session. Please sign in with your password.",
+          "Verification did not create an active session. Please sign in with your password.",
       },
       { status: 400 }
     );
@@ -135,6 +154,7 @@ export async function POST(request: Request) {
   return NextResponse.json(
     {
       verified: true,
+      method,
       redirectTo: nextPath,
     },
     { status: 200 }

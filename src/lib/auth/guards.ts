@@ -13,7 +13,7 @@ export interface AuthContext {
 type CachedAuthResolution =
   | { status: "unconfigured" }
   | { status: "unauthenticated" }
-  | { status: "unconfirmed"; email: string | null }
+  | { status: "unconfirmed"; email: string | null; phone: string | null }
   | { status: "suspended" }
   | { status: "ok"; context: AuthContext };
 
@@ -33,8 +33,12 @@ const resolveAuthContextForRequest = cache(
       return { status: "unauthenticated" };
     }
 
-    if (!user.email_confirmed_at) {
-      return { status: "unconfirmed", email: user.email ?? null };
+    if (!user.email_confirmed_at && !user.phone_confirmed_at) {
+      return {
+        status: "unconfirmed",
+        email: user.email ?? null,
+        phone: user.phone ?? null,
+      };
     }
 
     const { data: existingProfile, error: profileError } = await supabase
@@ -60,7 +64,20 @@ const resolveAuthContextForRequest = cache(
         context: {
           userId: user.id,
           email: user.email ?? existingProfile.email,
-          profile: existingProfile,
+          profile: {
+            ...existingProfile,
+            email_verified_at:
+              existingProfile.email_verified_at ?? user.email_confirmed_at ?? null,
+            phone_verified_at:
+              existingProfile.phone_verified_at ?? user.phone_confirmed_at ?? null,
+            phone_number:
+              existingProfile.phone_number ??
+              (user.phone
+                ? user.phone.startsWith("+")
+                  ? user.phone
+                  : `+${user.phone}`
+                : null),
+          },
         },
       };
     }
@@ -121,7 +138,14 @@ export async function requireAuthenticatedProfile(
       redirect(`/login?next=${encodeURIComponent(nextPath)}`);
     case "unconfirmed": {
       const params = new URLSearchParams({ next: nextPath });
-      if (result.email) {
+      if (result.phone && !result.email) {
+        params.set("method", "phone");
+        params.set(
+          "phone",
+          result.phone.startsWith("+") ? result.phone : `+${result.phone}`
+        );
+      } else if (result.email) {
+        params.set("method", "email");
         params.set("email", result.email);
       }
       redirect(`/verify-email?${params.toString()}`);

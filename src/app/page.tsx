@@ -37,7 +37,15 @@ import {
   StaggerContainer,
   StaggerItem,
 } from "@/components/ui/MotionPrimitives";
-import { loadCeeHomepageStats } from "@/lib/curriculum/public-cee";
+import {
+  BeginnerRoadmapSection,
+  ContentVerificationSection,
+  StudentTestimonialsSection,
+} from "@/components/home/HomepageTrustSections";
+import {
+  loadCeeHomepageStats,
+  loadPublicHomepageTrustData,
+} from "@/lib/curriculum/public-cee";
 
 export const metadata: Metadata = {
   title:
@@ -221,6 +229,16 @@ async function CeeLiveStatsAndGridSection() {
   );
 }
 
+async function PublicTrustAndTestimonialsBlock() {
+  const trustData = await loadPublicHomepageTrustData();
+  return (
+    <>
+      <ContentVerificationSection stats={trustData.verificationStats} />
+      <StudentTestimonialsSection testimonials={trustData.testimonials} />
+    </>
+  );
+}
+
 export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#060F1E] text-slate-900 dark:text-slate-100 transition-colors">
@@ -284,11 +302,11 @@ export default function HomePage() {
                       Explore Courses
                     </Link>
                     <Link
-                      href="/dashboard/notes"
+                      href="/sample"
                       className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/30 bg-cyan-500/10 hover:bg-cyan-500/20 px-4 py-3.5 text-xs font-bold text-cyan-200 transition-colors"
                     >
                       <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-                      Read Visual Smart Notes
+                      Try Free Sample (No Sign-Up)
                     </Link>
                   </div>
                 </HeroEntrance>
@@ -422,6 +440,9 @@ export default function HomePage() {
             })}
           </StaggerContainer>
         </section>
+
+        {/* BEGINNER 3-STEP LEARNING ROADMAP */}
+        <BeginnerRoadmapSection />
 
         {/* MOCK EXAMINATION & DAILY CHALLENGE SPOTLIGHT */}
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-14">
@@ -624,6 +645,17 @@ export default function HomePage() {
             </MotionReveal>
           </div>
         </section>
+
+        {/* CONTENT VERIFICATION POLICY & GENUINE STUDENT TESTIMONIALS */}
+        <Suspense
+          fallback={
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+              <div className="h-56 rounded-3xl bg-slate-200/80 dark:bg-slate-800/70 cee-shimmer" />
+            </div>
+          }
+        >
+          <PublicTrustAndTestimonialsBlock />
+        </Suspense>
 
         {/* SECONDARY LEARNING PATHWAYS (COMPACT) */}
         <section className="border-t border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-[#091528] py-10">
