@@ -1,23 +1,19 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Atom,
+  BookOpen,
   Brain,
+  ClipboardCheck,
   FlaskConical,
   HeartPulse,
   Leaf,
-  Sparkles,
+  Timer,
 } from "lucide-react";
-import {
-  AnimatedCounter,
-  InteractiveCard,
-  MotionReveal,
-  StaggerContainer,
-  StaggerItem,
-} from "@/components/ui/MotionPrimitives";
+import { AnimatedCounter } from "@/components/ui/MotionPrimitives";
 import type { CeePublicHomepageData } from "@/lib/curriculum/public-cee";
 
 const SUBJECT_VISUALS: Record<
@@ -25,46 +21,54 @@ const SUBJECT_VISUALS: Record<
   {
     icon: typeof Atom;
     weightBadge: string;
-    accentBar: string;
+    topRule: string;
     iconBg: string;
   }
 > = {
   physics: {
     icon: Atom,
-    weightBadge: "50 MEC Qs",
-    accentBar: "from-blue-600 to-cyan-500",
+    weightBadge: "50 Qs",
+    topRule: "bg-[#0F294A]",
     iconBg:
-      "bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/60 dark:text-cyan-300",
+      "bg-[#EEF3F9] text-[#0F294A] dark:bg-slate-800 dark:text-slate-200",
   },
   chemistry: {
     icon: FlaskConical,
-    weightBadge: "50 MEC Qs",
-    accentBar: "from-indigo-600 to-violet-500",
+    weightBadge: "50 Qs",
+    topRule: "bg-[#1D4E89]",
     iconBg:
-      "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300",
+      "bg-[#EEF3F9] text-[#1D4E89] dark:bg-slate-800 dark:text-slate-200",
   },
   botany: {
     icon: Leaf,
-    weightBadge: "40 MEC Qs",
-    accentBar: "from-emerald-600 to-teal-500",
+    weightBadge: "40 Qs",
+    topRule: "bg-[#1B6B52]",
     iconBg:
-      "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300",
+      "bg-[#EDF6F2] text-[#155742] dark:bg-[#0E2B22] dark:text-emerald-300",
   },
   zoology: {
     icon: HeartPulse,
-    weightBadge: "40 MEC Qs",
-    accentBar: "from-rose-600 to-pink-500",
+    weightBadge: "40 Qs",
+    topRule: "bg-[#8B3A3A]",
     iconBg:
-      "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300",
+      "bg-[#F9EFEF] text-[#7A2E2E] dark:bg-rose-950/50 dark:text-rose-200",
   },
   mat: {
     icon: Brain,
-    weightBadge: "20 MEC Qs",
-    accentBar: "from-amber-500 to-orange-500",
+    weightBadge: "20 Qs",
+    topRule: "bg-[#8A5A19]",
     iconBg:
-      "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300",
+      "bg-[#FBF5EA] text-[#7A4E12] dark:bg-amber-950/50 dark:text-amber-200",
   },
 };
+
+const PREVIEW_BLUEPRINT = [
+  { subject: "Physics", qs: 50, marks: "50", color: "bg-[#0F294A]" },
+  { subject: "Chemistry", qs: 50, marks: "50", color: "bg-[#1D4E89]" },
+  { subject: "Botany", qs: 40, marks: "40", color: "bg-[#1B6B52]" },
+  { subject: "Zoology", qs: 40, marks: "40", color: "bg-[#8B3A3A]" },
+  { subject: "Mental Ability (MAT)", qs: 20, marks: "20", color: "bg-[#8A5A19]" },
+];
 
 export function HeroEntrance({
   children,
@@ -72,9 +76,224 @@ export function HeroEntrance({
   children: ReactNode;
   delay?: number;
 }) {
-  // Keep above-the-fold hero content immediately visible at SSR paint (opacity: 1)
-  // for optimal LCP and zero hydration delay on slower mobile connections.
   return <div>{children}</div>;
+}
+
+export function HeroStudyPreviewCard() {
+  const [activeTab, setActiveTab] = useState<"blueprint" | "notes" | "mcq">(
+    "blueprint"
+  );
+
+  return (
+    <div className="rounded-xl border border-[#DFDBD2] dark:border-slate-800 bg-white dark:bg-[#121C2B] shadow-sm overflow-hidden">
+      {/* Window Header */}
+      <div className="bg-[#0F294A] text-white px-4 py-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <BookOpen className="h-4 w-4 text-[#7CD4B2] shrink-0" />
+          <span className="text-xs font-semibold truncate">
+            MECEE-BL Study Preview
+          </span>
+        </div>
+        <span className="text-[11px] font-medium text-slate-300 shrink-0">
+          Official Structure
+        </span>
+      </div>
+
+      {/* Preview Mode Tabs */}
+      <div className="border-b border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0E1724] px-3 pt-2 flex gap-1 overflow-x-auto">
+        <button
+          type="button"
+          onClick={() => setActiveTab("blueprint")}
+          className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+            activeTab === "blueprint"
+              ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
+              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
+          }`}
+        >
+          1. Exam Blueprint (200 Qs)
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("notes")}
+          className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+            activeTab === "notes"
+              ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
+              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
+          }`}
+        >
+          2. Chapter Lesson Snippet
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("mcq")}
+          className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors whitespace-nowrap ${
+            activeTab === "mcq"
+              ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
+              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
+          }`}
+        >
+          3. Sample MCQ Format
+        </button>
+      </div>
+
+      {/* Tab Body */}
+      <div className="p-5 space-y-4">
+        {activeTab === "blueprint" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
+              <span>MEC Bachelor Level Distribution</span>
+              <span className="font-semibold text-[#155742] dark:text-emerald-300">
+                180 min · +1 / −0.25
+              </span>
+            </div>
+
+            <div className="flex h-2 w-full rounded-sm overflow-hidden bg-slate-100 dark:bg-slate-800 gap-0.5">
+              {PREVIEW_BLUEPRINT.map((row) => (
+                <div
+                  key={row.subject}
+                  className={row.color}
+                  style={{ width: `${(row.qs / 200) * 100}%` }}
+                  title={`${row.subject}: ${row.qs} Questions`}
+                />
+              ))}
+            </div>
+
+            <div className="divide-y divide-[#ECEAE4] dark:divide-slate-800 border-y border-[#ECEAE4] dark:border-slate-800 text-xs">
+              {PREVIEW_BLUEPRINT.map((row) => (
+                <div
+                  key={row.subject}
+                  className="py-2 flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`h-2.5 w-2.5 rounded-xs ${row.color} shrink-0`}
+                    />
+                    <span className="font-medium text-slate-800 dark:text-slate-200">
+                      {row.subject}
+                    </span>
+                  </div>
+                  <span className="font-semibold text-[#0F294A] dark:text-white tabular-nums">
+                    {row.qs} Questions
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between pt-1 text-xs">
+              <Link
+                href="/dashboard/simulator"
+                className="inline-flex items-center gap-1 font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                <Timer className="h-3.5 w-3.5" />
+                Open 200-Q Mock Simulator
+              </Link>
+              <Link
+                href="/dashboard/syllabus"
+                className="text-slate-600 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white font-medium"
+              >
+                View 442 Micro-Concepts →
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "notes" && (
+          <div className="space-y-3.5 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-[#0F294A] dark:text-white text-sm">
+                Botany 4: Cell – The Basic Unit of Life
+              </span>
+              <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2 py-0.5 text-[11px] font-semibold text-[#155742] dark:text-emerald-300">
+                5 MEC Qs
+              </span>
+            </div>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Quick organelle membrane classification from the visual Botany
+              lesson &amp; 1-page revision table:
+            </p>
+            <div className="overflow-x-auto rounded-lg border border-[#E5E2DA] dark:border-slate-800">
+              <table className="w-full text-left text-[11px]">
+                <thead className="bg-[#FAF9F6] dark:bg-slate-900 text-[#0F294A] dark:text-slate-200 border-b border-[#E5E2DA] dark:border-slate-800">
+                  <tr>
+                    <th className="py-2 px-2.5 font-semibold">Membrane</th>
+                    <th className="py-2 px-2.5 font-semibold">Organelles</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#ECEAE4] dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                  <tr>
+                    <td className="py-2 px-2.5 font-semibold">Double (2)</td>
+                    <td className="py-2 px-2.5">
+                      Nucleus, Mitochondria, Plastids
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 px-2.5 font-semibold">Single (1)</td>
+                    <td className="py-2 px-2.5">
+                      ER, Golgi, Lysosome, Vacuole, Peroxisome
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 px-2.5 font-semibold">None (0)</td>
+                    <td className="py-2 px-2.5">
+                      Ribosome (70S/80S), Centriole (9+0), Nucleolus
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div className="flex items-center justify-between pt-1">
+              <Link
+                href="/sample"
+                className="inline-flex items-center gap-1 font-semibold text-[#1B6B52] dark:text-emerald-300 hover:underline"
+              >
+                Read Full Lesson &amp; 7 Labelled Diagrams →
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "mcq" && (
+          <div className="space-y-3 text-xs">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="font-semibold text-[#1D4E89] dark:text-emerald-300">
+                Sample Question · Botany
+              </span>
+              <span className="text-slate-500 dark:text-slate-400">
+                Keys verified server-side
+              </span>
+            </div>
+            <p className="font-semibold text-sm text-[#0F294A] dark:text-white leading-snug">
+              Who modified the classical Cell Theory in 1855 with the statement
+              &ldquo;Omnis cellula-e cellula&rdquo;?
+            </p>
+            <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-700 dark:text-slate-300">
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
+                A. Rudolf Virchow
+              </div>
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
+                B. Robert Hooke
+              </div>
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
+                C. Matthias Schleiden
+              </div>
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
+                D. Antonie van Leeuwenhoek
+              </div>
+            </div>
+            <div className="pt-1 flex items-center justify-between">
+              <Link
+                href="/sample#sample-mcqs"
+                className="inline-flex items-center gap-1 font-semibold text-[#1B6B52] dark:text-emerald-300 hover:underline"
+              >
+                <ClipboardCheck className="h-3.5 w-3.5" />
+                Answer 8 Sample MCQs &amp; View Option Rationales →
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function LiveTelemetryStrip({
@@ -85,57 +304,55 @@ export function LiveTelemetryStrip({
   totalMcqs: number;
 }) {
   return (
-    <MotionReveal delay={0.05}>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl bg-white/80 dark:bg-[#0D192B]/90 backdrop-blur border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Official Chapters
-          </p>
-          <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-            <AnimatedCounter value={totalChapters} />
-          </p>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-            Mapped to MEC blueprint
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-white/80 dark:bg-[#0D192B]/90 backdrop-blur border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Verified MCQs &amp; PYQs
-          </p>
-          <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#1D4ED8] dark:text-cyan-300 mt-1">
-            <AnimatedCounter value={totalMcqs} suffix="+" />
-          </p>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-            CEE 2021–2026 &amp; IOM
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-white/80 dark:bg-[#0D192B]/90 backdrop-blur border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Mock Exam Format
-          </p>
-          <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-            <AnimatedCounter value={200} suffix=" Qs" />
-          </p>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-            3h server-timed CBT
-          </p>
-        </div>
-
-        <div className="rounded-2xl bg-white/80 dark:bg-[#0D192B]/90 backdrop-blur border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Visual Smart Notes
-          </p>
-          <p className="font-display text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
-            100%
-          </p>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">
-            Diagrams &amp; 1-page sheets
-          </p>
-        </div>
+    <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE4] dark:divide-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="p-4 sm:p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          MEC Syllabus Coverage
+        </p>
+        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+          <AnimatedCounter value={totalChapters} /> Chapters
+        </p>
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+          442 official micro-concepts mapped
+        </p>
       </div>
-    </MotionReveal>
+
+      <div className="p-4 sm:p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Published Question Bank
+        </p>
+        <p className="font-display text-2xl font-bold text-[#1B6B52] dark:text-emerald-300 mt-1 tabular-nums">
+          <AnimatedCounter value={totalMcqs} suffix="+" /> MCQs
+        </p>
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+          Includes CEE 2021–2026 &amp; IOM PYQs
+        </p>
+      </div>
+
+      <div className="p-4 sm:p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Exam Simulation Format
+        </p>
+        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+          <AnimatedCounter value={200} suffix=" Questions" />
+        </p>
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+          3-hour timed CBT · +1 / −0.25 scheme
+        </p>
+      </div>
+
+      <div className="p-4 sm:p-5">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Chapter Study Resources
+        </p>
+        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1">
+          Notes &amp; Diagrams
+        </p>
+        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+          1-page revision sheets &amp; offline save
+        </p>
+      </div>
+    </div>
   );
 }
 
@@ -145,82 +362,74 @@ export function CeeSubjectsAnimatedGrid({
   data: CeePublicHomepageData;
 }) {
   return (
-    <StaggerContainer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       {data.subjects.map((subj) => {
         const meta = SUBJECT_VISUALS[subj.key];
         const Icon = meta.icon;
 
         return (
-          <StaggerItem key={subj.key} className="h-full">
-            <InteractiveCard className="h-full">
-              <div className="h-full rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-[#0D192B] overflow-hidden shadow-sm hover:border-[#1D4ED8] dark:hover:border-cyan-500/60 transition-colors flex flex-col justify-between">
-                <div>
+          <article
+            key={subj.key}
+            className="h-full rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] overflow-hidden hover:border-[#0F294A]/40 dark:hover:border-slate-600 transition-colors flex flex-col justify-between"
+          >
+            <div>
+              <div className={`h-1 w-full ${meta.topRule}`} />
+              <div className="p-5">
+                <div className="flex items-center justify-between gap-2">
                   <div
-                    className={`h-1.5 w-full bg-gradient-to-r ${meta.accentBar}`}
-                  />
-                  <div className="p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div
-                        className={`h-11 w-11 rounded-xl flex items-center justify-center ${meta.iconBg}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <span className="rounded-lg bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1 text-[10px] font-extrabold text-[#0B1F3A] dark:text-cyan-200">
-                        {meta.weightBadge}
-                      </span>
-                    </div>
-
-                    <h3 className="font-display text-lg font-extrabold text-[#0B1F3A] dark:text-white mt-3.5">
-                      {subj.title}
-                    </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                      {subj.description}
-                    </p>
+                    className={`h-9 w-9 rounded-lg flex items-center justify-center ${meta.iconBg}`}
+                  >
+                    <Icon className="h-4 w-4" />
                   </div>
+                  <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2 py-0.5 text-[11px] font-bold text-[#0F294A] dark:text-slate-200 tabular-nums">
+                    {meta.weightBadge}
+                  </span>
                 </div>
 
-                <div className="px-5 pb-5 pt-3 border-t border-slate-100 dark:border-slate-800/80 space-y-3">
-                  <div className="grid grid-cols-2 gap-2 text-center text-[11px]">
-                    <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 py-1.5 px-2">
-                      <span className="block font-extrabold text-[#0B1F3A] dark:text-white tabular-nums">
-                        {subj.chaptersCount}
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        Chapters
-                      </span>
-                    </div>
-                    <div className="rounded-xl bg-blue-50/80 dark:bg-blue-950/40 py-1.5 px-2">
-                      <span className="block font-extrabold text-[#1D4ED8] dark:text-cyan-300 tabular-nums">
-                        {subj.mcqCount}
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400">
-                        MCQs
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={subj.href}
-                      className="flex-1 inline-flex items-center justify-center gap-1 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3 py-2 text-xs font-bold text-white hover:opacity-95 transition-opacity"
-                    >
-                      Start Learning
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                    <Link
-                      href="/dashboard/notes"
-                      title="Open Smart Notes"
-                      className="inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-[#1D4ED8] dark:text-cyan-300 hover:bg-blue-50 dark:hover:bg-slate-800 transition-colors"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                    </Link>
-                  </div>
-                </div>
+                <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white mt-3.5">
+                  {subj.title}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                  {subj.description}
+                </p>
               </div>
-            </InteractiveCard>
-          </StaggerItem>
+            </div>
+
+            <div className="px-5 pb-4 pt-3 border-t border-[#ECEAE4] dark:border-slate-800 space-y-3">
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                <span>
+                  <strong className="text-[#0F294A] dark:text-white tabular-nums">
+                    {subj.chaptersCount}
+                  </strong>{" "}
+                  Chapters
+                </span>
+                <span>
+                  <strong className="text-[#1B6B52] dark:text-emerald-300 tabular-nums">
+                    {subj.mcqCount}
+                  </strong>{" "}
+                  MCQs
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Link
+                  href={subj.href}
+                  className="flex-1 inline-flex items-center justify-center gap-1 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3 py-2 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
+                >
+                  Open Subject
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/dashboard/notes"
+                  className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-2 text-[11px] font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#FAF9F6] dark:hover:bg-slate-800 transition-colors"
+                >
+                  Notes
+                </Link>
+              </div>
+            </div>
+          </article>
         );
       })}
-    </StaggerContainer>
+    </div>
   );
 }

@@ -166,16 +166,10 @@ export function DiagramExplorerClient({
                       contextRef={`diagram:${item.diagramKey}:${item.chapterSlug}`}
                     />
                     <Link
-                      href={
-                        item.chapterSlug === "botany-cell-biology"
-                          ? "/pathways/cee-mecee-bl/lessons/4ded6a5b-bbda-4f34-8778-d7bf1e871cf5"
-                          : `/dashboard/notes/${item.chapterSlug}`
-                      }
+                      href={`/dashboard/notes/${item.chapterSlug}`}
                       className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
                     >
-                      {item.chapterSlug === "botany-cell-biology"
-                        ? "Open Lesson"
-                        : "Chapter Smart Notes"}
+                      Chapter Smart Notes
                       <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </div>

@@ -3,37 +3,40 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
+  --background: #faf9f6;
   --foreground: #0f172a;
   --surface: #ffffff;
-  --surface-muted: #f1f5f9;
-  --border-subtle: rgba(15, 23, 42, 0.08);
-  --navy-950: #071426;
-  --navy-900: #0b1f3a;
-  --navy-800: #123058;
-  --blue-600: #1d4ed8;
+  --surface-muted: #f3f1ec;
+  --border-subtle: #e5e2da;
+  --navy-950: #0b1d35;
+  --navy-900: #0f294a;
+  --navy-800: #183b66;
+  --green-700: #155742;
+  --green-600: #1b6b52;
+  --green-50: #edf6f2;
+  --blue-600: #1d4e89;
   --blue-500: #2563eb;
-  --cyan-500: #06b6d4;
-  --cyan-400: #22d3ee;
-  --blue-50: #eff6ff;
-  --shadow-card: 0 1px 2px rgba(11, 31, 58, 0.04), 0 6px 20px rgba(11, 31, 58, 0.04);
-  --shadow-card-hover: 0 8px 28px rgba(29, 78, 216, 0.1), 0 2px 6px rgba(11, 31, 58, 0.05);
+  --cyan-500: #1b6b52;
+  --cyan-400: #2a8c6d;
+  --blue-50: #eef3f9;
+  --shadow-card: 0 1px 2px rgba(15, 41, 74, 0.04);
+  --shadow-card-hover: 0 2px 8px rgba(15, 41, 74, 0.08);
 }
 
 html.dark {
   color-scheme: dark;
-  --background: #060f1e;
-  --foreground: #f1f5f9;
-  --surface: #0d192b;
-  --surface-muted: #13233d;
-  --border-subtle: rgba(148, 163, 184, 0.14);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(2, 6, 23, 0.35);
-  --shadow-card-hover: 0 10px 30px rgba(6, 182, 212, 0.12), 0 4px 10px rgba(0, 0, 0, 0.35);
+  --background: #0b121d;
+  --foreground: #e6edf5;
+  --surface: #121c2b;
+  --surface-muted: #182436;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 html.dark body {
-  background-color: #060f1e;
-  color: #f1f5f9;
+  background-color: #0b121d;
+  color: #e6edf5;
 }
 
 @theme inline {
@@ -63,22 +66,22 @@ h3,
   letter-spacing: -0.02em;
 }
 
-/* Subtle premium card helper for uniform light/dark surfaces */
+/* Restrained academic surface helper for uniform light/dark cards */
 .cee-card {
   background-color: var(--surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
-  border-radius: 1.25rem;
-  transition: border-color 180ms ease, box-shadow 200ms ease, transform 200ms ease;
+  border-radius: 0.75rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .cee-card-interactive:hover {
-  border-color: rgba(29, 78, 216, 0.35);
+  border-color: rgba(15, 41, 74, 0.28);
   box-shadow: var(--shadow-card-hover);
 }
 
 html.dark .cee-card-interactive:hover {
-  border-color: rgba(34, 211, 238, 0.35);
+  border-color: rgba(148, 163, 184, 0.35);
 }
 
 /* GPU-composited skeleton shimmer + Stethoscope medical loader animations */

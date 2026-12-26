@@ -677,20 +677,20 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
 
       {/* VIEW LENSES: VISUAL LAB / EXAM FOCUS / 1-PAGE REVISION / PRACTICE */}
       {viewMode === "visual_lab" ? (
-        <section className="rounded-3xl border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-emerald-100 dark:border-emerald-900">
+        <section className="rounded-xl border border-[#BFE0D4] dark:border-emerald-800 bg-white dark:bg-[#121C2B] p-5 sm:p-7 space-y-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE7DF] dark:border-emerald-900">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-300">
                 Visual Learning Lab ({visualLabItems.length} Diagrams, Charts, Flowcharts &amp; Tables)
               </span>
-              <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white mt-0.5">
+              <h2 className="text-xl font-extrabold text-[#0F294A] dark:text-white mt-0.5">
                 {chapter.title} — All Visuals &amp; Schematics
               </h2>
             </div>
             <button
               type="button"
               onClick={() => setViewMode("focus")}
-              className="rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-bold text-white"
+              className="rounded-lg bg-[#0F294A] px-3.5 py-2 text-xs font-semibold text-white"
             >
               Back to Topic View
             </button>
@@ -927,10 +927,10 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                 return (
                   <article
                     key={sec.id}
-                    className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-sm space-y-5"
+                    className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-7 shadow-sm space-y-5"
                   >
                     {/* Section Header */}
-                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-4 border-b border-[#EAE7DF] dark:border-slate-800">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
@@ -1180,11 +1180,11 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
 
             {/* Official Micro-Syllabus Topic MCQ Matrix */}
             {topicMicroNodes.length > 0 && (
-              <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-3">
+              <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
-                      <Layers className="h-4 w-4 text-[#1D4ED8]" />
+                    <h3 className="text-base font-extrabold text-[#0F294A] dark:text-white flex items-center gap-2">
+                      <Layers className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
                       Topic-Wise MEC Micro-Syllabus &amp; Practice Links
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1193,7 +1193,7 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                   </div>
                   <Link
                     href="/dashboard/syllabus"
-                    className="text-xs font-bold text-[#1D4ED8] hover:underline"
+                    className="text-xs font-semibold text-[#1D4E89] dark:text-blue-300 hover:underline"
                   >
                     Open Full Micro-Syllabus →
                   </Link>
@@ -1204,10 +1204,10 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                     <Link
                       key={node.id}
                       href={`/dashboard/practice?chapterId=${chapter.id}`}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 px-4 py-3 hover:border-blue-300 dark:hover:border-blue-700 transition-colors"
+                      className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-950 px-4 py-3 hover:border-[#1B6B52] dark:hover:border-emerald-600 transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs sm:text-sm font-bold text-[#0B1F3A] dark:text-white truncate">
+                        <p className="text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white truncate">
                           {node.title}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1215,7 +1215,7 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                           {node.pyqCount > 0 ? ` · ${node.pyqCount} PYQs` : ""}
                         </p>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-white dark:bg-slate-900 border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-1 text-[11px] font-semibold text-[#1B6B52] dark:text-emerald-300 shrink-0">
                         <Eye className="h-3 w-3" />
                         Practice
                       </span>
@@ -1226,24 +1226,24 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
             )}
 
             {/* Section 9: Chapter Completion, Personal Study Note & Next Activity */}
-            <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5 shadow-sm">
+            <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-5 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-400">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-400">
                     Chapter Mastery &amp; Personal Study Space
                   </span>
-                  <h3 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2 mt-0.5">
-                    <Award className="h-5 w-5 text-amber-500" />
+                  <h3 className="text-lg font-extrabold text-[#0F294A] dark:text-white flex items-center gap-2 mt-0.5">
+                    <Award className="h-5 w-5 text-amber-600" />
                     Chapter Completion Tracker
                   </h3>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-extrabold ${
+                  className={`rounded-md px-3 py-1 text-xs font-semibold ${
                     percentComplete >= 100
-                      ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      ? "bg-[#EDF6F2] text-[#1B6B52] dark:bg-emerald-950/60 dark:text-emerald-300"
                       : percentComplete > 0
-                      ? "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
-                      : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                      ? "bg-[#F3F6FA] text-[#1D4E89] dark:bg-blue-950/60 dark:text-blue-300"
+                      : "bg-[#F3F1EC] text-slate-600 dark:bg-slate-800 dark:text-slate-300"
                   }`}
                 >
                   {percentComplete >= 100
@@ -1255,26 +1255,26 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-950 border border-[#E5E2DA] dark:border-slate-800 p-3">
                   <p className="text-[11px] font-semibold text-slate-500">Topics Done</p>
-                  <p className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">
+                  <p className="text-lg font-extrabold text-[#0F294A] dark:text-white">
                     {completedSectionIds.length} / {sections.length}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-950 border border-[#E5E2DA] dark:border-slate-800 p-3">
                   <p className="text-[11px] font-semibold text-slate-500">Checks Solved</p>
-                  <p className="text-lg font-extrabold text-emerald-600">
+                  <p className="text-lg font-extrabold text-[#1B6B52] dark:text-emerald-400">
                     {completedCheckIds.length} / {totalKnowledgeChecks}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-950 border border-[#E5E2DA] dark:border-slate-800 p-3">
                   <p className="text-[11px] font-semibold text-slate-500">Highlights &amp; Saved</p>
                   <p className="text-lg font-extrabold text-amber-600 flex items-center gap-1">
                     <Highlighter className="h-4 w-4" />
                     {highlightedBlockKeys.length + Object.keys(bookmarksMap).length}
                   </p>
                 </div>
-                <div className="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-950 border border-[#E5E2DA] dark:border-slate-800 p-3">
                   <p className="text-[11px] font-semibold text-slate-500">Needs Revision</p>
                   <p className="text-lg font-extrabold text-rose-600">
                     {weakCheckIds.length} checks
@@ -1283,8 +1283,8 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
               </div>
 
               <div className="space-y-2 print:hidden">
-                <label className="text-xs font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-1.5">
-                  <NotebookPen className="h-4 w-4 text-[#1D4ED8]" />
+                <label className="text-xs font-bold text-[#0F294A] dark:text-white flex items-center gap-1.5">
+                  <NotebookPen className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
                   Personal Chapter Summary &amp; Formula Scratchpad
                 </label>
                 <textarea
@@ -1292,21 +1292,21 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                   value={chapterPersonalNote}
                   onChange={(e) => setChapterPersonalNote(e.target.value)}
                   placeholder="Jot down your own shortcuts, traps to remember before MECEE-BL, or tough reactions from this chapter..."
-                  className="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-xs sm:text-sm text-[#0B1F3A] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-[#D8D4CA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-950 px-3.5 py-2.5 text-xs sm:text-sm text-[#0F294A] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1B6B52]"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     type="button"
                     disabled={isPending}
                     onClick={handleSaveChapterPersonalNote}
-                    className="rounded-xl bg-[#0B1F3A] hover:bg-[#1D4ED8] dark:bg-blue-600 px-4 py-2 text-xs font-bold text-white transition-colors"
+                    className="rounded-lg bg-[#0F294A] hover:bg-[#173B66] px-4 py-2 text-xs font-semibold text-white transition-colors"
                   >
                     Save Chapter Note
                   </button>
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href={`/dashboard/practice?chapterId=${chapter.id}`}
-                      className="inline-flex items-center gap-1 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-3.5 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#BFE0D4] dark:border-emerald-800 bg-[#EDF6F2] dark:bg-emerald-950/40 px-3.5 py-2 text-xs font-semibold text-[#1B6B52] dark:text-emerald-300"
                     >
                       Attempt Chapter MCQs ({mcqSummary.totalMcqs})
                       <ArrowRight className="h-3.5 w-3.5" />

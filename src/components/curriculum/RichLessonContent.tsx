@@ -149,7 +149,7 @@ export function RichLessonContent({ content }: { content: string }) {
       blocks.push(
         <blockquote
           key={`bq-${i}`}
-          className="rounded-xl border-l-4 border-[#1D4ED8] bg-blue-50/70 dark:bg-blue-950/30 px-4 py-3 text-sm text-slate-700 dark:text-slate-200"
+          className="rounded-lg border-l-4 border-[#1B6B52] bg-[#EDF6F2]/70 dark:bg-[#0E2B22]/60 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 leading-relaxed"
         >
           <InlineRichText text={quoteLines.join(" ")} />
         </blockquote>
@@ -235,7 +235,7 @@ export function RichLessonContent({ content }: { content: string }) {
     }
     if (paraLines.length > 0) {
       blocks.push(
-        <p key={`p-${i}`} className="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+        <p key={`p-${i}`} className="text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-[1.72] max-w-[76ch]">
           <InlineRichText text={paraLines.join(" ")} />
         </p>
       );

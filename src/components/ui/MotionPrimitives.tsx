@@ -12,23 +12,11 @@ export function PageTransition({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <m.div
-      initial={reduced ? false : { opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: EASE_OUT }}
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function MotionReveal({
   children,
-  delay = 0,
-  y = 14,
   className = "",
 }: {
   children: ReactNode;
@@ -36,48 +24,18 @@ export function MotionReveal({
   y?: number;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <m.div
-      initial={reduced ? false : { opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.35, delay, ease: EASE_OUT }}
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function StaggerContainer({
   children,
-  staggerDelay = 0.045,
   className = "",
 }: {
   children: ReactNode;
   staggerDelay?: number;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <m.div
-      initial={reduced ? false : "hidden"}
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
-      variants={{
-        hidden: {},
-        visible: {
-          transition: {
-            staggerChildren: staggerDelay,
-          },
-        },
-      }}
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function StaggerItem({
@@ -87,26 +45,7 @@ export function StaggerItem({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <m.div
-      variants={
-        reduced
-          ? undefined
-          : {
-              hidden: { opacity: 0, y: 12 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                transition: { duration: 0.3, ease: EASE_OUT },
-              },
-            }
-      }
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function InteractiveCard({
@@ -116,17 +55,7 @@ export function InteractiveCard({
   children: ReactNode;
   className?: string;
 }) {
-  const reduced = useReducedMotion();
-  return (
-    <m.div
-      whileHover={reduced ? undefined : { y: -3 }}
-      whileTap={reduced ? undefined : { scale: 0.99 }}
-      transition={{ duration: 0.18, ease: EASE_OUT }}
-      className={className}
-    >
-      {children}
-    </m.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 export function AnimatedCounter({
@@ -191,8 +120,8 @@ export function AnimatedCounter({
 
 export function AnimatedProgressBar({
   percent,
-  barClassName = "bg-gradient-to-r from-[#1D4ED8] to-[#06B6D4]",
-  trackClassName = "bg-slate-100 dark:bg-slate-800",
+  barClassName = "bg-[#1B6B52]",
+  trackClassName = "bg-[#ECEAE4] dark:bg-slate-800",
   heightClass = "h-2",
 }: {
   percent: number;
@@ -228,7 +157,7 @@ export function CircularProgressRing({
   strokeWidth = 7,
   label,
   sublabel,
-  accentColor = "#06B6D4",
+  accentColor = "#1B6B52",
 }: {
   percent: number;
   size?: number;
@@ -278,7 +207,7 @@ export function CircularProgressRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
-        <span className="text-xs sm:text-sm font-extrabold text-[#0B1F3A] dark:text-white tabular-nums">
+        <span className="text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white tabular-nums">
           {label ?? `${Math.round(clamped)}%`}
         </span>
         {sublabel && (

@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Download,
   FileText,
-  Sparkles,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -140,29 +139,29 @@ async function SubjectDetailContent({
 
       {/* Subject Header */}
       <MotionReveal>
-        <section className="rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 sm:p-7">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-lg bg-blue-50 dark:bg-blue-950/60 border border-blue-200/60 dark:border-blue-800 px-2.5 py-1 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300">
+                <span className="rounded-md bg-[#EEF3F9] dark:bg-slate-800 border border-[#C8D8EA] dark:border-slate-700 px-2.5 py-1 text-xs font-semibold text-[#0F294A] dark:text-slate-200">
                   {pathway.short_title}
                 </span>
                 {level && (
-                  <span className="rounded-lg bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-200">
+                  <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-200">
                     {level.title}
                   </span>
                 )}
                 {pathway.slug === "cee-mecee-bl" && (
                   <Link
                     href="/dashboard/notes"
-                    className="inline-flex items-center gap-1 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-800 px-2.5 py-1 text-xs font-bold text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100 transition-colors"
+                    className="inline-flex items-center gap-1 rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] border border-[#C7E2D6] dark:border-emerald-800 px-2.5 py-1 text-xs font-semibold text-[#155742] dark:text-emerald-300 hover:opacity-90 transition-opacity"
                   >
-                    <Sparkles className="h-3 w-3" />
+                    <FileText className="h-3 w-3" />
                     Smart Notes Hub
                   </Link>
                 )}
               </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F294A] dark:text-white">
                 {subject.title}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -170,19 +169,19 @@ async function SubjectDetailContent({
               </p>
             </div>
 
-            <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 min-w-[240px] flex items-center gap-4">
+            <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-900/90 border border-[#E5E2DA] dark:border-slate-800 p-4 min-w-[240px] flex items-center gap-4">
               <CircularProgressRing
                 percent={userId ? progressPercent : 0}
                 size={68}
                 strokeWidth={6}
-                accentColor="#06B6D4"
+                accentColor="#1B6B52"
                 label={userId ? `${progressPercent}%` : "—"}
                 sublabel={userId ? "Done" : "Sign in"}
               />
               <div className="flex-1 space-y-2 min-w-0">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
                   <span>Resources</span>
-                  <span className="text-[#0B1F3A] dark:text-white font-bold tabular-nums">
+                  <span className="text-[#0F294A] dark:text-white font-bold tabular-nums">
                     {totalLessons}
                   </span>
                 </div>
@@ -285,7 +284,7 @@ export default function SubjectDetailPage({
   searchParams: Promise<{ branch?: string }>;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#060F1E] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#0B121D] text-slate-900 dark:text-slate-100 transition-colors">
       <Navbar />
       <Suspense fallback={<CurriculumSkeleton />}>
         <SubjectDetailContent params={params} searchParams={searchParams} />

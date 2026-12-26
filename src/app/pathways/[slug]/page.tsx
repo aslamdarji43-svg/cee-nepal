@@ -14,7 +14,6 @@ import {
   Layers,
   MessageSquare,
   PlayCircle,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -23,7 +22,6 @@ import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
 import {
   AnimatedCounter,
   AnimatedProgressBar,
-  InteractiveCard,
 } from "@/components/ui/MotionPrimitives";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
@@ -74,65 +72,63 @@ function SubjectCard({
   showProgress: boolean;
 }) {
   return (
-    <InteractiveCard className="h-full">
-      <Link
-        href={item.href ?? `/pathways/${pathwaySlug}/subjects/${item.subject.id}`}
-        className="group h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-6 shadow-sm hover:border-[#1D4ED8] dark:hover:border-cyan-500/60 transition-colors"
-      >
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <div className="h-10 w-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-cyan-300 flex items-center justify-center">
-              <BookOpen className="h-5 w-5" />
-            </div>
-            {item.level && (
-              <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                {item.level.title}
-              </span>
-            )}
+    <Link
+      href={item.href ?? `/pathways/${pathwaySlug}/subjects/${item.subject.id}`}
+      className="group h-full flex flex-col justify-between rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 shadow-sm hover:border-[#1B6B52] dark:hover:border-emerald-500/50 transition-colors"
+    >
+      <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="h-10 w-10 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/50 text-[#1B6B52] dark:text-emerald-300 flex items-center justify-center">
+            <BookOpen className="h-5 w-5" />
           </div>
-
-          <h3 className="font-display text-lg font-extrabold text-[#0B1F3A] dark:text-white mt-4 group-hover:text-[#1D4ED8] dark:group-hover:text-cyan-300 transition-colors">
-            {item.subject.title}
-          </h3>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-            {item.subject.description}
-          </p>
+          {item.level && (
+            <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
+              {item.level.title}
+            </span>
+          )}
         </div>
 
-        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-            <span>
-              {item.chapterCount}{" "}
-              {item.chapterCount === 1 ? "Chapter" : "Chapters"}
-            </span>
-            <span>
-              {item.lessonCount > 0
-                ? `${item.lessonCount} ${
-                    item.lessonCount === 1 ? "Lesson" : "Lessons"
-                  }`
-                : `${item.topicCount} ${
-                    item.topicCount === 1 ? "Topic" : "Topics"
-                  }`}
-            </span>
-          </div>
+        <h3 className="font-display text-lg font-extrabold text-[#0F294A] dark:text-white mt-4 group-hover:text-[#1B6B52] dark:group-hover:text-emerald-300 transition-colors">
+          {item.subject.title}
+        </h3>
+        <p className="text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+          {item.subject.description}
+        </p>
+      </div>
 
-          {showProgress && (
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                <span>Progress</span>
-                <span className="tabular-nums">{item.progressPercent}%</span>
-              </div>
-              <AnimatedProgressBar percent={item.progressPercent} heightClass="h-1.5" />
-            </div>
-          )}
-
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1D4ED8] dark:text-cyan-300">
-            Open Subject
-            <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+      <div className="mt-5 pt-4 border-t border-[#EAE7DF] dark:border-slate-800 space-y-3">
+        <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+          <span>
+            {item.chapterCount}{" "}
+            {item.chapterCount === 1 ? "Chapter" : "Chapters"}
+          </span>
+          <span>
+            {item.lessonCount > 0
+              ? `${item.lessonCount} ${
+                  item.lessonCount === 1 ? "Lesson" : "Lessons"
+                }`
+              : `${item.topicCount} ${
+                  item.topicCount === 1 ? "Topic" : "Topics"
+                }`}
           </span>
         </div>
-      </Link>
-    </InteractiveCard>
+
+        {showProgress && (
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              <span>Progress</span>
+              <span className="tabular-nums">{item.progressPercent}%</span>
+            </div>
+            <AnimatedProgressBar percent={item.progressPercent} heightClass="h-1.5" />
+          </div>
+        )}
+
+        <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[#1B6B52] dark:text-emerald-300">
+          Open Subject
+          <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+        </span>
+      </div>
+    </Link>
   );
 }
 
@@ -189,23 +185,23 @@ async function PathwayDetailContent({
     <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-10 space-y-8">
       <Link
         href={pathway.slug === "cee-mecee-bl" ? "/" : "/pathways"}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D4E89] dark:text-blue-300 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" />
         {pathway.slug === "cee-mecee-bl" ? "Back to Home" : "All Learning Portals"}
       </Link>
 
       {/* Pathway Header Card */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-10 shadow-md">
+      <section className="rounded-xl bg-[#0F294A] border border-[#1B3A63] text-white p-6 sm:p-10 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
+            <span className="inline-flex rounded-md bg-white/10 border border-white/15 px-3 py-1 text-xs font-semibold text-slate-200">
               {pathway.code}
             </span>
             <h1 className="text-3xl sm:text-4xl font-extrabold">
               {pathway.title}
             </h1>
-            <p className="text-sm font-semibold text-blue-200">
+            <p className="text-sm font-semibold text-[#A7E0CB]">
               {pathway.audience}
             </p>
             <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
@@ -217,7 +213,7 @@ async function PathwayDetailContent({
             {continueTarget ? (
               <Link
                 href={getContinueLearningHref(continueTarget)}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500 transition-colors shadow-sm"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1B6B52] px-5 py-3 text-sm font-semibold text-white hover:bg-[#155742] transition-colors shadow-sm"
               >
                 <PlayCircle className="h-4 w-4" />
                 {continueTarget.lastAccessedAt
@@ -225,14 +221,14 @@ async function PathwayDetailContent({
                   : "Start First Lesson"}
               </Link>
             ) : (
-              <span className="inline-flex items-center rounded-xl bg-white/10 px-4 py-2.5 text-xs font-semibold text-blue-100">
+              <span className="inline-flex items-center rounded-lg bg-white/10 px-4 py-2.5 text-xs font-semibold text-slate-200">
                 Topics coming soon
               </span>
             )}
             {!userId && (
               <Link
                 href={`/register?pathway=${pathway.slug}`}
-                className="inline-flex items-center justify-center rounded-xl border border-white/25 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/10"
+                className="inline-flex items-center justify-center rounded-lg border border-white/25 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/10"
               >
                 Enroll in this Portal
               </Link>
@@ -241,30 +237,30 @@ async function PathwayDetailContent({
         </div>
 
         {/* Summary Metrics */}
-        <div className="mt-8 pt-6 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="rounded-xl bg-white/10 p-4">
+        <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
               <AnimatedCounter value={subjectStats.length} />
             </p>
-            <p className="text-xs text-cyan-200/80 mt-0.5">Subjects</p>
+            <p className="text-xs text-slate-200 mt-0.5">Subjects</p>
           </div>
-          <div className="rounded-xl bg-white/10 p-4">
+          <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
               <AnimatedCounter value={totalChapters} />
             </p>
-            <p className="text-xs text-cyan-200/80 mt-0.5">Total Chapters</p>
+            <p className="text-xs text-slate-200 mt-0.5">Total Chapters</p>
           </div>
-          <div className="rounded-xl bg-white/10 p-4">
+          <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
               <AnimatedCounter value={totalLessons} />
             </p>
-            <p className="text-xs text-cyan-200/80 mt-0.5">Available Lessons</p>
+            <p className="text-xs text-slate-200 mt-0.5">Available Lessons</p>
           </div>
-          <div className="rounded-xl bg-white/10 p-4">
+          <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
               {userId ? <AnimatedCounter value={progressPercent} suffix="%" /> : "Sign in"}
             </p>
-            <p className="text-xs text-cyan-200/80 mt-0.5">
+            <p className="text-xs text-slate-200 mt-0.5">
               {userId
                 ? `${completedLessons}/${totalLessons} Completed`
                 : "To Track Progress"}
@@ -274,11 +270,11 @@ async function PathwayDetailContent({
       </section>
 
       {/* Portal Quick Actions (MCQs, Resources, Rankings, Community) */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard/practice"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95 transition-opacity"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#173B66] transition-colors"
           >
             <ClipboardCheck className="h-3.5 w-3.5" />
             Practice {pathway.short_title} MCQs
@@ -287,21 +283,21 @@ async function PathwayDetailContent({
             <>
               <Link
                 href="/dashboard/notes"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/60 dark:border-cyan-800 bg-cyan-50/70 dark:bg-cyan-950/40 px-3.5 py-2 text-xs font-bold text-cyan-800 dark:text-cyan-300 hover:bg-cyan-100"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFE0D4] dark:border-emerald-800 bg-[#EDF6F2] dark:bg-emerald-950/40 px-3.5 py-2 text-xs font-semibold text-[#1B6B52] dark:text-emerald-300 hover:bg-[#E1F1EB]"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                Visual Smart Notes (32 Ch.)
+                <BookOpen className="h-3.5 w-3.5" />
+                Smart Notes (32 Ch.)
               </Link>
               <Link
                 href="/dashboard/syllabus"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-3.5 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-100"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-800/70 px-3.5 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#F3F1EC]"
               >
-                <Layers className="h-3.5 w-3.5" />
+                <Layers className="h-3.5 w-3.5 text-[#1B6B52] dark:text-emerald-400" />
                 MEC Micro-Syllabus (442 Concepts)
               </Link>
               <Link
                 href="/dashboard/simulator"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-[#F3F1EC] dark:hover:bg-slate-800"
               >
                 Official 200-Q MEC Simulator
               </Link>
@@ -309,9 +305,9 @@ async function PathwayDetailContent({
           )}
           <Link
             href="/dashboard/materials"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-[#F3F1EC] dark:hover:bg-slate-800"
           >
-            <FileText className="h-3.5 w-3.5 text-[#1D4ED8]" />
+            <FileText className="h-3.5 w-3.5 text-[#1D4E89] dark:text-blue-300" />
             Revision Resources &amp; PDFs
           </Link>
           <Link
@@ -322,16 +318,16 @@ async function PathwayDetailContent({
                   : "neb-11"
                 : pathway.slug
             }`}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-[#F3F1EC] dark:hover:bg-slate-800"
           >
-            <Trophy className="h-3.5 w-3.5 text-amber-500" />
+            <Trophy className="h-3.5 w-3.5 text-amber-600" />
             Portal Leaderboard
           </Link>
           <Link
             href="/dashboard/community"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-[#F3F1EC] dark:hover:bg-slate-800"
           >
-            <MessageSquare className="h-3.5 w-3.5 text-[#1D4ED8]" />
+            <MessageSquare className="h-3.5 w-3.5 text-[#1B6B52] dark:text-emerald-400" />
             Doubt Discussions
           </Link>
         </div>
@@ -340,10 +336,10 @@ async function PathwayDetailContent({
           <div className="flex flex-wrap items-center gap-1.5">
             <Link
               href={`/pathways/${pathway.slug}`}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
                 !requestedLevelSlug
-                  ? "bg-[#1D4ED8] text-white"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                  ? "bg-[#1B6B52] text-white"
+                  : "bg-[#F3F1EC] dark:bg-slate-800 text-slate-700 dark:text-slate-300"
               }`}
             >
               All Grades
@@ -352,10 +348,10 @@ async function PathwayDetailContent({
               <Link
                 key={lvl.id}
                 href={`/pathways/${pathway.slug}?level=${lvl.slug}`}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
                   requestedLevelSlug === lvl.slug
-                    ? "bg-[#1D4ED8] text-white"
-                    : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                    ? "bg-[#1B6B52] text-white"
+                    : "bg-[#F3F1EC] dark:bg-slate-800 text-slate-700 dark:text-slate-300"
                 }`}
               >
                 {lvl.title}
@@ -366,8 +362,8 @@ async function PathwayDetailContent({
       </section>
 
       {pathway.slug === "prc" && (
-        <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-3 flex items-start gap-3 text-sm text-[#0B1F3A] dark:text-blue-100">
-          <Info className="h-5 w-5 text-[#1D4ED8] shrink-0 mt-0.5" />
+        <div className="rounded-xl border border-[#D4DFEA] dark:border-blue-800 bg-[#F3F6FA] dark:bg-blue-950/40 px-4 py-3 flex items-start gap-3 text-sm text-[#0F294A] dark:text-blue-100">
+          <Info className="h-5 w-5 text-[#1D4E89] shrink-0 mt-0.5" />
           <p>
             <strong>PRC Independent Curriculum:</strong> Pre-Requisite Course
             subjects and chapters are managed independently from NEB Class
@@ -378,9 +374,9 @@ async function PathwayDetailContent({
 
       {/* Subjects by Class Level (NEB) or Flat (CEE / PRC) */}
       {subjectStats.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-10 text-center space-y-2">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-10 text-center space-y-2">
           <Layers className="h-8 w-8 text-slate-400 mx-auto" />
-          <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+          <h2 className="text-base font-bold text-[#0F294A] dark:text-white">
             No published subjects yet
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -396,9 +392,9 @@ async function PathwayDetailContent({
             );
             return (
               <section key={level.id} className="space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#E5E2DA] dark:border-slate-800 pb-3">
                   <div>
-                    <h2 className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white">
+                    <h2 className="text-2xl font-extrabold text-[#0F294A] dark:text-white">
                       {level.title}
                     </h2>
                     {level.description && (
@@ -407,7 +403,7 @@ async function PathwayDetailContent({
                       </p>
                     )}
                   </div>
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-[#1D4ED8] dark:text-blue-300">
+                  <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-[#EDF6F2] dark:bg-emerald-950/60 px-3 py-1 text-xs font-semibold text-[#1B6B52] dark:text-emerald-300">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     {levelSubjects.length}{" "}
                     {levelSubjects.length === 1 ? "Subject" : "Subjects"}
@@ -415,7 +411,7 @@ async function PathwayDetailContent({
                 </div>
 
                 {levelSubjects.length === 0 ? (
-                  <div className="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 text-sm text-slate-500">
+                  <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 text-sm text-slate-500">
                     No published subjects under {level.title} yet.
                   </div>
                 ) : (
@@ -437,7 +433,7 @@ async function PathwayDetailContent({
           {!requestedLevelSlug &&
             subjectStats.some((s) => !s.subject.level_id) && (
               <section className="space-y-4">
-                <h2 className="text-xl font-bold text-[#0B1F3A] dark:text-white">
+                <h2 className="text-xl font-bold text-[#0F294A] dark:text-white">
                   General Subjects
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -458,7 +454,7 @@ async function PathwayDetailContent({
       ) : (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white">
+            <h2 className="text-2xl font-extrabold text-[#0F294A] dark:text-white">
               Subjects in {pathway.short_title}
             </h2>
           </div>
@@ -486,7 +482,7 @@ export default function PathwayDetailPage({
   searchParams: Promise<{ level?: string }>;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#060f1e] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#0B121D] text-slate-900 dark:text-slate-100">
       <Navbar />
       <Suspense fallback={<CurriculumSkeleton />}>
         <PathwayDetailContent params={params} searchParams={searchParams} />

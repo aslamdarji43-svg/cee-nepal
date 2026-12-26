@@ -277,14 +277,14 @@ export function PracticeLauncher({
       )}
 
       {/* 1. Custom MCQ Practice Builder */}
-      <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
+      <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-400">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Targeted Practice Mode
             </span>
-            <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
+            <h2 className="text-xl font-extrabold text-[#0F294A] dark:text-white mt-1">
               Build a Custom or Micro-Concept Practice Drill
             </h2>
             <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
@@ -292,7 +292,7 @@ export function PracticeLauncher({
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300">
+            <span className="rounded-md bg-[#EDF6F2] dark:bg-emerald-950/60 px-3 py-1 text-xs font-semibold text-[#1B6B52] dark:text-emerald-300">
               {matchingQuestionCount} Matching Questions
             </span>
           </div>
@@ -314,10 +314,10 @@ export function PracticeLauncher({
                   setSelectedChapterIds([]);
                 }
               }}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
                 preset === item.id
-                  ? "bg-[#1D4ED8] text-white"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700"
+                  ? "bg-[#1B6B52] text-white"
+                  : "bg-[#F3F1EC] dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-[#EAE7DF] dark:hover:bg-slate-700"
               }`}
             >
               {item.label}
@@ -325,12 +325,12 @@ export function PracticeLauncher({
           ))}
         </div>
 
-        <div className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/70 dark:bg-blue-950/40 px-4 py-2.5 text-xs text-[#0B1F3A] dark:text-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-lg border border-[#D4DFEA] dark:border-blue-800/80 bg-[#F3F6FA] dark:bg-blue-950/40 px-4 py-2.5 text-xs text-[#0F294A] dark:text-slate-200 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2">
-            <Info className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300 shrink-0" />
+            <Info className="h-4 w-4 text-[#1D4E89] dark:text-blue-300 shrink-0" />
             <span>
               <strong>Practice vs Official Mock:</strong> Drills here adapt to any chapter, micro-concept, PYQ, or numerical filter. For official 32-chapter 200-Q simulation, use{" "}
-              <Link href="/dashboard/simulator" className="font-bold text-[#1D4ED8] dark:text-cyan-300 underline">
+              <Link href="/dashboard/simulator" className="font-bold text-[#1D4E89] dark:text-blue-300 underline">
                 Official CEE Simulator
               </Link>
               .
@@ -618,8 +618,8 @@ export function PracticeLauncher({
                       key={c.id}
                       className={`flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs cursor-pointer ${
                         checked
-                          ? "border-[#1D4ED8] dark:border-blue-500 bg-blue-50 dark:bg-blue-950/50 text-[#0B1F3A] dark:text-white font-semibold"
-                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300"
+                          ? "border-[#1B6B52] dark:border-emerald-500 bg-[#EDF6F2] dark:bg-emerald-950/40 text-[#0F294A] dark:text-white font-semibold"
+                          : "border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300"
                       }`}
                     >
                       <input
@@ -650,7 +650,7 @@ export function PracticeLauncher({
             <button
               type="submit"
               disabled={isPending || !hasExamsSchema || matchingQuestionCount === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#1D4ED8] px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#1B6B52] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#155742] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {isPending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -666,7 +666,7 @@ export function PracticeLauncher({
       {/* 2. Configured Timed Examinations & Mock Tests */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
+          <h2 className="text-xl font-extrabold text-[#0F294A] dark:text-white">
             Published Examinations &amp; Mock Tests ({publishedExams.length})
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-0.5">
@@ -676,7 +676,7 @@ export function PracticeLauncher({
         </div>
 
         {publishedExams.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-600 dark:text-slate-300">
+          <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-8 text-center text-sm text-slate-600 dark:text-slate-300">
             No published examinations available yet. Use Custom Practice Mode
             above or publish an exam from Admin.
           </div>
@@ -688,11 +688,11 @@ export function PracticeLauncher({
               return (
                 <article
                   key={exam.id}
-                  className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between gap-4"
+                  className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 shadow-sm flex flex-col justify-between gap-4"
                 >
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
+                      <span className="rounded-md bg-[#EDF6F2] dark:bg-emerald-950/60 px-2.5 py-1 text-[11px] font-semibold text-[#1B6B52] dark:text-emerald-300">
                         {EXAM_TYPE_LABELS[exam.exam_type]}
                       </span>
                       {pathway && (
@@ -702,7 +702,7 @@ export function PracticeLauncher({
                       )}
                     </div>
 
-                    <h3 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
+                    <h3 className="text-lg font-bold text-[#0F294A] dark:text-white">
                       {exam.title}
                     </h3>
                     {exam.description && (
@@ -713,11 +713,11 @@ export function PracticeLauncher({
 
                     <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-600 dark:text-slate-300 font-medium">
                       <span className="inline-flex items-center gap-1">
-                        <Award className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" />
+                        <Award className="h-3.5 w-3.5 text-[#1B6B52] dark:text-emerald-400" />
                         {exam.total_questions} Qs ({exam.max_marks} marks)
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" />
+                        <Clock className="h-3.5 w-3.5 text-[#1D4E89] dark:text-blue-300" />
                         {exam.duration_minutes} min
                       </span>
                       <span>
@@ -729,12 +729,12 @@ export function PracticeLauncher({
 
                   <form
                     action={startConfiguredExamAction}
-                    className="pt-3 border-t border-slate-100 dark:border-slate-800"
+                    className="pt-3 border-t border-[#EAE7DF] dark:border-slate-800"
                   >
                     <input type="hidden" name="examId" value={exam.id} />
                     <button
                       type="submit"
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#123058] dark:hover:bg-blue-700 transition-colors"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#173B66] transition-colors"
                     >
                       <PlayCircle className="h-4 w-4" />
                       Start / Resume Examination

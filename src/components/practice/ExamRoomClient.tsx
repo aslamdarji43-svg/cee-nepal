@@ -257,10 +257,10 @@ export function ExamRoomClient({
   return (
     <div className="space-y-5">
       {/* Top CBT Header Bar */}
-      <header className="rounded-2xl bg-[#0B1F3A] text-white p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <header className="rounded-xl bg-[#0F294A] border border-[#1B3A63] text-white p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-lg sm:text-xl font-extrabold">{attempt.title}</h1>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-blue-200">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-200">
             <span>
               Scoring: +{attempt.marks_per_correct} / -
               {attempt.negative_marks_per_wrong}
@@ -287,14 +287,14 @@ export function ExamRoomClient({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-xl bg-white/10 p-1 border border-white/15">
+          <div className="inline-flex rounded-lg bg-white/10 p-1 border border-white/15">
             <button
               type="button"
               onClick={() => setViewMode("cbt")}
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 viewMode === "cbt"
-                  ? "bg-white text-[#0B1F3A]"
-                  : "text-blue-100 hover:text-white"
+                  ? "bg-white text-[#0F294A]"
+                  : "text-slate-200 hover:text-white"
               }`}
             >
               CBT View
@@ -302,10 +302,10 @@ export function ExamRoomClient({
             <button
               type="button"
               onClick={() => setViewMode("omr")}
-              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
                 viewMode === "omr"
-                  ? "bg-cyan-400 text-[#0B1F3A]"
-                  : "text-blue-100 hover:text-white"
+                  ? "bg-[#1B6B52] text-white"
+                  : "text-slate-200 hover:text-white"
               }`}
             >
               OMR Sheet
@@ -313,7 +313,7 @@ export function ExamRoomClient({
           </div>
 
           <div
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-mono font-bold ${
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-mono font-bold ${
               isLowTime
                 ? "bg-red-500/20 text-red-200 border border-red-400/40"
                 : "bg-white/10 text-white border border-white/15"
@@ -327,7 +327,7 @@ export function ExamRoomClient({
             type="button"
             disabled={submitting}
             onClick={() => setShowConfirmModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 py-2 text-xs sm:text-sm font-bold text-white hover:bg-blue-500 disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B6B52] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#155742] disabled:opacity-60 transition-colors"
           >
             <Send className="h-4 w-4" />
             Submit Exam
@@ -366,10 +366,10 @@ export function ExamRoomClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Main Question Area */}
-        <section className="lg:col-span-8 rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100 dark:border-slate-800">
+        <section className="lg:col-span-8 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EAE7DF] dark:border-slate-800">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-lg bg-blue-50 dark:bg-blue-950/60 px-3 py-1 text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300 tabular-nums">
+              <span className="rounded-md bg-[#EDF6F2] dark:bg-emerald-950/60 px-3 py-1 text-xs font-bold text-[#1B6B52] dark:text-emerald-300 tabular-nums">
                 Question {currentIndex + 1} of {questions.length}
               </span>
               <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-600 dark:text-slate-300">
@@ -507,12 +507,12 @@ export function ExamRoomClient({
         </section>
 
         {/* Question Navigation Palette OR Realistic OMR Bubble Sheet */}
-        <aside className="lg:col-span-4 rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-5 shadow-sm space-y-4">
+        <aside className="lg:col-span-4 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 shadow-sm space-y-4">
           {viewMode === "omr" ? (
             <>
-              <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div className="flex items-center justify-between border-b border-[#EAE7DF] dark:border-slate-800 pb-3">
                 <div>
-                  <h2 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                  <h2 className="text-sm font-extrabold text-[#0F294A] dark:text-white">
                     CEE OMR Answer Sheet
                   </h2>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -595,10 +595,10 @@ export function ExamRoomClient({
                               disabled={submitting}
                               onClick={() => handleBubbleForIndex(idx, lbl)}
                               aria-label={`Question ${idx + 1} option ${lbl}`}
-                              className={`h-7 w-7 rounded-full border-2 text-[11px] font-extrabold transition-all flex items-center justify-center ${
+                              className={`h-7 w-7 rounded-full border-2 text-[11px] font-extrabold transition-colors flex items-center justify-center ${
                                 filled
-                                  ? "border-[#0B1F3A] bg-[#0B1F3A] dark:border-cyan-400 dark:bg-cyan-400 dark:text-[#0B1F3A] text-white scale-105 shadow-sm"
-                                  : "border-rose-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-rose-700 dark:text-slate-300 hover:border-[#1D4ED8]"
+                                  ? "border-[#0F294A] bg-[#0F294A] dark:border-emerald-400 dark:bg-emerald-500 dark:text-slate-950 text-white"
+                                  : "border-rose-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-rose-700 dark:text-slate-300 hover:border-[#1B6B52]"
                               }`}
                             >
                               {lbl}

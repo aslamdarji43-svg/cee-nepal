@@ -4,13 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
   FlaskConical,
   Layers,
-  Sparkles,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
@@ -49,17 +49,17 @@ export function ChapterIntroductionBanner({
     (totalMcCount === 0 || coveredMcCount === totalMcCount);
 
   return (
-    <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4 print:shadow-none print:border-slate-300">
+    <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-4 print:shadow-none print:border-slate-300">
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
         <div className="space-y-2.5 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] border border-[#C7E2D6] dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#155742] dark:text-emerald-300">
               Official MEC Syllabus Mapped
             </span>
             <span
-              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-bold ${
+              className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${
                 isFullyCovered
-                  ? "bg-blue-50 dark:bg-blue-950/50 border-blue-200 dark:border-blue-800 text-[#1D4ED8] dark:text-cyan-300"
+                  ? "bg-[#EEF3F9] dark:bg-slate-800 border-[#C8D8EA] dark:border-slate-700 text-[#0F294A] dark:text-slate-200"
                   : "bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300"
               }`}
             >
@@ -67,31 +67,31 @@ export function ChapterIntroductionBanner({
                 ? `In Progress · ${coveredMcCount}/${totalMcCount} MEC MCs Mapped (${mcqSummary.totalMcqs} MCQs)`
                 : `In Progress · ${coveredMcCount}/${totalMcCount} MEC MCs with MCQs`}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200">
               {chapter.mec_weightage_questions}/200 MEC Qs ({weightPercent}%)
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
               <Clock className="h-3.5 w-3.5" />~
               {chapterNote.estimated_reading_minutes} min study
             </span>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-400">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B6B52] dark:text-emerald-300">
               <FlaskConical className="h-3.5 w-3.5" />
               {mcqSummary.totalMcqs} MCQs
               {mcqSummary.pyqCount > 0 ? ` · ${mcqSummary.pyqCount} PYQs` : ""}
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">
+          <h1 className="font-display text-xl sm:text-2xl font-bold text-[#0F294A] dark:text-white tracking-tight">
             {chapterNote.title}
           </h1>
 
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed max-w-[75ch]">
             <MathText text={chapterNote.summary_intro} />
           </p>
 
           {chapterNote.importance_note && (
-            <p className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:text-amber-200">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <p className="inline-flex items-center gap-1.5 rounded-lg bg-[#FBF5EA] dark:bg-amber-950/30 border border-[#E8D5B5] dark:border-amber-900 px-3 py-1.5 text-xs font-semibold text-[#7A4E12] dark:text-amber-200">
+              <BookOpen className="h-3.5 w-3.5 shrink-0" />
               <MathText text={chapterNote.importance_note} />
             </p>
           )}
@@ -100,7 +100,7 @@ export function ChapterIntroductionBanner({
         <div className="flex flex-wrap lg:flex-col gap-2 shrink-0 print:hidden">
           <Link
             href={`/dashboard/practice?chapterId=${chapter.id}`}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-4 py-2 text-xs font-bold text-white transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] hover:opacity-95 px-4 py-2 text-xs font-semibold text-white transition-opacity"
           >
             Practice {mcqSummary.totalMcqs} Chapter MCQs
             <ArrowRight className="h-3.5 w-3.5" />
@@ -108,7 +108,7 @@ export function ChapterIntroductionBanner({
           {mcqSummary.pyqCount > 0 && (
             <Link
               href={`/dashboard/practice?chapterId=${chapter.id}&sourceFilter=pyq`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/40 px-4 py-2 text-xs font-bold text-[#1D4ED8] dark:text-blue-300"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 px-4 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-200"
             >
               Solve {mcqSummary.pyqCount} Verified PYQs
             </Link>

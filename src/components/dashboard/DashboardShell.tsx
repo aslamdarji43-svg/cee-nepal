@@ -9,7 +9,7 @@ import {
   Award,
   BarChart3,
   Bookmark,
-  BookOpen,
+  BookOpenCheck,
   Bot,
   BrainCircuit,
   Calculator,
@@ -26,7 +26,6 @@ import {
   MessageSquare,
   Microscope,
   Shield,
-  Sparkles,
   Timer,
   Trophy,
   User,
@@ -56,8 +55,8 @@ const NAV_GROUPS: {
     heading: "Learn",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { href: "/dashboard/learning", label: "My Learning", icon: BookOpen },
-      { href: "/dashboard/notes", label: "Smart Notes", icon: Sparkles },
+      { href: "/dashboard/learning", label: "My Learning", icon: BookOpenCheck },
+      { href: "/dashboard/notes", label: "Smart Notes", icon: FileText },
       { href: "/dashboard/diagrams", label: "Interactive Diagrams", icon: Microscope },
       { href: "/dashboard/numerical-lab", label: "Numerical Lab", icon: Calculator },
       { href: "/dashboard/syllabus", label: "MEC Micro-Syllabus", icon: Layers },
@@ -107,9 +106,9 @@ const NAV_GROUPS: {
 
 const ADMIN_LINKS: { href: string; label: string; icon: LucideIcon; exact?: boolean }[] = [
   { href: "/admin", label: "Admin Portal", icon: Shield, exact: true },
-  { href: "/admin/curriculum", label: "Curriculum Manager", icon: BookOpen },
+  { href: "/admin/curriculum", label: "Curriculum Manager", icon: BookOpenCheck },
   { href: "/admin/syllabus", label: "MEC Syllabus Audit", icon: Layers },
-  { href: "/admin/notes", label: "Smart Notes CMS", icon: Sparkles },
+  { href: "/admin/notes", label: "Smart Notes CMS", icon: FileText },
   { href: "/admin/materials", label: "Study Materials", icon: FileText },
   { href: "/admin/assessments", label: "Question Bank & Exams", icon: ClipboardCheck },
   { href: "/admin/qotd", label: "QOTD Scheduler", icon: Zap },
@@ -144,15 +143,15 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
                   key={item.href}
                   href={item.href}
                   onClick={onNavigate}
-                  className={`flex items-center gap-3 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-all ${
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                     active
-                      ? "bg-gradient-to-r from-[#1D4ED8] to-[#2563EB] text-white shadow-sm shadow-blue-600/20"
+                      ? "bg-[#1B6B52] text-white font-semibold"
                       : "text-slate-300 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? "text-cyan-200" : ""
+                      active ? "text-emerald-100" : "text-slate-400"
                     }`}
                   />
                   <span className="truncate">{item.label}</span>
@@ -199,9 +198,9 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
     pathname.startsWith("/dashboard/practice/attempt/");
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#060F1E] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex bg-[#FAF9F6] dark:bg-[#0B121D] text-slate-900 dark:text-slate-100 transition-colors">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-[#071426] text-white border-r border-slate-800/80">
+      <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:fixed lg:inset-y-0 bg-[#0B1D35] text-white border-r border-slate-800">
         <div className="px-5 py-5 border-b border-white/10">
           <BrandLogo href="/dashboard" variant="light" />
         </div>
@@ -210,7 +209,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
           <div className="space-y-5">
             <Link
               href="/dashboard/profile"
-              className="rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 p-3 flex items-center gap-3 transition-colors"
+              className="rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 p-3 flex items-center gap-3 transition-colors"
             >
               <AvatarBadge
                 fullName={profile.full_name}
@@ -218,10 +217,10 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
                 size="md"
               />
               <div className="min-w-0">
-                <p className="text-sm font-bold text-white truncate">
+                <p className="text-sm font-semibold text-white truncate">
                   {profile.username ? `@${profile.username}` : profile.full_name}
                 </p>
-                <p className="text-[11px] font-semibold text-cyan-300/90 truncate">
+                <p className="text-[11px] font-medium text-emerald-300/90 truncate">
                   {pathway.shortTitle}
                 </p>
               </div>
@@ -235,7 +234,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
             <form action="/auth/signout" method="post">
               <button
                 type="submit"
-                className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
+                className="w-full flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-300 hover:bg-red-500/15 hover:text-red-200 transition-colors"
               >
                 <LogOut className="h-4 w-4 shrink-0" />
                 <span>Logout</span>
@@ -247,7 +246,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col lg:pl-72 min-w-0">
-        <header className="lg:hidden sticky top-0 z-30 bg-white/90 dark:bg-[#071426]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 h-16 flex items-center justify-between">
+        <header className="lg:hidden sticky top-0 z-30 bg-[#FAF9F6] dark:bg-[#0B121D] border-b border-[#E5E2DA] dark:border-slate-800 px-4 h-16 flex items-center justify-between">
           <BrandLogo href="/dashboard" size="sm" />
           <div className="flex items-center gap-2">
             <ThemeToggle variant="compact" />
@@ -262,7 +261,7 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Open dashboard menu"
-              className="rounded-xl border border-slate-200 dark:border-slate-700 p-2 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 p-2 text-slate-700 dark:text-slate-200 hover:bg-[#EEECE6] dark:hover:bg-slate-800 transition-colors"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -276,16 +275,16 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
                 initial={reduced ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={reduced ? undefined : { opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="fixed inset-0 bg-slate-950/65 backdrop-blur-xs"
+                transition={{ duration: 0.15 }}
+                className="fixed inset-0 bg-slate-950/60"
                 onClick={() => setDrawerOpen(false)}
               />
               <m.div
                 initial={reduced ? false : { x: "-100%" }}
                 animate={{ x: 0 }}
                 exit={reduced ? undefined : { x: "-100%" }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 w-72 max-w-[85vw] bg-[#071426] text-white flex flex-col justify-between p-5 shadow-2xl overflow-y-auto"
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 w-72 max-w-[85vw] bg-[#0B1D35] text-white flex flex-col justify-between p-5 shadow-xl overflow-y-auto"
               >
                 <div className="space-y-5">
                   <div className="flex items-center justify-between pb-4 border-b border-white/10">

@@ -44,10 +44,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-full flex flex-col bg-[#F8FAFC] text-[#0F172A] dark:bg-[#060F1E] dark:text-slate-100 transition-colors selection:bg-cyan-500/20 selection:text-[#0B1F3A] dark:selection:text-cyan-200 overflow-x-hidden">
+      <body className="min-h-full flex flex-col bg-[#FAF9F6] text-[#0F172A] dark:bg-[#0B121D] dark:text-slate-100 transition-colors selection:bg-[#1B6B52]/20 selection:text-[#0F294A] dark:selection:text-emerald-200 overflow-x-hidden">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-[#0B1F3A] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-lg"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#0F294A] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-md"
         >
           Skip to content
         </a>

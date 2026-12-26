@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bookmark,
+  BookOpen,
   BookOpenCheck,
   CheckCircle2,
   Clock,
@@ -14,7 +15,6 @@ import {
   HardDriveDownload,
   Layers,
   Search,
-  Sparkles,
 } from "lucide-react";
 import { listOfflineSavedChapters } from "@/lib/pwa/offline-vault";
 import type { MecSection } from "@/types/smart-notes";
@@ -114,41 +114,40 @@ export function SmartNotesHubClient({ data }: SmartNotesHubClientProps) {
   return (
     <div className="space-y-6">
       {/* Hero Banner */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#0B1F3A] via-[#132E54] to-[#1D4ED8] text-white p-6 sm:p-8 shadow-sm">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-7">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-100">
-              <Sparkles className="h-3.5 w-3.5" />
-              MEC-Aligned Visual Textbook
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-emerald-200">
+              <BookOpen className="h-3.5 w-3.5" />
+              MEC Chapter Summaries
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               Smart Notes &amp; One-Page Revision Sheets
             </h1>
-            <p className="text-sm sm:text-base text-blue-100/90 leading-relaxed">
-              Study all <strong>{data.totalChaptersWithNotes} official MEC chapters</strong>{" "}
-              through concise bullet takeaways, interactive diagrams, flowcharts, KaTeX
-              formulas, exam traps, flashcards, and instant chapter MCQs.
+            <p className="text-sm text-slate-200 leading-relaxed">
+              Review all <strong>{data.totalChaptersWithNotes} official MEC chapters</strong>{" "}
+              with structured key takeaways, comparison tables, formulas, and one-page revision sheets.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3 shrink-0">
-            <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 text-center">
-              <p className="text-xl sm:text-2xl font-extrabold">
+            <div className="rounded-lg bg-white/10 border border-white/15 px-4 py-3 text-center">
+              <p className="text-xl sm:text-2xl font-bold tabular-nums">
                 {data.totalChaptersWithNotes}
               </p>
-              <p className="text-[11px] font-semibold text-blue-100">MEC Chapters</p>
+              <p className="text-[11px] font-medium text-slate-200">MEC Chapters</p>
             </div>
-            <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 text-center">
-              <p className="text-xl sm:text-2xl font-extrabold">
+            <div className="rounded-lg bg-white/10 border border-white/15 px-4 py-3 text-center">
+              <p className="text-xl sm:text-2xl font-bold tabular-nums">
                 {data.completedChaptersCount}
               </p>
-              <p className="text-[11px] font-semibold text-blue-100">Completed</p>
+              <p className="text-[11px] font-medium text-slate-200">Completed</p>
             </div>
-            <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-3 text-center">
-              <p className="text-xl sm:text-2xl font-extrabold">
+            <div className="rounded-lg bg-white/10 border border-white/15 px-4 py-3 text-center">
+              <p className="text-xl sm:text-2xl font-bold tabular-nums">
                 {data.totalBookmarksCount}
               </p>
-              <p className="text-[11px] font-semibold text-blue-100">Bookmarks</p>
+              <p className="text-[11px] font-medium text-slate-200">Bookmarks</p>
             </div>
           </div>
         </div>
@@ -156,21 +155,21 @@ export function SmartNotesHubClient({ data }: SmartNotesHubClientProps) {
         <div className="mt-5 flex flex-wrap gap-2.5">
           <Link
             href="/dashboard/syllabus"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold transition-colors"
           >
             <Compass className="h-3.5 w-3.5" />
-            Explore Official Micro-Syllabus
+            Official Micro-Syllabus
           </Link>
           <Link
             href="/dashboard/revision"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold transition-colors"
           >
             <BookOpenCheck className="h-3.5 w-3.5" />
             D1–D30 Flashcard Deck
           </Link>
           <Link
             href="/offline"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 px-3.5 py-2 text-xs font-semibold transition-colors"
           >
             <HardDriveDownload className="h-3.5 w-3.5" />
             Offline Vault ({offlineSlugs.size})

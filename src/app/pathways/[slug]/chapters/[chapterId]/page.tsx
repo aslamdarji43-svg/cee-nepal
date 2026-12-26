@@ -128,14 +128,14 @@ async function ChapterDetailContent({
       </nav>
 
       {/* Chapter Header */}
-      <section className="rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+      <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 sm:p-7">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex rounded-lg bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-xs font-bold text-[#1D4ED8] dark:text-cyan-300">
+            <span className="inline-flex rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2.5 py-1 text-xs font-semibold text-[#155742] dark:text-emerald-300">
               {subject.title}
               {level ? ` • ${level.title}` : ""}
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F294A] dark:text-white">
               {chapter.title}
             </h1>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -143,32 +143,32 @@ async function ChapterDetailContent({
             </p>
           </div>
 
-          <div className="rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4 min-w-[230px] space-y-2">
+          <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-900/90 border border-[#E5E2DA] dark:border-slate-800 p-4 min-w-[230px] space-y-2">
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
               <span>Available Lessons</span>
-              <span className="text-[#0B1F3A] dark:text-white font-bold">
+              <span className="text-[#0F294A] dark:text-white font-bold">
                 {chapterLessons.length > 0 ? chapterLessons.length : topics.length}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
               <span>Chapter Status</span>
-              <span className="text-[#1D4ED8] dark:text-cyan-300 font-bold">
+              <span className="text-[#1B6B52] dark:text-emerald-300 font-bold">
                 {userId ? `${progressPercent}% Done` : "Sign in"}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[#ECEAE4] dark:bg-slate-800 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#1D4ED8] to-[#06B6D4]"
+                className="h-full rounded-full bg-[#1B6B52]"
                 style={{ width: `${userId ? progressPercent : 0}%` }}
               />
             </div>
             {hasSmartNote && (
               <Link
                 href={`/dashboard/notes/${chapter.slug}`}
-                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-3 py-2 text-xs font-bold text-white transition-opacity"
+                className="mt-2 w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] hover:opacity-95 px-3 py-2 text-xs font-semibold text-white transition-opacity"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                Open Smart Notes &amp; Diagrams
+                Open 1-Page Smart Note
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             )}
@@ -391,7 +391,7 @@ export default function ChapterDetailPage({
   params: Promise<{ slug: string; chapterId: string }>;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#060F1E] text-slate-900 dark:text-slate-100 transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#0B121D] text-slate-900 dark:text-slate-100 transition-colors">
       <Navbar />
       <Suspense fallback={<CurriculumSkeleton />}>
         <ChapterDetailContent params={params} />
