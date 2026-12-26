@@ -162,6 +162,37 @@ export function mapSupabaseAuthError(rawMessage: string): MappedAuthError {
   const lower = rawMessage.toLowerCase();
 
   if (
+    lower.includes("phone signups are disabled") ||
+    lower.includes("phone logins are disabled") ||
+    lower.includes("phone_provider_disabled") ||
+    lower.includes("unsupported phone provider") ||
+    lower.includes("sms_send_failed") ||
+    lower.includes("error sending confirmation sms") ||
+    lower.includes("error sending sms") ||
+    lower.includes("missing twilio") ||
+    lower.includes("twilio") ||
+    lower.includes("vonage") ||
+    lower.includes("messagebird") ||
+    lower.includes("textlocal")
+  ) {
+    return {
+      code: "sms_provider_unavailable",
+      message:
+        "SMS OTP delivery is not configured in Supabase Auth yet (missing SMS provider credentials such as Twilio or Send SMS Hook). Please sign in or verify using Email (Gmail OTP), or configure the Phone SMS provider in Supabase Dashboard.",
+      status: 503,
+    };
+  }
+
+  if (lower.includes("signups not allowed for otp")) {
+    return {
+      code: "auth_error",
+      message:
+        "No registered CEE Nepal account was found for that mobile number. Please register first or sign in with Email.",
+      status: 404,
+    };
+  }
+
+  if (
     lower.includes("expired") ||
     lower.includes("otp_expired") ||
     lower.includes("token has expired")
@@ -175,14 +206,14 @@ export function mapSupabaseAuthError(rawMessage: string): MappedAuthError {
   }
 
   if (
-    lower.includes("invalid") ||
     lower.includes("token") ||
-    lower.includes("otp")
+    lower.includes("otp") ||
+    (lower.includes("invalid") && !lower.includes("invalid login"))
   ) {
     return {
       code: "invalid_otp",
       message:
-        "That 6-digit verification code does not match. Please double-check your inbox and try again.",
+        "That 6-digit verification code does not match. Please double-check your code and try again.",
       status: 400,
     };
   }
@@ -211,22 +242,6 @@ export function mapSupabaseAuthError(rawMessage: string): MappedAuthError {
       message:
         "Too many verification requests right now. Please wait 60 seconds before requesting another code.",
       status: 429,
-    };
-  }
-
-  if (
-    lower.includes("phone logins are disabled") ||
-    lower.includes("phone_provider_disabled") ||
-    lower.includes("unsupported phone provider") ||
-    lower.includes("sms_send_failed") ||
-    lower.includes("error sending confirmation sms") ||
-    lower.includes("twilio")
-  ) {
-    return {
-      code: "sms_provider_unavailable",
-      message:
-        "SMS OTP delivery is not configured on the authentication provider yet. Please choose Email Verification with Gmail OTP, or ask the administrator to enable Twilio / SMS OTP in Supabase Auth.",
-      status: 503,
     };
   }
 

@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   }
 
   const method = body.method === "phone" ? "phone" : "email";
+  const flow = body.flow === "login" ? "login" : "signup";
   const rawEmail = typeof body.email === "string" ? body.email : "";
   const email = normalizeEmail(rawEmail);
   const rawPhone = typeof body.phone === "string" ? body.phone : "";
@@ -112,7 +113,7 @@ export async function POST(request: Request) {
       : await supabase.auth.verifyOtp({
           email,
           token,
-          type: "signup",
+          type: flow === "login" ? "email" : "signup",
         });
 
   if (verifyError) {

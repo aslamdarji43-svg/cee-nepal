@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   }
 
   const method = body.method === "phone" ? "phone" : "email";
+  const flow = body.flow === "login" ? "login" : "signup";
   const rawEmail = typeof body.email === "string" ? body.email : "";
   const email = normalizeEmail(rawEmail);
   const rawPhone = typeof body.phone === "string" ? body.phone : "";
@@ -104,15 +105,25 @@ export async function POST(request: Request) {
   }
 
   const { error: resendError } =
-    method === "phone"
-      ? await supabase.auth.resend({
-          type: "sms",
-          phone,
-        })
-      : await supabase.auth.resend({
-          type: "signup",
-          email,
-        });
+    flow === "login"
+      ? method === "phone"
+        ? await supabase.auth.signInWithOtp({
+            phone,
+            options: { shouldCreateUser: false },
+          })
+        : await supabase.auth.signInWithOtp({
+            email,
+            options: { shouldCreateUser: false },
+          })
+      : method === "phone"
+        ? await supabase.auth.resend({
+            type: "sms",
+            phone,
+          })
+        : await supabase.auth.resend({
+            type: "signup",
+            email,
+          });
 
   if (resendError) {
     const mapped = mapSupabaseAuthError(resendError.message);

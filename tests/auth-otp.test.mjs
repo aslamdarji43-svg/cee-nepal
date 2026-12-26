@@ -113,4 +113,11 @@ test("Supabase auth error mapper distinguishes phone unconfirmed and SMS provide
   const smsDisabled = mapSupabaseAuthError("Unsupported phone provider / phone_provider_disabled");
   assert.equal(smsDisabled.code, "sms_provider_unavailable");
   assert.equal(smsDisabled.status, 503);
+
+  const missingTwilioSid = mapSupabaseAuthError("missing Twilio account SID");
+  assert.equal(missingTwilioSid.code, "sms_provider_unavailable");
+  assert.equal(missingTwilioSid.status, 503);
+
+  const unregisteredOtp = mapSupabaseAuthError("Signups not allowed for otp");
+  assert.equal(unregisteredOtp.status, 404);
 });

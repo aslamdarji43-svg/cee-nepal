@@ -26,10 +26,13 @@ import {
   isSupabaseConfigured,
 } from "@/lib/supabase/config";
 import {
+  COUNTRY_DIAL_CODES,
   isValidEmail,
+  isValidPhoneNumber,
   maskEmailAddress,
   maskPhoneNumber,
   normalizeEmail,
+  normalizePhoneNumber,
   OTP_EXPIRY_MINUTES,
   OTP_LENGTH,
   OTP_RESEND_COOLDOWN_SECONDS,
@@ -45,6 +48,8 @@ export function VerifyEmailForm() {
 
   const initialMethod: OtpVerificationMethod =
     searchParams.get("method") === "phone" ? "phone" : "email";
+  const initialFlow: "signup" | "login" =
+    searchParams.get("flow") === "login" ? "login" : "signup";
   const initialEmail = normalizeEmail(searchParams.get("email") ?? "");
   const initialPhone = parseE164PhoneNumber(searchParams.get("phone") ?? "");
   const nextPath = getSafeRedirectPath(searchParams.get("next"), "/dashboard");
@@ -52,7 +57,9 @@ export function VerifyEmailForm() {
     searchParams.get("sent") === "1" ? OTP_RESEND_COOLDOWN_SECONDS : 0;
 
   const [method, setMethod] = useState<OtpVerificationMethod>(initialMethod);
+  const [flow] = useState<"signup" | "login">(initialFlow);
   const [email, setEmail] = useState(initialEmail);
+  const [countryCode, setCountryCode] = useState("+977");
   const [phone, setPhone] = useState(initialPhone);
   const [editingTarget, setEditingTarget] = useState(
     initialMethod === "phone" ? !initialPhone : !initialEmail
@@ -81,12 +88,17 @@ export function VerifyEmailForm() {
     }
   }, [editingTarget]);
 
+  const resolvedPhone =
+    method === "phone"
+      ? parseE164PhoneNumber(phone) ||
+        (isValidPhoneNumber(countryCode, phone)
+          ? normalizePhoneNumber(countryCode, phone)
+          : "")
+      : "";
   const code = digits.join("");
   const isCodeComplete = code.length === OTP_LENGTH;
   const hasValidTarget =
-    method === "phone"
-      ? Boolean(parseE164PhoneNumber(phone))
-      : isValidEmail(email);
+    method === "phone" ? Boolean(resolvedPhone) : isValidEmail(email);
 
   function focusBox(index: number) {
     const clamped = Math.max(0, Math.min(OTP_LENGTH - 1, index));
@@ -220,8 +232,9 @@ export function VerifyEmailForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           method,
+          flow,
           email: method === "email" ? normalizeEmail(email) : undefined,
-          phone: method === "phone" ? parseE164PhoneNumber(phone) : undefined,
+          phone: method === "phone" ? resolvedPhone : undefined,
           token: code,
           next: nextPath,
         }),
@@ -276,13 +289,14 @@ export function VerifyEmailForm() {
     setResending(true);
     try {
       const normalizedEmail = normalizeEmail(email);
-      const parsedPhone = parseE164PhoneNumber(phone);
+      const parsedPhone = resolvedPhone;
 
       const response = await fetch("/api/auth/resend-otp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           method,
+          flow,
           email: method === "email" ? normalizedEmail : undefined,
           phone: method === "phone" ? parsedPhone : undefined,
         }),
@@ -377,15 +391,15 @@ export function VerifyEmailForm() {
                 ? "We've sent a 6-digit SMS verification code to your mobile number."
                 : "We've sent a 6-digit verification code to your email address."}
             </p>
-            {(method === "phone" ? phone : email) && !editingTarget ? (
+            {(method === "phone" ? resolvedPhone : email) && !editingTarget ? (
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                <span className="inline-flex items-center rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-semibold text-[#0B1F3A] dark:text-blue-300">
-                  {method === "phone" ? maskPhoneNumber(phone) : email}
+                <span className="inline-flex items-center rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-semibold text-[#0F294A] dark:text-emerald-300">
+                  {method === "phone" ? maskPhoneNumber(resolvedPhone) : email}
                 </span>
                 <button
                   type="button"
                   onClick={() => setEditingTarget(true)}
-                  className="font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400"
+                  className="font-semibold text-[#1D4E89] hover:text-[#0F294A] dark:text-blue-300"
                 >
                   Change {method === "phone" ? "number" : "email"}
                 </button>
@@ -402,10 +416,24 @@ export function VerifyEmailForm() {
             className="block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1.5"
           >
             {method === "phone"
-              ? "Registered mobile number (with country code e.g. +97798XXXXXXXX)"
+              ? "Registered mobile number"
               : "Registered email address"}
           </label>
           <div className="flex gap-2">
+            {method === "phone" && (
+              <select
+                aria-label="Country dial code"
+                value={countryCode}
+                onChange={(e) => setCountryCode(e.target.value)}
+                className="w-32 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/60 px-2 py-2.5 text-xs font-semibold text-slate-900 dark:text-slate-100"
+              >
+                {COUNTRY_DIAL_CODES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            )}
             <input
               id="otp-target"
               type={method === "phone" ? "tel" : "email"}
@@ -417,9 +445,9 @@ export function VerifyEmailForm() {
                 setError(null);
               }}
               placeholder={
-                method === "phone" ? "+97798XXXXXXXX" : "student@example.com"
+                method === "phone" ? "98XXXXXXXX" : "student@example.com"
               }
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/60 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
             />
             {hasValidTarget && (
               <button

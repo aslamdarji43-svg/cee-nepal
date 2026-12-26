@@ -36,11 +36,13 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
+  const [smsUnavailable, setSmsUnavailable] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
+    setSmsUnavailable(false);
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim().toLowerCase();
@@ -110,11 +112,15 @@ export function RegisterForm() {
         method?: OtpVerificationMethod;
         email?: string;
         phone?: string;
+        code?: string;
         redirectTo?: string;
         error?: string;
       };
 
       if (!response.ok) {
+        if (data.code === "sms_provider_unavailable") {
+          setSmsUnavailable(true);
+        }
         setError(
           data.error ?? "Unable to create your account right now. Please try again."
         );
@@ -154,9 +160,22 @@ export function RegisterForm() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300 space-y-2"
         >
-          {error}
+          <p>{error}</p>
+          {smsUnavailable && (
+            <button
+              type="button"
+              onClick={() => {
+                setVerificationMethod("email");
+                setError(null);
+                setSmsUnavailable(false);
+              }}
+              className="inline-flex items-center rounded-lg bg-[#0F294A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#173B66]"
+            >
+              Switch to Email (Gmail OTP) →
+            </button>
+          )}
         </div>
       )}
 
