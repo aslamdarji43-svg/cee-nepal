@@ -2,6 +2,17 @@ import Link from "next/link";
 import { AlertTriangle, BookOpen, RefreshCw } from "lucide-react";
 import { StethoscopeLoader } from "./StethoscopeLoader";
 
+export function AuthFormSkeleton() {
+  return (
+    <div className="space-y-4 py-2" aria-hidden="true">
+      <div className="h-11 rounded-xl bg-slate-200/80 dark:bg-slate-800/70 cee-shimmer" />
+      <div className="h-11 rounded-xl bg-slate-200/80 dark:bg-slate-800/70 cee-shimmer" />
+      <div className="h-11 rounded-xl bg-slate-200/80 dark:bg-slate-800/70 cee-shimmer" />
+      <div className="h-11 rounded-xl bg-[#1E3A5F]/15 dark:bg-emerald-900/30 cee-shimmer" />
+    </div>
+  );
+}
+
 export function DashboardSkeleton() {
   return (
     <div className="space-y-6">

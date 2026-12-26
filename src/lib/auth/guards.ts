@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isValidPathway } from "@/data/pathways";
@@ -19,6 +20,8 @@ type CachedAuthResolution =
 
 const resolveAuthContextForRequest = cache(
   async (): Promise<CachedAuthResolution> => {
+    await connection();
+
     const supabase = await createServerSupabaseClient();
     if (!supabase) {
       return { status: "unconfigured" };

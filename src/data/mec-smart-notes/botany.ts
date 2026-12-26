@@ -729,7 +729,7 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
         "**Double membrane:** Nucleus, Mitochondria, Plastids. **Single membrane:** ER, Golgi, Lysosome, Vacuole, Peroxisome. **Membraneless:** Ribosome, Centrosome, Nucleolus.",
         "9+2 microtubule axoneme in eukaryotic cilia/flagella; **9+0** arrangement in centriole/basal body.",
         "S-phase duplicates DNA ($2C\\to4C$) & centrioles without changing chromosome number ($2n$).",
-        "Meiosis I **Pachytene** hosts crossing over (recombinase); **Diplotene** forms chiasmata.",
+        "Meiosis I = **Reductional division** ($2n\\to n$, separates homologous chromosomes; **Pachytene** = crossing over, **Diplotene** = chiasmata); Meiosis II = **Equational division** ($n\\to n$, splits sister chromatids).",
       ],
       mustKnowFormulas: [
         { title: "Meiotic Division Yield", latex: "$$1\\text{ Meiocyte } (2n) \\xrightarrow{\\text{Meiosis I + II}} 4\\text{ Haploid Gametes } (n)$$", unit: "Gametogenesis" },
@@ -837,7 +837,7 @@ export const BOTANY_SMART_NOTES: ChapterSmartNoteSeed[] = [
             title: "Mitosis vs Meiosis",
             headers: ["Feature", "Mitosis", "Meiosis"],
             rows: [
-              ["Ploidy Outcome", "Equational ($2n \\to 2n$, 2 daughter cells)", "Reductional ($2n \\to n$, 4 haploid cells)"],
+              ["Ploidy Outcome", "Equational ($2n \\to 2n$, 2 daughter cells)", "Meiosis I: Reductional ($2n \\to n$, homologous pairing); Meiosis II: Equational ($n \\to n$, 4 haploid cells)"],
               ["Synapsis & Crossing Over", "Absent", "Present in Zygotene/Pachytene of Prophase I"],
               ["Anaphase Separation", "Sister chromatids split at centromere", "Anaphase I separates homologous chromosomes (centromeres intact); Anaphase II splits chromatids"],
             ],

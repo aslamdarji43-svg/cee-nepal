@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { RegisterForm } from "@/components/auth/RegisterForm";
+import { AuthFormSkeleton } from "@/components/ui/StateViews";
 
 export const metadata = {
   title: "Create Student Account",
@@ -14,13 +15,7 @@ export default function RegisterPage() {
       title="Create your student account"
       subtitle="Join CEE Nepal and select your dedicated preparation pathway."
     >
-      <Suspense
-        fallback={
-          <div className="py-8 text-center text-sm text-slate-500">
-            Loading registration form...
-          </div>
-        }
-      >
+      <Suspense fallback={<AuthFormSkeleton />}>
         <RegisterForm />
       </Suspense>
     </AuthShell>

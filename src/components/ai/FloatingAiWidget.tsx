@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Loader2, Maximize2, Sparkles, X } from "lucide-react";
+import { Maximize2, Sparkles, X } from "lucide-react";
 import type { AiTriggerDetail } from "@/lib/ai/trigger";
 import type { AiChatMode } from "@/types/database";
 
@@ -12,9 +12,10 @@ const CeeAiWorkspace = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-full flex flex-col items-center justify-center gap-2 text-xs text-slate-500 dark:text-slate-400 p-6">
-        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
-        <span>Loading CEE Nepal AI assistant...</span>
+      <div className="h-full flex flex-col gap-3 p-5" aria-hidden="true">
+        <div className="h-9 w-2/3 rounded-xl bg-slate-200/80 dark:bg-slate-800/70 cee-shimmer" />
+        <div className="flex-1 rounded-2xl bg-slate-100/80 dark:bg-slate-900/60 cee-shimmer" />
+        <div className="h-11 rounded-xl bg-slate-200/80 dark:bg-slate-800/70 cee-shimmer" />
       </div>
     ),
   }

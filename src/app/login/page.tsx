@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { AuthFormSkeleton } from "@/components/ui/StateViews";
 
 export const metadata = {
   title: "Student Login",
@@ -13,13 +14,7 @@ export default function LoginPage() {
       title="Welcome back"
       subtitle="Sign in to continue to your CEE Nepal dashboard."
     >
-      <Suspense
-        fallback={
-          <div className="py-8 text-center text-sm text-slate-500">
-            Loading sign-in form...
-          </div>
-        }
-      >
+      <Suspense fallback={<AuthFormSkeleton />}>
         <LoginForm />
       </Suspense>
     </AuthShell>

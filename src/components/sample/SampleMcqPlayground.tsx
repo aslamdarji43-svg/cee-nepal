@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
+import { classifyQuestionSourceBadge } from "@/lib/exams/scoring";
 import type { PublicSampleMcqItem } from "@/lib/curriculum/public-cee";
 
 interface CheckedResult {
@@ -113,12 +114,17 @@ export function SampleMcqPlayground({ questions }: SampleMcqPlaygroundProps) {
             const selected = selectedByQ[q.id];
             const result = resultsByQ[q.id];
             const err = errorByQ[q.id];
-            const isPyq =
-              q.source.toLowerCase().includes("pyq") || q.source_year !== null;
+            const sourceBadge = classifyQuestionSourceBadge({
+              source: q.source,
+              sourceYear: q.source_year,
+              isVerified: true,
+              questionStyle: q.source_year || q.source.toLowerCase().includes("pyq") ? "pyq" : "conceptual",
+            });
 
             return (
               <article
                 key={q.id}
+                id={`q-${q.id}`}
                 className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 sm:p-6 shadow-sm space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -127,7 +133,8 @@ export function SampleMcqPlayground({ questions }: SampleMcqPlaygroundProps) {
                       Q{idx + 1}
                     </span>
                     <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
-                      {q.mec_section}
+                      {q.subject_title || q.mec_section}
+                      {q.chapter_title ? ` · ${q.chapter_title}` : ""}
                     </span>
                     <span
                       className={`rounded-md px-2.5 py-0.5 text-[11px] font-bold capitalize ${
@@ -142,12 +149,14 @@ export function SampleMcqPlayground({ questions }: SampleMcqPlaygroundProps) {
                     </span>
                     <span
                       className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
-                        isPyq
-                          ? "bg-purple-50 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300"
-                          : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                        sourceBadge.kind === "official_pyq"
+                          ? "bg-indigo-50 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+                          : sourceBadge.kind === "adapted_pyq"
+                            ? "bg-purple-50 text-purple-800 dark:bg-purple-950/50 dark:text-purple-300"
+                            : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       }`}
                     >
-                      {q.source || "Original Sample Practice"}
+                      {sourceBadge.label}
                     </span>
                   </div>
 

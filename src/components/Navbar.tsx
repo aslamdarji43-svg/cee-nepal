@@ -21,11 +21,20 @@ const PRIMARY_LINKS = [
   { href: "/pathways/cee-mecee-bl", label: "CEE Syllabus", featured: true },
   { href: "/sample", label: "Free Sample" },
   { href: "/dashboard/notes", label: "Smart Notes" },
-  { href: "/dashboard/leaderboard", label: "Leaderboard" },
-  { href: "/dashboard/qotd", label: "Daily Challenge" },
+  { href: "/dashboard/practice", label: "Practice MCQs" },
 ];
 
 const MORE_LEARNING_LINKS = [
+  {
+    href: "/dashboard/qotd",
+    label: "Daily Challenge",
+    note: "Daily curated CEE question of the day",
+  },
+  {
+    href: "/dashboard/leaderboard",
+    label: "Leaderboard",
+    note: "Pathway-specific student rankings & streaks",
+  },
   {
     href: "/dashboard/ai",
     label: "Doubt Solver Assistant",
@@ -124,7 +133,7 @@ function NavbarInner() {
 
         {/* Desktop Primary Navigation */}
         <nav
-          className="hidden xl:flex items-center gap-1"
+          className="hidden lg:flex items-center gap-1"
           aria-label="Primary navigation"
         >
           {PRIMARY_LINKS.map((item) => {
@@ -218,7 +227,7 @@ function NavbarInner() {
         </nav>
 
         {/* Right Actions */}
-        <div className="hidden xl:flex items-center gap-2 shrink-0">
+        <div className="hidden lg:flex items-center gap-2 shrink-0">
           <ThemeToggle variant="navbar" />
           {isLoggedIn ? (
             <div className="flex items-center gap-2">
@@ -258,7 +267,7 @@ function NavbarInner() {
         </div>
 
         {/* Tablet/Mobile Toggle */}
-        <div className="xl:hidden flex items-center gap-2">
+        <div className="lg:hidden flex items-center gap-2">
           <ThemeToggle variant="compact" />
           <button
             type="button"
@@ -278,7 +287,7 @@ function NavbarInner() {
 
       {/* Collapsible Mobile / Tablet Navigation */}
       {mobileOpen && (
-        <div className="xl:hidden border-t border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] shadow-md">
+        <div className="lg:hidden border-t border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] shadow-md">
           <div className="px-4 py-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {PRIMARY_LINKS.map((item) => (
