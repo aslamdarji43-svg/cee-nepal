@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
+  buildNonDestructiveProfilePatch,
+  extractGoogleUserDetails,
+  mapOAuthCallbackError,
+} from "../src/lib/auth/oauth-profile.ts";
+import {
   isValidEmail,
   isValidOtpCode,
   isValidPhoneNumber,
@@ -120,4 +125,61 @@ test("Supabase auth error mapper distinguishes phone unconfirmed and SMS provide
 
   const unregisteredOtp = mapSupabaseAuthError("Signups not allowed for otp");
   assert.equal(unregisteredOtp.status, 404);
+});
+
+test("Google OAuth profile sync extracts metadata and never overwrites existing user data", () => {
+  const details = extractGoogleUserDetails({
+    email: "  Student.Google@Gmail.com ",
+    user_metadata: {
+      name: "Aarav Shrestha",
+      picture: "https://lh3.googleusercontent.com/a/avatar-test",
+    },
+  });
+  assert.equal(details.email, "student.google@gmail.com");
+  assert.equal(details.fullName, "Aarav Shrestha");
+  assert.equal(details.avatarUrl, "https://lh3.googleusercontent.com/a/avatar-test");
+
+  // Existing student with custom full name, custom avatar, and pathway: nothing overwritten.
+  const noOverwritePatch = buildNonDestructiveProfilePatch(
+    {
+      full_name: "Aarav Custom Name",
+      email: "student.google@gmail.com",
+      avatar_url: "https://example.supabase.co/storage/custom.png",
+      learning_pathway: "neb-pcb",
+    },
+    details,
+    { isFreshSignup: false, requestedPathway: "prc" }
+  );
+  assert.equal(noOverwritePatch, null);
+
+  // Fresh Google signup with missing avatar and requested pathway fills only missing fields.
+  const fillMissingPatch = buildNonDestructiveProfilePatch(
+    {
+      full_name: "",
+      email: "",
+      avatar_url: null,
+      learning_pathway: "cee-mecee-bl",
+    },
+    details,
+    { isFreshSignup: true, requestedPathway: "prc" }
+  );
+  assert.deepEqual(fillMissingPatch, {
+    full_name: "Aarav Shrestha",
+    email: "student.google@gmail.com",
+    avatar_url: "https://lh3.googleusercontent.com/a/avatar-test",
+    learning_pathway: "prc",
+  });
+});
+
+test("OAuth callback error mapper handles user cancellation, disabled provider, and duplicates", () => {
+  const cancelled = mapOAuthCallbackError("access_denied", "The user denied the request");
+  assert.equal(cancelled.isCancellation, true);
+  assert.equal(cancelled.code, "oauth_cancelled");
+
+  const disabled = mapOAuthCallbackError("Unsupported provider: provider is not enabled");
+  assert.equal(disabled.isCancellation, false);
+  assert.equal(disabled.code, "google_provider_disabled");
+
+  const dup = mapOAuthCallbackError("identity_already_exists");
+  assert.equal(dup.code, "duplicate_account");
 });

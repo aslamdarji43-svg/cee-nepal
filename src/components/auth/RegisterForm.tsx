@@ -3,15 +3,15 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, Loader2, Mail, Smartphone } from "lucide-react";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isValidPathway, LEARNING_PATHWAYS } from "@/data/pathways";
 import {
   COUNTRY_DIAL_CODES,
   isValidPhoneNumber,
-  type OtpVerificationMethod,
 } from "@/lib/auth/otp-validation";
 import type { LearningPathwayId } from "@/types/database";
+import { GoogleOAuthButton } from "./GoogleOAuthButton";
 import { SupabaseSetupNotice } from "./SupabaseSetupNotice";
 
 export function RegisterForm() {
@@ -20,8 +20,6 @@ export function RegisterForm() {
   const configured = isSupabaseConfigured();
 
   const initialPathway = searchParams.get("pathway");
-  const [verificationMethod, setVerificationMethod] =
-    useState<OtpVerificationMethod>("email");
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -36,13 +34,11 @@ export function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
-  const [smsUnavailable, setSmsUnavailable] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    setSmsUnavailable(false);
 
     const trimmedName = fullName.trim();
     const trimmedEmail = email.trim().toLowerCase();
@@ -52,24 +48,18 @@ export function RegisterForm() {
       return;
     }
 
-    if (verificationMethod === "email") {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        setError("Please enter a valid email address.");
-        return;
-      }
-      if (phoneNumber.trim() && !isValidPhoneNumber(countryCode, phoneNumber)) {
-        setError(
-          "Your optional mobile number is invalid for the selected country code."
-        );
-        return;
-      }
-    } else if (!isValidPhoneNumber(countryCode, phoneNumber)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (phoneNumber.trim() && !isValidPhoneNumber(countryCode, phoneNumber)) {
       setError(
         countryCode === "+977"
-          ? "Please enter a valid 10-digit Nepal mobile number (starting with 98, 97, or 96)."
+          ? "Optional mobile number must be a valid 10-digit Nepal number (starting with 98, 97, or 96)."
           : countryCode === "+91"
-          ? "Please enter a valid 10-digit India mobile number (starting with 6–9)."
-          : "Please enter a valid mobile number for the selected country code."
+          ? "Optional mobile number must be a valid 10-digit India number (starting with 6–9)."
+          : "Optional mobile number format is invalid for the selected country code."
       );
       return;
     }
@@ -95,7 +85,7 @@ export function RegisterForm() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          verificationMethod,
+          verificationMethod: "email",
           fullName: trimmedName,
           email: trimmedEmail,
           countryCode,
@@ -109,18 +99,12 @@ export function RegisterForm() {
 
       const data = (await response.json()) as {
         status?: "authenticated" | "verification_required";
-        method?: OtpVerificationMethod;
         email?: string;
-        phone?: string;
-        code?: string;
         redirectTo?: string;
         error?: string;
       };
 
       if (!response.ok) {
-        if (data.code === "sms_provider_unavailable") {
-          setSmsUnavailable(true);
-        }
         setError(
           data.error ?? "Unable to create your account right now. Please try again."
         );
@@ -133,14 +117,11 @@ export function RegisterForm() {
         return;
       }
 
-      const verifyParams = new URLSearchParams({ sent: "1" });
-      if ((data.method ?? verificationMethod) === "phone") {
-        verifyParams.set("method", "phone");
-        if (data.phone) verifyParams.set("phone", data.phone);
-      } else {
-        verifyParams.set("method", "email");
-        verifyParams.set("email", data.email ?? trimmedEmail);
-      }
+      const verifyParams = new URLSearchParams({
+        sent: "1",
+        method: "email",
+        email: data.email ?? trimmedEmail,
+      });
       router.push(`/verify-email?${verifyParams.toString()}`);
     } catch (err) {
       setError(
@@ -154,103 +135,62 @@ export function RegisterForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+    <div className="space-y-4">
       {!configured && <SupabaseSetupNotice />}
 
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300 space-y-2"
+          className="rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-sm text-red-800 dark:text-red-300"
         >
-          <p>{error}</p>
-          {smsUnavailable && (
-            <button
-              type="button"
-              onClick={() => {
-                setVerificationMethod("email");
-                setError(null);
-                setSmsUnavailable(false);
-              }}
-              className="inline-flex items-center rounded-lg bg-[#0F294A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#173B66]"
-            >
-              Switch to Email (Gmail OTP) →
-            </button>
-          )}
+          {error}
         </div>
       )}
 
-      <div>
-        <label
-          htmlFor="full-name"
-          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
-        >
-          Full Name
-        </label>
-        <input
-          id="full-name"
-          name="fullName"
-          type="text"
-          autoComplete="name"
-          required
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          placeholder="e.g. Aarav Shrestha"
-          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-        />
-      </div>
+      <GoogleOAuthButton
+        mode="register"
+        pathway={pathway}
+        onError={(msg) => setError(msg)}
+      />
 
-      <div className="space-y-2">
-        <span className="block text-sm font-semibold text-slate-800 dark:text-slate-200">
-          Choose Account Verification Method
-        </span>
-        <div
-          role="radiogroup"
-          aria-label="Account verification method"
-          className="grid grid-cols-2 gap-2"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setVerificationMethod("email");
-              setError(null);
-            }}
-            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-bold transition-colors ${
-              verificationMethod === "email"
-                ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
-                : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
-            }`}
-          >
-            <Mail className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300 shrink-0" />
-            <span>Email (Gmail OTP)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setVerificationMethod("phone");
-              setError(null);
-            }}
-            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs sm:text-sm font-bold transition-colors ${
-              verificationMethod === "phone"
-                ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
-                : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900"
-            }`}
-          >
-            <Smartphone className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300 shrink-0" />
-            <span>Mobile (SMS OTP)</span>
-          </button>
+      <div className="relative py-1">
+        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+          <div className="w-full border-t border-[#E5E2DA] dark:border-slate-800" />
         </div>
-        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-          Mobile verification is optional — you can verify with Gmail OTP now and link your phone anytime later in Profile Settings.
-        </p>
+        <div className="relative flex justify-center text-xs uppercase tracking-wider">
+          <span className="bg-white dark:bg-[#0D192B] px-2.5 font-semibold text-slate-400 dark:text-slate-500">
+            or register with email &amp; Gmail OTP
+          </span>
+        </div>
       </div>
 
-      {verificationMethod === "email" ? (
+      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+        <div>
+          <label
+            htmlFor="full-name"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+          >
+            Full Name
+          </label>
+          <input
+            id="full-name"
+            name="fullName"
+            type="text"
+            autoComplete="name"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="e.g. Aarav Shrestha"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
+          />
+        </div>
+
         <div>
           <label
             htmlFor="email"
             className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
           >
-            Email Address (6-Digit OTP Sent to Inbox)
+            Email Address (6-Digit Gmail OTP Sent to Inbox)
           </label>
           <input
             id="email"
@@ -261,23 +201,24 @@ export function RegisterForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="student@gmail.com"
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
           />
         </div>
-      ) : (
+
         <div>
           <label
             htmlFor="register-phone"
             className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
           >
-            Mobile Number (6-Digit SMS OTP)
+            Mobile Number{" "}
+            <span className="font-normal text-slate-400">(Optional)</span>
           </label>
           <div className="flex gap-2">
             <select
               aria-label="Country dial code"
               value={countryCode}
               onChange={(e) => setCountryCode(e.target.value)}
-              className="w-36 shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-36 shrink-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-900 dark:text-white focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
             >
               {COUNTRY_DIAL_CODES.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -291,160 +232,159 @@ export function RegisterForm() {
               type="tel"
               inputMode="tel"
               autoComplete="tel-national"
-              required
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
               placeholder={
                 COUNTRY_DIAL_CODES.find((c) => c.code === countryCode)
                   ?.placeholder ?? "98XXXXXXXX"
               }
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
             />
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            Enter without repeating {countryCode} (e.g. 9841XXXXXX for Nepal).
+            Saved safely on your student profile for future verification (no SMS OTP is sent right now).
           </p>
         </div>
-      )}
 
-      <div>
-        <label
-          htmlFor="learning-pathway"
-          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
-        >
-          Selected Learning Pathway
-        </label>
-        <select
-          id="learning-pathway"
-          name="pathway"
-          value={pathway}
-          onChange={(e) => setPathway(e.target.value as LearningPathwayId)}
-          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-        >
-          {LEARNING_PATHWAYS.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.title}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {pathway === "neb-pcb" && (
         <div>
           <label
-            htmlFor="neb-level"
+            htmlFor="learning-pathway"
             className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
           >
-            NEB Class Level
+            Selected Learning Pathway
           </label>
           <select
-            id="neb-level"
-            value={nebLevel}
-            onChange={(e) =>
-              setNebLevel(e.target.value as "class-11" | "class-12")
-            }
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            id="learning-pathway"
+            name="pathway"
+            value={pathway}
+            onChange={(e) => setPathway(e.target.value as LearningPathwayId)}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
           >
-            <option value="class-11">Class 11 Science (PCB)</option>
-            <option value="class-12">Class 12 Science (PCB)</option>
+            {LEARNING_PATHWAYS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title}
+              </option>
+            ))}
           </select>
         </div>
-      )}
 
-      <div>
-        <label
-          htmlFor="register-username"
-          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
-        >
-          Public Username{" "}
-          <span className="font-normal text-slate-400">
-            (Optional, used on Leaderboard & Study Rooms)
-          </span>
-        </label>
-        <input
-          id="register-username"
-          type="text"
-          maxLength={24}
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="e.g. aarav_med"
-          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-        />
-      </div>
+        {pathway === "neb-pcb" && (
+          <div>
+            <label
+              htmlFor="neb-level"
+              className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+            >
+              NEB Class Level
+            </label>
+            <select
+              id="neb-level"
+              value={nebLevel}
+              onChange={(e) =>
+                setNebLevel(e.target.value as "class-11" | "class-12")
+              }
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
+            >
+              <option value="class-11">Class 11 Science (PCB)</option>
+              <option value="class-12">Class 12 Science (PCB)</option>
+            </select>
+          </div>
+        )}
 
-      <div>
-        <label
-          htmlFor="password"
-          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
-        >
-          Password
-        </label>
-        <div className="relative">
+        <div>
+          <label
+            htmlFor="register-username"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+          >
+            Public Username{" "}
+            <span className="font-normal text-slate-400">
+              (Optional, used on Leaderboard &amp; Study Rooms)
+            </span>
+          </label>
           <input
-            id="password"
-            name="password"
+            id="register-username"
+            type="text"
+            maxLength={24}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="e.g. aarav_med"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="password"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+          >
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimum 8 characters"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="confirm-password"
+            className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+          >
+            Confirm Password
+          </label>
+          <input
+            id="confirm-password"
+            name="confirmPassword"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             required
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Minimum 8 characters"
-            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Re-enter your password"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1B6B52] focus:outline-none focus:ring-2 focus:ring-[#1B6B52]/20"
           />
-          <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-          >
-            {showPassword ? (
-              <EyeOff className="h-4 w-4" />
-            ) : (
-              <Eye className="h-4 w-4" />
-            )}
-          </button>
         </div>
-      </div>
 
-      <div>
-        <label
-          htmlFor="confirm-password"
-          className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#1B6B52] px-4 py-3 text-sm font-semibold text-white hover:bg-[#155742] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
         >
-          Confirm Password
-        </label>
-        <input
-          id="confirm-password"
-          name="confirmPassword"
-          type={showPassword ? "text" : "password"}
-          autoComplete="new-password"
-          required
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-          placeholder="Re-enter your password"
-          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-        />
-      </div>
-
-      <button
-        type="submit"
-        disabled={submitting}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] px-4 py-3 text-sm font-bold text-white hover:bg-blue-700 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed transition-all"
-      >
-        {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-        {submitting ? "Creating Student Account..." : "Create Student Account"}
-      </button>
+          {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          {submitting ? "Creating Student Account..." : "Create Student Account"}
+        </button>
+      </form>
 
       <p className="text-center text-sm text-slate-600 dark:text-slate-400 pt-2">
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
+          className="font-semibold text-[#1D4E89] dark:text-blue-300 hover:underline"
         >
           Sign in
         </Link>
       </p>
-    </form>
+    </div>
   );
 }

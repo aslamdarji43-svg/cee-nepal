@@ -9,7 +9,6 @@ import {
   isValidUsername,
   mapSupabaseAuthError,
   maskEmailAddress,
-  maskPhoneNumber,
   normalizeCountryDialCode,
   normalizeEmail,
   normalizePhoneNumber,
@@ -30,8 +29,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const verificationMethod =
-    body.verificationMethod === "phone" ? "phone" : "email";
+  if (body.verificationMethod === "phone") {
+    return NextResponse.json(
+      {
+        error:
+          "SMS OTP registration is currently paused. Please register with Email & Gmail OTP (or Continue with Google) — you can still save your mobile number optionally below.",
+      },
+      { status: 400 }
+    );
+  }
+
+  const verificationMethod = "email";
   const fullName =
     typeof body.fullName === "string" ? body.fullName.trim() : "";
   const rawEmail = typeof body.email === "string" ? body.email : "";
@@ -57,36 +65,25 @@ export async function POST(request: Request) {
     );
   }
 
-  if (verificationMethod === "email") {
-    if (!isValidEmail(email)) {
-      return NextResponse.json(
-        { error: "Please enter a valid email address." },
-        { status: 400 }
-      );
-    }
-    if (e164Phone && !isValidPhoneNumber(countryCode, rawPhone)) {
-      return NextResponse.json(
-        {
-          error:
-            "Optional mobile number format is invalid for the selected country code.",
-        },
-        { status: 400 }
-      );
-    }
-  } else {
-    if (!isValidPhoneNumber(countryCode, rawPhone)) {
-      return NextResponse.json(
-        {
-          error:
-            countryCode === "+977"
-              ? "Please enter a valid 10-digit Nepal mobile number (starting with 98, 97, or 96)."
-              : countryCode === "+91"
-              ? "Please enter a valid 10-digit India mobile number (starting with 6–9)."
-              : "Please enter a valid mobile number for the selected country code.",
-        },
-        { status: 400 }
-      );
-    }
+  if (!isValidEmail(email)) {
+    return NextResponse.json(
+      { error: "Please enter a valid email address." },
+      { status: 400 }
+    );
+  }
+
+  if (rawPhone.trim() && !isValidPhoneNumber(countryCode, rawPhone)) {
+    return NextResponse.json(
+      {
+        error:
+          countryCode === "+977"
+            ? "Optional mobile number must be a valid 10-digit Nepal number (starting with 98, 97, or 96)."
+            : countryCode === "+91"
+            ? "Optional mobile number must be a valid 10-digit India number (starting with 6–9)."
+            : "Optional mobile number format is invalid for the selected country code.",
+      },
+      { status: 400 }
+    );
   }
 
   if (password.length < 8 || password.length > 128) {
@@ -126,7 +123,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const identifierKey = verificationMethod === "phone" ? e164Phone : email;
+  const identifierKey = email;
   const ip = getClientIp(request);
   const ipLimit = checkRateLimit(
     `auth:register:ip:${ip}`,
@@ -176,18 +173,11 @@ export async function POST(request: Request) {
     phone_number: e164Phone || null,
   };
 
-  const { data, error: signUpError } =
-    verificationMethod === "phone"
-      ? await supabase.auth.signUp({
-          phone: e164Phone,
-          password,
-          options: { data: signupMetadata },
-        })
-      : await supabase.auth.signUp({
-          email,
-          password,
-          options: { data: signupMetadata },
-        });
+  const { data, error: signUpError } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { data: signupMetadata },
+  });
 
   if (signUpError) {
     const mapped = mapSupabaseAuthError(signUpError.message);
@@ -207,9 +197,7 @@ export async function POST(request: Request) {
       {
         code: "already_registered",
         error:
-          verificationMethod === "phone"
-            ? "An account with this mobile number is already registered. Please sign in with your mobile number or use Email verification."
-            : "An account with this email is already registered. Please sign in or reset your password.",
+          "An account with this email is already registered. Please sign in, continue with Google, or reset your password.",
       },
       { status: 409 }
     );
@@ -222,16 +210,12 @@ export async function POST(request: Request) {
     AUTH_RATE_LIMITS.resendCooldownMs
   );
 
-  if (
-    data.session &&
-    (data.user?.email_confirmed_at || data.user?.phone_confirmed_at)
-  ) {
+  if (data.session && data.user?.email_confirmed_at) {
     return NextResponse.json(
       {
         status: "authenticated",
         method: verificationMethod,
-        email: email || undefined,
-        phone: e164Phone || undefined,
+        email,
         redirectTo: "/dashboard",
       },
       { status: 200 }
@@ -242,12 +226,8 @@ export async function POST(request: Request) {
     {
       status: "verification_required",
       method: verificationMethod,
-      email: verificationMethod === "email" ? email : undefined,
-      phone: verificationMethod === "phone" ? e164Phone : undefined,
-      maskedDestination:
-        verificationMethod === "phone"
-          ? maskPhoneNumber(e164Phone)
-          : maskEmailAddress(email),
+      email,
+      maskedDestination: maskEmailAddress(email),
       cooldownSeconds: OTP_RESEND_COOLDOWN_SECONDS,
       expiresInMinutes: OTP_EXPIRY_MINUTES,
     },

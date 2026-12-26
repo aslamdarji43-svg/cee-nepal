@@ -56,7 +56,7 @@ export function VerifyEmailForm() {
   const initialCooldown =
     searchParams.get("sent") === "1" ? OTP_RESEND_COOLDOWN_SECONDS : 0;
 
-  const [method, setMethod] = useState<OtpVerificationMethod>(initialMethod);
+  const [method] = useState<OtpVerificationMethod>(initialMethod);
   const [flow] = useState<"signup" | "login">(initialFlow);
   const [email, setEmail] = useState(initialEmail);
   const [countryCode, setCountryCode] = useState("+977");
@@ -340,41 +340,6 @@ export function VerifyEmailForm() {
   return (
     <form onSubmit={handleVerify} className="space-y-5" noValidate>
       {!configured && <SupabaseSetupNotice />}
-
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setMethod("email");
-            setEditingTarget(!email);
-            setError(null);
-          }}
-          className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-            method === "email"
-              ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
-              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-          }`}
-        >
-          <MailCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" />
-          Gmail / Email OTP
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setMethod("phone");
-            setEditingTarget(!phone);
-            setError(null);
-          }}
-          className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors ${
-            method === "phone"
-              ? "border-[#1D4ED8] bg-blue-50 dark:bg-blue-950/60 text-[#0B1F3A] dark:text-white"
-              : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300"
-          }`}
-        >
-          <Smartphone className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" />
-          Mobile SMS OTP
-        </button>
-      </div>
 
       <div className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-4 space-y-2">
         <div className="flex items-start gap-3">
