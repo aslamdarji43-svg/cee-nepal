@@ -26,9 +26,13 @@ interface CheckedResult {
 
 interface SampleMcqPlaygroundProps {
   questions: PublicSampleMcqItem[];
+  totalVerifiedCeeMcqs?: number;
 }
 
-export function SampleMcqPlayground({ questions }: SampleMcqPlaygroundProps) {
+export function SampleMcqPlayground({
+  questions,
+  totalVerifiedCeeMcqs = 0,
+}: SampleMcqPlaygroundProps) {
   const [selectedByQ, setSelectedByQ] = useState<Record<string, string>>({});
   const [resultsByQ, setResultsByQ] = useState<Record<string, CheckedResult>>(
     {}
@@ -304,7 +308,11 @@ export function SampleMcqPlayground({ questions }: SampleMcqPlaygroundProps) {
             Full Entrance Preparation Inside
           </div>
           <h3 className="text-lg sm:text-xl font-extrabold">
-            Want to practice all 1,880+ MCQs, timed 200-Q CBT Mock Tests, and Mistake Notebook?
+            Want to practice all{" "}
+            {totalVerifiedCeeMcqs > 0
+              ? `${totalVerifiedCeeMcqs.toLocaleString()} verified MCQs`
+              : "verified CEE MCQs"}
+            , timed 200-Q CBT Mock Tests, and Mistake Notebook?
           </h3>
           <p className="text-xs sm:text-sm text-slate-300">
             Create your free verified student account using Gmail OTP or optional Mobile SMS OTP to unlock every MEC chapter, personalized analytics, and spaced revision flashcards.

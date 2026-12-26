@@ -77,10 +77,13 @@ export function classifyQuestionSourceBadge(input: {
   const src = (input.source ?? "").trim();
   const isVerified = input.isVerified !== false;
   const isAdapted = /\badapted\b/i.test(src);
+  const isOriginalBrandSource =
+    /\boriginal\b/i.test(src) || /\bcee\s+nepal\b/i.test(src);
   const isPyq =
     input.questionStyle === "pyq" ||
     Boolean(input.sourceYear) ||
-    /\b(cee|mecee|iom|pahs|bpkihs|pyq)\b/i.test(src);
+    (!isOriginalBrandSource &&
+      /\b(cee|mecee|iom|pahs|bpkihs|pyq)\b/i.test(src));
 
   if (!isVerified) {
     return {

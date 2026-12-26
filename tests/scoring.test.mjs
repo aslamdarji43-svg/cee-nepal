@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { calculateExamScore, pickUniqueRandomItems } from "../src/lib/exams/scoring.ts";
+import {
+  calculateExamScore,
+  classifyQuestionSourceBadge,
+  pickUniqueRandomItems,
+} from "../src/lib/exams/scoring.ts";
 import { parseVideoUrl } from "../src/lib/curriculum/video.ts";
 
 test("calculateExamScore computes standard +1 / -0.25 / 0 scoring accurately", () => {
@@ -73,4 +77,30 @@ test("parseVideoUrl allows YouTube HTTPS and blocks unsafe protocols", () => {
 
   const unsafe = parseVideoUrl("javascript:alert(1)");
   assert.equal(unsafe?.kind, "unsupported");
+});
+
+test("classifyQuestionSourceBadge separates original practice from verified PYQs", () => {
+  const original = classifyQuestionSourceBadge({
+    source: "Original CEE Nepal Botany Lesson Practice",
+    sourceYear: null,
+    isVerified: true,
+    questionStyle: "conceptual",
+  });
+  assert.equal(original.kind, "verified_model");
+
+  const official = classifyQuestionSourceBadge({
+    source: "CEE 2021 PYQ",
+    sourceYear: 2021,
+    isVerified: true,
+    questionStyle: "pyq",
+  });
+  assert.equal(official.kind, "official_pyq");
+
+  const adapted = classifyQuestionSourceBadge({
+    source: "IOM / CEE PYQ",
+    sourceYear: null,
+    isVerified: true,
+    questionStyle: "pyq",
+  });
+  assert.equal(adapted.kind, "adapted_pyq");
 });

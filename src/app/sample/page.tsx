@@ -6,7 +6,10 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SampleNotesShowcase } from "@/components/sample/SampleNotesShowcase";
 import { SampleMcqPlayground } from "@/components/sample/SampleMcqPlayground";
-import { loadFreeSampleLearningBundle } from "@/lib/curriculum/public-cee";
+import {
+  loadCeeHomepageStats,
+  loadFreeSampleLearningBundle,
+} from "@/lib/curriculum/public-cee";
 
 export const metadata: Metadata = {
   title: "Free Sample Notes & MCQs | CEE Nepal",
@@ -15,7 +18,10 @@ export const metadata: Metadata = {
 };
 
 async function SamplePageContent() {
-  const bundle = await loadFreeSampleLearningBundle();
+  const [bundle, ceeStats] = await Promise.all([
+    loadFreeSampleLearningBundle(),
+    loadCeeHomepageStats(),
+  ]);
 
   return (
     <div className="space-y-14">
@@ -27,7 +33,10 @@ async function SamplePageContent() {
         sampleLessonId={bundle.sampleLessonId}
       />
 
-      <SampleMcqPlayground questions={bundle.sampleMcqs} />
+      <SampleMcqPlayground
+        questions={bundle.sampleMcqs}
+        totalVerifiedCeeMcqs={ceeStats.totalPublishedMcqs}
+      />
 
       <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
