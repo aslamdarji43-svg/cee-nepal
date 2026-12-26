@@ -313,27 +313,57 @@ export function BuiltinSvgDiagram({ diagramKey }: { diagramKey: SvgDiagramKey })
 
     case "mitochondria_atp": {
       const parts: BuiltinPart[] = [
-        { id: "outer", label: "Smooth Outer Membrane", detail: "Contains porin channels; freely permeable to small molecules and pyruvate." },
-        { id: "cristae", label: "Cristae (Inner Membrane Folds)", detail: "Houses Electron Transport Chain (Complexes I–IV) & F₀–F₁ ATP synthase (oxysomes)." },
-        { id: "matrix", label: "Matrix (Krebs Cycle)", detail: "Site of Krebs cycle, pyruvate oxidation, 70S ribosomes, and circular mtDNA." },
+        { id: "outer", label: "Outer Membrane (Porins)", detail: "Smooth, ~50% lipid + ~50% protein; contains porin channels making it permeable to solutes <10 kDa." },
+        { id: "ims", label: "Intermembrane (Perimitochondrial) Space", detail: "H⁺ ions are pumped here by Complexes I, III, and IV to generate the proton motive force (chemiosmosis)." },
+        { id: "cristae", label: "Cristae & F₀–F₁ Oxysomes", detail: "Inward folds of cardiolipin-rich inner membrane; increase surface area for ETC and F₀ (proton channel) + F₁ (ATP synthase head)." },
+        { id: "matrix", label: "Matrix, mtDNA & 70S Ribosomes", detail: "Site of Krebs cycle & pyruvate dehydrogenase; holds circular naked dsDNA (~16.5 kb) and 70S ribosomes (semi-autonomous organelle)." },
       ];
       return (
-        <DiagramFrame title="Mitochondrial Ultrastructure" parts={parts}>
-          {(show) => (
-            <svg viewBox="0 0 640 260" className="w-full h-auto max-h-60 text-slate-800 dark:text-slate-100">
-              <rect x="85" y="55" width="470" height="150" rx="75" fill="#FEF2F2" stroke="#DC2626" strokeWidth="4" />
+        <DiagramFrame title="Mitochondrion Ultrastructure (Semi-Autonomous Powerhouse)" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 660 280" className="w-full h-auto max-h-68 text-slate-800 dark:text-slate-100">
+              {/* Outer capsule */}
+              <rect x="75" y="48" width="490" height="176" rx="88" fill="#FEF2F2" stroke="#DC2626" strokeWidth={activeId === "outer" ? "5" : "3.5"} />
+              {/* Intermembrane space */}
+              <rect x="88" y="61" width="464" height="150" rx="75" fill="#FEE2E2" stroke="#F87171" strokeWidth={activeId === "ims" ? "3" : "1"} strokeDasharray={activeId === "ims" ? "4,3" : undefined} />
+              {/* Folded inner membrane / cristae */}
               <path
-                d="M 120 130 C 120 82, 165 82, 165 110 C 165 132, 188 132, 188 100 C 188 78, 240 78, 240 112 C 240 136, 265 136, 265 98 C 265 78, 345 78, 345 115 C 345 136, 370 136, 370 98 C 370 78, 455 78, 455 115 C 455 138, 480 138, 480 100 C 480 82, 520 82, 520 130 C 520 178, 480 178, 480 155 C 480 132, 445 132, 445 165 C 445 182, 360 182, 360 152 C 360 130, 330 130, 330 165 C 330 182, 235 182, 235 152 C 235 130, 205 130, 205 165 C 205 182, 120 182, 120 130 Z"
-                fill="#FEE2E2"
+                d="M 118 136 C 118 82, 165 82, 165 112 C 165 138, 190 138, 190 100 C 190 76, 244 76, 244 114 C 244 140, 268 140, 268 98 C 268 76, 355 76, 355 116 C 355 140, 380 140, 380 98 C 380 76, 465 76, 465 116 C 465 140, 490 140, 490 100 C 490 80, 528 80, 528 136 C 528 192, 488 192, 488 164 C 488 138, 455 138, 455 174 C 455 196, 368 196, 368 162 C 368 136, 338 136, 338 174 C 338 196, 242 196, 242 162 C 242 136, 212 136, 212 174 C 212 196, 118 196, 118 136 Z"
+                fill="#FFF1F2"
                 stroke="#B91C1C"
-                strokeWidth="3"
+                strokeWidth={activeId === "cristae" ? "4.5" : "3"}
               />
-              <circle cx="305" cy="135" r="14" fill="none" stroke="#1D4ED8" strokeWidth="2.5" strokeDasharray="3,2" />
+              {/* F0-F1 oxysome particles on cristae */}
+              {[
+                { x: 178, y: 120 },
+                { x: 256, y: 120 },
+                { x: 368, y: 120 },
+                { x: 477, y: 120 },
+                { x: 227, y: 152 },
+                { x: 353, y: 152 },
+                { x: 472, y: 152 },
+              ].map((p, i) => (
+                <g key={i}>
+                  <line x1={p.x} y1={p.y - 6} x2={p.x} y2={p.y + 4} stroke="#D97706" strokeWidth="2" />
+                  <circle cx={p.x} cy={p.y + 6} r="4.5" fill="#F59E0B" stroke="#92400E" strokeWidth="1" />
+                </g>
+              ))}
+              {/* Circular mtDNA */}
+              <circle cx="310" cy="136" r="18" fill="none" stroke="#1D4ED8" strokeWidth={activeId === "matrix" ? "3.5" : "2.5"} strokeDasharray="4,2" />
+              {/* 70S ribosomes */}
+              <circle cx="282" cy="156" r="4" fill="#0F766E" />
+              <circle cx="334" cy="112" r="4" fill="#0F766E" />
+              <circle cx="412" cy="154" r="4" fill="#0F766E" />
               {show && (
                 <>
-                  <text x="235" y="42" fontSize="13" fontWeight="bold" fill="#DC2626">Outer Membrane (Porins)</text>
-                  <text x="155" y="232" fontSize="13" fontWeight="bold" fill="#B91C1C">Cristae (ETC + F₀-F₁ ATP Synthase)</text>
-                  <text x="330" y="140" fontSize="12" fontWeight="bold" fill="#1D4ED8">Matrix + mtDNA + 70S</text>
+                  <text x="150" y="34" fontSize="12" fontWeight="bold" fill="#DC2626">Outer Membrane (Porins)</text>
+                  <line x1="225" y1="38" x2="225" y2="50" stroke="#DC2626" strokeWidth="1.2" />
+                  <text x="410" y="34" fontSize="12" fontWeight="bold" fill="#EA580C">Intermembrane Space (H⁺)</text>
+                  <line x1="470" y1="38" x2="470" y2="62" stroke="#EA580C" strokeWidth="1.2" />
+                  <text x="310" y="140" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1D4ED8">mtDNA</text>
+                  <text x="412" y="170" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#0F766E">70S Ribosomes</text>
+                  <text x="132" y="252" fontSize="12" fontWeight="bold" fill="#B91C1C">Cristae (ETC) + F₀–F₁ ATP Synthase (Oxysomes)</text>
+                  <text x="470" y="252" fontSize="12" fontWeight="bold" fill="#1D4ED8">Matrix (Krebs Cycle)</text>
                 </>
               )}
             </svg>
@@ -344,30 +374,42 @@ export function BuiltinSvgDiagram({ diagramKey }: { diagramKey: SvgDiagramKey })
 
     case "chloroplast_photosynthesis": {
       const parts: BuiltinPart[] = [
-        { id: "thylakoid", label: "Grana / Thylakoid", detail: "Site of Light Reactions (PS II → PS I, water photolysis, O₂ release, ATP + NADPH)." },
-        { id: "stroma", label: "Stroma Matrix", detail: "Site of Dark Reaction (Calvin C₃ cycle via RuBisCO), contains circular cpDNA & 70S ribosomes." },
-        { id: "quantasome", label: "Quantasomes", detail: "Photosynthetic units embedded in thylakoid membrane (~230 chlorophyll molecules each)." },
+        { id: "envelope", label: "Double Membrane Envelope", detail: "Smooth outer membrane (porins) + less permeable inner membrane with transporters; encloses periplastidial space." },
+        { id: "grana", label: "Grana (Thylakoid Stacks)", detail: "Membrane-bound flattened sacs containing chlorophyll a/b & carotenoids in quantasomes (~230 chl); site of Light Reaction." },
+        { id: "lamellae", label: "Stroma Lamellae (Fret Channels)", detail: "Connect adjacent grana; contain only PS I and carry out cyclic photophosphorylation (ATP only)." },
+        { id: "stroma", label: "Stroma, cpDNA & 70S Ribosomes", detail: "Colourless matrix housing RuBisCO & Calvin cycle (C₃) enzymes, circular dsDNA, 70S ribosomes, and starch grains." },
       ];
       return (
-        <DiagramFrame title="Chloroplast Light & Stroma Reactions" parts={parts}>
-          {(show) => (
-            <svg viewBox="0 0 640 260" className="w-full h-auto max-h-60 text-slate-800 dark:text-slate-100">
-              <ellipse cx="320" cy="130" rx="240" ry="90" fill="#ECFDF5" stroke="#059669" strokeWidth="4" />
-              <ellipse cx="320" cy="130" rx="224" ry="76" fill="#D1FAE5" stroke="#047857" strokeWidth="2" />
-              {[190, 320, 450].map((cx) => (
+        <DiagramFrame title="Chloroplast Ultrastructure (Grana & Stroma)" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 660 280" className="w-full h-auto max-h-68 text-slate-800 dark:text-slate-100">
+              <ellipse cx="330" cy="140" rx="250" ry="96" fill="#ECFDF5" stroke="#059669" strokeWidth={activeId === "envelope" ? "5" : "3.5"} />
+              <ellipse cx="330" cy="140" rx="232" ry="80" fill="#D1FAE5" stroke="#047857" strokeWidth="2" />
+              {/* Three grana stacks */}
+              {[195, 330, 465].map((cx) => (
                 <g key={cx}>
-                  <rect x={cx - 34} y="95" width="68" height="14" rx="5" fill="#065F46" />
-                  <rect x={cx - 34} y="115" width="68" height="14" rx="5" fill="#065F46" />
-                  <rect x={cx - 34} y="135" width="68" height="14" rx="5" fill="#065F46" />
+                  <rect x={cx - 34} y="92" width="68" height="13" rx="5" fill="#065F46" stroke={activeId === "grana" ? "#F59E0B" : "#064E3B"} strokeWidth={activeId === "grana" ? "2" : "1"} />
+                  <rect x={cx - 34} y="111" width="68" height="13" rx="5" fill="#047857" stroke={activeId === "grana" ? "#F59E0B" : "#064E3B"} strokeWidth={activeId === "grana" ? "2" : "1"} />
+                  <rect x={cx - 34} y="130" width="68" height="13" rx="5" fill="#065F46" stroke={activeId === "grana" ? "#F59E0B" : "#064E3B"} strokeWidth={activeId === "grana" ? "2" : "1"} />
+                  <rect x={cx - 34} y="149" width="68" height="13" rx="5" fill="#047857" stroke={activeId === "grana" ? "#F59E0B" : "#064E3B"} strokeWidth={activeId === "grana" ? "2" : "1"} />
                 </g>
               ))}
-              <line x1="224" y1="122" x2="286" y2="122" stroke="#065F46" strokeWidth="4" />
-              <line x1="354" y1="122" x2="416" y2="122" stroke="#065F46" strokeWidth="4" />
+              {/* Stroma lamellae */}
+              <line x1="229" y1="118" x2="296" y2="118" stroke="#065F46" strokeWidth={activeId === "lamellae" ? "6" : "4"} />
+              <line x1="364" y1="136" x2="431" y2="136" stroke="#065F46" strokeWidth={activeId === "lamellae" ? "6" : "4"} />
+              {/* cpDNA & 70S & starch */}
+              <circle cx="262" cy="176" r="13" fill="none" stroke="#1D4ED8" strokeWidth="2.5" strokeDasharray="3,2" />
+              <ellipse cx="400" cy="178" rx="16" ry="9" fill="#FEF3C7" stroke="#D97706" strokeWidth="1.5" />
+              <circle cx="262" cy="92" r="4" fill="#0F172A" />
+              <circle cx="395" cy="96" r="4" fill="#0F172A" />
               {show && (
                 <>
-                  <text x="150" y="176" fontSize="13" fontWeight="bold" fill="#065F46">Granum (Light Reaction)</text>
-                  <text x="360" y="176" fontSize="13" fontWeight="bold" fill="#047857">Stroma (Calvin Cycle)</text>
-                  <text x="235" y="30" fontSize="13" fontWeight="bold" fill="#059669">Double Envelope + 70S Ribosomes</text>
+                  <text x="330" y="30" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#059669">Double Membrane Envelope (Outer Porins + Inner Selective)</text>
+                  <text x="195" y="190" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#065F46">Granum (Thylakoids)</text>
+                  <text x="262" y="106" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#0F172A">Stroma Lamella</text>
+                  <text x="330" y="196" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1D4ED8">cpDNA</text>
+                  <text x="412" y="198" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#B45309">Starch Grain</text>
+                  <text x="475" y="185" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#047857">Stroma (Calvin Cycle + RuBisCO)</text>
                 </>
               )}
             </svg>

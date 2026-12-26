@@ -71,7 +71,12 @@ export type SvgDiagramKey =
   | "diagnostic_imaging_ec_mri"
   | "biodiversity_conservation_pyramid"
   | "mat_direction_blood_tree"
-  | "mat_di_pie_ratio";
+  | "mat_di_pie_ratio"
+  | "plant_cell_structure"
+  | "animal_cell_structure"
+  | "prokaryotic_cell_structure"
+  | "fluid_mosaic_membrane"
+  | "er_golgi_endomembrane";
 
 export interface BulletCardBlock {
   type: "bullet_card";

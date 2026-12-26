@@ -81,6 +81,11 @@ export const VALID_SVG_DIAGRAM_KEYS: SvgDiagramKey[] = [
   "biodiversity_conservation_pyramid",
   "mat_direction_blood_tree",
   "mat_di_pie_ratio",
+  "plant_cell_structure",
+  "animal_cell_structure",
+  "prokaryotic_cell_structure",
+  "fluid_mosaic_membrane",
+  "er_golgi_endomembrane",
 ];
 
 export const VALID_BLOCK_TYPES = new Set<SmartNoteBlock["type"]>([

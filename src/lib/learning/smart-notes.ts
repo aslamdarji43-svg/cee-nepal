@@ -88,6 +88,17 @@ export interface ChapterSmartNoteDetailData {
     totalMicroConceptsCount?: number;
     topicIdsByMicroNodeId: Record<string, string>;
   };
+  chapterExams?: Array<{
+    id: string;
+    title: string;
+    description: string | null;
+    exam_type: string;
+    total_questions: number;
+    duration_minutes: number;
+    marks_per_correct: number;
+    negative_marks_per_wrong: number;
+    max_marks: number;
+  }>;
   prevChapter: { id: string; slug: string; title: string } | null;
   nextChapter: { id: string; slug: string; title: string } | null;
 }
@@ -333,6 +344,7 @@ export async function loadChapterSmartNoteDetail({
     bookmarksRes,
     siblingsRes,
     mcqsRes,
+    chapterExamsRes,
   ] = await Promise.all([
     noteQuery.maybeSingle(),
     sectionsQuery,
@@ -382,6 +394,14 @@ export async function loadChapterSmartNoteDetail({
         .order("id", { ascending: true })
         .range(from, to)
     ),
+    supabase
+      .from("exams")
+      .select(
+        "id, title, description, exam_type, total_questions, duration_minutes, marks_per_correct, negative_marks_per_wrong, max_marks"
+      )
+      .eq("chapter_id", chapterId)
+      .eq("is_published", true)
+      .order("created_at", { ascending: false }),
   ]);
 
   const rawMicroNodes = microNodesRes.data ?? [];
@@ -537,6 +557,17 @@ export async function loadChapterSmartNoteDetail({
         topicIdsByMicroNodeId: {},
       };
     })(),
+    chapterExams: (chapterExamsRes.data ?? []).map((ex) => ({
+      id: String(ex.id),
+      title: String(ex.title),
+      description: ex.description ? String(ex.description) : null,
+      exam_type: String(ex.exam_type),
+      total_questions: Number(ex.total_questions ?? 10),
+      duration_minutes: Number(ex.duration_minutes ?? 10),
+      marks_per_correct: Number(ex.marks_per_correct ?? 1),
+      negative_marks_per_wrong: Number(ex.negative_marks_per_wrong ?? 0.25),
+      max_marks: Number(ex.max_marks ?? 10),
+    })),
     prevChapter,
     nextChapter,
   };

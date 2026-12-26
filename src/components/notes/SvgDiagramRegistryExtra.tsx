@@ -1101,6 +1101,369 @@ export function renderExtraSvgDiagram(
       );
     }
 
+    case "plant_cell_structure": {
+      const parts: BuiltinPart[] = [
+        { id: "cell_wall", label: "Cellulose Cell Wall & Plasmodesmata", detail: "Rigid outer boundary made of cellulose microfibrils; middle lamella has Ca-pectate; plasmodesmata form cytoplasmic bridges." },
+        { id: "vacuole", label: "Large Central Vacuole (Tonoplast)", detail: "Occupies up to 90% of mature cell volume; stores cell sap & anthocyanins; single tonoplast membrane transports ions against gradient." },
+        { id: "plastids", label: "Chloroplasts (Plastids)", detail: "Double-membrane semi-autonomous organelles with grana (light reaction) & stroma (Calvin cycle); unique to plant/algal cells." },
+        { id: "nucleus", label: "Peripheral Nucleus & Nucleolus", detail: "Pushed toward the periphery by the large central vacuole; nuclear pores control mRNA/protein traffic; nucleolus makes rRNA." },
+        { id: "endomembrane", label: "ER, Dictyosomes (Golgi) & Mitochondria", detail: "RER has 80S ribosomes for secreted proteins; plant Golgi units (dictyosomes) make cell wall pectin; mitochondria generate ATP." },
+      ];
+      return (
+        <DiagramFrame title="Generalized Eukaryotic Plant Cell (Labelled Organelles)" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 680 340" className="w-full h-auto max-h-80 text-slate-800 dark:text-slate-100">
+              {/* Outer Cell Wall (hexagonal-rounded) */}
+              <polygon
+                points="145,42 535,42 605,170 535,298 145,298 75,170"
+                fill="#DCFCE7"
+                stroke="#15803D"
+                strokeWidth={activeId === "cell_wall" ? "7" : "5"}
+                strokeLinejoin="round"
+              />
+              {/* Plasma Membrane */}
+              <polygon
+                points="156,56 524,56 588,170 524,284 156,284 92,170"
+                fill="#F0FDF4"
+                stroke="#059669"
+                strokeWidth="2.5"
+                strokeLinejoin="round"
+              />
+              {/* Plasmodesmata channels */}
+              <line x1="78" y1="170" x2="96" y2="170" stroke="#D97706" strokeWidth="4" />
+              <line x1="584" y1="170" x2="602" y2="170" stroke="#D97706" strokeWidth="4" />
+              {/* Large Central Vacuole */}
+              <path
+                d="M 275 88 C 365 76, 470 96, 474 166 C 478 232, 385 262, 285 252 C 242 246, 232 100, 275 88 Z"
+                fill="#E0F2FE"
+                stroke="#0284C7"
+                strokeWidth={activeId === "vacuole" ? "4" : "2.5"}
+              />
+              {/* Peripheral Nucleus */}
+              <circle cx="182" cy="145" r="46" fill="#EDE9FE" stroke="#6D28D9" strokeWidth={activeId === "nucleus" ? "4" : "2.5"} />
+              <circle cx="186" cy="142" r="15" fill="#7C3AED" />
+              {/* Endoplasmic Reticulum arcs near nucleus */}
+              <path d="M 150 198 Q 185 214 222 198" fill="none" stroke="#1D4ED8" strokeWidth={activeId === "endomembrane" ? "3.5" : "2.5"} />
+              <path d="M 155 210 Q 185 224 218 210" fill="none" stroke="#1D4ED8" strokeWidth="2.5" />
+              {/* Dictyosome (Golgi) */}
+              <path d="M 205 244 Q 235 236 260 246" fill="none" stroke="#EA580C" strokeWidth="3" strokeLinecap="round" />
+              <path d="M 208 254 Q 235 246 258 256" fill="none" stroke="#EA580C" strokeWidth="3" strokeLinecap="round" />
+              {/* Chloroplasts */}
+              {[
+                { cx: 492, cy: 108, rot: 18 },
+                { cx: 515, cy: 205, rot: -22 },
+                { cx: 350, cy: 268, rot: 0 },
+              ].map((c, idx) => (
+                <g key={idx} transform={`translate(${c.cx},${c.cy}) rotate(${c.rot})`}>
+                  <ellipse cx="0" cy="0" rx="28" ry="13" fill="#10B981" stroke="#065F46" strokeWidth={activeId === "plastids" ? "3" : "1.8"} />
+                  <line x1="-14" y1="-4" x2="-4" y2="-4" stroke="#064E3B" strokeWidth="2" />
+                  <line x1="-14" y1="3" x2="-4" y2="3" stroke="#064E3B" strokeWidth="2" />
+                  <line x1="6" y1="-4" x2="16" y2="-4" stroke="#064E3B" strokeWidth="2" />
+                </g>
+              ))}
+              {/* Mitochondrion */}
+              <g transform="translate(242,84) rotate(-14)">
+                <ellipse cx="0" cy="0" rx="24" ry="11" fill="#FCA5A5" stroke="#DC2626" strokeWidth="2" />
+                <path d="M -14 0 Q -7 -5 0 0 T 14 0" fill="none" stroke="#991B1B" strokeWidth="1.5" />
+              </g>
+              {/* Peroxisome & Ribosomes */}
+              <circle cx="496" cy="252" r="9" fill="#FDE68A" stroke="#B45309" strokeWidth="1.5" />
+              <circle cx="142" cy="95" r="3" fill="#0F172A" />
+              <circle cx="290" cy="70" r="3" fill="#0F172A" />
+              {show && (
+                <>
+                  <text x="340" y="25" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#15803D">Cellulose Cell Wall + Middle Lamella</text>
+                  <text x="16" y="162" fontSize="10.5" fontWeight="bold" fill="#B45309">Plasmodesma</text>
+                  <text x="365" y="168" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#0369A1">Central Vacuole</text>
+                  <text x="365" y="185" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#0284C7">(Tonoplast Membrane)</text>
+                  <text x="182" y="114" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#5B21B6">Nucleus</text>
+                  <text x="182" y="176" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#4C1D95">Nucleolus</text>
+                  <text x="530" y="88" fontSize="11" fontWeight="bold" fill="#065F46">Chloroplast</text>
+                  <text x="242" y="68" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#B91C1C">Mitochondrion</text>
+                  <text x="148" y="232" fontSize="10.5" fontWeight="bold" fill="#1D4ED8">RER</text>
+                  <text x="218" y="274" fontSize="10.5" fontWeight="bold" fill="#C2410C">Dictyosome (Golgi)</text>
+                  <text x="498" y="274" fontSize="10" fontWeight="bold" fill="#92400E">Peroxisome</text>
+                  <text x="505" y="320" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#475569">Note: Centrioles absent in higher plants</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "animal_cell_structure": {
+      const parts: BuiltinPart[] = [
+        { id: "plasma", label: "Flexible Plasma Membrane (No Cell Wall)", detail: "Outermost living selectively permeable bilayer; enables phagocytosis, pinocytosis & cytokinesis by cleavage furrow." },
+        { id: "nucleus", label: "Central Nucleus & Nucleolus", detail: "Usually centrally located (except adipocytes/muscle); double nuclear envelope perforated by nuclear pore complexes." },
+        { id: "centrosome", label: "Centrosome with Pair of Centrioles", detail: "9+0 microtubule triplets arranged orthogonally; organizes mitotic spindle poles and forms basal bodies of cilia/flagella." },
+        { id: "lysosomes", label: "Lysosomes & Peroxisomes", detail: "Single-membrane vesicles from Golgi containing acidic hydrolases (pH ~5) for intracellular digestion & autophagy." },
+        { id: "endomembrane", label: "Mitochondria, RER/SER & Golgi", detail: "Compact single Golgi complex near nucleus; abundant cristae-rich mitochondria; 80S cytoplasmic & RER-bound ribosomes." },
+      ];
+      return (
+        <DiagramFrame title="Generalized Eukaryotic Animal Cell (Labelled Organelles)" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 680 340" className="w-full h-auto max-h-80 text-slate-800 dark:text-slate-100">
+              {/* Irregular Plasma Membrane boundary */}
+              <path
+                d="M 145 78 C 210 38, 455 36, 528 84 C 586 122, 594 222, 522 272 C 448 318, 212 316, 146 270 C 86 226, 86 120, 145 78 Z"
+                fill="#EFF6FF"
+                stroke="#1D4ED8"
+                strokeWidth={activeId === "plasma" ? "5" : "3.5"}
+              />
+              {/* Central Nucleus */}
+              <circle cx="328" cy="168" r="54" fill="#EDE9FE" stroke="#6D28D9" strokeWidth={activeId === "nucleus" ? "4.5" : "2.5"} />
+              <circle cx="332" cy="164" r="18" fill="#7C3AED" />
+              {/* RER around nucleus */}
+              <path d="M 248 135 Q 252 175 268 205" fill="none" stroke="#1E40AF" strokeWidth={activeId === "endomembrane" ? "4" : "2.5"} />
+              <path d="M 234 142 Q 238 178 254 212" fill="none" stroke="#1E40AF" strokeWidth="2.5" />
+              <circle cx="242" cy="155" r="2.8" fill="#0F172A" />
+              <circle cx="240" cy="176" r="2.8" fill="#0F172A" />
+              <circle cx="246" cy="195" r="2.8" fill="#0F172A" />
+              {/* SER tubules */}
+              <path d="M 176 196 C 188 182, 204 210, 218 192" fill="none" stroke="#0EA5E9" strokeWidth="3" strokeLinecap="round" />
+              {/* Golgi Apparatus */}
+              <g stroke="#EA580C" strokeWidth="3" fill="none" strokeLinecap="round">
+                <path d="M 396 195 Q 428 184 456 196" />
+                <path d="M 394 206 Q 428 195 458 207" />
+                <path d="M 398 217 Q 428 207 454 218" />
+              </g>
+              {/* Centrosome with 2 orthogonal centrioles */}
+              <g transform="translate(310,92)">
+                <rect x="-14" y="-6" width="16" height="7" rx="2" fill="#D97706" stroke="#92400E" strokeWidth={activeId === "centrosome" ? "2.5" : "1"} />
+                <rect x="6" y="-12" width="7" height="16" rx="2" fill="#D97706" stroke="#92400E" strokeWidth={activeId === "centrosome" ? "2.5" : "1"} />
+              </g>
+              {/* Mitochondria */}
+              {[
+                { cx: 458, cy: 112, rot: 22 },
+                { cx: 196, cy: 122, rot: -20 },
+                { cx: 280, cy: 256, rot: 8 },
+              ].map((m, idx) => (
+                <g key={idx} transform={`translate(${m.cx},${m.cy}) rotate(${m.rot})`}>
+                  <ellipse cx="0" cy="0" rx="28" ry="13" fill="#FCA5A5" stroke="#DC2626" strokeWidth="2" />
+                  <path d="M -16 0 Q -8 -6 0 0 T 16 0" fill="none" stroke="#991B1B" strokeWidth="1.5" />
+                </g>
+              ))}
+              {/* Lysosomes & Peroxisomes */}
+              <circle cx="468" cy="240" r="14" fill="#FDE047" stroke="#A16207" strokeWidth={activeId === "lysosomes" ? "3.5" : "2"} />
+              <circle cx="204" cy="238" r="10" fill="#BEF264" stroke="#4D7C0F" strokeWidth="2" />
+              <circle cx="380" cy="96" r="8" fill="#E0F2FE" stroke="#0284C7" strokeWidth="1.5" />
+              {show && (
+                <>
+                  <text x="545" y="72" fontSize="11" fontWeight="bold" fill="#1D4ED8">Plasma Membrane</text>
+                  <text x="545" y="86" fontSize="9.5" fontWeight="bold" fill="#475569">(Cell Wall Absent)</text>
+                  <text x="328" y="138" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#5B21B6">Central Nucleus</text>
+                  <text x="332" y="192" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#4C1D95">Nucleolus</text>
+                  <text x="310" y="72" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#B45309">Centrosome (9+0 Centrioles)</text>
+                  <text x="195" y="156" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1E40AF">RER (80S)</text>
+                  <text x="178" y="218" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#0284C7">SER</text>
+                  <text x="428" y="236" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#C2410C">Golgi Apparatus</text>
+                  <text x="458" y="140" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#B91C1C">Mitochondrion</text>
+                  <text x="492" y="264" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#854D0E">Lysosome</text>
+                  <text x="204" y="262" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#3F6212">Peroxisome</text>
+                  <text x="340" y="326" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#475569">Plastids &amp; Large Central Vacuole Absent</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "prokaryotic_cell_structure": {
+      const parts: BuiltinPart[] = [
+        { id: "envelope", label: "3-Layer Envelope (Glycocalyx, Cell Wall, PM)", detail: "Outermost slime layer/capsule (glycocalyx) + peptidoglycan/murein cell wall + selectively permeable plasma membrane." },
+        { id: "mesosome", label: "Mesosome (PM Infolding)", detail: "Infolding of plasma membrane aiding cell wall formation, DNA replication/distribution, respiration, and secretion." },
+        { id: "nucleoid", label: "Nucleoid (Naked Circular dsDNA) + Plasmid", detail: "No nuclear envelope or histones! Single circular chromosome in cytoplasm plus extra-chromosomal small circular plasmids." },
+        { id: "ribosome", label: "70S Ribosomes & Inclusion Bodies", detail: "70S (50S + 30S) form polyribosomes on mRNA; non-membranous inclusion bodies store glycogen, phosphate, or cyanophycean starch." },
+        { id: "appendages", label: "Flagellum, Pili & Fimbriae", detail: "Flagellum (flagellin: basal body, hook, filament) gives motility; pili assist conjugation; fimbriae attach to host/rocks." },
+      ];
+      return (
+        <DiagramFrame title="Prokaryotic Cell Ultrastructure (Bacterial Model)" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 680 310" className="w-full h-auto max-h-72 text-slate-800 dark:text-slate-100">
+              {/* Flagella */}
+              <path d="M 110 155 Q 68 130 42 158 T 10 155" fill="none" stroke="#DC2626" strokeWidth={activeId === "appendages" ? "4" : "3"} strokeLinecap="round" />
+              {/* Pili & Fimbriae bristles */}
+              {[185, 255, 340, 435].map((x) => (
+                <g key={x} stroke="#0F766E" strokeWidth="2">
+                  <line x1={x} y1="74" x2={x - 6} y2="54" />
+                  <line x1={x + 25} y1="236" x2={x + 30} y2="256" />
+                </g>
+              ))}
+              {/* Capsule / Glycocalyx */}
+              <rect x="112" y="76" width="440" height="158" rx="79" fill="#FEF3C7" stroke="#D97706" strokeWidth={activeId === "envelope" ? "5" : "3.5"} strokeDasharray="6,3" />
+              {/* Peptidoglycan Cell Wall */}
+              <rect x="124" y="88" width="416" height="134" rx="67" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth={activeId === "envelope" ? "4" : "3"} />
+              {/* Plasma Membrane */}
+              <rect x="136" y="100" width="392" height="110" rx="55" fill="#F8FAFC" stroke="#059669" strokeWidth="2.5" />
+              {/* Mesosome infolding */}
+              <path d="M 218 100 C 218 122, 232 126, 236 116 C 240 128, 252 120, 252 100" fill="#ECFDF5" stroke="#059669" strokeWidth={activeId === "mesosome" ? "4" : "2.5"} />
+              {/* Nucleoid coiled dsDNA */}
+              <path
+                d="M 280 154 C 292 126, 336 122, 348 152 C 358 178, 312 190, 294 166 C 282 146, 326 134, 340 154"
+                fill="none"
+                stroke="#7C3AED"
+                strokeWidth={activeId === "nucleoid" ? "4.5" : "3"}
+              />
+              {/* Plasmid */}
+              <circle cx="430" cy="142" r="14" fill="none" stroke="#DB2777" strokeWidth="2.5" />
+              {/* 70S Polysomes & Inclusion bodies */}
+              <circle cx="182" cy="158" r="5" fill="#0F172A" />
+              <circle cx="195" cy="158" r="5" fill="#0F172A" />
+              <circle cx="208" cy="158" r="5" fill="#0F172A" />
+              <rect x="462" y="162" width="16" height="14" rx="4" fill="#94A3B8" stroke="#475569" strokeWidth="1.5" />
+              {show && (
+                <>
+                  <text x="150" y="34" fontSize="10.5" fontWeight="bold" fill="#0F766E">Pili / Fimbriae</text>
+                  <text x="332" y="54" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#B45309">Glycocalyx (Capsule / Slime Layer)</text>
+                  <text x="485" y="68" fontSize="11" fontWeight="bold" fill="#1D4ED8">Peptidoglycan Cell Wall</text>
+                  <text x="235" y="142" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#059669">Mesosome</text>
+                  <text x="320" y="198" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#6D28D9">Nucleoid (Naked DNA)</text>
+                  <text x="430" y="172" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#BE185D">Plasmid</text>
+                  <text x="195" y="180" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#0F172A">70S Polysome</text>
+                  <text x="470" y="192" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#475569">Inclusion</text>
+                  <text x="58" y="188" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#DC2626">Flagellum</text>
+                  <text x="340" y="286" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#475569">No membrane-bound organelles (No mitochondria, ER, Golgi, or nuclear envelope)</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "fluid_mosaic_membrane": {
+      const parts: BuiltinPart[] = [
+        { id: "bilayer", label: "Amphipathic Phospholipid Bilayer", detail: "Hydrophilic polar phosphate heads face outward toward cytosol & ECF; hydrophobic fatty-acid tails face inward avoiding water." },
+        { id: "integral", label: "Integral (Intrinsic) & Channel Proteins", detail: "Partially or wholly buried spanning the bilayer (transmembrane proteins); form selective ion channels & active carrier pumps." },
+        { id: "peripheral", label: "Peripheral (Extrinsic) Proteins", detail: "Loosely attached on outer or inner membrane surface (e.g., spectrin in RBC); easily extracted without disrupting bilayer." },
+        { id: "cholesterol", label: "Cholesterol & Glycocalyx (Sugar Chains)", detail: "Cholesterol buffers membrane fluidity in animal cells; glycoproteins & glycolipids mediate cell-to-cell recognition." },
+      ];
+      return (
+        <DiagramFrame title="Fluid Mosaic Model (Singer & Nicolson, 1972)" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 680 280" className="w-full h-auto max-h-68 text-slate-800 dark:text-slate-100">
+              {/* Extracellular side label band */}
+              <rect x="30" y="24" width="620" height="44" rx="8" fill="#EFF6FF" />
+              {/* Cytosolic side band */}
+              <rect x="30" y="206" width="620" height="44" rx="8" fill="#F0FDF4" />
+              {/* Phospholipid bilayer */}
+              {Array.from({ length: 24 }).map((_, i) => {
+                const x = 62 + i * 24;
+                if (i === 5 || i === 6 || i === 14 || i === 15) return null;
+                return (
+                  <g key={i} stroke={activeId === "bilayer" ? "#0284C7" : "#475569"} strokeWidth="1.6">
+                    {/* Top row */}
+                    <circle cx={x} cy="92" r="8" fill="#38BDF8" stroke="#0369A1" strokeWidth="1.5" />
+                    <line x1={x - 3} y1="100" x2={x - 3} y2="128" />
+                    <line x1={x + 3} y1="100" x2={x + 3} y2="128" />
+                    {/* Bottom row */}
+                    <line x1={x - 3} y1="142" x2={x - 3} y2="170" />
+                    <line x1={x + 3} y1="142" x2={x + 3} y2="170" />
+                    <circle cx={x} cy="178" r="8" fill="#38BDF8" stroke="#0369A1" strokeWidth="1.5" />
+                  </g>
+                );
+              })}
+              {/* Cholesterol molecules wedged between tails */}
+              {[254, 494].map((x) => (
+                <rect key={x} x={x - 5} y="102" width="10" height="32" rx="3" fill="#FACC15" stroke="#A16207" strokeWidth={activeId === "cholesterol" ? "2.5" : "1.2"} />
+              ))}
+              {/* Channel Integral Protein */}
+              <rect x="172" y="76" width="22" height="118" rx="8" fill="#818CF8" stroke="#3730A3" strokeWidth={activeId === "integral" ? "3" : "1.8"} />
+              <rect x="200" y="76" width="22" height="118" rx="8" fill="#818CF8" stroke="#3730A3" strokeWidth={activeId === "integral" ? "3" : "1.8"} />
+              {/* Alpha-helix Transmembrane Protein */}
+              <rect x="394" y="74" width="40" height="122" rx="14" fill="#6366F1" stroke="#312E81" strokeWidth={activeId === "integral" ? "3" : "1.8"} />
+              {/* Carbohydrate chains (Glycoprotein / Glycolipid) */}
+              <polyline points="414,74 422,56 412,44 422,34" fill="none" stroke="#10B981" strokeWidth="3" />
+              <polyline points="302,84 310,66 300,54" fill="none" stroke="#10B981" strokeWidth="3" />
+              {/* Peripheral Protein on inner side */}
+              <ellipse cx="320" cy="196" rx="34" ry="13" fill="#FB923C" stroke="#C2410C" strokeWidth={activeId === "peripheral" ? "3" : "1.8"} />
+              {show && (
+                <>
+                  <text x="95" y="48" fontSize="11.5" fontWeight="bold" fill="#1E40AF">Extracellular Fluid (Hydrophilic Exterior)</text>
+                  <text x="415" y="42" fontSize="10.5" fontWeight="bold" fill="#065F46">Glycoprotein Sugar Chain</text>
+                  <text x="298" y="48" fontSize="10" fontWeight="bold" fill="#065F46">Glycolipid</text>
+                  <text x="197" y="210" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#3730A3">Channel Protein</text>
+                  <text x="414" y="212" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#312E81">Transmembrane Protein</text>
+                  <text x="254" y="152" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#854D0E">Cholesterol</text>
+                  <text x="320" y="232" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#9A3412">Peripheral Protein</text>
+                  <text x="560" y="138" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#334155">Hydrophobic Tails</text>
+                  <text x="560" y="232" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#065F46">Cytoplasmic Side</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "er_golgi_endomembrane": {
+      const parts: BuiltinPart[] = [
+        { id: "rer", label: "Rough Endoplasmic Reticulum (RER)", detail: "Continuous with outer nuclear membrane; studded with 80S ribosomes via ribophorins; synthesizes & folds secretory/membrane proteins." },
+        { id: "ser", label: "Smooth Endoplasmic Reticulum (SER)", detail: "Ribosome-free branching tubules; synthesizes lipids, phospholipids & steroid hormones; detoxifies drugs in liver; stores Ca²⁺ (sarcoplasmic reticulum)." },
+        { id: "golgi_cis", label: "Golgi Cis (Forming) & Trans (Maturing) Faces", detail: "Stacks of 0.5–1.0 μm cisternae: convex Cis face faces ER to receive COP-II vesicles; concave Trans face dispatches modified cargo." },
+        { id: "vesicles", label: "Glycosylation & Vesicular Traffic (GERL)", detail: "Proteins/lipids from ER receive carbohydrate tags (glycoproteins/glycolipids) inside Golgi before exiting as lysosomes or secretory vesicles." },
+      ];
+      return (
+        <DiagramFrame title="Endomembrane System: ER to Golgi Apparatus Pathway" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 680 280" className="w-full h-auto max-h-68 text-slate-800 dark:text-slate-100">
+              {/* Nucleus corner on left */}
+              <path d="M 35 60 C 105 60, 130 110, 130 145 C 130 180, 105 230, 35 230 Z" fill="#EDE9FE" stroke="#6D28D9" strokeWidth="3" />
+              {/* RER cisternae continuous with outer nuclear membrane */}
+              {[
+                "M 130 98 C 175 94, 215 98, 222 115 C 228 132, 165 128, 152 140 C 140 152, 225 152, 225 170 C 225 188, 155 184, 145 202",
+              ].map((d, i) => (
+                <path key={i} d={d} fill="none" stroke="#1D4ED8" strokeWidth={activeId === "rer" ? "8" : "6"} strokeLinecap="round" />
+              ))}
+              {/* 80S Ribosomes on RER */}
+              {[156, 178, 200, 168, 192, 212].map((x, idx) => (
+                <circle key={idx} cx={x} cy={idx < 3 ? 91 : idx < 5 ? 146 : 162} r="3.5" fill="#0F172A" />
+              ))}
+              {/* SER smooth tubules */}
+              <path d="M 218 200 C 242 210, 232 232, 260 226 C 282 220, 272 195, 294 205" fill="none" stroke="#0EA5E9" strokeWidth={activeId === "ser" ? "5.5" : "4"} strokeLinecap="round" />
+              {/* Transport vesicle arrow ER -> Golgi */}
+              <circle cx="290" cy="140" r="10" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth={activeId === "vesicles" ? "3" : "2"} />
+              <line x1="306" y1="140" x2="346" y2="140" stroke="#475569" strokeWidth="2" strokeDasharray="4,2" />
+              {/* Golgi cisternae stack (Cis -> Medial -> Trans) */}
+              {[0, 1, 2, 3].map((i) => {
+                const xOff = i * 24;
+                return (
+                  <path
+                    key={i}
+                    d={`M ${365 + xOff} ${78 + i * 5} Q ${390 + xOff} 140 ${365 + xOff} ${202 - i * 5}`}
+                    fill="none"
+                    stroke="#EA580C"
+                    strokeWidth={activeId === "golgi_cis" ? "9" : "7"}
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+              {/* Secretory Vesicle & Lysosome budding off Trans face */}
+              <line x1="462" y1="120" x2="508" y2="105" stroke="#475569" strokeWidth="2" />
+              <circle cx="526" cy="98" r="16" fill="#DCFCE7" stroke="#059669" strokeWidth={activeId === "vesicles" ? "3" : "2"} />
+              <line x1="462" y1="168" x2="508" y2="188" stroke="#475569" strokeWidth="2" />
+              <circle cx="528" cy="196" r="16" fill="#FEF08A" stroke="#CA8A04" strokeWidth={activeId === "vesicles" ? "3" : "2"} />
+              {show && (
+                <>
+                  <text x="72" y="146" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#5B21B6">Nucleus</text>
+                  <text x="184" y="72" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1E40AF">RER (80S Ribosomes)</text>
+                  <text x="260" y="250" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#0284C7">SER (Lipid / Steroid Synthesis)</text>
+                  <text x="308" y="122" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#1D4ED8">Transport Vesicle</text>
+                  <text x="358" y="58" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#C2410C">Cis Face (Forming)</text>
+                  <text x="454" y="58" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#9A3412">Trans Face (Maturing)</text>
+                  <text x="405" y="232" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#C2410C">Golgi Cisternae</text>
+                  <text x="598" y="102" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#065F46">Secretory Vesicle</text>
+                  <text x="598" y="200" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#854D0E">Primary Lysosome</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
     default:
       return null;
   }

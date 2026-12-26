@@ -5,11 +5,15 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
+  Clock,
   FlaskConical,
   Layers,
   ListChecks,
+  PlayCircle,
 } from "lucide-react";
 import { NoteBlockRenderer } from "./NoteBlockRenderer";
+import { startConfiguredExamAction } from "@/app/dashboard/practice/actions";
+import type { ChapterSmartNoteDetailData } from "@/lib/learning/smart-notes";
 import type {
   KnowledgeCheckBlock,
   SmartNoteSectionRecord,
@@ -22,6 +26,7 @@ interface ChapterPracticeHubProps {
   totalMcqs: number;
   pyqCount: number;
   practiceNonPyqCount: number;
+  chapterExams?: ChapterSmartNoteDetailData["chapterExams"];
   microNodes: SmartNoteMicroNodeWithCount[];
   sections: SmartNoteSectionRecord[];
   completedCheckSet: Set<string>;
@@ -36,6 +41,7 @@ export function ChapterPracticeHub({
   totalMcqs,
   pyqCount,
   practiceNonPyqCount,
+  chapterExams = [],
   microNodes,
   sections,
   completedCheckSet,
@@ -132,6 +138,48 @@ export function ChapterPracticeHub({
             </p>
           </div>
         </div>
+
+        {/* Timed Chapter Mini Assessments */}
+        {chapterExams.length > 0 && (
+          <div className="space-y-3 pt-2">
+            <h3 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-1.5">
+              <Clock className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300" />
+              Timed Chapter Mini Assessments ({chapterExams.length})
+            </h3>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {chapterExams.map((exam) => (
+                <div
+                  key={exam.id}
+                  className="rounded-2xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/50 dark:bg-blue-950/30 p-4 flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-1">
+                    <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                      {exam.title}
+                    </p>
+                    {exam.description && (
+                      <p className="text-xs text-slate-600 dark:text-slate-300">
+                        {exam.description}
+                      </p>
+                    )}
+                    <p className="text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
+                      {exam.total_questions} Qs &bull; {exam.duration_minutes} min &bull; +{exam.marks_per_correct} / &minus;{exam.negative_marks_per_wrong}
+                    </p>
+                  </div>
+                  <form action={startConfiguredExamAction}>
+                    <input type="hidden" name="examId" value={exam.id} />
+                    <button
+                      type="submit"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-3.5 py-2 text-xs font-bold text-white transition-colors"
+                    >
+                      <PlayCircle className="h-3.5 w-3.5" />
+                      Start Timed Mini Assessment
+                    </button>
+                  </form>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Micro-concept direct practice matrix */}
         {(topicNodes.length > 0 || microConcepts.length > 0) && (

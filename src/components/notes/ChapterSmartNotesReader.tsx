@@ -10,8 +10,10 @@ import {
   Bookmark,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Eye,
   FileCheck2,
   FlaskConical,
@@ -100,6 +102,7 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
     progress,
     bookmarks: initialBookmarks,
     mcqSummary,
+    chapterExams,
     prevChapter,
     nextChapter,
   } = data;
@@ -113,6 +116,9 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
   const [viewMode, setViewMode] = useState<
     "focus" | "all" | "visual_lab" | "exam_focus" | "revision" | "practice"
   >("focus");
+  const [collapsedSectionIds, setCollapsedSectionIds] = useState<Set<string>>(
+    () => new Set()
+  );
   const [fontSize, setFontSize] = useState<"sm" | "md" | "lg">(
     progress?.font_size_pref ?? "md"
   );
@@ -749,6 +755,7 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
             mcqSummary.practiceNonPyqCount ??
             Math.max(0, mcqSummary.totalMcqs - mcqSummary.pyqCount)
           }
+          chapterExams={chapterExams}
           microNodes={microNodes}
           sections={sections}
           completedCheckSet={completedCheckSet}
@@ -870,6 +877,34 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
               />
             </div>
 
+            {viewMode === "all" && filteredSections.length > 1 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs">
+                <span className="font-semibold text-slate-600 dark:text-slate-300">
+                  Showing all {filteredSections.length} sections ({filteredSections.length - collapsedSectionIds.size} expanded)
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCollapsedSectionIds(new Set())}
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-bold text-[#1D4ED8] dark:text-cyan-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
+                    Expand All
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCollapsedSectionIds(
+                        new Set(filteredSections.map((s) => s.id))
+                      )
+                    }
+                    className="rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
+                    Collapse All
+                  </button>
+                </div>
+              </div>
+            )}
+
             {filteredSections.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500">
                 No sections match &ldquo;{searchQuery}&rdquo;.
@@ -886,6 +921,8 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                 const isBookmarked = sec.id in bookmarksMap;
                 const bookmarkNote = bookmarksMap[sec.id] ?? "";
                 const linkedMicro = microNodes.find((n) => n.id === sec.micro_node_id);
+                const isCollapsed =
+                  viewMode === "all" && collapsedSectionIds.has(sec.id);
 
                 return (
                   <article
@@ -928,6 +965,33 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {viewMode === "all" && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCollapsedSectionIds((prev) => {
+                                const next = new Set(prev);
+                                if (next.has(sec.id)) next.delete(sec.id);
+                                else next.add(sec.id);
+                                return next;
+                              })
+                            }
+                            aria-expanded={!isCollapsed}
+                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          >
+                            {isCollapsed ? (
+                              <>
+                                <ChevronDown className="h-3.5 w-3.5" />
+                                Expand
+                              </>
+                            ) : (
+                              <>
+                                <ChevronUp className="h-3.5 w-3.5" />
+                                Collapse
+                              </>
+                            )}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => handleBookmarkClick(sec.id)}
@@ -960,151 +1024,155 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
                       </div>
                     </div>
 
-                    {/* Bookmark Personal Note Editor */}
-                    {isBookmarked &&
-                      (editingNoteSectionId === sec.id || bookmarkNote) && (
-                        <div className="rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/20 p-3.5 space-y-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                              My Personal Revision Note
-                            </span>
-                            <div className="flex gap-2">
-                              {editingNoteSectionId !== sec.id && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setEditingNoteSectionId(sec.id);
-                                    setNoteDraft(bookmarkNote);
-                                  }}
-                                  className="text-[11px] font-bold text-[#1D4ED8] hover:underline"
-                                >
-                                  Edit Note
-                                </button>
+                    {!isCollapsed && (
+                      <>
+                        {/* Bookmark Personal Note Editor */}
+                        {isBookmarked &&
+                          (editingNoteSectionId === sec.id || bookmarkNote) && (
+                            <div className="rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/20 p-3.5 space-y-2">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                                  My Personal Revision Note
+                                </span>
+                                <div className="flex gap-2">
+                                  {editingNoteSectionId !== sec.id && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingNoteSectionId(sec.id);
+                                        setNoteDraft(bookmarkNote);
+                                      }}
+                                      className="text-[11px] font-bold text-[#1D4ED8] hover:underline"
+                                    >
+                                      Edit Note
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveBookmark(sec.id)}
+                                    className="text-[11px] font-bold text-rose-600 hover:underline"
+                                  >
+                                    Remove Bookmark
+                                  </button>
+                                </div>
+                              </div>
+
+                              {editingNoteSectionId === sec.id ? (
+                                <div className="space-y-2">
+                                  <textarea
+                                    rows={2}
+                                    value={noteDraft}
+                                    onChange={(e) => setNoteDraft(e.target.value)}
+                                    placeholder="Write a mnemonic, common mistake, or quick reminder for this section..."
+                                    className="w-full rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-[#0B1F3A] dark:text-white"
+                                  />
+                                  <div className="flex gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSaveBookmarkNote(sec.id)}
+                                      className="rounded-lg bg-amber-600 px-3 py-1 text-xs font-bold text-white"
+                                    >
+                                      Save Note
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => setEditingNoteSectionId(null)}
+                                      className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600"
+                                    >
+                                      Close
+                                    </button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <p className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
+                                  {bookmarkNote}
+                                </p>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveBookmark(sec.id)}
-                                className="text-[11px] font-bold text-rose-600 hover:underline"
-                              >
-                                Remove Bookmark
-                              </button>
                             </div>
+                          )}
+
+                        {/* Blocks */}
+                        <div className={`space-y-5 ${fontClass}`}>
+                          {sec.content_blocks.map((block, bIdx) => {
+                            const bKey = `${sec.id}:${bIdx}`;
+                            return (
+                              <NoteBlockRenderer
+                                key={`${sec.id}-b-${bIdx}`}
+                                block={block}
+                                blockKey={bKey}
+                                isHighlighted={highlightedBlockSet.has(bKey)}
+                                onToggleHighlight={handleToggleHighlight}
+                                completedCheckIds={completedCheckSet}
+                                weakCheckIds={weakCheckSet}
+                                onCheckSolved={handleCheckSolved}
+                                onSaveFlashcard={handleSaveFlashcard}
+                              />
+                            );
+                          })}
+                        </div>
+
+                        {/* Section Footer Quick Actions */}
+                        <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap gap-2">
+                            <Link
+                              href={`/dashboard/practice?chapterId=${chapter.id}`}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-100"
+                            >
+                              <ListChecks className="h-3.5 w-3.5" />
+                              Practice {sec.title.split(" ")[0]} &amp; Chapter MCQs
+                            </Link>
+                            <ContextualAiButton
+                              label="Explain This Topic with AI"
+                              mode="academic"
+                              prompt={`Explain "${sec.title}" from CEE ${chapter.title} clearly in bullet points with one solved CEE-style MCQ trap.`}
+                              contextRef={`section:${sec.id}`}
+                            />
                           </div>
 
-                          {editingNoteSectionId === sec.id ? (
-                            <div className="space-y-2">
-                              <textarea
-                                rows={2}
-                                value={noteDraft}
-                                onChange={(e) => setNoteDraft(e.target.value)}
-                                placeholder="Write a mnemonic, common mistake, or quick reminder for this section..."
-                                className="w-full rounded-xl border border-amber-200 dark:border-amber-800 bg-white dark:bg-slate-900 px-3 py-2 text-xs text-[#0B1F3A] dark:text-white"
-                              />
-                              <div className="flex gap-2">
+                          {viewMode === "focus" && (
+                            <div className="flex items-center gap-2 ml-auto">
+                              <button
+                                type="button"
+                                disabled={activeIndex === 0}
+                                onClick={() =>
+                                  handleSelectSection(
+                                    activeIndex - 1,
+                                    filteredSections[activeIndex - 1]?.id ?? sec.id
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold disabled:opacity-40"
+                              >
+                                <ChevronLeft className="h-3.5 w-3.5" />
+                                Prev Topic
+                              </button>
+                              {activeIndex < filteredSections.length - 1 ? (
                                 <button
                                   type="button"
-                                  onClick={() => handleSaveBookmarkNote(sec.id)}
-                                  className="rounded-lg bg-amber-600 px-3 py-1 text-xs font-bold text-white"
+                                  onClick={() =>
+                                    handleSelectSection(
+                                      activeIndex + 1,
+                                      filteredSections[activeIndex + 1]?.id ?? sec.id
+                                    )
+                                  }
+                                  className="inline-flex items-center gap-1 rounded-xl bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-bold text-white"
                                 >
-                                  Save Note
+                                  Next Topic
+                                  <ChevronRight className="h-3.5 w-3.5" />
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingNoteSectionId(null)}
-                                  className="rounded-lg border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600"
+                              ) : nextChapter ? (
+                                <Link
+                                  href={`/dashboard/notes/${nextChapter.slug}`}
+                                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white"
                                 >
-                                  Close
-                                </button>
-                              </div>
+                                  Next Chapter: {nextChapter.title}
+                                  <ChevronRight className="h-3.5 w-3.5" />
+                                </Link>
+                              ) : null}
                             </div>
-                          ) : (
-                            <p className="text-xs text-slate-800 dark:text-slate-200 whitespace-pre-wrap">
-                              {bookmarkNote}
-                            </p>
                           )}
                         </div>
-                      )}
-
-                    {/* Blocks */}
-                    <div className={`space-y-5 ${fontClass}`}>
-                      {sec.content_blocks.map((block, bIdx) => {
-                        const bKey = `${sec.id}:${bIdx}`;
-                        return (
-                          <NoteBlockRenderer
-                            key={`${sec.id}-b-${bIdx}`}
-                            block={block}
-                            blockKey={bKey}
-                            isHighlighted={highlightedBlockSet.has(bKey)}
-                            onToggleHighlight={handleToggleHighlight}
-                            completedCheckIds={completedCheckSet}
-                            weakCheckIds={weakCheckSet}
-                            onCheckSolved={handleCheckSolved}
-                            onSaveFlashcard={handleSaveFlashcard}
-                          />
-                        );
-                      })}
-                    </div>
-
-                    {/* Section Footer Quick Actions */}
-                    <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap gap-2">
-                        <Link
-                          href={`/dashboard/practice?chapterId=${chapter.id}`}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 px-3 py-1.5 text-xs font-bold text-[#1D4ED8] dark:text-blue-300 hover:bg-blue-100"
-                        >
-                          <ListChecks className="h-3.5 w-3.5" />
-                          Practice {sec.title.split(" ")[0]} &amp; Chapter MCQs
-                        </Link>
-                        <ContextualAiButton
-                          label="Explain This Topic with AI"
-                          mode="academic"
-                          prompt={`Explain "${sec.title}" from CEE ${chapter.title} clearly in bullet points with one solved CEE-style MCQ trap.`}
-                          contextRef={`section:${sec.id}`}
-                        />
-                      </div>
-
-                      {viewMode === "focus" && (
-                        <div className="flex items-center gap-2 ml-auto">
-                          <button
-                            type="button"
-                            disabled={activeIndex === 0}
-                            onClick={() =>
-                              handleSelectSection(
-                                activeIndex - 1,
-                                filteredSections[activeIndex - 1]?.id ?? sec.id
-                              )
-                            }
-                            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-bold disabled:opacity-40"
-                          >
-                            <ChevronLeft className="h-3.5 w-3.5" />
-                            Prev Topic
-                          </button>
-                          {activeIndex < filteredSections.length - 1 ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleSelectSection(
-                                  activeIndex + 1,
-                                  filteredSections[activeIndex + 1]?.id ?? sec.id
-                                )
-                              }
-                              className="inline-flex items-center gap-1 rounded-xl bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-bold text-white"
-                            >
-                              Next Topic
-                              <ChevronRight className="h-3.5 w-3.5" />
-                            </button>
-                          ) : nextChapter ? (
-                            <Link
-                              href={`/dashboard/notes/${nextChapter.slug}`}
-                              className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white"
-                            >
-                              Next Chapter: {nextChapter.title}
-                              <ChevronRight className="h-3.5 w-3.5" />
-                            </Link>
-                          ) : null}
-                        </div>
-                      )}
-                    </div>
+                      </>
+                    )}
                   </article>
                 );
               })
