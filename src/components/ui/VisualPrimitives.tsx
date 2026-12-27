@@ -515,7 +515,7 @@ export function LearningJourneyPipeline({
                 <span className="text-[10px] font-bold text-slate-400 tabular-nums">
                   0{stage.step}
                 </span>
-                <span className="text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white truncate">
+                <span className="text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white leading-tight">
                   {stage.title}
                 </span>
               </div>

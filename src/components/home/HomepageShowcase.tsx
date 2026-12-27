@@ -112,35 +112,35 @@ export function HeroStudyPreviewCard() {
         <button
           type="button"
           onClick={() => setActiveTab("blueprint")}
-          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center truncate ${
+          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center ${
             activeTab === "blueprint"
               ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
           }`}
         >
-          1. Blueprint (200)
+          Blueprint (200)
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("notes")}
-          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center truncate ${
+          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center ${
             activeTab === "notes"
               ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
           }`}
         >
-          2. Dashboard View
+          Dashboard
         </button>
         <button
           type="button"
           onClick={() => setActiveTab("mcq")}
-          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center truncate ${
+          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center ${
             activeTab === "mcq"
               ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
           }`}
         >
-          3. Sample MCQ
+          Sample MCQ
         </button>
       </div>
 
