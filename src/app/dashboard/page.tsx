@@ -27,6 +27,7 @@ import {
   getContinueLearningHref,
   loadCurriculumDataset,
 } from "@/lib/curriculum/repository";
+import { loadCeeHomepageStats } from "@/lib/curriculum/public-cee";
 import { loadStudentAnalyticsReport } from "@/lib/analytics/student";
 import { loadStudentTestHistory } from "@/lib/exams/repository";
 import {
@@ -34,6 +35,18 @@ import {
   DashboardKpiStrip,
   SubjectAnimatedProgressBar,
 } from "@/components/dashboard/DashboardAnimatedMetrics";
+import {
+  CircularProgressRing,
+  MilestoneBurst,
+} from "@/components/ui/MotionPrimitives";
+import {
+  OutcomeDoughnutChart,
+  StudyConsistencyHeatmap,
+  WeeklyActivityBars,
+  getSubjectVisualMeta,
+  type DailyActivityCell,
+} from "@/components/ui/VisualPrimitives";
+import { LazyPerformanceCharts } from "@/components/analytics/LazyPerformanceCharts";
 import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
 import { SupportContactStrip } from "@/components/ui/SupportContactStrip";
 import type { LeaderboardEntry, StudyGoalRecord } from "@/types/database";
@@ -41,6 +54,11 @@ import type { LeaderboardEntry, StudyGoalRecord } from "@/types/database";
 export const metadata = {
   title: "Student Dashboard | CEE Preparation Hub",
 };
+
+function shiftNptDate(dateStr: string, offsetDays: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + offsetDays)).toISOString().slice(0, 10);
+}
 
 function getGreeting(): string {
   // Use Nepal Standard Time greeting cleanly
@@ -63,6 +81,7 @@ export default async function DashboardPage({
 
   const supabase = await createServerSupabaseClient();
   const todayNpt = getNptDateString();
+  const start84Date = shiftNptDate(todayNpt, -83);
   const leaderboardScope = getDefaultLeaderboardScope(
     profile.learning_pathway,
     profile.neb_level ?? null
@@ -72,11 +91,12 @@ export default async function DashboardPage({
     dataset,
     history,
     analytics,
+    ceeHomepageStats,
     streakRes,
     badgeCountRes,
     leaderboardRes,
     goalsRes,
-    sessionsTodayRes,
+    sessions84Res,
     threadsRes,
     qotdTodayRes,
     roomsCountRes,
@@ -88,6 +108,7 @@ export default async function DashboardPage({
     loadCurriculumDataset(userId),
     loadStudentTestHistory(userId),
     loadStudentAnalyticsReport(userId, profile.learning_pathway),
+    loadCeeHomepageStats(),
     supabase
       ? supabase.rpc("compute_user_npt_streaks", { p_user_id: userId })
       : Promise.resolve({ data: null }),
@@ -116,9 +137,9 @@ export default async function DashboardPage({
     supabase
       ? supabase
           .from("study_sessions")
-          .select("duration_minutes")
+          .select("npt_date, duration_minutes")
           .eq("user_id", userId)
-          .eq("npt_date", todayNpt)
+          .gte("npt_date", start84Date)
       : Promise.resolve({ data: [] }),
     supabase
       ? supabase
@@ -208,9 +229,63 @@ export default async function DashboardPage({
   const upcomingGoals = goals.filter((g) => !g.is_completed);
   const completedGoalsCount = goals.filter((g) => g.is_completed).length;
 
-  const todayStudyMinutes = (
-    (sessionsTodayRes.data ?? []) as { duration_minutes: number }[]
-  ).reduce((sum, s) => sum + Number(s.duration_minutes ?? 0), 0);
+  const sessionRows84 = (sessions84Res.data ?? []) as {
+    npt_date: string;
+    duration_minutes: number;
+  }[];
+  const minutesByDate = new Map<string, number>();
+  for (const row of sessionRows84) {
+    const prev = minutesByDate.get(row.npt_date) ?? 0;
+    minutesByDate.set(row.npt_date, prev + Number(row.duration_minutes ?? 0));
+  }
+  const todayStudyMinutes = minutesByDate.get(todayNpt) ?? 0;
+
+  const mcqsByDate = new Map<string, number>();
+  for (const attempt of history) {
+    if (attempt.status === "in_progress") continue;
+    const stamp = attempt.submitted_at ?? attempt.created_at;
+    const dStr = getNptDateString(new Date(stamp));
+    mcqsByDate.set(
+      dStr,
+      (mcqsByDate.get(dStr) ?? 0) + Number(attempt.total_questions ?? 0)
+    );
+  }
+
+  const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const activityCells: DailyActivityCell[] = [];
+  for (let offset = 83; offset >= 0; offset -= 1) {
+    const dStr = shiftNptDate(todayNpt, -offset);
+    activityCells.push({
+      date: dStr,
+      minutes: minutesByDate.get(dStr) ?? 0,
+      mcqs: mcqsByDate.get(dStr) ?? 0,
+    });
+  }
+
+  const last7Cells = activityCells.slice(-7);
+  const weeklyMinutes = last7Cells.reduce((sum, c) => sum + c.minutes, 0);
+  const last7DaysBars = last7Cells.map((cell) => {
+    const [yy, mm, dd] = cell.date.split("-").map(Number);
+    const weekday = WEEKDAY_NAMES[new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay()];
+    return {
+      label: weekday,
+      date: cell.date,
+      minutes: cell.minutes,
+      mcqs: cell.mcqs,
+    };
+  });
+
+  const totalAvailableMcqs = isCeePrimary
+    ? ceeHomepageStats.totalPublishedMcqs
+    : 0;
+  const dailyTargetMinutes = upcomingGoals.reduce(
+    (sum, g) => sum + Number(g.target_minutes ?? 0),
+    0
+  ) || 60;
+  const dailyGoalPercent = Math.min(
+    100,
+    Math.round((todayStudyMinutes / Math.max(1, dailyTargetMinutes)) * 100)
+  );
 
   const recentThreads = (threadsRes.data ?? []) as {
     id: string;
@@ -274,6 +349,74 @@ export default async function DashboardPage({
   const lowChapters = analytics.chapterAnalytics
     .filter((c) => c.questionsAttempted >= 3 && c.accuracyPercent < 65)
     .slice(0, 3);
+
+  const nextBestActions: Array<{
+    tag: string;
+    title: string;
+    detail: string;
+    href: string;
+    cta: string;
+    toneClass: string;
+  }> = [];
+
+  if (dueRevisionsCount > 0) {
+    nextBestActions.push({
+      tag: "Spaced Recall Due",
+      title: `${dueRevisionsCount} revision card${dueRevisionsCount === 1 ? "" : "s"} due today`,
+      detail: "Clear D1–D30 active-recall reviews before memory decay.",
+      href: "/dashboard/revision",
+      cta: "Review Now",
+      toneClass: "border-l-[#1B6B52] bg-[#F2FAF6] dark:bg-emerald-950/25",
+    });
+  }
+  if (unresolvedMistakesCount > 0) {
+    nextBestActions.push({
+      tag: "Mistake Fixing",
+      title: `${unresolvedMistakesCount} wrong MCQ${unresolvedMistakesCount === 1 ? "" : "s"} waiting`,
+      detail: "Re-practice errors from previous quizzes to recover lost marks.",
+      href: "/dashboard/mistakes",
+      cta: "Practice Mistakes",
+      toneClass: "border-l-amber-500 bg-amber-50/70 dark:bg-amber-950/25",
+    });
+  }
+  const topWeak = weakAreas[0] ?? lowChapters[0];
+  if (topWeak) {
+    nextBestActions.push({
+      tag: "Weak Area Drill",
+      title: `${topWeak.title} (${topWeak.accuracyPercent}%)`,
+      detail: `${topWeak.subjectTitle} · ${topWeak.incorrectCount}/${topWeak.questionsAttempted} missed — targeted drill advised.`,
+      href: "/dashboard/adaptive",
+      cta: "Targeted Drill",
+      toneClass: "border-l-rose-500 bg-rose-50/70 dark:bg-rose-950/25",
+    });
+  }
+  if (continueTarget) {
+    nextBestActions.push({
+      tag: "Resume Lesson",
+      title: continueTarget.lesson?.title ?? continueTarget.topic.title,
+      detail: `Continue ${continueTarget.chapter.title} inside ${continueTarget.subject.title}.`,
+      href: getContinueLearningHref(continueTarget),
+      cta: "Resume Lesson",
+      toneClass: "border-l-[#0F294A] bg-[#F4F7FB] dark:bg-sky-950/25",
+    });
+  }
+  if (nextBestActions.length < 3) {
+    nextBestActions.push({
+      tag: completedTests.length === 0 ? "Baseline Mock" : "Timed Benchmark",
+      title:
+        completedTests.length === 0
+          ? "Attempt a 200-Q or Sectional Mock"
+          : "Challenge Your Mock Average",
+      detail:
+        completedTests.length === 0
+          ? "Establish your baseline speed and subject accuracy under +1 / −0.25 rules."
+          : `Current average: ${analytics.overview.averageScorePercent}% across ${completedTests.length} test(s).`,
+      href: "/dashboard/simulator",
+      cta: "Open Simulator",
+      toneClass: "border-l-[#1D4E89] bg-indigo-50/50 dark:bg-indigo-950/25",
+    });
+  }
+  const visibleActions = nextBestActions.slice(0, 3);
 
   const greeting = getGreeting();
   const recentlyVisitedTopics = [...dataset.progress]
@@ -381,6 +524,9 @@ export default async function DashboardPage({
           progressPercent={progressPercent}
           completedLessonsCount={completedLessonsCount}
           totalLessonsCount={totalLessonsCount}
+          totalQuestionsAttempted={analytics.overview.totalQuestionsAttempted}
+          totalAvailableMcqs={totalAvailableMcqs}
+          weeklyMinutes={weeklyMinutes}
           smartNotesCompletedCount={smartNotesCompletedCount}
           smartNotesStartedCount={smartNotesStartedCount}
           smartNotesTotalChapters={totalCeeChaptersCount}
@@ -391,6 +537,46 @@ export default async function DashboardPage({
           isCeePrimary={isCeePrimary}
         />
       </section>
+
+      {/* 1B. NEXT BEST ACTION RECOMMENDATIONS */}
+      {visibleActions.length > 0 && (
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm sm:text-base font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
+              <Lightbulb className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
+              Next Best Actions for Today
+            </h2>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              Ranked from your live study &amp; quiz record
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+            {visibleActions.map((act) => (
+              <Link
+                key={`${act.tag}:${act.title}`}
+                href={act.href}
+                className={`rounded-xl border border-[#E5E2DA] dark:border-slate-800 border-l-4 ${act.toneClass} p-4 hover:shadow-sm transition-all flex flex-col justify-between gap-3`}
+              >
+                <div className="space-y-1">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {act.tag}
+                  </span>
+                  <h3 className="text-sm font-bold text-[#0F294A] dark:text-white leading-snug">
+                    {act.title}
+                  </h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {act.detail}
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F294A] dark:text-emerald-300">
+                  {act.cta}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* 2. CORE STUDY KPIS */}
       <DashboardKpiStrip
@@ -447,6 +633,24 @@ export default async function DashboardPage({
               subAttempted > 0
                 ? Number(((subCorrect / subAttempted) * 100).toFixed(1))
                 : 0;
+            const visualMeta = getSubjectVisualMeta(item.subject.title);
+            const SubIcon = visualMeta.icon;
+            const masteryLabel =
+              subAttempted === 0
+                ? "Unattempted"
+                : subAttempted < 3
+                ? "Started"
+                : subAccuracy >= 85
+                ? "Strong"
+                : subAccuracy >= 60
+                ? "Improving"
+                : "Needs Focus";
+            const masteryClass =
+              subAttempted >= 3 && subAccuracy < 60
+                ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800"
+                : subAttempted >= 3 && subAccuracy >= 85
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
+                : "bg-[#EEF3F9] text-[#0F294A] border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700";
 
             return (
               <Link
@@ -455,30 +659,35 @@ export default async function DashboardPage({
                   item.href ??
                   `/pathways/${activeSlug}/subjects/${item.subject.id}`
                 }
-                className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4 hover:border-[#0F294A]/40 dark:hover:border-slate-600 transition-colors flex flex-col justify-between gap-3"
+                className={`rounded-xl border border-[#E5E2DA] dark:border-slate-800 border-t-[3px] ${visualMeta.topBorderClass} bg-white dark:bg-[#121C2B] p-4 hover:shadow-sm transition-all flex flex-col justify-between gap-3`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#1B6B52] dark:text-emerald-300">
-                      {item.chapterCount} Chapters
+                    <span
+                      className={`h-8 w-8 rounded-lg inline-flex items-center justify-center ${visualMeta.iconBoxClass}`}
+                    >
+                      <SubIcon className="h-4 w-4" />
                     </span>
                     {item.level ? (
                       <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
                         {item.level.title}
                       </span>
-                    ) : subAttempted > 0 ? (
-                      <span className="rounded-md bg-[#EEF3F9] dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-[#0F294A] dark:text-slate-200">
-                        {subAccuracy}% Acc.
+                    ) : (
+                      <span
+                        className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${masteryClass}`}
+                      >
+                        {subAttempted > 0 ? `${subAccuracy}% · ${masteryLabel}` : masteryLabel}
                       </span>
-                    ) : null}
+                    )}
                   </div>
-                  <h3 className="text-sm font-bold text-[#0F294A] dark:text-white mt-2">
+                  <h3 className="text-sm font-bold text-[#0F294A] dark:text-white mt-2.5">
                     {item.subject.title}
                   </h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    {item.chapterCount} chapters &bull;{" "}
                     {subAttempted > 0
-                      ? `${subCorrect}/${subAttempted} MCQs correct`
-                      : "No MCQs solved yet"}
+                      ? `${subCorrect}/${subAttempted} MCQs right`
+                      : "Start first quiz"}
                   </p>
                 </div>
 
@@ -492,7 +701,10 @@ export default async function DashboardPage({
                       {item.progressPercent}%
                     </span>
                   </div>
-                  <SubjectAnimatedProgressBar percent={item.progressPercent} />
+                  <SubjectAnimatedProgressBar
+                    percent={item.progressPercent}
+                    barClassName={visualMeta.barClass}
+                  />
                 </div>
               </Link>
             );
@@ -716,7 +928,7 @@ export default async function DashboardPage({
 
         {/* Daily Study Targets */}
         <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-base font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 text-[#1B6B52]" />
               Daily Targets &amp; Study Goals
@@ -727,6 +939,30 @@ export default async function DashboardPage({
             >
               Manage Targets
             </Link>
+          </div>
+
+          <div className="relative rounded-xl border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900/70 p-4 flex items-center gap-4">
+            <div className="relative">
+              <CircularProgressRing
+                percent={dailyGoalPercent}
+                size={68}
+                strokeWidth={6}
+                accentColor={dailyGoalPercent >= 100 ? "#10B981" : "#1D4E89"}
+                label={`${dailyGoalPercent}%`}
+                sublabel="Today"
+              />
+              <MilestoneBurst active={dailyGoalPercent >= 100} />
+            </div>
+            <div className="space-y-1 text-xs min-w-0">
+              <p className="font-bold text-[#0F294A] dark:text-white">
+                {todayStudyMinutes}/{dailyTargetMinutes} minutes logged today
+              </p>
+              <p className="text-slate-500 dark:text-slate-400">
+                {todayPlanTotal > 0
+                  ? `${todayPlanDone}/${todayPlanTotal} planned tasks completed`
+                  : `${completedGoalsCount} active study goals completed`}
+              </p>
+            </div>
           </div>
 
           {upcomingGoals.length === 0 ? (
@@ -776,6 +1012,65 @@ export default async function DashboardPage({
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* 5B. LEARNING ACTIVITY HEATMAP & PERFORMANCE CHARTS */}
+      <section className="space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-5">
+            <StudyConsistencyHeatmap cells={activityCells} />
+            <div className="pt-4 border-t border-[#ECEAE4] dark:border-slate-800">
+              <WeeklyActivityBars days={last7DaysBars} />
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
+                Question Outcome Breakdown
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Real cumulative accuracy across your completed attempts.
+              </p>
+            </div>
+            <OutcomeDoughnutChart
+              correct={analytics.overview.correctAnswers}
+              incorrect={analytics.overview.incorrectAnswers}
+              unanswered={analytics.overview.unansweredQuestions}
+              size={124}
+              centerTitle={`${analytics.overview.overallAccuracyPercent}%`}
+              centerSubtitle="Accuracy"
+            />
+            <div className="pt-3 border-t border-[#ECEAE4] dark:border-slate-800 flex items-center justify-between text-xs">
+              <span className="text-slate-500 dark:text-slate-400">
+                Avg time/question:{" "}
+                <strong className="text-[#0F294A] dark:text-white">
+                  {analytics.overview.averageTimePerQuestionSeconds}s
+                </strong>
+              </span>
+              <Link
+                href="/dashboard/analytics"
+                className="font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                Deep Analytics →
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {(analytics.testTrends.length > 0 ||
+          analytics.subjectAnalytics.some((s) => s.questionsAttempted > 0)) && (
+          <LazyPerformanceCharts
+            testTrends={analytics.testTrends}
+            subjectTrends={analytics.subjectTrends}
+            subjectSeriesKeys={analytics.subjectSeriesKeys}
+            subjectComparison={analytics.subjectAnalytics.map((s) => ({
+              subject: s.subjectTitle,
+              accuracyPercent: s.accuracyPercent,
+              questionsAttempted: s.questionsAttempted,
+            }))}
+          />
+        )}
       </section>
 
       {/* 6. CHAPTER MASTERY HEATMAP */}

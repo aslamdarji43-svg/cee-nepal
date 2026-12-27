@@ -17,6 +17,7 @@ import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkBu
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { MistakeTagQuickAction } from "@/components/learning/MistakeTagQuickAction";
 import { ReportContentErrorButton } from "@/components/ui/ReportContentErrorButton";
+import { OutcomeDoughnutChart } from "@/components/ui/VisualPrimitives";
 import type {
   AttemptPercentileReport,
   MistakeErrorCategory,
@@ -240,6 +241,47 @@ export default async function AttemptResultDetailPage({
         </section>
       )}
 
+      {/* Visual Attempt Outcome Doughnut & Mistakes Action */}
+      <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+        <div className="md:col-span-7">
+          <OutcomeDoughnutChart
+            correct={attempt.correct_count}
+            incorrect={attempt.incorrect_count}
+            unanswered={attempt.unanswered_count}
+            size={112}
+            centerTitle={`${attempt.accuracy_percent}%`}
+            centerSubtitle="Accuracy"
+          />
+        </div>
+        <div className="md:col-span-5 flex flex-col gap-2 text-xs">
+          <p className="font-bold text-[#0B1F3A] dark:text-white text-sm">
+            {attempt.incorrect_count > 0
+              ? `${attempt.incorrect_count} Incorrect Answer${
+                  attempt.incorrect_count === 1 ? "" : "s"
+                } Saved to Mistake Notebook`
+              : "Clean Accuracy Sheet — Zero Incorrect Answers"}
+          </p>
+          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+            Average pace:{" "}
+            <strong>
+              {attempt.total_questions > 0
+                ? Math.round(attempt.time_taken_seconds / attempt.total_questions)
+                : 0}
+              s / question
+            </strong>
+            . Review option-wise reasoning below or re-practice missed questions.
+          </p>
+          {attempt.incorrect_count > 0 && (
+            <Link
+              href="/dashboard/mistakes"
+              className="self-start inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95"
+            >
+              Open Mistake Notebook →
+            </Link>
+          )}
+        </div>
+      </section>
+
       {/* Subject-wise & Chapter-wise Breakdown */}
       {(subjectBreakdown.length > 0 || chapterBreakdown.length > 0) && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -250,22 +292,27 @@ export default async function AttemptResultDetailPage({
               </h2>
               <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
                 {subjectBreakdown.map((item) => (
-                  <div
-                    key={item.id}
-                    className="py-2.5 flex items-center justify-between gap-2"
-                  >
-                    <div>
-                      <p className="font-bold text-[#0B1F3A] dark:text-white">{item.title}</p>
-                      <p className="text-slate-500 dark:text-slate-400">
-                        {item.correctCount} right • {item.incorrectCount} wrong
-                        • {item.unansweredCount} skipped
-                      </p>
+                  <div key={item.id} className="py-2.5 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-[#0B1F3A] dark:text-white">{item.title}</p>
+                        <p className="text-slate-500 dark:text-slate-400">
+                          {item.correctCount} right • {item.incorrectCount} wrong
+                          • {item.unansweredCount} skipped
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-extrabold text-[#1D4ED8] dark:text-cyan-300">
+                          {item.accuracyPercent}%
+                        </p>
+                        <p className="text-slate-500 dark:text-slate-400">{item.marksSum} marks</p>
+                      </div>
                     </div>
-                    <div className="text-right">
-                      <p className="font-extrabold text-[#1D4ED8] dark:text-cyan-300">
-                        {item.accuracyPercent}%
-                      </p>
-                      <p className="text-slate-500 dark:text-slate-400">{item.marksSum} marks</p>
+                    <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#1B6B52] dark:bg-emerald-400"
+                        style={{ width: `${Math.min(100, Math.max(0, item.accuracyPercent))}%` }}
+                      />
                     </div>
                   </div>
                 ))}

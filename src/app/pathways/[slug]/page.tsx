@@ -23,6 +23,7 @@ import {
   AnimatedCounter,
   AnimatedProgressBar,
 } from "@/components/ui/MotionPrimitives";
+import { getSubjectVisualMeta } from "@/components/ui/VisualPrimitives";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   buildSubjectStatsForPathway,
@@ -71,15 +72,20 @@ function SubjectCard({
   item: SubjectStats;
   showProgress: boolean;
 }) {
+  const visualMeta = getSubjectVisualMeta(item.subject.title);
+  const SubIcon = visualMeta.icon;
+
   return (
     <Link
       href={item.href ?? `/pathways/${pathwaySlug}/subjects/${item.subject.id}`}
-      className="group h-full flex flex-col justify-between rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 shadow-sm hover:border-[#1B6B52] dark:hover:border-emerald-500/50 transition-colors"
+      className={`group h-full flex flex-col justify-between rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 border-t-[3px] ${visualMeta.topBorderClass} p-6 shadow-sm hover:shadow-md transition-all`}
     >
       <div>
         <div className="flex items-center justify-between gap-2">
-          <div className="h-10 w-10 rounded-lg bg-[#EDF6F2] dark:bg-emerald-950/50 text-[#1B6B52] dark:text-emerald-300 flex items-center justify-center">
-            <BookOpen className="h-5 w-5" />
+          <div
+            className={`h-10 w-10 rounded-lg flex items-center justify-center ${visualMeta.iconBoxClass}`}
+          >
+            <SubIcon className="h-5 w-5" />
           </div>
           {item.level && (
             <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-300">
@@ -119,7 +125,11 @@ function SubjectCard({
               <span>Progress</span>
               <span className="tabular-nums">{item.progressPercent}%</span>
             </div>
-            <AnimatedProgressBar percent={item.progressPercent} heightClass="h-1.5" />
+            <AnimatedProgressBar
+              percent={item.progressPercent}
+              heightClass="h-1.5"
+              barClassName={visualMeta.barClass}
+            />
           </div>
         )}
 

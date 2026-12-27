@@ -7,7 +7,6 @@ import {
   Bookmark,
   BookOpen,
   BookOpenCheck,
-  CheckCircle2,
   Clock,
   Compass,
   FileText,
@@ -17,6 +16,8 @@ import {
   Search,
 } from "lucide-react";
 import { listOfflineSavedChapters } from "@/lib/pwa/offline-vault";
+import { CircularProgressRing } from "@/components/ui/MotionPrimitives";
+import { getSubjectVisualMeta } from "@/components/ui/VisualPrimitives";
 import type { MecSection } from "@/types/smart-notes";
 import type {
   SmartNoteHubChapterItem,
@@ -329,12 +330,24 @@ function ChapterSmartNoteCard({
   const secColor = chapter.mecSection
     ? SECTION_COLORS[chapter.mecSection]
     : "bg-slate-100 text-slate-700 border-slate-200";
+  const visualMeta = getSubjectVisualMeta(
+    chapter.mecSection ?? chapter.subjectTitle
+  );
+  const SubIcon = visualMeta.icon;
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-colors">
+    <article
+      className={`flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-800 border-t-[3px] ${visualMeta.topBorderClass} bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-blue-300 dark:hover:border-blue-700 transition-colors`}
+    >
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={`h-7 w-7 rounded-lg inline-flex items-center justify-center shrink-0 ${visualMeta.iconBoxClass}`}
+              aria-hidden="true"
+            >
+              <SubIcon className="h-3.5 w-3.5" />
+            </span>
             <span
               className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${secColor}`}
             >
@@ -351,16 +364,20 @@ function ChapterSmartNoteCard({
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
             {chapter.bookmarkCount > 0 && (
               <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400 font-bold">
                 <Bookmark className="h-3.5 w-3.5 fill-current" />
                 {chapter.bookmarkCount}
               </span>
             )}
-            {chapter.percentComplete >= 100 && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            )}
+            <CircularProgressRing
+              percent={chapter.percentComplete}
+              size={34}
+              strokeWidth={3.5}
+              accentColor={chapter.percentComplete >= 100 ? "#10B981" : visualMeta.accentHex}
+              label={`${chapter.percentComplete}%`}
+            />
           </div>
         </div>
 

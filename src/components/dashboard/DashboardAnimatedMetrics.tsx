@@ -12,6 +12,9 @@ export function DashboardHeroProgressVisual({
   progressPercent,
   completedLessonsCount,
   totalLessonsCount,
+  totalQuestionsAttempted = 0,
+  totalAvailableMcqs = 0,
+  weeklyMinutes = 0,
   smartNotesCompletedCount = 0,
   smartNotesStartedCount = 0,
   smartNotesTotalChapters = 32,
@@ -24,6 +27,9 @@ export function DashboardHeroProgressVisual({
   progressPercent: number;
   completedLessonsCount: number;
   totalLessonsCount: number;
+  totalQuestionsAttempted?: number;
+  totalAvailableMcqs?: number;
+  weeklyMinutes?: number;
   smartNotesCompletedCount?: number;
   smartNotesStartedCount?: number;
   smartNotesTotalChapters?: number;
@@ -37,23 +43,29 @@ export function DashboardHeroProgressVisual({
     revisionTotalCount > 0
       ? Math.round((revisionMasteredCount / revisionTotalCount) * 100)
       : 0;
+  const remainingLessons = Math.max(0, totalLessonsCount - completedLessonsCount);
+  const mcqCoveragePct =
+    totalAvailableMcqs > 0
+      ? Math.min(100, Math.round((totalQuestionsAttempted / totalAvailableMcqs) * 100))
+      : 0;
 
   return (
     <div className="pt-4 border-t border-white/15 space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-        <div className="md:col-span-5 flex items-center gap-3.5">
+        <div className="md:col-span-5 flex items-center gap-4">
           <CircularProgressRing
             percent={progressPercent}
-            size={54}
-            strokeWidth={5}
+            size={74}
+            strokeWidth={6.5}
             accentColor="#5CC49E"
             label={`${progressPercent}%`}
+            sublabel="Done"
           />
-          <div className="flex-1 space-y-1 min-w-0">
+          <div className="flex-1 space-y-1.5 min-w-0">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
-              <span>Structured Lessons</span>
+              <span>Curriculum Progress</span>
               <span className="font-bold text-emerald-300 tabular-nums">
-                {completedLessonsCount}/{totalLessonsCount} ({progressPercent}%)
+                {completedLessonsCount}/{totalLessonsCount} lessons
               </span>
             </div>
             <AnimatedProgressBar
@@ -63,32 +75,38 @@ export function DashboardHeroProgressVisual({
               barClassName="bg-[#5CC49E]"
             />
             <p className="text-[11px] text-slate-300">
-              Completed lessons inside{" "}
-              {isCeePrimary ? "CEE courses" : "your active pathway"}.
+              {remainingLessons} lessons remaining &bull;{" "}
+              {weeklyMinutes > 0
+                ? `${weeklyMinutes}m studied this week`
+                : `Active in ${isCeePrimary ? "CEE / MECEE-BL" : "your pathway"}`}
             </p>
           </div>
         </div>
 
-        <div className="md:col-span-4 space-y-1 min-w-0">
+        <div className="md:col-span-4 space-y-1.5 min-w-0">
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
-            <span>Smart Notes ({smartNotesStartedCount} started)</span>
-            <span className="font-bold text-emerald-300 tabular-nums">
-              {smartNotesCompletedCount}/{smartNotesTotalChapters} ch (
-              {smartNotesProgressPercent}%)
+            <span>MCQs Attempted</span>
+            <span className="font-bold text-sky-300 tabular-nums">
+              {totalAvailableMcqs > 0
+                ? `${totalQuestionsAttempted.toLocaleString()}/${totalAvailableMcqs.toLocaleString()}`
+                : `${totalQuestionsAttempted.toLocaleString()} solved`}
             </span>
           </div>
           <AnimatedProgressBar
-            percent={smartNotesProgressPercent}
+            percent={mcqCoveragePct}
             heightClass="h-1.5"
             trackClassName="bg-white/15"
-            barClassName="bg-[#5CC49E]"
+            barClassName="bg-sky-400"
           />
-          <p className="text-[11px] text-slate-300">
-            Chapters completed inside Smart Notes.
-          </p>
+          <div className="flex items-center justify-between text-[11px] text-slate-300">
+            <span>
+              Smart Notes: {smartNotesCompletedCount}/{smartNotesTotalChapters} ch ({smartNotesProgressPercent}%)
+            </span>
+            <span>{smartNotesStartedCount} started</span>
+          </div>
         </div>
 
-        <div className="md:col-span-3 space-y-1 min-w-0">
+        <div className="md:col-span-3 space-y-1.5 min-w-0">
           <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
             <span>Spaced Revision</span>
             <span className="font-bold text-amber-200 tabular-nums">
@@ -235,13 +253,19 @@ export function DashboardKpiStrip({
   );
 }
 
-export function SubjectAnimatedProgressBar({ percent }: { percent: number }) {
+export function SubjectAnimatedProgressBar({
+  percent,
+  barClassName = "bg-[#1B6B52]",
+}: {
+  percent: number;
+  barClassName?: string;
+}) {
   return (
     <AnimatedProgressBar
       percent={percent}
       heightClass="h-1.5"
       trackClassName="bg-[#ECEAE4] dark:bg-slate-800"
-      barClassName="bg-[#1B6B52]"
+      barClassName={barClassName}
     />
   );
 }

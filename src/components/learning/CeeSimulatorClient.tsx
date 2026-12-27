@@ -147,6 +147,37 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
             })}
           </div>
           <input type="hidden" name="tier" value={selectedTier} />
+
+          {/* Graphical Pre-Start Overview Strip */}
+          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#0B1F3A] dark:text-white">
+                Pre-Exam Overview: {activeBlueprint.label}
+              </span>
+              <span className="text-slate-600 dark:text-slate-300 tabular-nums">
+                {activeBlueprint.totalQuestions} Qs &bull;{" "}
+                {activeBlueprint.durationMinutes} min &bull; +
+                {marksPerCorrect} / -{negativeMarks} marking
+              </span>
+            </div>
+            <div
+              className="flex h-2.5 w-full rounded-full overflow-hidden gap-0.5 bg-slate-200 dark:bg-slate-800"
+              aria-label="MECEE-BL Subject Distribution Bar"
+            >
+              <div className="bg-[#0F294A]" style={{ width: "25%" }} title="Physics: 25%" />
+              <div className="bg-[#1D4E89]" style={{ width: "25%" }} title="Chemistry: 25%" />
+              <div className="bg-[#1B6B52]" style={{ width: "20%" }} title="Botany: 20%" />
+              <div className="bg-[#9F2D3A]" style={{ width: "20%" }} title="Zoology: 20%" />
+              <div className="bg-[#9A6314]" style={{ width: "10%" }} title="MAT: 10%" />
+            </div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              <span>Physics 25%</span>
+              <span>Chemistry 25%</span>
+              <span>Botany 20%</span>
+              <span>Zoology 20%</span>
+              <span>MAT 10%</span>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800 items-end">

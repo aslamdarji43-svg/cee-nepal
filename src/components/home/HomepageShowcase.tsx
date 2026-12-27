@@ -13,7 +13,7 @@ import {
   Leaf,
   Timer,
 } from "lucide-react";
-import { AnimatedCounter } from "@/components/ui/MotionPrimitives";
+import { AnimatedCounter, CircularProgressRing } from "@/components/ui/MotionPrimitives";
 import type { CeePublicHomepageData } from "@/lib/curriculum/public-cee";
 
 const SUBJECT_VISUALS: Record<
@@ -63,12 +63,20 @@ const SUBJECT_VISUALS: Record<
 };
 
 const PREVIEW_BLUEPRINT = [
-  { subject: "Physics", qs: 50, marks: "50", color: "bg-[#0F294A]" },
-  { subject: "Chemistry", qs: 50, marks: "50", color: "bg-[#1D4E89]" },
-  { subject: "Botany", qs: 40, marks: "40", color: "bg-[#1B6B52]" },
-  { subject: "Zoology", qs: 40, marks: "40", color: "bg-[#8B3A3A]" },
-  { subject: "Mental Ability (MAT)", qs: 20, marks: "20", color: "bg-[#8A5A19]" },
+  { subject: "Physics", qs: 50, pct: 25, marks: "50", color: "bg-[#0F294A]" },
+  { subject: "Chemistry", qs: 50, pct: 25, marks: "50", color: "bg-[#1D4E89]" },
+  { subject: "Botany", qs: 40, pct: 20, marks: "40", color: "bg-[#1B6B52]" },
+  { subject: "Zoology", qs: 40, pct: 20, marks: "40", color: "bg-[#8B3A3A]" },
+  { subject: "Mental Ability (MAT)", qs: 20, pct: 10, marks: "20", color: "bg-[#8A5A19]" },
 ];
+
+const SUBJECT_SHARE_PCT: Record<CeePublicHomepageData["subjects"][number]["key"], number> = {
+  physics: 25,
+  chemistry: 25,
+  botany: 20,
+  zoology: 20,
+  mat: 10,
+};
 
 export function HeroEntrance({
   children,
@@ -121,7 +129,7 @@ export function HeroStudyPreviewCard() {
               : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
           }`}
         >
-          2. Lesson Snippet
+          2. Dashboard View
         </button>
         <button
           type="button"
@@ -201,52 +209,60 @@ export function HeroStudyPreviewCard() {
           <div className="space-y-3.5 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-[#0F294A] dark:text-white text-sm">
-                Botany 4: Cell – The Basic Unit of Life
+                Student Progress &amp; Smart Notes View
               </span>
-              <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2 py-0.5 text-[11px] font-semibold text-[#155742] dark:text-emerald-300">
-                5 MEC Qs
+              <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2 py-0.5 text-[10px] font-semibold text-[#155742] dark:text-emerald-300">
+                Sample Layout
               </span>
             </div>
-            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-              Quick organelle membrane classification from the visual Botany
-              lesson &amp; 1-page revision table:
-            </p>
-            <div className="overflow-x-auto rounded-lg border border-[#E5E2DA] dark:border-slate-800">
-              <table className="w-full text-left text-[11px]">
-                <thead className="bg-[#FAF9F6] dark:bg-slate-900 text-[#0F294A] dark:text-slate-200 border-b border-[#E5E2DA] dark:border-slate-800">
-                  <tr>
-                    <th className="py-2 px-2.5 font-semibold">Membrane</th>
-                    <th className="py-2 px-2.5 font-semibold">Organelles</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#ECEAE4] dark:divide-slate-800 text-slate-700 dark:text-slate-300">
-                  <tr>
-                    <td className="py-2 px-2.5 font-semibold">Double (2)</td>
-                    <td className="py-2 px-2.5">
-                      Nucleus, Mitochondria, Plastids
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 px-2.5 font-semibold">Single (1)</td>
-                    <td className="py-2 px-2.5">
-                      ER, Golgi, Lysosome, Vacuole, Peroxisome
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="py-2 px-2.5 font-semibold">None (0)</td>
-                    <td className="py-2 px-2.5">
-                      Ribosome (70S/80S), Centriole (9+0), Nucleolus
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+
+            <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900/70 p-3 flex items-center gap-3.5">
+              <CircularProgressRing
+                percent={68}
+                size={56}
+                strokeWidth={5}
+                accentColor="#1B6B52"
+                label="68%"
+                sublabel="Goal"
+              />
+              <div className="flex-1 space-y-1.5 min-w-0">
+                <p className="font-bold text-[#0F294A] dark:text-white truncate">
+                  Illustrated Dashboard Metrics
+                </p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                  Tracks real lesson completion, 84-day heatmap, D1–D30 recall,
+                  and subject accuracy once you sign in.
+                </p>
+              </div>
             </div>
+
+            <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 p-2">
+                <p className="font-bold text-[#0F294A] dark:text-white">
+                  32 Ch
+                </p>
+                <p className="text-[10px] text-slate-500">Smart Notes</p>
+              </div>
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 p-2">
+                <p className="font-bold text-[#1B6B52] dark:text-emerald-300">
+                  84-Day
+                </p>
+                <p className="text-[10px] text-slate-500">Heatmap</p>
+              </div>
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 p-2">
+                <p className="font-bold text-[#1D4E89] dark:text-sky-300">
+                  D1–D30
+                </p>
+                <p className="text-[10px] text-slate-500">Spaced Recall</p>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between pt-1">
               <Link
                 href="/sample"
                 className="inline-flex items-center gap-1 font-semibold text-[#1B6B52] dark:text-emerald-300 hover:underline"
               >
-                Read Full Lesson &amp; 7 Labelled Diagrams →
+                Open Sample Cell Biology Lesson &amp; Diagrams →
               </Link>
             </div>
           </div>
@@ -299,9 +315,11 @@ export function HeroStudyPreviewCard() {
 export function LiveTelemetryStrip({
   totalChapters,
   totalMcqs,
+  publishedLessons = 0,
 }: {
   totalChapters: number;
   totalMcqs: number;
+  publishedLessons?: number;
 }) {
   return (
     <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE4] dark:divide-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -345,11 +363,15 @@ export function LiveTelemetryStrip({
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Chapter Study Resources
         </p>
-        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1">
-          Notes &amp; Diagrams
+        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+          {publishedLessons > 0 ? (
+            <AnimatedCounter value={publishedLessons} suffix=" Lessons" />
+          ) : (
+            "Notes & Diagrams"
+          )}
         </p>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          1-page revision sheets &amp; offline save
+          32 Smart Notes &amp; interactive SVG diagrams
         </p>
       </div>
     </div>
@@ -392,6 +414,18 @@ export function CeeSubjectsAnimatedGrid({
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
                   {subj.description}
                 </p>
+                <div className="mt-3 space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                    <span>MECEE-BL Share</span>
+                    <span className="tabular-nums">{SUBJECT_SHARE_PCT[subj.key]}%</span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${meta.topRule}`}
+                      style={{ width: `${SUBJECT_SHARE_PCT[subj.key] * 3}%` }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 

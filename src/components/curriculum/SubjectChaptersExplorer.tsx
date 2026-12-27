@@ -11,6 +11,7 @@ import {
   Search,
 } from "lucide-react";
 import { EmptyStateCard } from "@/components/ui/StateViews";
+import { getSubjectVisualMeta } from "@/components/ui/VisualPrimitives";
 
 export interface SubjectChapterCardItem {
   id: string;
@@ -184,20 +185,36 @@ export function SubjectChaptersExplorer({
                       "bg-[#F3F1EC] text-slate-600 border-[#E5E2DA] dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
                   };
 
+            const visualMeta = getSubjectVisualMeta(
+              item.slug.startsWith("botany-")
+                ? "botany"
+                : item.slug.startsWith("zoology-")
+                ? "zoology"
+                : subjectTitle
+            );
+            const ChapterIcon = visualMeta.icon;
+
             return (
               <div
                 key={item.id}
                 className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#0F294A]/40 dark:hover:border-slate-600 transition-colors"
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-[#1D4E89] dark:text-emerald-300 tabular-nums">
-                        Chapter {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${statusBadge.className}`}
-                      >
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span
+                      className={`h-10 w-10 rounded-xl inline-flex items-center justify-center shrink-0 mt-0.5 ${visualMeta.iconBoxClass}`}
+                      aria-hidden="true"
+                    >
+                      <ChapterIcon className="h-4 w-4" />
+                    </span>
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-[#1D4E89] dark:text-emerald-300 tabular-nums">
+                          Chapter {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${statusBadge.className}`}
+                        >
                         {item.status === "completed" ? (
                           <CheckCircle2 className="h-3 w-3" />
                         ) : (
@@ -248,6 +265,7 @@ export function SubjectChaptersExplorer({
                     </div>
                   </div>
                 </div>
+              </div>
               </div>
             );
           })}

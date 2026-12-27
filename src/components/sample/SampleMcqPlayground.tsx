@@ -13,6 +13,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
+import { DifficultyBars } from "@/components/ui/VisualPrimitives";
 import { classifyQuestionSourceBadge } from "@/lib/exams/scoring";
 import type { PublicSampleMcqItem } from "@/lib/curriculum/public-cee";
 
@@ -140,17 +141,7 @@ export function SampleMcqPlayground({
                       {q.subject_title || q.mec_section}
                       {q.chapter_title ? ` · ${q.chapter_title}` : ""}
                     </span>
-                    <span
-                      className={`rounded-md px-2.5 py-0.5 text-[11px] font-bold capitalize ${
-                        q.difficulty === "easy"
-                          ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300"
-                          : q.difficulty === "hard"
-                          ? "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300"
-                          : "bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300"
-                      }`}
-                    >
-                      {q.difficulty}
-                    </span>
+                    <DifficultyBars difficulty={q.difficulty} />
                     <span
                       className={`rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
                         sourceBadge.kind === "official_pyq"

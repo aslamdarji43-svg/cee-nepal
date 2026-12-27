@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import type { SubjectTrendRow, TestTrendPoint } from "@/lib/analytics/student";
+import type { SubjectComparisonDatum } from "./PerformanceCharts";
 
 const PerformanceChartsInner = dynamic(
   () => import("./PerformanceCharts").then((mod) => mod.PerformanceCharts),
@@ -20,6 +21,7 @@ export function LazyPerformanceCharts(props: {
   testTrends: TestTrendPoint[];
   subjectTrends: SubjectTrendRow[];
   subjectSeriesKeys: string[];
+  subjectComparison?: SubjectComparisonDatum[];
 }) {
   return <PerformanceChartsInner {...props} />;
 }

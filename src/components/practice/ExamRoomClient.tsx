@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
+import { DifficultyBars } from "@/components/ui/VisualPrimitives";
 import { finalizeExamAttemptAction } from "@/app/dashboard/practice/actions";
 import { detectOmrMarkingIssues } from "@/lib/exams/scoring";
 import type {
@@ -367,14 +368,40 @@ export function ExamRoomClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Main Question Area */}
         <section className="lg:col-span-8 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+          {/* Live Practice/Exam Progress Strip */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              <span>
+                Answered:{" "}
+                <strong className="text-[#0F294A] dark:text-white tabular-nums">
+                  {answeredCount}/{questions.length}
+                </strong>{" "}
+                ({questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0}%)
+              </span>
+              <span className="tabular-nums">
+                {reviewCount} marked &bull; {unansweredCount} remaining
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-[#ECEAE4] dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[#1B6B52] dark:bg-emerald-400 transition-all duration-300"
+                style={{
+                  width: `${
+                    questions.length > 0
+                      ? Math.round((answeredCount / questions.length) * 100)
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+          </div>
+
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EAE7DF] dark:border-slate-800">
             <div className="flex items-center gap-2.5">
               <span className="rounded-md bg-[#EDF6F2] dark:bg-emerald-950/60 px-3 py-1 text-xs font-bold text-[#1B6B52] dark:text-emerald-300 tabular-nums">
                 Question {currentIndex + 1} of {questions.length}
               </span>
-              <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-600 dark:text-slate-300">
-                {currentQuestion.difficulty}
-              </span>
+              <DifficultyBars difficulty={currentQuestion.difficulty} />
             </div>
 
             <div className="flex items-center gap-2">

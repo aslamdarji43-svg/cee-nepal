@@ -246,6 +246,11 @@ export default async function StudentAnalyticsPage() {
             testTrends={report.testTrends}
             subjectTrends={report.subjectTrends}
             subjectSeriesKeys={report.subjectSeriesKeys}
+            subjectComparison={report.subjectAnalytics.map((s) => ({
+              subject: s.subjectTitle,
+              accuracyPercent: s.accuracyPercent,
+              questionsAttempted: s.questionsAttempted,
+            }))}
           />
 
           {/* 3. Subject-Wise Analytics */}

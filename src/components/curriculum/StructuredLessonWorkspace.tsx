@@ -23,6 +23,8 @@ import {
 import { NoteBlockRenderer } from "@/components/notes/NoteBlockRenderer";
 import { MathText } from "@/components/math/MathText";
 import { startConfiguredExamAction } from "@/app/dashboard/practice/actions";
+import { DifficultyBars } from "@/components/ui/VisualPrimitives";
+import { classifyQuestionSourceBadge } from "@/lib/exams/scoring";
 import type {
   StructuredLessonContent,
   StructuredLessonSection,
@@ -307,18 +309,29 @@ export function StructuredLessonWorkspace({
 
         {structured.learning_objectives &&
           structured.learning_objectives.length > 0 && (
-            <div className="rounded-lg bg-white/5 border border-white/10 p-4 space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-                Learning Objectives
-              </p>
-              <ul className="grid sm:grid-cols-2 gap-1.5 text-xs text-slate-100">
+            <div className="rounded-lg bg-white/5 border border-white/10 p-4 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-emerald-200">
+                  Visual Learning Objectives
+                </p>
+                <span className="text-[11px] text-slate-300">
+                  {sections.length} sections &bull; {diagramItems.length} diagrams &bull;{" "}
+                  {tables.length} tables &bull; {flashcards.length} flashcards
+                </span>
+              </div>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs text-slate-100">
                 {structured.learning_objectives.map((obj, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#7CD4B2] shrink-0 mt-0.5" />
-                    <span>{obj}</span>
-                  </li>
+                  <div
+                    key={idx}
+                    className="rounded-lg bg-white/10 border border-white/10 px-3 py-2 flex items-start gap-2"
+                  >
+                    <span className="h-5 w-5 rounded-md bg-[#5CC49E] text-[#0B1F3A] text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                      0{idx + 1}
+                    </span>
+                    <span className="leading-snug">{obj}</span>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           )}
       </section>
@@ -824,6 +837,12 @@ export function StructuredLessonWorkspace({
                   {filteredQuestions.map((q, qIdx) => {
                     const checked = resultsByQ[q.id];
                     const isBusy = loadingQId === q.id;
+                    const srcBadge = classifyQuestionSourceBadge({
+                      source: q.source,
+                      isVerified: true,
+                      questionStyle:
+                        q.source?.toLowerCase().includes("pyq") ? "pyq" : "conceptual",
+                    });
 
                     return (
                       <div
@@ -835,12 +854,10 @@ export function StructuredLessonWorkspace({
                             Question {qIdx + 1} of {filteredQuestions.length}
                           </span>
                           <div className="flex items-center gap-2">
-                            <span className="rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-2 py-0.5 text-[11px] font-bold capitalize text-slate-600 dark:text-slate-300">
-                              {q.difficulty}
-                            </span>
+                            <DifficultyBars difficulty={q.difficulty} />
                             {q.source && (
                               <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2 py-0.5 text-[11px] font-semibold text-[#1D4ED8] dark:text-cyan-300">
-                                {q.source}
+                                {srcBadge.label}
                               </span>
                             )}
                           </div>

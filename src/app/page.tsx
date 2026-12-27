@@ -31,6 +31,7 @@ import {
   ContentVerificationSection,
   StudentTestimonialsSection,
 } from "@/components/home/HomepageTrustSections";
+import { LearningJourneyPipeline } from "@/components/ui/VisualPrimitives";
 
 export const metadata: Metadata = {
   title: "CEE Nepal | Your Complete CEE Medical Entrance Preparation Platform",
@@ -148,14 +149,30 @@ function CeeStatsAndGridFallback() {
 }
 
 async function CeeLiveStatsAndGridSection() {
-  const data = await loadCeeHomepageStats();
+  const [data, trustData] = await Promise.all([
+    loadCeeHomepageStats(),
+    loadPublicHomepageTrustData(),
+  ]);
 
   return (
     <div className="space-y-12">
       <LiveTelemetryStrip
         totalChapters={data.totalCeeChapters}
         totalMcqs={data.totalPublishedMcqs}
+        publishedLessons={trustData.verificationStats.publishedLessons}
       />
+
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-400">
+            5-Stage Visual Learning Flow
+          </p>
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Covers MBBS, BDS, BSc Nursing, BPH, BPT &amp; Allied Health Sciences
+          </span>
+        </div>
+        <LearningJourneyPipeline />
+      </div>
 
       <div className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5E2DA] dark:border-slate-800 pb-4">

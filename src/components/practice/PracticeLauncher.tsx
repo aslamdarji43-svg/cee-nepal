@@ -16,6 +16,7 @@ import {
   startCustomPracticeAction,
   type PracticeStartResult,
 } from "@/app/dashboard/practice/actions";
+import { getSubjectVisualMeta } from "@/components/ui/VisualPrimitives";
 import type {
   ChapterRecord,
   ExamRecord,
@@ -324,6 +325,74 @@ export function PracticeLauncher({
             </button>
           ))}
         </div>
+
+        {/* Graphical Subject Cards Quick Picker */}
+        {preset !== "combined_pcb" &&
+          preset !== "mat_practice" &&
+          filteredSubjects.length > 0 && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubjectId("");
+                  setChapterId("");
+                  setTopicId("");
+                  setMicroConceptId("");
+                }}
+                className={`rounded-xl border p-3 text-left transition-all ${
+                  subjectId === ""
+                    ? "border-[#0F294A] bg-[#EEF3F9] dark:border-emerald-500 dark:bg-emerald-950/35 shadow-sm"
+                    : "border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900/60 hover:border-slate-300"
+                }`}
+              >
+                <p className="text-xs font-bold text-[#0F294A] dark:text-white">
+                  All Subjects
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+                  {publishedQuestionMeta.filter((q) => !pathwayId || q.pathway_id === pathwayId).length} MCQs
+                </p>
+              </button>
+              {filteredSubjects.map((s) => {
+                const meta = getSubjectVisualMeta(s.title);
+                const SubIcon = meta.icon;
+                const sCount = publishedQuestionMeta.filter(
+                  (q) => q.subject_id === s.id
+                ).length;
+                const active = subjectId === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setSubjectId(s.id);
+                      setChapterId("");
+                      setTopicId("");
+                      setMicroConceptId("");
+                    }}
+                    className={`rounded-xl border border-t-[3px] ${meta.topBorderClass} p-3 text-left transition-all flex items-center gap-2.5 ${
+                      active
+                        ? "border-[#0F294A] bg-white dark:bg-slate-900 ring-2 ring-[#0F294A]/15 dark:ring-emerald-500/25 shadow-sm"
+                        : "border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] hover:border-slate-300"
+                    }`}
+                  >
+                    <span
+                      className={`h-8 w-8 rounded-lg inline-flex items-center justify-center shrink-0 ${meta.iconBoxClass}`}
+                    >
+                      <SubIcon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#0F294A] dark:text-white truncate">
+                        {s.title}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                        {sCount} MCQs
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
         <div className="rounded-lg border border-[#D4DFEA] dark:border-blue-800/80 bg-[#F3F6FA] dark:bg-blue-950/40 px-4 py-2.5 text-xs text-[#0F294A] dark:text-slate-200 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2">

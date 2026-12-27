@@ -16,6 +16,8 @@ import {
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CurriculumSkeleton } from "@/components/curriculum/CurriculumSkeleton";
+import { CircularProgressRing } from "@/components/ui/MotionPrimitives";
+import { ChapterBadgeIcon } from "@/components/ui/VisualPrimitives";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   loadCurriculumDataset,
@@ -131,10 +133,15 @@ async function ChapterDetailContent({
       <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 sm:p-7">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2.5 py-1 text-xs font-semibold text-[#155742] dark:text-emerald-300">
-              {subject.title}
-              {level ? ` • ${level.title}` : ""}
-            </span>
+            <div className="flex items-center gap-2.5">
+              <ChapterBadgeIcon
+                subjectName={subjectBranch?.label ?? subject.title}
+              />
+              <span className="inline-flex rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2.5 py-1 text-xs font-semibold text-[#155742] dark:text-emerald-300">
+                {subject.title}
+                {level ? ` • ${level.title}` : ""}
+              </span>
+            </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F294A] dark:text-white">
               {chapter.title}
             </h1>
@@ -143,24 +150,27 @@ async function ChapterDetailContent({
             </p>
           </div>
 
-          <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-900/90 border border-[#E5E2DA] dark:border-slate-800 p-4 min-w-[230px] space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span>Available Lessons</span>
-              <span className="text-[#0F294A] dark:text-white font-bold">
-                {chapterLessons.length > 0 ? chapterLessons.length : topics.length}
-              </span>
-            </div>
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-              <span>Chapter Status</span>
-              <span className="text-[#1B6B52] dark:text-emerald-300 font-bold">
-                {userId ? `${progressPercent}% Done` : "Sign in"}
-              </span>
-            </div>
-            <div className="h-2 w-full rounded-full bg-[#ECEAE4] dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#1B6B52]"
-                style={{ width: `${userId ? progressPercent : 0}%` }}
+          <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-900/90 border border-[#E5E2DA] dark:border-slate-800 p-4 min-w-[250px] space-y-3">
+            <div className="flex items-center gap-3.5">
+              <CircularProgressRing
+                percent={userId ? progressPercent : 0}
+                size={60}
+                strokeWidth={5.5}
+                accentColor="#1B6B52"
+                label={userId ? `${progressPercent}%` : "New"}
+                sublabel="Done"
               />
+              <div className="space-y-1 text-xs">
+                <p className="font-bold text-[#0F294A] dark:text-white">
+                  {chapterLessons.length > 0 ? chapterLessons.length : topics.length}{" "}
+                  Lessons &amp; Topics
+                </p>
+                <p className="text-slate-500 dark:text-slate-400">
+                  {userId
+                    ? `${completedCount}/${topics.length} topics completed`
+                    : "Sign in to track completion"}
+                </p>
+              </div>
             </div>
             {hasSmartNote && (
               <Link
