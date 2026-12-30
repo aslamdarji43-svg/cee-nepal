@@ -4,8 +4,15 @@ import {
   buildPersonalizedStudyPlan,
   buildSimulatorQuestionSelection,
   buildStrictMecChapterMockSelection,
+  getGroupSimulatorBlueprint,
   normalizeCeeSectionKey,
 } from "../src/lib/learning/engines.ts";
+import { buildRankImprovementRoadmap } from "../src/lib/learning/roadmap.ts";
+import {
+  stripLeadingBullet,
+  stripLeadingStepNumber,
+} from "../src/components/math/formatProse.ts";
+import { renderMixedKatexHtml } from "../src/components/math/katexRender.ts";
 import { computeStudentAnalytics } from "../src/lib/analytics/compute.ts";
 import {
   buildWeeklyPerformanceReport,
@@ -392,4 +399,95 @@ test("MEC 2026 program groups I-IV total 200 marks and preserve Group I default"
   assert.equal(getMecProgramGroupSpec("group_2_allied").id, "group_2_allied");
   assert.equal(getMecProgramGroupSpec("group_3_bph").id, "group_3_bph");
   assert.equal(getMecProgramGroupSpec("group_4_bns").id, "group_4_bns");
+});
+
+test("renderMixedKatexHtml handles bold wrapping math, mhchem reactions, symbols, and invalid syntax fallback cleanly", () => {
+  const boldMathHtml = renderMixedKatexHtml(
+    "**Trap 3 — $9+2$ vs $9+0$ Microtubules ($K = \\infty$)**"
+  );
+  assert.equal(boldMathHtml.includes("**"), false);
+  assert.ok(boldMathHtml.includes("<strong>Trap 3 — "));
+  assert.ok(boldMathHtml.includes('class="katex"'));
+
+  const chemAndPhysicsHtml = renderMixedKatexHtml(
+    "Water $\\ce{2H2 + O2 -> 2H2O}$, Energy $E = mc^2$, Kinetic \\(K = \\frac{1}{2}mv^2\\), pH $\\text{pH} = -\\log[\\text{H}^+]$, $\\lambda = h/p$, units $\\mu\\text{m}, \\Omega, \\theta, \\alpha, \\beta$"
+  );
+  assert.ok(chemAndPhysicsHtml.includes('class="katex"'));
+  assert.equal(chemAndPhysicsHtml.includes("\\("), false);
+  assert.equal(chemAndPhysicsHtml.includes("\\)"), false);
+  assert.equal(chemAndPhysicsHtml.includes("katex-error"), false);
+
+  const invalidFallback = renderMixedKatexHtml("Broken $\\frac{1$ formula");
+  assert.equal(invalidFallback.includes("katex-error"), false);
+  assert.ok(invalidFallback.includes("Equation formatting notice"));
+});
+
+test("stripLeadingBullet and stripLeadingStepNumber eliminate duplicate list prefixes without harming years", () => {
+  assert.equal(
+    stripLeadingBullet("• • Explain the cell theory"),
+    "Explain the cell theory"
+  );
+  assert.equal(stripLeadingBullet("- * Osmosis"), "Osmosis");
+  assert.equal(
+    stripLeadingStepNumber("1. 1 1665 — Robert Hooke"),
+    "1665 — Robert Hooke"
+  );
+  assert.equal(
+    stripLeadingStepNumber("2. 2 1674 — Leeuwenhoek"),
+    "1674 — Leeuwenhoek"
+  );
+  assert.equal(
+    stripLeadingStepNumber("1665 — Robert Hooke"),
+    "1665 — Robert Hooke"
+  );
+});
+
+test("Group I-IV simulator blueprints and roadmaps enforce program-specific weights", () => {
+  const g1 = getGroupSimulatorBlueprint("group_1_mbbs", "full_200");
+  assert.equal(g1.supported, true);
+  assert.equal(g1.totalQuestions, 200);
+  assert.equal(g1.sectionTargets.physics, 50);
+  assert.equal(g1.sectionTargets.chemistry, 50);
+
+  const g2Full = getGroupSimulatorBlueprint("group_2_allied", "full_200");
+  assert.equal(g2Full.supported, false);
+
+  const g2Half = getGroupSimulatorBlueprint("group_2_allied", "half_100");
+  assert.equal(g2Half.supported, true);
+  assert.equal(g2Half.sectionTargets.physics, 22);
+  assert.equal(g2Half.sectionTargets.chemistry, 22);
+
+  const g4Full = getGroupSimulatorBlueprint("group_4_bns", "full_200");
+  assert.equal(g4Full.supported, false);
+
+  const g4Mat = getGroupSimulatorBlueprint("group_4_bns", "sectional_50");
+  assert.equal(g4Mat.supported, true);
+  assert.equal(g4Mat.totalQuestions, 20);
+  assert.equal(g4Mat.sectionTargets.physics, 0);
+  assert.equal(g4Mat.sectionTargets.mat, 20);
+
+  const emptyReport = computeStudentAnalytics({
+    activePathway: null,
+    levels: [],
+    subjects: [],
+    chapters: [],
+    topics: [],
+    lessons: [],
+    attempts: [],
+    answers: [],
+    questions: [],
+    microConcepts: [],
+    lessonProgress: [],
+  });
+  const g4Roadmap = buildRankImprovementRoadmap({
+    report: emptyReport,
+    dueRevisionCount: 0,
+    unresolvedMistakeCount: 0,
+    pendingPlanTasksCount: 0,
+    programGroup: "group_4_bns",
+  });
+  assert.equal(g4Roadmap.liveScaleMaxMarks, 20);
+  assert.equal(g4Roadmap.specialtyPendingMarks, 180);
+  assert.equal(g4Roadmap.subjectProjections.length, 1);
+  assert.equal(g4Roadmap.subjectProjections[0].key, "mat");
 });

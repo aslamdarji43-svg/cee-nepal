@@ -8,7 +8,33 @@ function escapeHtml(raw: string): string {
 }
 
 /**
+ * Removes redundant leading bullet symbols (e.g. "• • text", "- * text")
+ * when the surrounding UI already draws a bullet marker.
+ */
+export function stripLeadingBullet(text: string): string {
+  return text.replace(/^\s*(?:(?:•|\*)\s*|-\s+)+/, "").trimStart();
+}
+
+/**
+ * Removes redundant leading list numbers (e.g. "1. 1 1665 —", "2. step")
+ * when the surrounding UI already renders an ordered step badge or <ol>.
+ */
+export function stripLeadingStepNumber(text: string): string {
+  let out = text.trimStart();
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = out
+      .replace(/^\d{1,3}[.)]\s+/, "")
+      .replace(/^\d{1,2}\s+(?=\d{4}\s*[—–\-:]|\*\*|[A-Z][a-z])/, "")
+      .trimStart();
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+/**
  * Formats safe inline prose (**bold**, *italic*, `code`, and newlines) after escaping HTML.
+ * Preserves @@CEEMATH_N@@ placeholder tokens so formatting spanning inline math stays intact.
  */
 export function formatProseSegment(segment: string): string {
   return escapeHtml(segment)

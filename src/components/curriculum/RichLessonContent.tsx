@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  stripLeadingBullet,
+  stripLeadingStepNumber,
+} from "@/components/math/formatProse";
 import { MathText } from "@/components/math/MathText";
 
 function InlineRichText({ text }: { text: string }) {
@@ -197,25 +201,27 @@ export function RichLessonContent({ content }: { content: string }) {
       continue;
     }
 
-    if (trimmed.startsWith("- ") || trimmed.startsWith("* ")) {
-      const items: string[] = [];
+    if (trimmed.startsWith("- ") || trimmed.startsWith("* ") || trimmed.startsWith("• ")) {
+      const items: Array<{ text: string; nested: boolean }> = [];
       while (
         i < lines.length &&
-        (lines[i].trim().startsWith("- ") || lines[i].trim().startsWith("* "))
+        (lines[i].trim().startsWith("- ") ||
+          lines[i].trim().startsWith("* ") ||
+          lines[i].trim().startsWith("• "))
       ) {
-        const cleanedBullet = lines[i]
-          .trim()
-          .slice(2)
-          .replace(/^[•\-*]\s+/, "")
-          .trim();
-        items.push(cleanedBullet);
+        const leadingSpaces = lines[i].match(/^(\s*)/)?.[1].length ?? 0;
+        const cleanedBullet = stripLeadingBullet(lines[i]);
+        items.push({ text: cleanedBullet, nested: leadingSpaces >= 2 });
         i += 1;
       }
       blocks.push(
         <ul key={`ul-${i}`} className="list-disc pl-5 space-y-1.5 text-sm sm:text-base text-slate-700 dark:text-slate-200">
           {items.map((item, idx) => (
-            <li key={idx}>
-              <InlineRichText text={item} />
+            <li
+              key={idx}
+              className={item.nested ? "ml-5 list-[circle] text-[0.95em]" : ""}
+            >
+              <InlineRichText text={item.text} />
             </li>
           ))}
         </ul>
@@ -223,22 +229,19 @@ export function RichLessonContent({ content }: { content: string }) {
       continue;
     }
 
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const items: string[] = [];
-      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-        const cleanedStep = lines[i]
-          .trim()
-          .replace(/^\d+\.\s+/, "")
-          .replace(/^\d+\.\s+/, "")
-          .trim();
-        items.push(cleanedStep);
+    if (/^\d+[.)]\s+/.test(trimmed)) {
+      const items: Array<{ text: string; nested: boolean }> = [];
+      while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trim())) {
+        const leadingSpaces = lines[i].match(/^(\s*)/)?.[1].length ?? 0;
+        const cleanedStep = stripLeadingStepNumber(lines[i]);
+        items.push({ text: cleanedStep, nested: leadingSpaces >= 2 });
         i += 1;
       }
       blocks.push(
         <ol key={`ol-${i}`} className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-slate-700 dark:text-slate-200">
           {items.map((item, idx) => (
-            <li key={idx}>
-              <InlineRichText text={item} />
+            <li key={idx} className={item.nested ? "ml-5" : ""}>
+              <InlineRichText text={item.text} />
             </li>
           ))}
         </ol>
@@ -255,7 +258,8 @@ export function RichLessonContent({ content }: { content: string }) {
       !lines[i].trim().startsWith("> ") &&
       !lines[i].trim().startsWith("- ") &&
       !lines[i].trim().startsWith("* ") &&
-      !/^\d+\.\s+/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith("• ") &&
+      !/^\d+[.)]\s+/.test(lines[i].trim()) &&
       !/^-{3,}$/.test(lines[i].trim()) &&
       !isTableRow(lines[i])
     ) {

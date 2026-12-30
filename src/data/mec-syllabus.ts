@@ -27,7 +27,21 @@ export interface MecProgramGroupSpec {
   passCriterion: string;
   isDefault: boolean;
   fullBankSupported: boolean;
+  liveScoredQuestions: number;
   readinessNote: string;
+  sectionWeights: {
+    zoology: number;
+    botany: number;
+    chemistry: number;
+    physics: number;
+    mat: number;
+    specialtyPending: number;
+  };
+  nursingSubdivisions?: Array<{
+    area: string;
+    detail: string;
+    bankStatus: "live" | "specialty_pending";
+  }>;
   distribution: MecProgramSectionRow[];
 }
 
@@ -39,8 +53,9 @@ export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
   {
     id: "group_1_mbbs",
     code: "Group I",
-    shortLabel: "MBBS / BDS / B.Sc. Nursing / Midwifery",
-    programsLabel: "MBBS, BDS, B.Sc. Nursing, B.Sc. Midwifery, BASLP & Perfusion Tech",
+    shortLabel: "MBBS / BDS / B.Sc. Nursing / Midwifery / BASLP",
+    programsLabel:
+      "MBBS, BDS, B.Sc. Nursing, B.Sc. Midwifery, BASLP & B. Perfusion Technology",
     totalQuestions: 200,
     durationMinutes: 180,
     marksPerCorrect: 1,
@@ -48,7 +63,16 @@ export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
     passCriterion: "50th percentile",
     isDefault: true,
     fullBankSupported: true,
+    liveScoredQuestions: 200,
     readinessNote: "Full 200-Q chapterwise mock bank live across all 32 MEC chapters.",
+    sectionWeights: {
+      zoology: 40,
+      botany: 40,
+      chemistry: 50,
+      physics: 50,
+      mat: 20,
+      specialtyPending: 0,
+    },
     distribution: [
       { label: "Physics", questions: 50, pct: 25, color: "bg-[#0F294A]", bankStatus: "live" },
       { label: "Chemistry", questions: 50, pct: 25, color: "bg-[#1D4E89]", bankStatus: "live" },
@@ -60,8 +84,9 @@ export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
   {
     id: "group_2_allied",
     code: "Group II",
-    shortLabel: "BAMS / MLT / MIT / BPT / B.Pharm / Optometry",
-    programsLabel: "BAMS, B.Sc. MLT, B.Sc. MIT, BPT, B. Pharmacy & B. Optometry",
+    shortLabel: "BAMS / MLT / MIT / Radiotherapy / BPT / B.Pharm / Optometry",
+    programsLabel:
+      "BAMS, B.Sc. MLT, B.Sc. MIT, B.Sc. Radiotherapy Technology, BPT, B. Pharmacy & B. Optometry",
     totalQuestions: 200,
     durationMinutes: 180,
     marksPerCorrect: 1,
@@ -69,8 +94,17 @@ export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
     passCriterion: "50th percentile",
     isDefault: false,
     fullBankSupported: false,
+    liveScoredQuestions: 180,
     readinessNote:
       "Science & MAT sections (180 Qs: Zoology 40, Botany 40, Chemistry 40, Physics 40, MAT 20) are live; the 20-Q program-specific PCL component awaits dedicated verified PCL MCQs.",
+    sectionWeights: {
+      zoology: 40,
+      botany: 40,
+      chemistry: 40,
+      physics: 40,
+      mat: 20,
+      specialtyPending: 20,
+    },
     distribution: [
       { label: "Zoology", questions: 40, pct: 20, color: "bg-[#8B3A3A]", bankStatus: "live" },
       { label: "Botany", questions: 40, pct: 20, color: "bg-[#1B6B52]", bankStatus: "live" },
@@ -92,8 +126,17 @@ export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
     passCriterion: "50th percentile",
     isDefault: false,
     fullBankSupported: false,
+    liveScoredQuestions: 180,
     readinessNote:
       "Science & MAT sections (180 Qs: Zoology 40, Botany 40, Chemistry 40, Physics 40, MAT 20) are live; the 20-Q Pre-requisite Health Knowledge module awaits dedicated verified MCQs.",
+    sectionWeights: {
+      zoology: 40,
+      botany: 40,
+      chemistry: 40,
+      physics: 40,
+      mat: 20,
+      specialtyPending: 20,
+    },
     distribution: [
       { label: "Zoology", questions: 40, pct: 20, color: "bg-[#8B3A3A]", bankStatus: "live" },
       { label: "Botany", questions: 40, pct: 20, color: "bg-[#1B6B52]", bankStatus: "live" },
@@ -115,8 +158,37 @@ export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
     passCriterion: "50th percentile",
     isDefault: false,
     fullBankSupported: false,
+    liveScoredQuestions: 20,
     readinessNote:
-      "MAT (20 Qs) is live; Core Nursing Subjects (150 Qs) and Basic & Integrated Health Science (30 Qs) follow the official PCL Nursing syllabus and await specialty MCQ uploads.",
+      "MAT (20 Qs) is live for timed practice; Core Nursing Subjects (150 Qs) and Basic & Integrated Health Science applied to Nursing (30 Qs) follow the official PCL Nursing syllabus and are kept strictly separate from general PCB MCQs.",
+    sectionWeights: {
+      zoology: 0,
+      botany: 0,
+      chemistry: 0,
+      physics: 0,
+      mat: 20,
+      specialtyPending: 180,
+    },
+    nursingSubdivisions: [
+      {
+        area: "Core Nursing Subjects (150 Qs)",
+        detail:
+          "Medical-Surgical Nursing, Obstetric & Gynaecological / Midwifery Nursing, Child Health Nursing, Community Health Nursing, Fundamentals of Nursing, Psychiatric Nursing & Leadership/Management.",
+        bankStatus: "specialty_pending",
+      },
+      {
+        area: "Basic & Integrated Health Science Applied to Nursing (30 Qs)",
+        detail:
+          "Applied Anatomy & Physiology, Microbiology & Infection Control, Clinical Pharmacology, Nutrition & Biochemistry for Nursing Practice.",
+        bankStatus: "specialty_pending",
+      },
+      {
+        area: "Mental Agility Test — MAT (20 Qs)",
+        detail:
+          "Verbal reasoning, numerical & logical deduction, spatial patterns, and timed analytical aptitude.",
+        bankStatus: "live",
+      },
+    ],
     distribution: [
       { label: "Core Nursing Subjects", questions: 150, pct: 75, color: "bg-[#1B6B52]", bankStatus: "specialty_pending" },
       { label: "Basic & Integrated Health Science", questions: 30, pct: 15, color: "bg-[#1D4E89]", bankStatus: "specialty_pending" },

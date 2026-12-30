@@ -15,6 +15,7 @@ import {
   Search,
   Sigma,
 } from "lucide-react";
+import { stripLeadingStepNumber } from "@/components/math/formatProse";
 import { MathText } from "@/components/math/MathText";
 import type {
   NormalizedFormulaItem,
@@ -243,7 +244,7 @@ export function FormulaSheetPanel({
                       {v.unit ? (
                         <span className="text-slate-500 dark:text-slate-400">
                           {" "}
-                          ({v.unit})
+                          (<MathText text={v.unit} />)
                         </span>
                       ) : null}
                     </div>
@@ -294,7 +295,7 @@ export function FormulaSheetPanel({
                   <ol className="space-y-1 list-decimal list-inside text-slate-700 dark:text-slate-200">
                     {f.solvedExample.steps.map((st, idx) => (
                       <li key={idx}>
-                        <MathText text={st} />
+                        <MathText text={stripLeadingStepNumber(st)} />
                       </li>
                     ))}
                   </ol>

@@ -1,4 +1,6 @@
+import { getMecProgramGroupSpec } from "../../data/mec-syllabus.ts";
 import type {
+  CeeProgramGroup,
   MistakeErrorCategory,
   MistakeMasteryStatus,
   QuestionDifficulty,
@@ -459,15 +461,131 @@ export interface SimulatorCandidateQuestion {
   section: CeeSectionKey;
 }
 
+export interface GroupSimulatorBlueprint extends SimulatorBlueprint {
+  supported: boolean;
+  unsupportedReason?: string;
+}
+
+/**
+ * Resolves the exact simulator section distribution and support status for any
+ * MEC Revised 2026 program group (Groups I–IV) without mixing PCB weights improperly.
+ */
+export function getGroupSimulatorBlueprint(
+  groupId: CeeProgramGroup | null | undefined,
+  tier: SimulatorTier
+): GroupSimulatorBlueprint {
+  const spec = getMecProgramGroupSpec(groupId);
+  if (spec.id === "group_1_mbbs") {
+    return { ...CEE_SIMULATOR_BLUEPRINTS[tier], supported: true };
+  }
+
+  if (spec.id === "group_4_bns") {
+    if (tier === "sectional_50") {
+      return {
+        tier: "sectional_50",
+        label: "Group IV MAT Benchmark Drill (20 MCQs)",
+        subtitle:
+          "18-minute timed MAT section aligned strictly to BNS/BMS Group IV weighting (MAT 20 Qs); zero PCB questions mixed in.",
+        totalQuestions: 20,
+        durationMinutes: 18,
+        sectionTargets: {
+          physics: 0,
+          chemistry: 0,
+          botany: 0,
+          zoology: 0,
+          mat: 20,
+        },
+        supported: true,
+      };
+    }
+    return {
+      tier,
+      label:
+        tier === "full_200"
+          ? "Full BNS / BMS Exam (200 MCQs · PCL Pending)"
+          : "Half-Length BNS / BMS Mock (PCL Pending)",
+      subtitle: spec.readinessNote,
+      totalQuestions: tier === "full_200" ? 200 : 100,
+      durationMinutes: tier === "full_200" ? 180 : 90,
+      sectionTargets: {
+        physics: 0,
+        chemistry: 0,
+        botany: 0,
+        zoology: 0,
+        mat: spec.sectionWeights.mat,
+      },
+      supported: false,
+      unsupportedReason: spec.readinessNote,
+    };
+  }
+
+  // Group II & Group III share exact 40Z / 40B / 40C / 40P / 20 MAT live core (180 Qs live + 20 PCL pending)
+  if (tier === "full_200") {
+    return {
+      tier: "full_200",
+      label: `Full ${spec.code} Mock (200 MCQs · 20 PCL Pending)`,
+      subtitle: spec.readinessNote,
+      totalQuestions: 200,
+      durationMinutes: 180,
+      sectionTargets: {
+        zoology: spec.sectionWeights.zoology,
+        botany: spec.sectionWeights.botany,
+        chemistry: spec.sectionWeights.chemistry,
+        physics: spec.sectionWeights.physics,
+        mat: spec.sectionWeights.mat,
+      },
+      supported: false,
+      unsupportedReason: spec.readinessNote,
+    };
+  }
+
+  if (tier === "half_100") {
+    return {
+      tier: "half_100",
+      label: `${spec.code} Science + MAT Mock (100 MCQs)`,
+      subtitle:
+        "90-minute drill scaled strictly to Group II/III Science+MAT weights (22Z · 22B · 22C · 22P · 12 MAT).",
+      totalQuestions: 100,
+      durationMinutes: 90,
+      sectionTargets: {
+        zoology: 22,
+        botany: 22,
+        chemistry: 22,
+        physics: 22,
+        mat: 12,
+      },
+      supported: true,
+    };
+  }
+
+  return {
+    tier: "sectional_50",
+    label: `${spec.code} Diagnostic Sprint (50 MCQs)`,
+    subtitle:
+      "45-minute balanced drill scaled strictly to Group II/III weights (11Z · 11B · 11C · 11P · 6 MAT).",
+    totalQuestions: 50,
+    durationMinutes: 45,
+    sectionTargets: {
+      zoology: 11,
+      botany: 11,
+      chemistry: 11,
+      physics: 11,
+      mat: 6,
+    },
+    supported: true,
+  };
+}
+
 /**
  * Allocates simulator questions proportionally across sections and fills any residual quota from remaining pool.
  */
 export function buildSimulatorQuestionSelection(
   pool: SimulatorCandidateQuestion[],
   tier: SimulatorTier,
-  randomShuffle: <T>(items: T[]) => T[]
+  randomShuffle: <T>(items: T[]) => T[],
+  blueprintOverride?: SimulatorBlueprint
 ): { questionIds: string[]; sectionCounts: Record<CeeSectionKey, number> } {
-  const blueprint = CEE_SIMULATOR_BLUEPRINTS[tier];
+  const blueprint = blueprintOverride ?? CEE_SIMULATOR_BLUEPRINTS[tier];
   const buckets: Record<CeeSectionKey, string[]> = {
     physics: [],
     chemistry: [],
@@ -499,8 +617,15 @@ export function buildSimulatorQuestionSelection(
   });
 
   if (chosen.size < blueprint.totalQuestions) {
+    const allowedSections = new Set(
+      (Object.keys(blueprint.sectionTargets) as CeeSectionKey[]).filter(
+        (k) => blueprint.sectionTargets[k] > 0
+      )
+    );
     const leftovers = randomShuffle(
-      pool.filter((item) => !chosen.has(item.id))
+      pool.filter(
+        (item) => !chosen.has(item.id) && allowedSections.has(item.section)
+      )
     );
     for (const item of leftovers) {
       if (chosen.size >= blueprint.totalQuestions) break;

@@ -13,6 +13,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
+import { getMecProgramGroupSpec } from "@/data/mec-syllabus";
 import {
   loadStudentAnalyticsReport,
   MIN_WEAK_ASSESSMENT_QUESTIONS,
@@ -61,6 +62,10 @@ export default async function StudentAnalyticsPage() {
     userId,
     profile.learning_pathway
   );
+  const groupSpec =
+    profile.learning_pathway === "cee-mecee-bl"
+      ? getMecProgramGroupSpec(profile.cee_program_group)
+      : null;
   const { overview, learningIntegration } = report;
 
   return (
@@ -78,6 +83,7 @@ export default async function StudentAnalyticsPage() {
             <span className="inline-flex items-center gap-1 rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2.5 py-0.5 font-semibold text-[#155742] dark:text-emerald-300">
               <Compass className="h-3.5 w-3.5" />
               Pathway Scope: {report.pathway?.title ?? profile.learning_pathway}
+              {groupSpec ? ` · ${groupSpec.code} (${groupSpec.shortLabel})` : ""}
             </span>
             <span>
               Metrics are strictly isolated to your active learning pathway.

@@ -81,16 +81,15 @@ async function SubjectDetailContent({
       (r.chapter_id ? subjectChapterIds.has(r.chapter_id) : false)
   );
 
-  const totalLessons = chapters.reduce(
-    (sum, c) => sum + (c.lessonCount > 0 ? c.lessonCount : c.topicCount),
-    0
-  );
-  const completedLessons = chapters.reduce(
+  const totalTopics = chapters.reduce((sum, c) => sum + c.topicCount, 0);
+  const actualLessonCount = chapters.reduce((sum, c) => sum + c.lessonCount, 0);
+  const progressUnits = actualLessonCount > 0 ? actualLessonCount : totalTopics;
+  const completedUnits = chapters.reduce(
     (sum, c) => sum + c.completedCount,
     0
   );
   const progressPercent =
-    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+    progressUnits > 0 ? Math.round((completedUnits / progressUnits) * 100) : 0;
 
   const explorerItems: SubjectChapterCardItem[] = chapters.map((c) => ({
     id: c.chapter.id,
@@ -180,9 +179,9 @@ async function SubjectDetailContent({
               />
               <div className="flex-1 space-y-2 min-w-0">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-                  <span>Resources</span>
+                  <span>{actualLessonCount > 0 ? "Published Lessons" : "Topics"}</span>
                   <span className="text-[#0F294A] dark:text-white font-bold tabular-nums">
-                    {totalLessons}
+                    {actualLessonCount > 0 ? actualLessonCount : totalTopics}
                   </span>
                 </div>
                 <AnimatedProgressBar
@@ -190,7 +189,8 @@ async function SubjectDetailContent({
                   heightClass="h-1.5"
                 />
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {completedLessons}/{totalLessons} lessons complete
+                  {completedUnits}/{progressUnits}{" "}
+                  {actualLessonCount > 0 ? "lessons" : "topics"} complete · {totalTopics} topics
                 </p>
               </div>
             </div>

@@ -83,10 +83,27 @@ export function saveChapterForOffline(
     detail,
   };
   safeWriteJson(OFFLINE_NOTES_STORAGE_KEY, map);
-  notifySwCacheUrls([
+  const dynamicStaticUrls: string[] = [
     `/dashboard/notes/${detail.chapter.slug}`,
     "/dashboard/notes",
-  ]);
+    "/offline",
+  ];
+  if (typeof performance !== "undefined" && performance.getEntriesByType) {
+    try {
+      const resources = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+      for (const entry of resources) {
+        if (
+          entry.name.includes("/_next/static/css/") ||
+          entry.name.includes("/_next/static/media/")
+        ) {
+          dynamicStaticUrls.push(new URL(entry.name).pathname);
+        }
+      }
+    } catch {
+      // Ignore performance API issues
+    }
+  }
+  notifySwCacheUrls(Array.from(new Set(dynamicStaticUrls)));
   return Object.values(map);
 }
 

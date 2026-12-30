@@ -7,7 +7,7 @@ import { fetchAllRows } from "@/lib/supabase/paginate";
 import {
   buildSimulatorQuestionSelection,
   buildStrictMecChapterMockSelection,
-  CEE_SIMULATOR_BLUEPRINTS,
+  getGroupSimulatorBlueprint,
   normalizeCeeSectionKey,
   type ChapterBlueprintQuota,
   type StrictBlueprintCandidate,
@@ -36,9 +36,12 @@ export async function startCeeSimulatorAction(
     formData.get("programGroup") ?? "group_1_mbbs"
   ) as CeeProgramGroup;
   const groupSpec = getMecProgramGroupSpec(programGroupRaw);
-  if (tier === "full_200" && !groupSpec.fullBankSupported) {
+  const blueprint = getGroupSimulatorBlueprint(groupSpec.id, tier);
+  if (!blueprint.supported) {
     return {
-      error: `${groupSpec.code} (${groupSpec.shortLabel}) requires dedicated specialty PCL MCQs before launching a full 200-Q official mock. Switch to Group I for a 200-Q mock or run a 50-Q / 100-Q Science & MAT sprint.`,
+      error:
+        blueprint.unsupportedReason ??
+        `${groupSpec.code} (${groupSpec.shortLabel}) requires dedicated specialty MCQs before launching this mock tier.`,
     };
   }
   const negRaw = Number(formData.get("negativeMarks") ?? 0.25);
@@ -113,10 +116,9 @@ export async function startCeeSimulatorAction(
   ).filter((c) => subjectMap.has(c.subject_id));
   const chapterMap = new Map(officialChapters.map((c) => [c.id, c]));
 
-  const blueprint = CEE_SIMULATOR_BLUEPRINTS[tier];
   let questionIds: string[] = [];
 
-  if (tier === "full_200") {
+  if (tier === "full_200" && groupSpec.id === "group_1_mbbs") {
     const quotas: ChapterBlueprintQuota[] = officialChapters
       .filter((c) => Number(c.mec_question_weight) > 0)
       .map((c) => {
@@ -197,7 +199,8 @@ export async function startCeeSimulatorAction(
     questionIds = buildSimulatorQuestionSelection(
       pool,
       tier,
-      shuffleItems
+      shuffleItems,
+      blueprint
     ).questionIds;
   }
 
@@ -207,8 +210,8 @@ export async function startCeeSimulatorAction(
 
   const attemptTitle =
     tier === "full_200"
-      ? `Official 200-Q MEC Blueprint Mock (${questionIds.length} Qs)`
-      : `${blueprint.label} — Practice Sprint (${questionIds.length} Qs)`;
+      ? `Official 200-Q ${groupSpec.code} MEC Mock (${questionIds.length} Qs)`
+      : `${groupSpec.code} · ${blueprint.label}`;
 
   const { attemptId, error } = await createAttemptWithQuestions({
     supabase,

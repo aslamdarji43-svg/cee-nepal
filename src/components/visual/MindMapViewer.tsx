@@ -101,6 +101,7 @@ export function MindMapViewer({ items, onNavigateNode }: MindMapViewerProps) {
   const [isDragging, setIsDragging] = useState(false);
   const dragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const [selectedNode, setSelectedNode] = useState<MindMapNode | null>(null);
+  const [visualDiagramMode, setVisualDiagramMode] = useState(true);
   const [mobileView, setMobileView] = useState(false);
 
   if (!current) {
@@ -324,6 +325,18 @@ export function MindMapViewer({ items, onNavigateNode }: MindMapViewerProps) {
 
           <button
             type="button"
+            onClick={() => setVisualDiagramMode((v) => !v)}
+            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+              visualDiagramMode
+                ? "border-[#0F294A] bg-[#0F294A] text-white dark:border-[#1B6B52] dark:bg-[#1B6B52]"
+                : "border-[#E5E2DA] dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            }`}
+          >
+            {visualDiagramMode ? "SVG Graph + Tree" : "Tree View Only"}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setMobileView((v) => !v)}
             className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 dark:text-slate-200 sm:hidden"
           >
@@ -348,6 +361,175 @@ export function MindMapViewer({ items, onNavigateNode }: MindMapViewerProps) {
           Drag background to pan &bull; Click any branch to inspect or jump to lesson
         </span>
       </div>
+
+      {/* Interactive Radial SVG Node-Edge Visual Graph */}
+      {visualDiagramMode && current.mindMap.branches.length > 0 && (
+        <div className="rounded-xl border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] p-3 sm:p-4 overflow-x-auto">
+          {(() => {
+            const branches = current.mindMap.branches.slice(0, 12);
+            const leftCount = Math.ceil(branches.length / 2);
+            const leftBranches = branches.slice(0, leftCount);
+            const rightBranches = branches.slice(leftCount);
+            const rowCount = Math.max(leftBranches.length, rightBranches.length, 1);
+            const svgHeight = Math.max(280, rowCount * 74 + 40);
+            const centerX = 420;
+            const centerY = svgHeight / 2;
+
+            const truncateSvgLabel = (str: string) =>
+              str.replace(/\$|\\\(|\\\)|\\ce\{|\}/g, "").slice(0, 26);
+
+            const colorByType = (nt: MindMapNodeType) => {
+              if (nt === "formula") return "#4338CA";
+              if (nt === "mechanism") return "#0F766E";
+              if (nt === "definition") return "#155742";
+              if (nt === "exam_fact") return "#B45309";
+              return "#1D4E89";
+            };
+
+            return (
+              <svg
+                viewBox={`0 0 840 ${svgHeight}`}
+                role="img"
+                aria-label={`Visual mind map diagram for ${current.mindMap.centralTopic}`}
+                className="w-full min-w-[620px] h-auto"
+              >
+                <title>{current.mindMap.centralTopic} Visual Mind Map</title>
+                <desc>
+                  Node-edge concept map connecting {current.mindMap.centralTopic} to{" "}
+                  {branches.map((b) => b.label).join(", ")}.
+                </desc>
+
+                {/* Connectors + Side Topic Nodes */}
+                {leftBranches.map((br, idx) => {
+                  const y =
+                    ((idx + 0.5) / Math.max(1, leftBranches.length)) *
+                      (svgHeight - 36) +
+                    18;
+                  const x = 155;
+                  const stroke = colorByType(br.nodeType);
+                  const isSel = selectedNode?.id === br.id;
+                  return (
+                    <g
+                      key={br.id}
+                      onClick={() => {
+                        setSelectedNode(br);
+                        toggleNode(br.id);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <path
+                        d={`M ${centerX - 88} ${centerY} C ${centerX - 165} ${centerY}, ${x + 150} ${y}, ${x + 88} ${y}`}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={isSel ? 3 : 2}
+                        strokeOpacity={isSel ? 1 : 0.65}
+                      />
+                      <rect
+                        x={x - 135}
+                        y={y - 21}
+                        width={223}
+                        height={42}
+                        rx={10}
+                        fill={isSel ? stroke : "#ffffff"}
+                        stroke={stroke}
+                        strokeWidth={isSel ? 2.5 : 1.5}
+                      />
+                      <text
+                        x={x - 24}
+                        y={y + 4}
+                        textAnchor="middle"
+                        fontSize="11.5"
+                        fontWeight="700"
+                        fill={isSel ? "#ffffff" : "#0F294A"}
+                      >
+                        {truncateSvgLabel(br.label)}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {rightBranches.map((br, idx) => {
+                  const y =
+                    ((idx + 0.5) / Math.max(1, rightBranches.length)) *
+                      (svgHeight - 36) +
+                    18;
+                  const x = 685;
+                  const stroke = colorByType(br.nodeType);
+                  const isSel = selectedNode?.id === br.id;
+                  return (
+                    <g
+                      key={br.id}
+                      onClick={() => {
+                        setSelectedNode(br);
+                        toggleNode(br.id);
+                      }}
+                      className="cursor-pointer"
+                    >
+                      <path
+                        d={`M ${centerX + 88} ${centerY} C ${centerX + 165} ${centerY}, ${x - 150} ${y}, ${x - 88} ${y}`}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={isSel ? 3 : 2}
+                        strokeOpacity={isSel ? 1 : 0.65}
+                      />
+                      <rect
+                        x={x - 88}
+                        y={y - 21}
+                        width={223}
+                        height={42}
+                        rx={10}
+                        fill={isSel ? stroke : "#ffffff"}
+                        stroke={stroke}
+                        strokeWidth={isSel ? 2.5 : 1.5}
+                      />
+                      <text
+                        x={x + 24}
+                        y={y + 4}
+                        textAnchor="middle"
+                        fontSize="11.5"
+                        fontWeight="700"
+                        fill={isSel ? "#ffffff" : "#0F294A"}
+                      >
+                        {truncateSvgLabel(br.label)}
+                      </text>
+                    </g>
+                  );
+                })}
+
+                {/* Central Hub */}
+                <rect
+                  x={centerX - 92}
+                  y={centerY - 30}
+                  width={184}
+                  height={60}
+                  rx={14}
+                  fill="#0F294A"
+                />
+                <text
+                  x={centerX}
+                  y={centerY - 3}
+                  textAnchor="middle"
+                  fontSize="10"
+                  fontWeight="700"
+                  fill="#7CD4B2"
+                >
+                  CHAPTER HUB
+                </text>
+                <text
+                  x={centerX}
+                  y={centerY + 14}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="700"
+                  fill="#ffffff"
+                >
+                  {truncateSvgLabel(current.mindMap.centralTopic)}
+                </text>
+              </svg>
+            );
+          })()}
+        </div>
+      )}
 
       {/* Interactive Pan/Zoom Canvas (Desktop/Tablet) or Clean Tree List */}
       <div

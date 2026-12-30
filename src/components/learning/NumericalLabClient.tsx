@@ -12,6 +12,7 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
+import { stripLeadingStepNumber } from "@/components/math/formatProse";
 import { MathText } from "@/components/math/MathText";
 import { ReportContentErrorButton } from "@/components/ui/ReportContentErrorButton";
 import { startCustomPracticeAction } from "@/app/dashboard/practice/actions";
@@ -282,19 +283,46 @@ export function NumericalLabClient({
                   </div>
 
                   {st.hint && item.formulaHint && (
-                    <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/20 p-4 space-y-2">
+                    <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/20 p-4 space-y-2.5">
                       <p className="text-xs font-extrabold text-amber-900 dark:text-amber-200">
-                        Formula Hint: {item.formulaHint.title}
+                        Formula &amp; Units Hint: <MathText text={item.formulaHint.title} />
                       </p>
-                      <div className="text-sm font-semibold text-[#0B1F3A] dark:text-white">
+                      <div className="text-sm font-semibold text-[#0B1F3A] dark:text-white overflow-x-auto">
                         <MathText text={item.formulaHint.formulaLatex} />
                       </div>
+                      {item.formulaHint.variables.length > 0 && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                          {item.formulaHint.variables.map((v, vIdx) => (
+                            <div
+                              key={`${item.id}-var-${vIdx}`}
+                              className="rounded-lg bg-white/80 dark:bg-slate-900/70 border border-amber-200/70 dark:border-amber-900/60 px-2.5 py-1.5 text-slate-700 dark:text-slate-200"
+                            >
+                              <strong className="text-[#0B1F3A] dark:text-white">
+                                <MathText text={v.symbol} />:
+                              </strong>{" "}
+                              <MathText text={v.meaning} />
+                              {v.unit ? (
+                                <>
+                                  {" ("}
+                                  <MathText text={v.unit} />
+                                  {")"}
+                                </>
+                              ) : null}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                       {item.formulaHint.siUnit && (
-                        <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                          SI Unit: <strong>{item.formulaHint.siUnit}</strong>
-                          {item.formulaHint.dimensions
-                            ? ` • Dimensions: ${item.formulaHint.dimensions}`
-                            : ""}
+                        <p className="text-xs text-slate-700 dark:text-slate-300">
+                          <strong>SI Unit:</strong>{" "}
+                          <MathText text={item.formulaHint.siUnit} />
+                          {item.formulaHint.dimensions ? (
+                            <>
+                              {" "}
+                              • <strong>Dimensions:</strong>{" "}
+                              <MathText text={item.formulaHint.dimensions} />
+                            </>
+                          ) : null}
                         </p>
                       )}
                     </div>
@@ -310,15 +338,34 @@ export function NumericalLabClient({
                           <span className="h-5 w-5 rounded-full bg-[#1D4ED8] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                             {sIdx + 1}
                           </span>
-                          <MathText text={step} />
+                          <MathText text={stripLeadingStepNumber(step)} />
                         </li>
                       ))}
                     </ol>
                   )}
 
                   {st.answer && item.numerical.finalAnswer && (
-                    <div className="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm font-bold text-emerald-900 dark:text-emerald-200">
-                      Final Answer: <MathText text={item.numerical.finalAnswer} />
+                    <div className="space-y-2.5">
+                      <div className="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3 text-sm font-bold text-emerald-900 dark:text-emerald-200">
+                        Final Answer: <MathText text={item.numerical.finalAnswer} />
+                      </div>
+                      {item.formulaHint?.examTip && (
+                        <div className="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/60 dark:bg-rose-950/25 px-4 py-2.5 text-xs text-rose-900 dark:text-rose-200">
+                          <strong>Common Mistake / MEC Exam Tip:</strong>{" "}
+                          <MathText text={item.formulaHint.examTip} />
+                        </div>
+                      )}
+                      {pathwayId && item.chapterId && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            href={`/dashboard/practice?chapterId=${item.chapterId}&sourceFilter=numerical_only`}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95"
+                          >
+                            <PlayCircle className="h-3.5 w-3.5" />
+                            Practice Related Numericals in {item.chapterTitle}
+                          </Link>
+                        </div>
+                      )}
                     </div>
                   )}
                 </article>

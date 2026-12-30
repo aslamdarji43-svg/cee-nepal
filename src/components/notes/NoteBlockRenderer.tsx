@@ -18,6 +18,10 @@ import {
   Sparkles,
   XCircle,
 } from "lucide-react";
+import {
+  stripLeadingBullet,
+  stripLeadingStepNumber,
+} from "@/components/math/formatProse";
 import { MathText } from "@/components/math/MathText";
 import { NoteFlowchart } from "./NoteFlowchart";
 import { BuiltinSvgDiagram, UploadedDiagramViewer } from "./SvgDiagramRegistry";
@@ -111,7 +115,13 @@ function FormulaCardView({ block }: { block: FormulaCardBlock }) {
                     <MathText text={v.symbol} />:
                   </strong>{" "}
                   <MathText text={v.meaning} />
-                  {v.unit ? ` (${v.unit})` : ""}
+                  {v.unit ? (
+                    <>
+                      {" ("}
+                      <MathText text={v.unit} />
+                      {")"}
+                    </>
+                  ) : null}
                 </div>
               ))}
             </div>
@@ -345,7 +355,7 @@ export function NoteBlockRenderer({
               <li key={idx} className="flex items-start gap-2 leading-relaxed">
                 <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#1D4ED8] shrink-0" />
                 <span>
-                  <MathText text={b} />
+                  <MathText text={stripLeadingBullet(b)} />
                 </span>
               </li>
             ))}
@@ -376,7 +386,7 @@ export function NoteBlockRenderer({
                   {idx + 1}
                 </span>
                 <span className="leading-relaxed">
-                  <MathText text={step} />
+                  <MathText text={stripLeadingStepNumber(step)} />
                 </span>
               </li>
             ))}
@@ -546,7 +556,7 @@ export function NoteBlockRenderer({
               <li key={i} className="flex items-start gap-2 text-xs sm:text-sm leading-relaxed">
                 <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${isTrap ? "bg-amber-600" : "bg-emerald-600"}`} />
                 <span>
-                  <MathText text={p} />
+                  <MathText text={stripLeadingBullet(p)} />
                 </span>
               </li>
             ))}

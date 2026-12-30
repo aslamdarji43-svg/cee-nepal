@@ -54,6 +54,7 @@ export default async function RankRoadmapPage() {
     dueRevisionCount: dueRevRes.count ?? 0,
     unresolvedMistakeCount: mistakesRes.count ?? 0,
     pendingPlanTasksCount: planRes.count ?? 0,
+    programGroup: profile.cee_program_group,
   });
 
   return (
@@ -63,10 +64,10 @@ export default async function RankRoadmapPage() {
           <div className="space-y-2 max-w-3xl">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
               <Compass className="h-3.5 w-3.5" />
-              Rule-Based Rank Improvement Roadmap
+              {roadmap.programGroupCode} Rank Improvement Roadmap ({roadmap.programGroupLabel})
             </span>
             <h1 className="font-display text-2xl sm:text-3xl font-bold">
-              Your Personalized Path to 150+ / 200 in MECEE-BL
+              Your Personalized Path to {roadmap.targetScoreOutOf200}+ / {roadmap.liveScaleMaxMarks} ({roadmap.programGroupCode})
             </h1>
             <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
               Every recommendation below is calculated strictly from your real graded answers (
@@ -86,23 +87,25 @@ export default async function RankRoadmapPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-lg bg-white/10 border border-white/15 p-4">
             <p className="text-xs font-semibold text-emerald-200">
-              Weighted CEE Projection
+              Weighted {roadmap.programGroupCode} Projection
             </p>
             <p className="font-display text-2xl font-bold mt-1 tabular-nums">
               {roadmap.projectedScoreOutOf200 !== null
-                ? `${roadmap.projectedScoreOutOf200} / 200`
+                ? `${roadmap.projectedScoreOutOf200} / ${roadmap.liveScaleMaxMarks}`
                 : "Needs ≥10 MCQs"}
             </p>
             <p className="text-[11px] text-slate-200 mt-0.5">
               {roadmap.hasSufficientData
-                ? "Scaled by official 40/40/50/50/20 subject weights"
+                ? roadmap.specialtyPendingMarks > 0
+                  ? `Scaled on ${roadmap.liveScaleMaxMarks} live marks (${roadmap.specialtyPendingMarks} PCL/Health Qs pending)`
+                  : "Scaled by official Group I 40/40/50/50/20 weights"
                 : `${report.overview.totalQuestionsAttempted}/10 diagnostic questions done`}
             </p>
           </div>
           <div className="rounded-lg bg-white/10 border border-white/15 p-4">
             <p className="text-xs font-semibold text-emerald-200">Target Score Benchmark</p>
             <p className="font-display text-2xl font-bold mt-1 tabular-nums">
-              {roadmap.targetScoreOutOf200} / 200
+              {roadmap.targetScoreOutOf200} / {roadmap.liveScaleMaxMarks}
             </p>
             <p className="text-[11px] text-slate-200 mt-0.5">
               {roadmap.gapToTarget !== null
@@ -184,7 +187,7 @@ export default async function RankRoadmapPage() {
         <section className="lg:col-span-5 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-6 shadow-xs space-y-4">
           <h2 className="font-display text-base font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
             <Target className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
-            MEC 200-Mark Subject Breakdown
+            {roadmap.programGroupCode} Subject Breakdown ({roadmap.liveScaleMaxMarks} Live Qs)
           </h2>
           <div className="space-y-3">
             {roadmap.subjectProjections.map((sub) => (

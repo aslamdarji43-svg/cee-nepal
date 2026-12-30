@@ -1,4 +1,5 @@
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
+import { getMecProgramGroupSpec } from "@/data/mec-syllabus";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
 import { loadPracticeCatalog } from "@/lib/exams/repository";
 import { OmrPracticeLauncherClient } from "@/components/practice/OmrPracticeLauncherClient";
@@ -58,10 +59,20 @@ export default async function OmrPracticePage() {
     }))
     .filter((c) => c.questionCount > 0);
 
+  const activeGroupSpec =
+    activePathway?.slug === "cee-mecee-bl"
+      ? getMecProgramGroupSpec(profile.cee_program_group)
+      : null;
+
   return (
     <OmrPracticeLauncherClient
       pathwayId={pathwayId}
-      pathwayTitle={activePathway?.title ?? "CEE / MECEE-BL"}
+      pathwayTitle={
+        activeGroupSpec
+          ? `${activePathway?.title ?? "CEE / MECEE-BL"} (${activeGroupSpec.code})`
+          : activePathway?.title ?? "CEE / MECEE-BL"
+      }
+      programGroupNote={activeGroupSpec?.readinessNote}
       subjects={pathwaySubjects}
       chapters={chapters}
       totalPublishedQuestions={totalPublishedQuestions}

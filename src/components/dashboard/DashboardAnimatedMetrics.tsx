@@ -12,6 +12,7 @@ export function DashboardHeroProgressVisual({
   progressPercent,
   completedLessonsCount,
   totalLessonsCount,
+  totalTopicsCount = 0,
   totalQuestionsAttempted = 0,
   totalAvailableMcqs = 0,
   weeklyMinutes = 0,
@@ -27,6 +28,7 @@ export function DashboardHeroProgressVisual({
   progressPercent: number;
   completedLessonsCount: number;
   totalLessonsCount: number;
+  totalTopicsCount?: number;
   totalQuestionsAttempted?: number;
   totalAvailableMcqs?: number;
   weeklyMinutes?: number;
@@ -63,7 +65,7 @@ export function DashboardHeroProgressVisual({
           />
           <div className="flex-1 space-y-1.5 min-w-0">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-200">
-              <span>Curriculum Progress</span>
+              <span>Lesson Progress</span>
               <span className="font-bold text-emerald-300 tabular-nums">
                 {completedLessonsCount}/{totalLessonsCount} lessons
               </span>
@@ -75,7 +77,8 @@ export function DashboardHeroProgressVisual({
               barClassName="bg-[#5CC49E]"
             />
             <p className="text-[11px] text-slate-300">
-              {remainingLessons} lessons remaining &bull;{" "}
+              {remainingLessons} pending
+              {totalTopicsCount > 0 ? ` · ${totalTopicsCount} topics` : ""} &bull;{" "}
               {weeklyMinutes > 0
                 ? `${weeklyMinutes}m studied this week`
                 : `Active in ${isCeePrimary ? "CEE / MECEE-BL" : "your pathway"}`}

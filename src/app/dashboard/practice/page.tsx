@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AlertCircle, ArrowRight, PlayCircle } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
+import { getMecProgramGroupSpec } from "@/data/mec-syllabus";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
@@ -86,12 +87,18 @@ export default async function PracticePage({
     )
   );
 
+  const activeGroupSpec =
+    profile.learning_pathway === "cee-mecee-bl"
+      ? getMecProgramGroupSpec(profile.cee_program_group)
+      : null;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-400">
             MCQ Practice &amp; Examination Engine
+            {activeGroupSpec ? ` · ${activeGroupSpec.code} (${activeGroupSpec.shortLabel})` : ""}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F294A] dark:text-white mt-1">
             Practice Modes &amp; Examinations

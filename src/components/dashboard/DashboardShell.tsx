@@ -15,6 +15,7 @@ import {
   Calculator,
   CalendarClock,
   CheckSquare,
+  ChevronDown,
   ClipboardCheck,
   Compass,
   FileText,
@@ -48,61 +49,70 @@ interface DashboardShellProps {
 }
 
 const NAV_GROUPS: {
+  id: string;
   heading: string;
   items: { href: string; label: string; icon: LucideIcon }[];
 }[] = [
   {
-    heading: "Learn",
+    id: "learn",
+    heading: "LEARN",
     items: [
       { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
       { href: "/dashboard/learning", label: "My Learning", icon: BookOpenCheck },
+      { href: "/dashboard/syllabus", label: "MEC Syllabus", icon: Layers },
       { href: "/dashboard/notes", label: "Smart Notes", icon: FileText },
-      { href: "/dashboard/diagrams", label: "Interactive Diagrams", icon: Microscope },
+      { href: "/dashboard/diagrams", label: "Diagrams", icon: Microscope },
       { href: "/dashboard/numerical-lab", label: "Numerical Lab", icon: Calculator },
-      { href: "/dashboard/syllabus", label: "MEC Micro-Syllabus", icon: Layers },
       { href: "/dashboard/materials", label: "Study Materials", icon: FileText },
     ],
   },
   {
-    heading: "Practice",
+    id: "practice",
+    heading: "PRACTICE",
     items: [
-      { href: "/dashboard/practice", label: "Practice MCQs", icon: ClipboardCheck },
-      { href: "/dashboard/omr", label: "OMR Practice Mode", icon: CheckSquare },
-      { href: "/dashboard/simulator", label: "CEE Simulator", icon: Timer },
+      { href: "/dashboard/practice", label: "MCQs", icon: ClipboardCheck },
       { href: "/dashboard/adaptive", label: "Adaptive Drill", icon: BrainCircuit },
       { href: "/dashboard/qotd", label: "Question of the Day", icon: Zap },
+      { href: "/dashboard/omr", label: "OMR Practice", icon: CheckSquare },
+      { href: "/dashboard/simulator", label: "Mock Simulator", icon: Timer },
     ],
   },
   {
-    heading: "Revise",
+    id: "revise",
+    heading: "REVISE",
     items: [
       { href: "/dashboard/mistakes", label: "Mistake Notebook", icon: AlertTriangle },
-      { href: "/dashboard/revision", label: "Smart Revision (D1–D30)", icon: Layers },
-      { href: "/dashboard/bookmarks", label: "Saved Bookmarks", icon: Bookmark },
+      { href: "/dashboard/revision", label: "Smart Revision", icon: Layers },
+      { href: "/dashboard/bookmarks", label: "Bookmarks", icon: Bookmark },
     ],
   },
   {
-    heading: "Analyze",
+    id: "analyse",
+    heading: "ANALYSE",
     items: [
-      { href: "/dashboard/analytics", label: "Mastery & Analytics", icon: BarChart3 },
+      { href: "/dashboard/analytics", label: "Mastery and Analytics", icon: BarChart3 },
+      { href: "/dashboard/results", label: "Results", icon: Award },
       { href: "/dashboard/weekly-report", label: "Weekly Report", icon: CalendarClock },
       { href: "/dashboard/roadmap", label: "Rank Roadmap", icon: Compass },
-      { href: "/dashboard/results", label: "Test Results", icon: Award },
       { href: "/dashboard/planner", label: "Smart Planner", icon: CalendarClock },
       { href: "/dashboard/study-tracker", label: "Study Tracker", icon: Flame },
     ],
   },
   {
-    heading: "Community",
+    id: "community",
+    heading: "COMMUNITY",
     items: [
-      { href: "/dashboard/community", label: "Doubt Community", icon: MessageSquare },
+      { href: "/dashboard/community", label: "Doubt Discussions", icon: MessageSquare },
       { href: "/dashboard/rooms", label: "Study Rooms", icon: Video },
       { href: "/dashboard/leaderboard", label: "Leaderboard", icon: Trophy },
       { href: "/dashboard/achievements", label: "Achievements", icon: Award },
-      { href: "/dashboard/ai", label: "CEE Nepal AI", icon: Bot },
-      { href: "/dashboard/profile", label: "Profile & Settings", icon: User },
     ],
   },
+];
+
+const UTILITY_LINKS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/dashboard/ai", label: "CEE Nepal AI", icon: Bot },
+  { href: "/dashboard/profile", label: "Profile & Settings", icon: User },
 ];
 
 const ADMIN_LINKS: { href: string; label: string; icon: LucideIcon; exact?: boolean }[] = [
@@ -122,45 +132,103 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
   const pathname = usePathname();
   const reduced = useReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({});
   const pathway = getPathwayInfo(profile.learning_pathway);
+
+  function toggleGroup(groupId: string, currentlyCollapsed: boolean) {
+    setCollapsedGroups((prev) => ({
+      ...prev,
+      [groupId]: !currentlyCollapsed,
+    }));
+  }
 
   function renderNavLinks(onNavigate?: () => void) {
     return (
-      <nav className="space-y-5" aria-label="Dashboard navigation">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.heading} className="space-y-1">
-            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400/80">
-              {group.heading}
-            </p>
-            {group.items.map((item) => {
-              const Icon = item.icon;
-              const active =
-                item.href === "/dashboard"
-                  ? pathname === "/dashboard"
-                  : pathname.startsWith(item.href);
+      <nav className="space-y-3" aria-label="Dashboard navigation">
+        {NAV_GROUPS.map((group) => {
+          const containsActive = group.items.some((item) =>
+            item.href === "/dashboard"
+              ? pathname === "/dashboard"
+              : pathname.startsWith(item.href)
+          );
+          const isCollapsed = collapsedGroups[group.id] ?? !containsActive;
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onNavigate}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
-                    active
-                      ? "bg-[#1B6B52] text-white font-semibold"
-                      : "text-slate-300 hover:bg-white/10 hover:text-white"
+          return (
+            <div key={group.id} className="space-y-1">
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.id, isCollapsed)}
+                aria-expanded={!isCollapsed}
+                className="w-full flex items-center justify-between px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400/90 hover:text-white transition-colors"
+              >
+                <span>{group.heading}</span>
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${
+                    isCollapsed ? "-rotate-90" : ""
                   }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      active ? "text-emerald-100" : "text-slate-400"
-                    }`}
-                  />
-                  <span className="truncate">{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        ))}
+                />
+              </button>
+
+              {!isCollapsed && (
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active =
+                      item.href === "/dashboard"
+                        ? pathname === "/dashboard"
+                        : pathname.startsWith(item.href);
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onNavigate}
+                        className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
+                          active
+                            ? "bg-[#1B6B52] text-white font-semibold"
+                            : "text-slate-300 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? "text-emerald-100" : "text-slate-400"
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <div className="pt-3 border-t border-white/10 space-y-0.5">
+          {UTILITY_LINKS.map((item) => {
+            const Icon = item.icon;
+            const active = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
+                  active
+                    ? "bg-[#1B6B52] text-white font-semibold"
+                    : "text-slate-300 hover:bg-white/10 hover:text-white"
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? "text-emerald-100" : "text-slate-400"
+                  }`}
+                />
+                <span className="truncate">{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
 
         {profile.role === "admin" && (
           <div className="pt-4 border-t border-white/10 space-y-1">

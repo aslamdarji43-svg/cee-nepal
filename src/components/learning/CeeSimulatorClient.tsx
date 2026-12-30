@@ -19,7 +19,7 @@ import {
   startCeeSimulatorAction,
   type SimulatorActionState,
 } from "@/app/dashboard/simulator/actions";
-import { CEE_SIMULATOR_BLUEPRINTS } from "@/lib/learning/engines";
+import { getGroupSimulatorBlueprint } from "@/lib/learning/engines";
 import { MEC_PROGRAM_GROUPS, getMecProgramGroupSpec } from "@/data/mec-syllabus";
 import type { CeeSimulatorData } from "@/lib/learning/simulator";
 import type { CeeProgramGroup, SimulatorTier } from "@/types/database";
@@ -49,10 +49,10 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
   >(startCeeSimulatorAction, {});
 
   const groupSpec = getMecProgramGroupSpec(selectedGroup);
-  const activeBlueprint = CEE_SIMULATOR_BLUEPRINTS[selectedTier];
-  const fullBlocked =
-    selectedTier === "full_200" &&
-    (!data.isOfficial200Ready || !groupSpec.fullBankSupported);
+  const activeBlueprint = getGroupSimulatorBlueprint(selectedGroup, selectedTier);
+  const tierBlocked =
+    !activeBlueprint.supported ||
+    (selectedTier === "full_200" && !data.isOfficial200Ready);
 
   return (
     <div className="space-y-8">
@@ -171,7 +171,7 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {TIER_ORDER.map((tierKey) => {
-              const bp = CEE_SIMULATOR_BLUEPRINTS[tierKey];
+              const bp = getGroupSimulatorBlueprint(selectedGroup, tierKey);
               const active = selectedTier === tierKey;
               return (
                 <button
@@ -180,17 +180,23 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
                   onClick={() => setSelectedTier(tierKey)}
                   className={`rounded-xl border-2 p-4 text-left transition-all space-y-2 ${
                     active
-                      ? "border-[#1B6B52] bg-[#F2FAF6] dark:bg-emerald-950/30 shadow-xs"
+                      ? bp.supported
+                        ? "border-[#1B6B52] bg-[#F2FAF6] dark:bg-emerald-950/30 shadow-xs"
+                        : "border-amber-400 bg-amber-50/70 dark:bg-amber-950/30 shadow-xs"
                       : "border-[#E5E2DA] dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-300">
                       {bp.totalQuestions} MCQs • {bp.durationMinutes} min
                     </span>
-                    {active && (
+                    {!bp.supported ? (
+                      <span className="rounded bg-amber-100 dark:bg-amber-950 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                        PCL Pending
+                      </span>
+                    ) : active ? (
                       <CheckCircle2 className="h-4 w-4 text-[#1B6B52] dark:text-emerald-300" />
-                    )}
+                    ) : null}
                   </div>
                   <p className="text-sm font-bold text-[#0F294A] dark:text-white">
                     {bp.label}
@@ -204,6 +210,40 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           </div>
           <input type="hidden" name="tier" value={selectedTier} />
           <input type="hidden" name="programGroup" value={selectedGroup} />
+
+          {groupSpec.nursingSubdivisions && (
+            <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 space-y-2.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#155742] dark:text-emerald-300">
+                Official Group IV (BNS / BMS) Nursing Syllabus Subdivisions
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                {groupSpec.nursingSubdivisions.map((sub) => (
+                  <div
+                    key={sub.area}
+                    className="rounded-lg border border-emerald-200/80 dark:border-emerald-900 bg-white dark:bg-slate-900 p-3 space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#0F294A] dark:text-white">
+                        {sub.area}
+                      </span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold shrink-0 ${
+                          sub.bankStatus === "live"
+                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                            : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                        }`}
+                      >
+                        {sub.bankStatus === "live" ? "Live" : "Pending"}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {sub.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Graphical Pre-Start Overview Strip */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-3">
@@ -274,15 +314,17 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
 
           <button
             type="submit"
-            disabled={isPending || data.poolCounts.total === 0 || fullBlocked}
+            disabled={isPending || data.poolCounts.total === 0 || tierBlocked}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] hover:opacity-95 px-5 py-3 text-sm font-semibold text-white shadow-xs disabled:opacity-50"
           >
             <Play className="h-4 w-4" />
             {isPending
               ? "Preparing Examination Hall..."
+              : !activeBlueprint.supported
+              ? "Specialty PCL Bank Pending"
               : selectedTier === "full_200"
               ? "Start Official 200-MCQ MEC Exam"
-              : `Start ${activeBlueprint.totalQuestions}-MCQ Practice Sprint`}
+              : `Start ${activeBlueprint.totalQuestions}-MCQ Drill`}
           </button>
         </div>
 
@@ -293,9 +335,9 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <FileSpreadsheet className="h-3.5 w-3.5 text-[#1D4ED8]" />
-            {selectedTier === "full_200"
-              ? "Official Chapterwise Weightage: Zoology 40 • Botany 40 • Chemistry 50 • Physics 50 • MAT 20"
-              : `Practice Sprint Split: Phys ${activeBlueprint.sectionTargets.physics} • Chem ${activeBlueprint.sectionTargets.chemistry} • Zool ${activeBlueprint.sectionTargets.zoology} • Bot ${activeBlueprint.sectionTargets.botany} • MAT ${activeBlueprint.sectionTargets.mat}`}
+            {selectedGroup === "group_4_bns" && activeBlueprint.supported
+              ? `Group IV MAT Split: ${activeBlueprint.sectionTargets.mat} MAT Qs (No PCB mixing)`
+              : `Active Split: Zool ${activeBlueprint.sectionTargets.zoology} • Bot ${activeBlueprint.sectionTargets.botany} • Chem ${activeBlueprint.sectionTargets.chemistry} • Phys ${activeBlueprint.sectionTargets.physics} • MAT ${activeBlueprint.sectionTargets.mat}`}
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
@@ -303,12 +345,16 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           </span>
         </div>
 
-        {fullBlocked && (
+        {tierBlocked && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              {!groupSpec.fullBankSupported
-                ? `${groupSpec.readinessNote} Select Group I (MBBS / BDS / B.Sc. Nursing) for full 200-Q strict mock tests, or launch a 50-Q / 100-Q Science & MAT Practice Sprint.`
+              {!activeBlueprint.supported
+                ? `${activeBlueprint.unsupportedReason ?? groupSpec.readinessNote} Choose ${
+                    selectedGroup === "group_4_bns"
+                      ? "the 20-Q Group IV MAT Benchmark Drill"
+                      : "a 50-Q or 100-Q Science & MAT Sprint"
+                  } for an exam matching your active blueprint, or switch your program group above.`
                 : `Official 200-Q MEC blueprint is currently blocked because ${data.underfilledChapterCount} chapter(s) have fewer approved verified MCQs than their official quota. Choose a 50-Q or 100-Q Practice Sprint below or inspect chapter gaps below.`}
             </span>
           </div>

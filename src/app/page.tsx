@@ -14,7 +14,11 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { loadCeeHomepageStats, loadPublicHomepageTrustData } from "@/lib/curriculum/public-cee";
+import {
+  loadCeeHomepageStats,
+  loadPlatformCurriculumCounts,
+  loadPublicHomepageTrustData,
+} from "@/lib/curriculum/public-cee";
 import {
   CeeSubjectsAnimatedGrid,
   HeroStudyPreviewCard,
@@ -80,18 +84,25 @@ function CeeStatsAndGridFallback() {
 }
 
 async function CeeLiveStatsAndGridSection() {
-  const [data, trustData] = await Promise.all([
+  const [data, trustData, platformCounts] = await Promise.all([
     loadCeeHomepageStats(),
     loadPublicHomepageTrustData(),
+    loadPlatformCurriculumCounts(),
   ]);
 
   return (
     <div className="space-y-12">
       {/* C. EXAMINATION OVERVIEW & PLATFORM TELEMETRY */}
       <LiveTelemetryStrip
-        totalChapters={data.totalCeeChapters}
-        totalMcqs={data.totalPublishedMcqs}
-        publishedLessons={trustData.verificationStats.publishedLessons}
+        totalChapters={platformCounts.ceeChapters}
+        totalTopics={platformCounts.ceeTopics}
+        totalMicroConcepts={platformCounts.ceeMicroConcepts}
+        totalMcqs={platformCounts.ceeVerifiedMcqs || data.totalPublishedMcqs}
+        verifiedPyqs={platformCounts.ceeVerifiedPyqs || trustData.verificationStats.verifiedPyqs}
+        originalMcqs={platformCounts.ceeOriginalMcqs || trustData.verificationStats.originalMcqs}
+        smartNotesCount={platformCounts.publishedSmartNotes || trustData.verificationStats.publishedSmartNotes}
+        ceeLessonsCount={platformCounts.ceeLessons}
+        platformLessonsCount={platformCounts.platformLessons || trustData.verificationStats.publishedLessons}
       />
 
       {/* D. COHERENT 5-STAGE STUDY WORKFLOW */}

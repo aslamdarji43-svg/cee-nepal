@@ -259,6 +259,56 @@ export interface PublicContentVerificationStats {
   lastUpdatedAt: string | null;
 }
 
+export interface PlatformCurriculumCounts {
+  ceeChapters: number;
+  ceeTopics: number;
+  ceeMicroConcepts: number;
+  ceeLessons: number;
+  platformLessons: number;
+  publishedSmartNotes: number;
+  ceeVerifiedMcqs: number;
+  ceeVerifiedPyqs: number;
+  ceeOriginalMcqs: number;
+}
+
+export async function loadPlatformCurriculumCounts(): Promise<PlatformCurriculumCounts> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("cee-homepage", "curriculum", "questions");
+
+  const canonical = getCanonicalMecStats();
+  const fallback: PlatformCurriculumCounts = {
+    ceeChapters: canonical.totalChapters,
+    ceeTopics: 0,
+    ceeMicroConcepts: canonical.totalMicroConcepts,
+    ceeLessons: 0,
+    platformLessons: 0,
+    publishedSmartNotes: 0,
+    ceeVerifiedMcqs: 0,
+    ceeVerifiedPyqs: 0,
+    ceeOriginalMcqs: 0,
+  };
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return fallback;
+
+  const { data } = await supabase.rpc("get_platform_curriculum_counts");
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) return fallback;
+
+  return {
+    ceeChapters: Number(row.cee_chapters ?? canonical.totalChapters),
+    ceeTopics: Number(row.cee_topics ?? 0),
+    ceeMicroConcepts: Number(row.cee_micro_concepts ?? canonical.totalMicroConcepts),
+    ceeLessons: Number(row.cee_lessons ?? 0),
+    platformLessons: Number(row.platform_lessons ?? 0),
+    publishedSmartNotes: Number(row.published_smart_notes ?? 0),
+    ceeVerifiedMcqs: Number(row.cee_verified_mcqs ?? 0),
+    ceeVerifiedPyqs: Number(row.cee_verified_pyqs ?? 0),
+    ceeOriginalMcqs: Number(row.cee_original_mcqs ?? 0),
+  };
+}
+
 export interface PublicTestimonialItem {
   id: string;
   displayName: string;

@@ -1,5 +1,6 @@
 "use client";
 
+import "katex/dist/katex.min.css";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import {

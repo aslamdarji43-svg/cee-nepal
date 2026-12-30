@@ -27,6 +27,7 @@ export interface OmrChapterOption {
 export function OmrPracticeLauncherClient({
   pathwayId,
   pathwayTitle,
+  programGroupNote,
   subjects,
   chapters,
   totalPublishedQuestions,
@@ -34,6 +35,7 @@ export function OmrPracticeLauncherClient({
 }: {
   pathwayId: string | null;
   pathwayTitle: string;
+  programGroupNote?: string;
   subjects: OmrSubjectOption[];
   chapters: OmrChapterOption[];
   totalPublishedQuestions: number;
@@ -71,6 +73,11 @@ export function OmrPracticeLauncherClient({
               double-bubble smudges and skipped-row alignment drifts before real exam day. Every
               incorrect answer automatically logs to your Mistake Notebook.
             </p>
+            {programGroupNote && (
+              <p className="text-[11px] text-emerald-200/90 leading-snug">
+                Active Blueprint: {programGroupNote}
+              </p>
+            )}
           </div>
           <Link
             href="/dashboard/simulator"

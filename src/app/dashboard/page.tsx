@@ -191,10 +191,12 @@ export default async function DashboardPage({
 
   const progressPercent = activeSummary?.progressPercent ?? 0;
   const completedLessonsCount = activeSummary?.completedCount ?? 0;
-  const totalLessonsCount =
-    (activeSummary?.lessonCount ?? 0) > 0
-      ? activeSummary?.lessonCount ?? 0
-      : activeSummary?.topicCount ?? 0;
+  const totalLessonsCount = activeSummary?.lessonCount ?? 0;
+  const totalTopicsCount = activeSummary?.topicCount ?? 0;
+  const pendingProgressUnits = Math.max(
+    0,
+    (activeSummary?.totalProgressUnits ?? 0) - completedLessonsCount
+  );
 
   const streakRow = Array.isArray(streakRes.data)
     ? streakRes.data[0]
@@ -505,6 +507,7 @@ export default async function DashboardPage({
           progressPercent={progressPercent}
           completedLessonsCount={completedLessonsCount}
           totalLessonsCount={totalLessonsCount}
+          totalTopicsCount={totalTopicsCount}
           totalQuestionsAttempted={analytics.overview.totalQuestionsAttempted}
           totalAvailableMcqs={totalAvailableMcqs}
           weeklyMinutes={weeklyMinutes}
@@ -526,7 +529,7 @@ export default async function DashboardPage({
         targetExamName={plannerData.settings.target_exam_name}
         daysUntilExam={plannerData.daysUntilExam}
         initialTasks={todayPlanRows}
-        pendingLessonsCount={Math.max(0, totalLessonsCount - completedLessonsCount)}
+        pendingLessonsCount={pendingProgressUnits}
         todayMcqsAttempted={plannerData.todayMcqsAttempted}
         dailyMcqTarget={plannerData.settings.daily_mcq_target}
         pendingPyqsCount={plannerData.pendingPyqsCount}

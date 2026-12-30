@@ -1,46 +1,6 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment } from "react";
+import { stripLeadingBullet, stripLeadingStepNumber } from "./formatProse";
 import { MathText } from "./MathText";
-
-function renderInlineFormatting(text: string): ReactNode[] {
-  // Split out **bold** and `code` segments while keeping $math$ intact for MathText
-  const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
-  const parts: ReactNode[] = [];
-  let lastIdx = 0;
-  let match: RegExpExecArray | null;
-  let key = 0;
-
-  while ((match = tokenRegex.exec(text)) !== null) {
-    if (match.index > lastIdx) {
-      parts.push(
-        <MathText key={`m-${key++}`} text={text.slice(lastIdx, match.index)} />
-      );
-    }
-    const token = match[0];
-    if (token.startsWith("**") && token.endsWith("**")) {
-      parts.push(
-        <strong key={`b-${key++}`} className="font-bold text-slate-900 dark:text-white">
-          <MathText text={token.slice(2, -2)} />
-        </strong>
-      );
-    } else if (token.startsWith("`") && token.endsWith("`")) {
-      parts.push(
-        <code
-          key={`c-${key++}`}
-          className="rounded bg-slate-200/70 dark:bg-slate-800 px-1.5 py-0.5 text-[0.9em] font-mono text-[#0B1F3A] dark:text-blue-200"
-        >
-          {token.slice(1, -1)}
-        </code>
-      );
-    }
-    lastIdx = match.index + token.length;
-  }
-
-  if (lastIdx < text.length) {
-    parts.push(<MathText key={`m-${key++}`} text={text.slice(lastIdx)} />);
-  }
-
-  return parts;
-}
 
 /**
  * Renders structured Markdown + LaTeX KaTeX safely without raw HTML injection.
@@ -48,7 +8,7 @@ function renderInlineFormatting(text: string): ReactNode[] {
 export function MarkdownMath({ content }: { content: string }) {
   if (!content) return null;
 
-  // Separate fenced code blocks (```...```) and $$...$$ display math blocks
+  // Separate fenced code blocks (```...```) cleanly
   const blocks = content.split(/(```[\s\S]*?```)/g);
 
   return (
@@ -70,8 +30,18 @@ export function MarkdownMath({ content }: { content: string }) {
         return (
           <Fragment key={`blk-${bIdx}`}>
             {lines.map((line, lIdx) => {
+              const leadingSpaces = line.match(/^(\s*)/)?.[1].length ?? 0;
               const trimmed = line.trim();
               if (!trimmed) return <div key={`sp-${lIdx}`} className="h-1" />;
+
+              if (/^-{3,}$/.test(trimmed) || /^\*{3,}$/.test(trimmed)) {
+                return (
+                  <hr
+                    key={`hr-${lIdx}`}
+                    className="my-2 border-slate-200 dark:border-slate-800"
+                  />
+                );
+              }
 
               if (trimmed.startsWith("### ")) {
                 return (
@@ -79,7 +49,7 @@ export function MarkdownMath({ content }: { content: string }) {
                     key={`h3-${lIdx}`}
                     className="text-sm font-bold text-[#0B1F3A] dark:text-blue-200 pt-1"
                   >
-                    {renderInlineFormatting(trimmed.slice(4))}
+                    <MathText text={trimmed.slice(4)} />
                   </h4>
                 );
               }
@@ -90,35 +60,39 @@ export function MarkdownMath({ content }: { content: string }) {
                     key={`h2-${lIdx}`}
                     className="text-base font-extrabold text-[#0B1F3A] dark:text-white pt-1.5"
                   >
-                    {renderInlineFormatting(body)}
+                    <MathText text={body} />
                   </h3>
                 );
               }
-              if (/^[-*]\s+/.test(trimmed)) {
-                const bulletText = trimmed
-                  .replace(/^[-*]\s+/, "")
-                  .replace(/^[•\-*]\s+/, "")
-                  .trim();
+              if (/^(?:[-*]|\u2022)\s+/.test(trimmed)) {
+                const bulletText = stripLeadingBullet(trimmed);
+                const indentClass =
+                  leadingSpaces >= 4
+                    ? "pl-7"
+                    : leadingSpaces >= 2
+                    ? "pl-4"
+                    : "pl-1";
                 return (
-                  <div key={`ul-${lIdx}`} className="flex items-start gap-2 pl-1">
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#1D4ED8] shrink-0" />
+                  <div key={`ul-${lIdx}`} className={`flex items-start gap-2 ${indentClass}`}>
+                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#1D4ED8] shrink-0" />
                     <span className="flex-1">
-                      {renderInlineFormatting(bulletText)}
+                      <MathText text={bulletText} />
                     </span>
                   </div>
                 );
               }
-              if (/^\d+\.\s+/.test(trimmed)) {
-                const numMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
+              if (/^\d+[.)]\s+/.test(trimmed)) {
+                const numMatch = trimmed.match(/^(\d+)[.)]\s+(.*)$/);
                 if (numMatch) {
-                  const cleanBody = numMatch[2].replace(/^\d+\.\s+/, "").trim();
+                  const cleanBody = stripLeadingStepNumber(numMatch[2]);
+                  const indentClass = leadingSpaces >= 2 ? "pl-5" : "pl-1";
                   return (
-                    <div key={`ol-${lIdx}`} className="flex items-start gap-2 pl-1">
-                      <span className="font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">
-                        {numMatch[1]}
+                    <div key={`ol-${lIdx}`} className={`flex items-start gap-2 ${indentClass}`}>
+                      <span className="font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0 tabular-nums">
+                        {numMatch[1]}.
                       </span>
                       <span className="flex-1">
-                        {renderInlineFormatting(cleanBody)}
+                        <MathText text={cleanBody} />
                       </span>
                     </div>
                   );
@@ -126,7 +100,9 @@ export function MarkdownMath({ content }: { content: string }) {
               }
 
               return (
-                <p key={`p-${lIdx}`}>{renderInlineFormatting(trimmed)}</p>
+                <p key={`p-${lIdx}`}>
+                  <MathText text={trimmed} />
+                </p>
               );
             })}
           </Fragment>

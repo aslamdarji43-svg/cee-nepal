@@ -1,7 +1,9 @@
+import { getMecProgramGroupSpec } from "../../data/mec-syllabus.ts";
 import type {
   ChapterMasteryHeatmapItem,
   StudentAnalyticsReport,
 } from "@/lib/analytics/compute";
+import type { CeeProgramGroup } from "@/types/database";
 
 export interface RoadmapTargetChapter {
   chapterId: string;
@@ -27,6 +29,11 @@ export interface RoadmapDailyStep {
 }
 
 export interface RankImprovementRoadmap {
+  programGroup: CeeProgramGroup;
+  programGroupCode: string;
+  programGroupLabel: string;
+  liveScaleMaxMarks: number;
+  specialtyPendingMarks: number;
   hasSufficientData: boolean;
   projectedScoreOutOf200: number | null;
   targetScoreOutOf200: number;
@@ -43,31 +50,36 @@ export interface RankImprovementRoadmap {
   dailySteps: RoadmapDailyStep[];
 }
 
-const CEE_SUBJECT_WEIGHTS = [
-  { key: "zoology", match: "zoology", label: "Zoology", weight: 40 },
-  { key: "botany", match: "botany", label: "Botany", weight: 40 },
-  { key: "chemistry", match: "chem", label: "Chemistry", weight: 50 },
-  { key: "physics", match: "phys", label: "Physics", weight: 50 },
-  { key: "mat", match: "mat", label: "Mental Ability (MAT)", weight: 20 },
-] as const;
-
 /**
  * Pure rule-based rank improvement planner combining live MCQ accuracy,
  * Chapter Mastery Heatmap weights, active mistakes, and D1-D30 revision queue.
- * Never invents scores when a student has fewer than 10 answered questions.
+ * Adapts subject weights strictly to MEC Program Group I–IV.
  */
 export function buildRankImprovementRoadmap(input: {
   report: StudentAnalyticsReport;
   dueRevisionCount: number;
   unresolvedMistakeCount: number;
   pendingPlanTasksCount: number;
+  programGroup?: CeeProgramGroup | null;
   targetScoreOutOf200?: number;
 }): RankImprovementRoadmap {
-  const targetScoreOutOf200 = input.targetScoreOutOf200 ?? 150;
+  const groupSpec = getMecProgramGroupSpec(input.programGroup);
+  const liveScaleMaxMarks = Math.max(20, groupSpec.liveScoredQuestions);
+  const targetScoreOutOf200 =
+    input.targetScoreOutOf200 ??
+    Math.round(liveScaleMaxMarks * 0.75);
   const { report } = input;
   const hasSufficientData = report.overview.totalQuestionsAttempted >= 10;
 
-  const subjectProjections = CEE_SUBJECT_WEIGHTS.map((spec) => {
+  const subjectSpecs = [
+    { key: "zoology", match: "zoology", label: "Zoology", weight: groupSpec.sectionWeights.zoology },
+    { key: "botany", match: "botany", label: "Botany", weight: groupSpec.sectionWeights.botany },
+    { key: "chemistry", match: "chem", label: "Chemistry", weight: groupSpec.sectionWeights.chemistry },
+    { key: "physics", match: "phys", label: "Physics", weight: groupSpec.sectionWeights.physics },
+    { key: "mat", match: "mat", label: "Mental Ability (MAT)", weight: groupSpec.sectionWeights.mat },
+  ].filter((spec) => spec.weight > 0);
+
+  const subjectProjections = subjectSpecs.map((spec) => {
     const chaps = report.chapterHeatmap.filter((c) => {
       const k = `${c.mecSection ?? ""} ${c.subjectTitle}`.toLowerCase();
       return k.includes(spec.match);
@@ -205,6 +217,11 @@ export function buildRankImprovementRoadmap(input: {
   }
 
   return {
+    programGroup: groupSpec.id,
+    programGroupCode: groupSpec.code,
+    programGroupLabel: groupSpec.shortLabel,
+    liveScaleMaxMarks,
+    specialtyPendingMarks: groupSpec.sectionWeights.specialtyPending,
     hasSufficientData,
     projectedScoreOutOf200,
     targetScoreOutOf200,

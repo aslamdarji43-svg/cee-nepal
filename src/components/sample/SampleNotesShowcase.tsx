@@ -11,6 +11,7 @@ import {
   Lock,
 } from "lucide-react";
 import { NoteBlockRenderer } from "@/components/notes/NoteBlockRenderer";
+import { MathText } from "@/components/math/MathText";
 import type {
   ChapterSmartNoteRecord,
   SmartNoteSectionRecord,
@@ -96,7 +97,7 @@ export function SampleNotesShowcase({
               {chapterNote.learning_objectives.slice(0, 6).map((obj, idx) => (
                 <li key={idx} className="flex items-start gap-2">
                   <span className="text-[#7CD4B2] font-bold">•</span>
-                  <span>{obj}</span>
+                  <MathText text={obj} />
                 </li>
               ))}
             </ul>

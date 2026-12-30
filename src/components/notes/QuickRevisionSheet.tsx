@@ -1,6 +1,7 @@
 "use client";
 
 import { NoteBlockRenderer } from "./NoteBlockRenderer";
+import { stripLeadingBullet, stripLeadingStepNumber } from "@/components/math/formatProse";
 import { MathText } from "@/components/math/MathText";
 import type {
   BulletCardBlock,
@@ -85,7 +86,7 @@ export function QuickRevisionSheet({
                 <span className="h-5 w-5 rounded-full bg-[#1D4ED8] text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                   {i + 1}
                 </span>
-                <MathText text={b} />
+                <MathText text={stripLeadingStepNumber(stripLeadingBullet(b))} />
               </li>
             ))}
           </ul>
@@ -108,8 +109,8 @@ export function QuickRevisionSheet({
                     {f.title}
                   </span>
                   {f.unit && (
-                    <span className="text-[10px] font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 px-2 py-0.5 rounded">
-                      {f.unit}
+                    <span className="text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-slate-900 px-2 py-0.5 rounded">
+                      <MathText text={f.unit} />
                     </span>
                   )}
                 </div>
@@ -180,10 +181,10 @@ export function QuickRevisionSheet({
                 className="rounded-2xl border border-purple-200 dark:border-purple-900 bg-purple-50/60 dark:bg-purple-950/30 p-3.5 space-y-1"
               >
                 <p className="text-xs font-bold text-purple-800 dark:text-purple-300">
-                  {m.title}
+                  <MathText text={m.title} />
                 </p>
                 <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-                  {m.hook}
+                  <MathText text={m.hook} />
                 </p>
                 <p className="text-xs text-slate-700 dark:text-slate-300">
                   <MathText text={m.meaning} />

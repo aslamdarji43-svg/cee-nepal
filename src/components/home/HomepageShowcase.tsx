@@ -238,7 +238,7 @@ export function HeroStudyPreviewCard() {
                 Student Progress &amp; Smart Notes View
               </span>
               <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2 py-0.5 text-[10px] font-semibold text-[#155742] dark:text-emerald-300">
-                Sample Layout
+                Illustrative Preview
               </span>
             </div>
 
@@ -249,11 +249,11 @@ export function HeroStudyPreviewCard() {
                 strokeWidth={5}
                 accentColor="#1B6B52"
                 label="68%"
-                sublabel="Goal"
+                sublabel="Demo"
               />
               <div className="flex-1 space-y-1.5 min-w-0">
                 <p className="font-bold text-[#0F294A] dark:text-white truncate">
-                  Illustrated Dashboard Metrics
+                  Illustrative Layout (Live After Sign-In)
                 </p>
                 <p className="text-[11px] text-slate-600 dark:text-slate-300">
                   Tracks real lesson completion, 84-day heatmap, D1–D30 recall,
@@ -340,12 +340,24 @@ export function HeroStudyPreviewCard() {
 
 export function LiveTelemetryStrip({
   totalChapters,
+  totalTopics = 112,
+  totalMicroConcepts = 442,
   totalMcqs,
-  publishedLessons = 0,
+  verifiedPyqs = 0,
+  originalMcqs = 0,
+  smartNotesCount = 32,
+  ceeLessonsCount = 0,
+  platformLessonsCount = 0,
 }: {
   totalChapters: number;
+  totalTopics?: number;
+  totalMicroConcepts?: number;
   totalMcqs: number;
-  publishedLessons?: number;
+  verifiedPyqs?: number;
+  originalMcqs?: number;
+  smartNotesCount?: number;
+  ceeLessonsCount?: number;
+  platformLessonsCount?: number;
 }) {
   return (
     <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE4] dark:divide-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -357,19 +369,21 @@ export function LiveTelemetryStrip({
           <AnimatedCounter value={totalChapters} /> Chapters
         </p>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          442 official micro-concepts mapped
+          {totalTopics} topics &bull; {totalMicroConcepts} micro-concepts
         </p>
       </div>
 
       <div className="p-4 sm:p-5">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Published Question Bank
+          CEE Question Bank
         </p>
         <p className="font-display text-2xl font-bold text-[#1B6B52] dark:text-emerald-300 mt-1 tabular-nums">
-          <AnimatedCounter value={totalMcqs} suffix="+" /> MCQs
+          <AnimatedCounter value={totalMcqs} /> MCQs
         </p>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          Includes CEE 2021–2026 &amp; IOM PYQs
+          {verifiedPyqs > 0
+            ? `${verifiedPyqs.toLocaleString()} PYQs · ${originalMcqs} original MCQs`
+            : "Includes CEE 2021–2026 & IOM PYQs"}
         </p>
       </div>
 
@@ -381,23 +395,19 @@ export function LiveTelemetryStrip({
           <AnimatedCounter value={200} suffix=" Questions" />
         </p>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          3-hour timed CBT · +1 / −0.25 scheme
+          Groups I–IV &bull; 180 min &bull; +1 / −0.25 scheme
         </p>
       </div>
 
       <div className="p-4 sm:p-5">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Chapter Study Resources
+          Smart Notes &amp; Lessons
         </p>
         <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
-          {publishedLessons > 0 ? (
-            <AnimatedCounter value={publishedLessons} suffix=" Lessons" />
-          ) : (
-            "Notes & Diagrams"
-          )}
+          <AnimatedCounter value={smartNotesCount} suffix=" Smart Notes" />
         </p>
         <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          32 Smart Notes &amp; interactive SVG diagrams
+          {ceeLessonsCount} CEE lessons ({platformLessonsCount} total incl. NEB/PRC)
         </p>
       </div>
     </div>

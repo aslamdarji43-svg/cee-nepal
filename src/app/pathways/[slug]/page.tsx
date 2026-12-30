@@ -109,13 +109,12 @@ function SubjectCard({
             {item.chapterCount === 1 ? "Chapter" : "Chapters"}
           </span>
           <span>
+            {item.topicCount} {item.topicCount === 1 ? "Topic" : "Topics"}
             {item.lessonCount > 0
-              ? `${item.lessonCount} ${
+              ? ` · ${item.lessonCount} ${
                   item.lessonCount === 1 ? "Lesson" : "Lessons"
                 }`
-              : `${item.topicCount} ${
-                  item.topicCount === 1 ? "Topic" : "Topics"
-                }`}
+              : ""}
           </span>
         </div>
 
@@ -180,16 +179,17 @@ async function PathwayDetailContent({
   const continueTarget = findContinueLearningTarget(dataset, pathway.slug);
 
   const totalChapters = subjectStats.reduce((sum, s) => sum + s.chapterCount, 0);
-  const totalLessons = subjectStats.reduce(
-    (sum, s) => sum + (s.lessonCount > 0 ? s.lessonCount : s.topicCount),
-    0
-  );
-  const completedLessons = subjectStats.reduce(
+  const totalTopics = subjectStats.reduce((sum, s) => sum + s.topicCount, 0);
+  const totalLessons = subjectStats.reduce((sum, s) => sum + s.lessonCount, 0);
+  const totalProgressUnits = totalLessons > 0 ? totalLessons : totalTopics;
+  const completedUnits = subjectStats.reduce(
     (sum, s) => sum + s.completedCount,
     0
   );
   const progressPercent =
-    totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 0;
+    totalProgressUnits > 0
+      ? Math.round((completedUnits / totalProgressUnits) * 100)
+      : 0;
 
   return (
     <main className="flex-1 mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -247,7 +247,7 @@ async function PathwayDetailContent({
         </div>
 
         {/* Summary Metrics */}
-        <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
           <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
               <AnimatedCounter value={subjectStats.length} />
@@ -258,21 +258,27 @@ async function PathwayDetailContent({
             <p className="font-display text-2xl font-extrabold">
               <AnimatedCounter value={totalChapters} />
             </p>
-            <p className="text-xs text-slate-200 mt-0.5">Total Chapters</p>
+            <p className="text-xs text-slate-200 mt-0.5">Chapters</p>
+          </div>
+          <div className="rounded-lg bg-white/10 p-4">
+            <p className="font-display text-2xl font-extrabold">
+              <AnimatedCounter value={totalTopics} />
+            </p>
+            <p className="text-xs text-slate-200 mt-0.5">Curriculum Topics</p>
           </div>
           <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
               <AnimatedCounter value={totalLessons} />
             </p>
-            <p className="text-xs text-slate-200 mt-0.5">Available Lessons</p>
+            <p className="text-xs text-slate-200 mt-0.5">Published Lessons</p>
           </div>
-          <div className="rounded-lg bg-white/10 p-4">
+          <div className="rounded-lg bg-white/10 p-4 col-span-2 sm:col-span-1">
             <p className="font-display text-2xl font-extrabold">
               {userId ? <AnimatedCounter value={progressPercent} suffix="%" /> : "Sign in"}
             </p>
             <p className="text-xs text-slate-200 mt-0.5">
               {userId
-                ? `${completedLessons}/${totalLessons} Completed`
+                ? `${completedUnits}/${totalProgressUnits} ${totalLessons > 0 ? "Lessons" : "Topics"} Done`
                 : "To Track Progress"}
             </p>
           </div>
