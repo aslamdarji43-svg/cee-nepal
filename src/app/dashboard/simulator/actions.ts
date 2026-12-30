@@ -8,8 +8,7 @@ import {
   buildSimulatorQuestionSelection,
   buildStrictMecChapterMockSelection,
   CEE_SIMULATOR_BLUEPRINTS,
-  classifyCeeQuestionSection,
-  type CeeSectionKey,
+  normalizeCeeSectionKey,
   type ChapterBlueprintQuota,
   type StrictBlueprintCandidate,
 } from "@/lib/learning/engines";
@@ -97,7 +96,7 @@ export async function startCeeSimulatorAction(
       subject_id: string;
       slug: string;
       title: string;
-      mec_section: CeeSectionKey | null;
+      mec_section: string | null;
       mec_question_weight: number;
       is_official_mec: boolean;
     }>
@@ -115,14 +114,12 @@ export async function startCeeSimulatorAction(
         return {
           chapterId: c.id,
           chapterTitle: c.title,
-          mecSection:
-            c.mec_section ??
-            classifyCeeQuestionSection({
-              subjectSlug: subj?.slug,
-              subjectName: subj?.title,
-              chapterSlug: c.slug,
-              chapterTitle: c.title,
-            }),
+          mecSection: normalizeCeeSectionKey(c.mec_section, {
+            subjectSlug: subj?.slug,
+            subjectName: subj?.title,
+            chapterSlug: c.slug,
+            chapterTitle: c.title,
+          }),
           requiredWeight: Number(c.mec_question_weight),
         };
       });
@@ -145,14 +142,12 @@ export async function startCeeSimulatorAction(
         return {
           id: q.id,
           chapterId: ch.id,
-          mecSection:
-            ch.mec_section ??
-            classifyCeeQuestionSection({
-              subjectSlug: subj?.slug,
-              subjectName: subj?.title,
-              chapterSlug: ch.slug,
-              chapterTitle: ch.title,
-            }),
+          mecSection: normalizeCeeSectionKey(ch.mec_section, {
+            subjectSlug: subj?.slug,
+            subjectName: subj?.title,
+            chapterSlug: ch.slug,
+            chapterTitle: ch.title,
+          }),
           microConceptId: q.micro_concept_id,
         };
       });
@@ -180,14 +175,12 @@ export async function startCeeSimulatorAction(
         const ch = chapterMap.get(q.chapter_id!)!;
         return {
           id: q.id,
-          section:
-            ch.mec_section ??
-            classifyCeeQuestionSection({
-              subjectSlug: subj?.slug,
-              subjectName: subj?.title,
-              chapterSlug: ch.slug,
-              chapterTitle: ch.title,
-            }),
+          section: normalizeCeeSectionKey(ch.mec_section, {
+            subjectSlug: subj?.slug,
+            subjectName: subj?.title,
+            chapterSlug: ch.slug,
+            chapterTitle: ch.title,
+          }),
         };
       });
 

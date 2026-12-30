@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildPersonalizedStudyPlan } from "../src/lib/learning/engines.ts";
+import {
+  buildPersonalizedStudyPlan,
+  buildSimulatorQuestionSelection,
+  buildStrictMecChapterMockSelection,
+  normalizeCeeSectionKey,
+} from "../src/lib/learning/engines.ts";
 import { computeStudentAnalytics } from "../src/lib/analytics/compute.ts";
 import {
   buildWeeklyPerformanceReport,
@@ -315,4 +320,46 @@ test("Weekly Performance Report computes NPT Mon-Sun windows and real weekly met
   assert.equal(report.revisionsCompleted, 2);
   assert.equal(report.revisionRecallAccuracyPercent, 50);
   assert.equal(report.strongestSubjects.length, 1);
+});
+
+test("normalizeCeeSectionKey converts capitalized/display DB mec_section labels so 200-Q and 100-Q simulator assemble accurately", () => {
+  assert.equal(normalizeCeeSectionKey("Physics"), "physics");
+  assert.equal(normalizeCeeSectionKey("Chemistry"), "chemistry");
+  assert.equal(normalizeCeeSectionKey("Botany"), "botany");
+  assert.equal(normalizeCeeSectionKey("Zoology"), "zoology");
+  assert.equal(normalizeCeeSectionKey("Mental Agility Test (MAT)"), "mat");
+
+  const quotas = [
+    { chapterId: "c-zoo", chapterTitle: "Zoology", mecSection: normalizeCeeSectionKey("Zoology"), requiredWeight: 40 },
+    { chapterId: "c-bot", chapterTitle: "Botany", mecSection: normalizeCeeSectionKey("Botany"), requiredWeight: 40 },
+    { chapterId: "c-chem", chapterTitle: "Chemistry", mecSection: normalizeCeeSectionKey("Chemistry"), requiredWeight: 50 },
+    { chapterId: "c-phy", chapterTitle: "Physics", mecSection: normalizeCeeSectionKey("Physics"), requiredWeight: 50 },
+    { chapterId: "c-mat", chapterTitle: "MAT", mecSection: normalizeCeeSectionKey("Mental Agility Test (MAT)"), requiredWeight: 20 },
+  ];
+
+  const pool = quotas.flatMap((q) =>
+    Array.from({ length: q.requiredWeight + 2 }, (_, idx) => ({
+      id: `${q.chapterId}-q-${idx}`,
+      chapterId: q.chapterId,
+      mecSection: q.mecSection,
+    }))
+  );
+
+  const strict = buildStrictMecChapterMockSelection(pool, quotas, (arr) => [...arr]);
+  assert.equal(strict.ok, true);
+  assert.equal(strict.questionIds.length, 200);
+  assert.deepEqual(strict.sectionCounts, {
+    zoology: 40,
+    botany: 40,
+    chemistry: 50,
+    physics: 50,
+    mat: 20,
+  });
+
+  const sprint100 = buildSimulatorQuestionSelection(
+    pool.map((p) => ({ id: p.id, section: p.mecSection })),
+    "half_100",
+    (arr) => [...arr]
+  );
+  assert.equal(sprint100.questionIds.length, 100);
 });

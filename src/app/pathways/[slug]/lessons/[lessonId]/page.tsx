@@ -29,6 +29,7 @@ import {
   loadLessonRichPayload,
 } from "@/lib/curriculum/repository";
 import { loadLessonVisualToolkit } from "@/lib/learning/visual-resources";
+import { normalizeCeeSectionKey } from "@/lib/learning/engines";
 import type { MecSection } from "@/types/smart-notes";
 import {
   recordLessonAccess,
@@ -81,11 +82,13 @@ async function LessonDetailContent({
   }
 
   const mecSectionValue: MecSection | null =
-    chapter.mec_section &&
-    ["physics", "chemistry", "botany", "zoology", "mat"].includes(
-      chapter.mec_section.toLowerCase()
-    )
-      ? (chapter.mec_section.toLowerCase() as MecSection)
+    pathway.slug === "cee-mecee-bl"
+      ? normalizeCeeSectionKey(chapter.mec_section, {
+          subjectSlug: subject.slug,
+          subjectName: subject.title,
+          chapterSlug: chapter.slug,
+          chapterTitle: chapter.title,
+        })
       : null;
 
   const [richPayload, visualToolkit] = await Promise.all([

@@ -394,6 +394,34 @@ export const CEE_SIMULATOR_BLUEPRINTS: Record<SimulatorTier, SimulatorBlueprint>
 };
 
 /**
+ * Normalizes raw `chapters.mec_section` DB strings (e.g. "Physics", "Mental Agility Test (MAT)")
+ * into lowercase `CeeSectionKey` identifiers, falling back to `classifyCeeQuestionSection`.
+ */
+export function normalizeCeeSectionKey(
+  rawSection: string | null | undefined,
+  fallback?: {
+    subjectSlug?: string | null;
+    subjectName?: string | null;
+    chapterSlug?: string | null;
+    chapterTitle?: string | null;
+  }
+): CeeSectionKey {
+  const normalized = (rawSection ?? "").trim().toLowerCase();
+  if (normalized === "physics" || normalized.includes("physics")) return "physics";
+  if (normalized === "chemistry" || normalized.includes("chemistry")) return "chemistry";
+  if (normalized === "botany" || normalized.includes("botany")) return "botany";
+  if (normalized === "zoology" || normalized.includes("zoology")) return "zoology";
+  if (
+    normalized === "mat" ||
+    normalized.includes("mental agility") ||
+    /\bmat\b/.test(normalized)
+  ) {
+    return "mat";
+  }
+  return classifyCeeQuestionSection(fallback ?? {});
+}
+
+/**
  * Classifies a CEE question into Physics, Chemistry, Botany, Zoology, or MAT using subject and chapter slugs.
  */
 export function classifyCeeQuestionSection(params: {

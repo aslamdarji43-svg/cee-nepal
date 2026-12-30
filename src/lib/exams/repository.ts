@@ -226,30 +226,38 @@ export async function loadActiveAttemptForStudent(
     };
   }
 
-  const [questionsRes, optionsRes] = await Promise.all([
-    supabase
-      .from("questions")
-      .select("id, question_text, image_url, difficulty")
-      .in("id", questionIds),
-    supabase
-      .from("question_options")
-      .select("id, question_id, option_label, option_text, display_order")
-      .in("question_id", questionIds)
-      .order("display_order", { ascending: true }),
-  ]);
-
-  const questionMap = new Map(
-    (questionsRes.data ?? []).map((q) => [
-      q.id as string,
-      q as Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">,
-    ])
-  );
-
+  const questionMap = new Map<
+    string,
+    Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">
+  >();
   const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
-  for (const opt of (optionsRes.data ?? []) as QuestionOptionRecord[]) {
-    const list = optionsByQuestion.get(opt.question_id) ?? [];
-    list.push(opt);
-    optionsByQuestion.set(opt.question_id, list);
+
+  for (let i = 0; i < questionIds.length; i += 100) {
+    const chunk = questionIds.slice(i, i + 100);
+    const [questionsRes, optionsRes] = await Promise.all([
+      supabase
+        .from("questions")
+        .select("id, question_text, image_url, difficulty")
+        .in("id", chunk),
+      supabase
+        .from("question_options")
+        .select("id, question_id, option_label, option_text, display_order")
+        .in("question_id", chunk)
+        .order("display_order", { ascending: true }),
+    ]);
+
+    for (const q of questionsRes.data ?? []) {
+      questionMap.set(
+        q.id as string,
+        q as Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">
+      );
+    }
+
+    for (const opt of (optionsRes.data ?? []) as QuestionOptionRecord[]) {
+      const list = optionsByQuestion.get(opt.question_id) ?? [];
+      list.push(opt);
+      optionsByQuestion.set(opt.question_id, list);
+    }
   }
 
   const sanitizedQuestions: SanitizedExamQuestion[] = answers
@@ -342,45 +350,83 @@ export async function loadAttemptResults(
     };
   }
 
-  const [questionsRes, optionsRes, solutionsRes, subjectsRes, chaptersRes] =
-    await Promise.all([
+  const questionMap = new Map<
+    string,
+    Pick<
+      QuestionRecord,
+      | "id"
+      | "question_text"
+      | "image_url"
+      | "difficulty"
+      | "subject_id"
+      | "chapter_id"
+      | "source"
+      | "source_year"
+      | "is_verified"
+      | "question_style"
+    >
+  >();
+  const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
+  const solutionRowsAll: Array<
+    Pick<QuestionSolutionRecord, "question_id" | "correct_label" | "explanation" | "option_explanations">
+  > = [];
+
+  const [subjectsRes, chaptersRes] = await Promise.all([
+    supabase.from("subjects").select("id, title"),
+    supabase.from("chapters").select("id, title, slug"),
+  ]);
+
+  for (let i = 0; i < questionIds.length; i += 100) {
+    const chunk = questionIds.slice(i, i + 100);
+    const [questionsRes, optionsRes, solutionsRes] = await Promise.all([
       supabase
         .from("questions")
         .select(
           "id, question_text, image_url, difficulty, subject_id, chapter_id, source, source_year, is_verified, question_style"
         )
-        .in("id", questionIds),
+        .in("id", chunk),
       supabase
         .from("question_options")
         .select("id, question_id, option_label, option_text, display_order")
-        .in("question_id", questionIds)
+        .in("question_id", chunk)
         .order("display_order", { ascending: true }),
       supabase
         .from("question_solutions")
         .select("question_id, correct_label, explanation, option_explanations")
-        .in("question_id", questionIds),
-      supabase.from("subjects").select("id, title"),
-      supabase.from("chapters").select("id, title, slug"),
+        .in("question_id", chunk),
     ]);
 
-  const questionMap = new Map(
-    (questionsRes.data ?? []).map((q) => [
-      q.id as string,
-      q as Pick<
-        QuestionRecord,
-        | "id"
-        | "question_text"
-        | "image_url"
-        | "difficulty"
-        | "subject_id"
-        | "chapter_id"
-        | "source"
-        | "source_year"
-        | "is_verified"
-        | "question_style"
-      >,
-    ])
-  );
+    for (const q of questionsRes.data ?? []) {
+      questionMap.set(
+        q.id as string,
+        q as Pick<
+          QuestionRecord,
+          | "id"
+          | "question_text"
+          | "image_url"
+          | "difficulty"
+          | "subject_id"
+          | "chapter_id"
+          | "source"
+          | "source_year"
+          | "is_verified"
+          | "question_style"
+        >
+      );
+    }
+
+    for (const opt of (optionsRes.data ?? []) as QuestionOptionRecord[]) {
+      const list = optionsByQuestion.get(opt.question_id) ?? [];
+      list.push(opt);
+      optionsByQuestion.set(opt.question_id, list);
+    }
+
+    for (const sol of (solutionsRes.data ?? []) as Array<
+      Pick<QuestionSolutionRecord, "question_id" | "correct_label" | "explanation" | "option_explanations">
+    >) {
+      solutionRowsAll.push(sol);
+    }
+  }
 
   const subjectTitleMap = new Map(
     (subjectsRes.data ?? []).map((s) => [s.id as string, s.title as string])
@@ -392,20 +438,10 @@ export async function loadAttemptResults(
     (chaptersRes.data ?? []).map((c) => [c.id as string, c.slug as string])
   );
 
-  const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
-  for (const opt of (optionsRes.data ?? []) as QuestionOptionRecord[]) {
-    const list = optionsByQuestion.get(opt.question_id) ?? [];
-    list.push(opt);
-    optionsByQuestion.set(opt.question_id, list);
-  }
-
   const solutionMap = new Map(
-    (solutionsRes.data ?? []).map((s) => [
+    solutionRowsAll.map((s) => [
       s.question_id as string,
-      s as Pick<
-        QuestionSolutionRecord,
-        "question_id" | "correct_label" | "explanation" | "option_explanations"
-      >,
+      s,
     ])
   );
 

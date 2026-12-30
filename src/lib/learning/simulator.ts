@@ -1,7 +1,7 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/paginate";
 import {
-  classifyCeeQuestionSection,
+  normalizeCeeSectionKey,
   type CeeSectionKey,
 } from "@/lib/learning/engines";
 import type { AttemptPercentileReport, ExamAttemptRecord } from "@/types/database";
@@ -127,7 +127,7 @@ export async function loadCeeSimulatorData(
       subject_id: string;
       slug: string;
       title: string;
-      mec_section: CeeSectionKey | null;
+      mec_section: string | null;
       mec_question_weight: number;
       is_official_mec: boolean;
     }>
@@ -141,14 +141,12 @@ export async function loadCeeSimulatorData(
     if (!q.chapter_id || !chapterMap.has(q.chapter_id)) continue;
     const subj = subjectMap.get(q.subject_id);
     const ch = chapterMap.get(q.chapter_id)!;
-    const section: CeeSectionKey =
-      ch.mec_section ??
-      classifyCeeQuestionSection({
-        subjectSlug: subj?.slug,
-        subjectName: subj?.title,
-        chapterSlug: ch.slug,
-        chapterTitle: ch.title,
-      });
+    const section: CeeSectionKey = normalizeCeeSectionKey(ch.mec_section, {
+      subjectSlug: subj?.slug,
+      subjectName: subj?.title,
+      chapterSlug: ch.slug,
+      chapterTitle: ch.title,
+    });
     counts[section] += 1;
     counts.total += 1;
     chapterCounts.set(ch.id, (chapterCounts.get(ch.id) ?? 0) + 1);
@@ -158,14 +156,12 @@ export async function loadCeeSimulatorData(
     .filter((c) => Number(c.mec_question_weight) > 0)
     .map((c) => {
       const subj = subjectMap.get(c.subject_id);
-      const sec =
-        c.mec_section ??
-        classifyCeeQuestionSection({
-          subjectSlug: subj?.slug,
-          subjectName: subj?.title,
-          chapterSlug: c.slug,
-          chapterTitle: c.title,
-        });
+      const sec = normalizeCeeSectionKey(c.mec_section, {
+        subjectSlug: subj?.slug,
+        subjectName: subj?.title,
+        chapterSlug: c.slug,
+        chapterTitle: c.title,
+      });
       const requiredWeight = Number(c.mec_question_weight);
       const approvedCount = chapterCounts.get(c.id) ?? 0;
       const shortfall = Math.max(0, requiredWeight - approvedCount);
