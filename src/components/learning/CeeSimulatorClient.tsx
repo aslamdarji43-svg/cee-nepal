@@ -50,30 +50,30 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
   return (
     <div className="space-y-8">
       {/* Banner */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-6">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
               Official MECEE-BL Computer-Based Examination Simulator
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold">
               Realistic CEE Examination Hall Experience
             </h1>
-            <p className="text-sm text-blue-100/90 leading-relaxed">
+            <p className="text-sm text-slate-200 leading-relaxed">
               Experience exact MECEE-BL subject weighting (Physics 25%, Chemistry 25%, Zoology 20%, Botany 20%, MAT 10%), server-locked countdown timer, mark-for-review question palette, negative marking, and real peer percentile analysis.
             </p>
           </div>
 
           {data.latestPercentile?.available && (
-            <div className="rounded-2xl bg-white/10 border border-white/15 p-5 min-w-[220px] space-y-1">
-              <p className="text-xs font-bold uppercase tracking-wider text-blue-200">
+            <div className="rounded-xl bg-white/10 border border-white/15 p-5 min-w-[220px] space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
                 Latest Simulator Percentile
               </p>
-              <p className="text-3xl font-extrabold text-emerald-300">
+              <p className="font-display text-3xl font-bold text-emerald-300 tabular-nums">
                 {data.latestPercentile.percentile}%ile
               </p>
-              <p className="text-xs text-blue-100">
+              <p className="text-xs text-slate-200">
                 Rank #{data.latestPercentile.rankPosition} of{" "}
                 {data.latestPercentile.totalParticipants} participant(s)
               </p>
@@ -93,12 +93,12 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           ].map((sec) => (
             <div
               key={sec.label}
-              className="rounded-xl bg-white/10 border border-white/15 p-3"
+              className="rounded-lg bg-white/10 border border-white/15 p-3"
             >
-              <p className="text-[11px] font-semibold text-blue-200">
+              <p className="text-[11px] font-medium text-slate-200">
                 {sec.label} ({sec.target})
               </p>
-              <p className="text-xl font-extrabold">{sec.count} Qs</p>
+              <p className="text-xl font-bold tabular-nums">{sec.count} Qs</p>
             </div>
           ))}
         </div>
@@ -107,10 +107,10 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
       {/* Simulator Configuration & Launch */}
       <form
         action={action}
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-6"
+        className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 shadow-xs space-y-6"
       >
         <div className="space-y-2">
-          <h2 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">
+          <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
             1. Select Simulation Format
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -122,21 +122,21 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
                   key={tierKey}
                   type="button"
                   onClick={() => setSelectedTier(tierKey)}
-                  className={`rounded-2xl border-2 p-4 text-left transition-all space-y-2 ${
+                  className={`rounded-xl border-2 p-4 text-left transition-all space-y-2 ${
                     active
-                      ? "border-[#1D4ED8] bg-blue-50/70 dark:bg-blue-950/30 shadow-sm"
-                      : "border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
+                      ? "border-[#1B6B52] bg-[#F2FAF6] dark:bg-emerald-950/30 shadow-xs"
+                      : "border-[#E5E2DA] dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8] dark:text-blue-400">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-300">
                       {bp.totalQuestions} MCQs • {bp.durationMinutes} min
                     </span>
                     {active && (
-                      <CheckCircle2 className="h-4 w-4 text-[#1D4ED8]" />
+                      <CheckCircle2 className="h-4 w-4 text-[#1B6B52] dark:text-emerald-300" />
                     )}
                   </div>
-                  <p className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+                  <p className="text-sm font-bold text-[#0F294A] dark:text-white">
                     {bp.label}
                   </p>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -215,7 +215,7 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           <button
             type="submit"
             disabled={isPending || data.poolCounts.total === 0 || fullBlocked}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-5 py-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] hover:opacity-95 px-5 py-3 text-sm font-semibold text-white shadow-xs disabled:opacity-50"
           >
             <Play className="h-4 w-4" />
             {isPending

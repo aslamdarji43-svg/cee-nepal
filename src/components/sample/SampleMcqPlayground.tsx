@@ -110,7 +110,7 @@ export function SampleMcqPlayground({
       </div>
 
       {questions.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D192B] p-8 text-center text-sm text-slate-500">
+        <div className="rounded-xl border border-dashed border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] p-8 text-center text-sm text-slate-500">
           Sample MCQs are temporarily unavailable. Please try again shortly.
         </div>
       ) : (
@@ -130,14 +130,14 @@ export function SampleMcqPlayground({
               <article
                 key={q.id}
                 id={`q-${q.id}`}
-                className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 sm:p-6 shadow-sm space-y-4"
+                className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-md bg-[#0B1F3A] dark:bg-blue-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    <span className="rounded-md bg-[#0F294A] px-2.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
                       Q{idx + 1}
                     </span>
-                    <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
+                    <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] border border-[#C7E2D6] dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#155742] dark:text-emerald-300">
                       {q.subject_title || q.mec_section}
                       {q.chapter_title ? ` · ${q.chapter_title}` : ""}
                     </span>

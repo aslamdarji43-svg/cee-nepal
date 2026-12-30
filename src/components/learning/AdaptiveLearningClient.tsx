@@ -86,12 +86,12 @@ export function AdaptiveLearningClient({
   return (
     <div className="space-y-8">
       {/* Header Calibration Banner */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-6">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
-                <BrainCircuit className="h-3.5 w-3.5 text-sky-300" />
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
+                <BrainCircuit className="h-3.5 w-3.5 text-emerald-300" />
                 AI-Powered Adaptive Learning
               </span>
               <span

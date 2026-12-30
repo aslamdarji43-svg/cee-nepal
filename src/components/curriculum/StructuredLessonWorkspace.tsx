@@ -700,13 +700,13 @@ export function StructuredLessonWorkspace({
         <div className="space-y-6">
           {/* 10-Question Timed Mini Assessment Card */}
           {miniExam && (
-            <div className="rounded-2xl border-2 border-emerald-200 dark:border-emerald-900/70 bg-gradient-to-br from-emerald-50/80 via-white to-blue-50/60 dark:from-emerald-950/30 dark:via-[#0D192B] dark:to-slate-900 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-xl border border-[#C7E2D6] dark:border-emerald-900/70 bg-[#FAF9F6] dark:bg-[#121C2B] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-2.5 py-0.5 text-[11px] font-extrabold text-emerald-800 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] border border-[#C7E2D6] dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-[#155742] dark:text-emerald-300">
                   <Award className="h-3.5 w-3.5" />
                   10-Question Timed Mini Assessment
                 </span>
-                <h3 className="text-base sm:text-lg font-extrabold text-[#0B1F3A] dark:text-white">
+                <h3 className="text-base sm:text-lg font-bold text-[#0F294A] dark:text-white">
                   {miniExam.title}
                 </h3>
                 {miniExam.description && (
@@ -714,7 +714,7 @@ export function StructuredLessonWorkspace({
                     {miniExam.description}
                   </p>
                 )}
-                <p className="text-xs font-bold text-[#1D4ED8] dark:text-cyan-300">
+                <p className="text-xs font-semibold text-[#155742] dark:text-emerald-400">
                   {miniExam.total_questions} Questions &bull;{" "}
                   {miniExam.duration_minutes} mins &bull; +
                   {miniExam.marks_per_correct} / &minus;
@@ -727,7 +727,7 @@ export function StructuredLessonWorkspace({
                   <input type="hidden" name="examId" value={miniExam.id} />
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-sm transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] hover:bg-[#183B66] dark:bg-[#1B6B52] dark:hover:bg-[#155742] px-5 py-3 text-xs sm:text-sm font-semibold text-white transition-colors"
                   >
                     <PlayCircle className="h-4 w-4" />
                     Start 10-Q Mini Test
@@ -736,7 +736,7 @@ export function StructuredLessonWorkspace({
               ) : (
                 <Link
                   href={`/login?next=${encodeURIComponent(lessonPath)}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] px-4 py-2.5 text-xs font-bold text-white shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F294A] px-4 py-2.5 text-xs font-semibold text-white shrink-0"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   Sign in to Take Mini Test

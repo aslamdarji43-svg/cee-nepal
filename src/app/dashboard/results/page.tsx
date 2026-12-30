@@ -21,10 +21,10 @@ export default async function TestResultsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-300">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-300">
             Test Results
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F294A] dark:text-white mt-1">
             Test History &amp; Explanations ({history.length})
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
@@ -36,13 +36,13 @@ export default async function TestResultsPage() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             href="/dashboard/analytics"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D192B] px-4 py-2.5 text-xs font-bold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] px-4 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-100 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
           >
             Performance Analytics
           </Link>
           <Link
             href="/dashboard/practice"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
           >
             <PlayCircle className="h-4 w-4" />
             New Practice / Mock Test
@@ -51,11 +51,11 @@ export default async function TestResultsPage() {
       </div>
 
       {history.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-8 text-center max-w-2xl space-y-4 shadow-sm">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-cyan-300 flex items-center justify-center">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-8 text-center max-w-2xl space-y-4 shadow-xs">
+          <div className="mx-auto h-12 w-12 rounded-xl bg-[#EDF6F2] dark:bg-[#0E2B22] text-[#1B6B52] dark:text-emerald-300 flex items-center justify-center">
             <Award className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
+          <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
             No Test Results Yet
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -65,7 +65,7 @@ export default async function TestResultsPage() {
           <div className="pt-2">
             <Link
               href="/dashboard/practice"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#123058] dark:hover:bg-blue-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2 text-sm font-semibold text-white hover:opacity-95"
             >
               Go to Practice Center
               <ArrowRight className="h-4 w-4" />
@@ -80,17 +80,17 @@ export default async function TestResultsPage() {
             return (
               <article
                 key={attempt.id}
-                className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                      className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-bold ${
                         attempt.status === "submitted"
                           ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300"
                           : attempt.status === "expired"
                           ? "bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300"
-                          : "bg-blue-50 dark:bg-blue-950/50 text-[#1D4ED8] dark:text-cyan-300"
+                          : "bg-[#EEF3F9] dark:bg-slate-800 text-[#0F294A] dark:text-slate-200"
                       }`}
                     >
                       {attempt.status === "submitted" ? (
@@ -109,17 +109,17 @@ export default async function TestResultsPage() {
                     </span>
                   </div>
 
-                  <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
+                  <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
                     {attempt.title}
                   </h2>
 
                   {!isActive ? (
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                       Score:{" "}
-                      <strong className="text-[#0B1F3A] dark:text-white">
+                      <strong className="text-[#0F294A] dark:text-white tabular-nums">
                         {attempt.marks_obtained} / {attempt.max_marks}
                       </strong>{" "}
-                      • Accuracy: <strong>{attempt.accuracy_percent}%</strong> •{" "}
+                      • Accuracy: <strong className="tabular-nums">{attempt.accuracy_percent}%</strong> •{" "}
                       Correct: {attempt.correct_count} • Wrong:{" "}
                       {attempt.incorrect_count} • Unanswered:{" "}
                       {attempt.unanswered_count} • Time:{" "}
@@ -139,7 +139,7 @@ export default async function TestResultsPage() {
                       ? `/dashboard/practice/attempt/${attempt.id}`
                       : `/dashboard/results/${attempt.id}`
                   }
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#123058] dark:hover:bg-blue-700 shrink-0"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:opacity-95 shrink-0"
                 >
                   {isActive ? "Resume Exam" : "View Detailed Result"}
                   <ArrowRight className="h-4 w-4" />

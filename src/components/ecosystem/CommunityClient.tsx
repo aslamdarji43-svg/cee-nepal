@@ -102,24 +102,24 @@ export function CommunityClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-200">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200">
             Peer Doubt Discussions
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
             Academic Doubt Q&A Community
           </h1>
-          <p className="text-sm text-blue-100/90 mt-1">
-            Ask conceptual doubts, upvote helpful explanations, accept best answers, or get instant Gemini AI walkthroughs.
+          <p className="text-sm text-slate-200 mt-1">
+            Ask conceptual doubts, upvote helpful explanations, accept best answers, or get instant AI walkthroughs.
           </p>
         </div>
         <button
           type="button"
           onClick={() => setShowComposer((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-xl bg-white text-[#0B1F3A] px-4 py-2.5 text-xs font-bold shadow-sm hover:bg-blue-50 shrink-0"
+          className="inline-flex items-center gap-2 rounded-lg bg-white text-[#0F294A] px-4 py-2 text-xs font-bold hover:bg-slate-100 shrink-0"
         >
-          <MessageSquarePlus className="h-4 w-4 text-[#1D4ED8]" />
+          <MessageSquarePlus className="h-4 w-4 text-[#1B6B52]" />
           {showComposer ? "Close Composer" : "Ask a Doubt"}
         </button>
       </div>

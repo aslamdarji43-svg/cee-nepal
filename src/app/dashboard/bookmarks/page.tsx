@@ -80,35 +80,37 @@ export default async function BookmarksPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-300">
-            Saved for Revision
-          </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-            Bookmarked Lessons ({bookmarkedLessons.length})
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
-            Quickly revisit important concepts, formula sheets, and video
-            explanations you saved.
-          </p>
-        </div>
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#155742] dark:text-emerald-400">
+              Saved for Revision
+            </p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0F294A] dark:text-white mt-1">
+              Bookmarked Lessons ({bookmarkedLessons.length})
+            </h1>
+            <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
+              Quickly revisit important concepts, formula sheets, and video
+              explanations you saved.
+            </p>
+          </div>
 
-        <Link
-          href="/dashboard/learning"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-[#123058] dark:hover:bg-blue-700"
-        >
-          Browse My Learning
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+          <Link
+            href="/dashboard/learning"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-95"
+          >
+            Browse My Learning
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {bookmarkedLessons.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-10 text-center max-w-2xl space-y-3 shadow-sm">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-cyan-300 flex items-center justify-center">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-10 text-center max-w-2xl space-y-3">
+          <div className="mx-auto h-12 w-12 rounded-xl bg-[#EDF6F2] dark:bg-[#0E2B22] border border-[#C7E2D6] dark:border-emerald-800 text-[#1B6B52] dark:text-emerald-400 flex items-center justify-center">
             <Bookmark className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
+          <h2 className="text-lg font-bold text-[#0F294A] dark:text-white">
             No bookmarked lessons yet
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -118,7 +120,7 @@ export default async function BookmarksPage() {
           <div className="pt-2">
             <Link
               href="/dashboard/learning"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95"
             >
               Explore Lessons
               <ArrowRight className="h-4 w-4" />
@@ -130,22 +132,22 @@ export default async function BookmarksPage() {
           {bookmarkedLessons.map((item) => (
             <article
               key={item.bookmark.id}
-              className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between gap-4"
+              className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 flex flex-col justify-between gap-4"
             >
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
+                  <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] border border-[#C7E2D6] dark:border-emerald-800 px-2.5 py-1 text-[11px] font-semibold text-[#155742] dark:text-emerald-300">
                     {item.pathway.short_title} • {item.subject.title}
                   </span>
                   {item.isCompleted && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                       <CheckCircle2 className="h-3 w-3" />
                       Completed
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+                <h2 className="text-base font-bold text-[#0F294A] dark:text-white">
                   {item.lesson.title}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -153,10 +155,10 @@ export default async function BookmarksPage() {
                 </p>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="pt-3 border-t border-[#E5E2DA] dark:border-slate-800 flex items-center justify-between gap-3">
                 <Link
                   href={`/pathways/${item.pathway.slug}/lessons/${item.lesson.id}`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-[#123058] dark:hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95"
                 >
                   <PlayCircle className="h-3.5 w-3.5" />
                   Open Lesson
@@ -185,10 +187,10 @@ export default async function BookmarksPage() {
       )}
 
       {/* Bookmarked MCQs */}
-      <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+      <section className="space-y-4 pt-4 border-t border-[#E5E2DA] dark:border-slate-800">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
+            <h2 className="font-display text-xl font-bold text-[#0F294A] dark:text-white">
               Bookmarked Questions ({bookmarkedQuestions.length})
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
@@ -197,7 +199,7 @@ export default async function BookmarksPage() {
           </div>
           <Link
             href="/dashboard/practice"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0D192B] px-3.5 py-2 text-xs font-bold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] px-3.5 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-100 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
           >
             Practice MCQs
             <ArrowRight className="h-3.5 w-3.5" />
@@ -205,9 +207,9 @@ export default async function BookmarksPage() {
         </div>
 
         {bookmarkedQuestions.length === 0 ? (
-          <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-8 text-center space-y-2 shadow-sm">
+          <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-8 text-center space-y-2">
             <HelpCircle className="h-7 w-7 text-slate-400 dark:text-slate-500 mx-auto" />
-            <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">
+            <p className="text-sm font-bold text-[#0F294A] dark:text-white">
               No bookmarked questions yet
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -226,10 +228,10 @@ export default async function BookmarksPage() {
               return (
                 <article
                   key={q.id}
-                  className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3"
+                  className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 space-y-3"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-md bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300">
+                    <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] border border-[#C7E2D6] dark:border-emerald-800 px-2.5 py-1 text-[11px] font-semibold text-[#155742] dark:text-emerald-300">
                       {pathway?.short_title ?? "Pathway"} •{" "}
                       {subject?.title ?? "Subject"} • {q.difficulty}
                     </span>
@@ -239,7 +241,7 @@ export default async function BookmarksPage() {
                     />
                   </div>
 
-                  <div className="text-sm sm:text-base font-medium text-[#0B1F3A] dark:text-white">
+                  <div className="text-sm sm:text-base font-medium text-[#0F294A] dark:text-white">
                     <MathText text={q.question_text} />
                   </div>
 
@@ -247,10 +249,10 @@ export default async function BookmarksPage() {
                     {opts.map((opt) => (
                       <div
                         key={opt.id}
-                        className={`rounded-xl border px-3 py-2 text-xs flex items-start gap-2 ${
+                        className={`rounded-lg border px-3 py-2 text-xs flex items-start gap-2 ${
                           sol && sol.correct_label === opt.option_label
                             ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-200"
-                            : "border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200"
+                            : "border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] text-slate-700 dark:text-slate-200"
                         }`}
                       >
                         <span className="font-bold">{opt.option_label}.</span>
@@ -260,8 +262,8 @@ export default async function BookmarksPage() {
                   </div>
 
                   {sol ? (
-                    <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 p-3 text-xs text-slate-800 dark:text-slate-200 space-y-1">
-                      <p className="font-bold text-[#0B1F3A] dark:text-white">
+                    <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-[#0B121D] p-3 text-xs text-slate-800 dark:text-slate-200 space-y-1">
+                      <p className="font-bold text-[#0F294A] dark:text-white">
                         Correct Answer: {sol.correct_label}
                       </p>
                       {sol.explanation && <MathText text={sol.explanation} />}

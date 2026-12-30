@@ -58,7 +58,7 @@ export function FloatingAiWidget({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open CEE Nepal AI Study Companion"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0B1F3A] to-[#1D4ED8] px-4 py-3 text-xs font-bold text-white shadow-lg hover:scale-[1.02] transition-transform border border-white/20"
+          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-lg bg-[#0F294A] hover:bg-[#183B66] px-4 py-2.5 text-xs font-semibold text-white shadow-md transition-colors border border-[#244D80]"
         >
           <Sparkles className="h-4 w-4 text-amber-300" />
           <span>CEE Nepal AI</span>
@@ -66,11 +66,11 @@ export function FloatingAiWidget({
       )}
 
       {open && (
-        <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[440px] h-[min(640px,82vh)] rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-2.5 bg-[#0B1F3A] text-white text-xs">
+        <div className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[440px] h-[min(640px,82vh)] rounded-xl border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] shadow-2xl flex flex-col overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-2.5 bg-[#0F294A] text-white text-xs">
             <span className="font-bold flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              CEE Nepal AI Drawer
+              CEE Nepal AI Tutor
             </span>
             <div className="flex items-center gap-2">
               <Link

@@ -207,32 +207,32 @@ export function AchievementsClient({
   return (
     <div className="space-y-6">
       {/* Header Summary */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0B1F3A] via-[#123058] to-[#1D4ED8] text-white p-6 shadow-sm">
+      <div className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-blue-200 flex items-center gap-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
               <Award className="h-4 w-4 text-amber-300" />
               Verified Achievements & Rewards
             </p>
-            <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
               Student Milestones & Digital Badges
             </h1>
-            <p className="text-sm text-blue-100/90 mt-1 max-w-2xl">
+            <p className="text-sm text-slate-200 mt-1 max-w-2xl">
               Every badge is unlocked strictly by server-verified streaks, MCQs, mock scores, study hours, and community help. Pin up to 5 unlocked badges to display on the National Leaderboard.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3 shrink-0">
-            <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
-              <p className="text-[11px] uppercase tracking-wider text-blue-200">Total Points</p>
-              <p className="text-2xl font-extrabold text-amber-300">
+            <div className="rounded-lg bg-[#163760] border border-[#244D80] px-4 py-3 text-center">
+              <p className="text-[11px] uppercase tracking-wider text-slate-300">Total Points</p>
+              <p className="text-2xl font-bold text-amber-300 tabular-nums">
                 <AnimatedCounter value={totalPoints} />
               </p>
             </div>
-            <div className="rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-center">
-              <p className="text-[11px] uppercase tracking-wider text-blue-200">Unlocked</p>
-              <p className="text-2xl font-extrabold">
+            <div className="rounded-lg bg-[#163760] border border-[#244D80] px-4 py-3 text-center">
+              <p className="text-[11px] uppercase tracking-wider text-slate-300">Unlocked</p>
+              <p className="text-2xl font-bold tabular-nums">
                 <AnimatedCounter value={unlocked.length} />
-                <span className="text-sm font-normal text-blue-200">/{definitions.length}</span>
+                <span className="text-sm font-normal text-slate-300">/{definitions.length}</span>
               </p>
             </div>
           </div>
@@ -379,19 +379,19 @@ export function AchievementsClient({
           return (
             <InteractiveCard key={badge.slug} className="h-full">
               <div
-                className={`relative h-full rounded-2xl border p-5 transition-colors flex flex-col justify-between gap-4 ${
+                className={`relative h-full rounded-xl border p-5 transition-colors flex flex-col justify-between gap-4 ${
                   isUnlocked
-                    ? `bg-white dark:bg-[#0D192B] ${rarity.borderClass} shadow-sm`
-                    : "bg-slate-50/80 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 opacity-90"
+                    ? `bg-white dark:bg-[#121C2B] ${rarity.borderClass}`
+                    : "bg-[#FAF9F6] dark:bg-slate-900/50 border-[#E5E2DA] dark:border-slate-800 opacity-90"
                 }`}
               >
                 <MilestoneBurst active={burstSlug === badge.slug} />
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div
-                      className={`h-12 w-12 rounded-2xl flex items-center justify-center shrink-0 ${
+                      className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
                         isUnlocked
-                          ? "bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white shadow-sm"
+                          ? "bg-[#0F294A] text-white"
                           : "bg-slate-200 dark:bg-slate-800 text-slate-500"
                       }`}
                     >

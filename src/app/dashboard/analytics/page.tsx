@@ -21,6 +21,7 @@ import {
 } from "@/lib/analytics/student";
 import { LazyPerformanceCharts } from "@/components/analytics/LazyPerformanceCharts";
 import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
+import { OutcomeDoughnutChart } from "@/components/ui/VisualPrimitives";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 
 export const metadata = {
@@ -67,14 +68,14 @@ export default async function StudentAnalyticsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-400">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-400">
             Student Performance &amp; Reporting
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F294A] dark:text-white mt-1">
             Performance Analytics
           </h1>
           <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3 py-0.5 font-semibold text-[#1D4ED8] dark:text-cyan-300">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2.5 py-0.5 font-semibold text-[#155742] dark:text-emerald-300">
               <Compass className="h-3.5 w-3.5" />
               Pathway Scope: {report.pathway?.title ?? profile.learning_pathway}
             </span>
@@ -93,13 +94,13 @@ export default async function StudentAnalyticsPage() {
           />
           <Link
             href="/dashboard/results"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold text-[#0B1F3A] dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] px-4 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-100 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
           >
             Test History
           </Link>
           <Link
             href="/dashboard/practice"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 py-2 text-xs font-bold text-white hover:bg-blue-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
           >
             <PlayCircle className="h-4 w-4" />
             Practice Now
@@ -109,11 +110,11 @@ export default async function StudentAnalyticsPage() {
 
       {/* Clear Empty State when no tests are completed */}
       {overview.totalTestsCompleted === 0 ? (
-        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-8 sm:p-10 text-center space-y-4 shadow-sm">
-          <div className="mx-auto h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-[#1D4ED8] dark:text-cyan-300 flex items-center justify-center">
+        <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-8 sm:p-10 text-center space-y-4 shadow-xs">
+          <div className="mx-auto h-12 w-12 rounded-xl bg-[#EDF6F2] dark:bg-[#0E2B22] text-[#1B6B52] dark:text-emerald-300 flex items-center justify-center">
             <BarChart3 className="h-6 w-6" />
           </div>
-          <h2 className="text-xl font-bold text-[#0B1F3A] dark:text-white">
+          <h2 className="font-display text-xl font-bold text-[#0F294A] dark:text-white">
             No Completed Examinations Yet
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
@@ -127,7 +128,7 @@ export default async function StudentAnalyticsPage() {
           <div className="pt-2">
             <Link
               href="/dashboard/practice"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] dark:bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#123058] dark:hover:bg-blue-700"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-95"
             >
               Start Your First Practice Test
               <ArrowRight className="h-4 w-4" />
@@ -136,108 +137,90 @@ export default async function StudentAnalyticsPage() {
         </section>
       ) : (
         <>
-          {/* 1. Performance Overview Cards (all 11 metrics) */}
+          {/* 1. Performance Overview Cards */}
           <section
             aria-label="Exam performance summary"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-4"
           >
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Tests Attempted / Completed
-              </p>
-              <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-                {overview.totalTestsAttempted}{" "}
-                <span className="text-sm font-semibold text-[#1D4ED8] dark:text-cyan-300">
-                  ({overview.totalTestsCompleted} completed)
-                </span>
-              </p>
+            <div className="lg:col-span-4 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 shadow-xs flex items-center justify-center">
+              <OutcomeDoughnutChart
+                correct={overview.correctAnswers}
+                incorrect={overview.incorrectAnswers}
+                unanswered={overview.unansweredQuestions}
+                size={112}
+                centerTitle={`${overview.overallAccuracyPercent}%`}
+                centerSubtitle="Accuracy"
+              />
             </div>
 
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Questions Attempted
-              </p>
-              <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-                {overview.totalQuestionsAttempted}
-              </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                {overview.correctAnswers} correct • {overview.incorrectAnswers}{" "}
-                wrong • {overview.unansweredQuestions} skipped
-              </p>
-            </div>
+            <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-4">
+              <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 shadow-xs">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Tests Attempted / Completed
+                </p>
+                <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+                  {overview.totalTestsAttempted}{" "}
+                  <span className="text-sm font-semibold text-[#1B6B52] dark:text-emerald-300">
+                    ({overview.totalTestsCompleted} done)
+                  </span>
+                </p>
+              </div>
 
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Overall Accuracy
-              </p>
-              <p className="text-2xl font-extrabold text-[#1D4ED8] dark:text-cyan-300 mt-1">
-                {overview.overallAccuracyPercent}%
-              </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                Among answered questions
-              </p>
-            </div>
+              <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 shadow-xs">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Questions Attempted
+                </p>
+                <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+                  {overview.totalQuestionsAttempted}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  {overview.correctAnswers} correct • {overview.incorrectAnswers}{" "}
+                  wrong • {overview.unansweredQuestions} skipped
+                </p>
+              </div>
 
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Total Marks Obtained
-              </p>
-              <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-                {overview.totalMarksObtained}{" "}
-                <span className="text-sm font-normal text-slate-400 dark:text-slate-500">
-                  / {overview.totalMaxMarks}
-                </span>
-              </p>
-            </div>
+              <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 shadow-xs">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Total Marks Obtained
+                </p>
+                <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+                  {overview.totalMarksObtained}{" "}
+                  <span className="text-sm font-normal text-slate-400 dark:text-slate-500">
+                    / {overview.totalMaxMarks}
+                  </span>
+                </p>
+              </div>
 
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Average Score
-              </p>
-              <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-                {overview.averageScorePercent}%
-              </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                Avg {overview.averageMarksObtained} marks / test
-              </p>
-            </div>
+              <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 shadow-xs">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Average Score
+                </p>
+                <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+                  {overview.averageScorePercent}%
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Avg {overview.averageMarksObtained} marks / test
+                </p>
+              </div>
 
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Best Score</p>
-              <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 mt-1">
-                {overview.bestScorePercent}%
-              </p>
-              <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-                Best test: {overview.bestScoreLabel}
-              </p>
-            </div>
+              <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 shadow-xs">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Best Score</p>
+                <p className="font-display text-2xl font-bold text-[#1B6B52] dark:text-emerald-400 mt-1 tabular-nums">
+                  {overview.bestScorePercent}%
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  Best test: {overview.bestScoreLabel}
+                </p>
+              </div>
 
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Avg Time / Question
-              </p>
-              <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-1">
-                {overview.averageTimePerQuestionSeconds}s
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-                Answer Breakdown
-              </p>
-              <p className="text-sm font-bold text-[#0B1F3A] dark:text-white mt-2">
-                <span className="text-emerald-700 dark:text-emerald-400">
-                  {overview.correctAnswers} Correct
-                </span>{" "}
-                •{" "}
-                <span className="text-red-700 dark:text-red-400">
-                  {overview.incorrectAnswers} Wrong
-                </span>{" "}
-                •{" "}
-                <span className="text-slate-500 dark:text-slate-400">
-                  {overview.unansweredQuestions} Unanswered
-                </span>
-              </p>
+              <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 shadow-xs">
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Avg Time / Question
+                </p>
+                <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
+                  {overview.averageTimePerQuestionSeconds}s
+                </p>
+              </div>
             </div>
           </section>
 
@@ -269,18 +252,18 @@ export default async function StudentAnalyticsPage() {
               {report.subjectAnalytics.map((sub) => (
                 <div
                   key={sub.subjectId}
-                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-2.5"
+                  className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] p-4 space-y-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
+                    <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
                       {sub.subjectTitle}
                     </h3>
                     {sub.improvementDelta !== null && (
                       <span
-                        className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        className={`inline-flex items-center gap-0.5 rounded-md px-2 py-0.5 text-[10px] font-bold ${
                           sub.improvementDelta >= 0
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-red-100 text-red-800"
+                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                            : "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
                         }`}
                       >
                         {sub.improvementDelta >= 0 ? (
@@ -294,10 +277,10 @@ export default async function StudentAnalyticsPage() {
                     )}
                   </div>
 
-                  <div className="text-2xl font-extrabold text-[#1D4ED8]">
+                  <div className="text-2xl font-bold text-[#1B6B52] dark:text-emerald-400 tabular-nums">
                     {sub.questionsAttempted > 0 ? `${sub.accuracyPercent}%` : "—"}
                   </div>
-                  <p className="text-xs text-slate-600">
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
                     {sub.questionsAttempted} attempted • {sub.correctCount} right
                     • {sub.incorrectCount} wrong
                   </p>
@@ -313,13 +296,13 @@ export default async function StudentAnalyticsPage() {
           <ChapterMasteryHeatmap chapters={report.chapterHeatmap} />
 
           {/* 4. Chapter & Topic Analytics + Weak Topic Rule */}
-          <section className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+          <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 space-y-5">
             <div className="space-y-2">
-              <h2 className="text-lg font-bold text-[#0B1F3A] dark:text-white">
+              <h2 className="text-lg font-bold text-[#0F294A] dark:text-white">
                 Chapter &amp; Topic Accuracy
               </h2>
-              <div className="rounded-xl border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[#0B1F3A] dark:text-slate-200">
-                <Info className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-400 shrink-0 mt-0.5" />
+              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] px-4 py-2.5 flex items-start gap-2.5 text-xs text-[#0F294A] dark:text-slate-200">
+                <Info className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400 shrink-0 mt-0.5" />
                 <p>
                   <strong>Weak-Topic Method:</strong> A chapter or topic is
                   labelled <strong>Needs Focus (Weak)</strong> only when you
@@ -336,7 +319,7 @@ export default async function StudentAnalyticsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Chapter Table */}
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
+                <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
                   Chapter Performance ({report.chapterAnalytics.length})
                 </h3>
                 {report.chapterAnalytics.length === 0 ? (
@@ -344,16 +327,16 @@ export default async function StudentAnalyticsPage() {
                     No chapter-tagged questions answered yet.
                   </p>
                 ) : (
-                  <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden text-xs">
+                  <div className="divide-y divide-[#E5E2DA] dark:divide-slate-800 border border-[#E5E2DA] dark:border-slate-800 rounded-xl overflow-hidden text-xs">
                     {report.chapterAnalytics.map((item) => {
                       const badge = strengthBadge(item.strength);
                       return (
                         <div
                           key={item.id}
-                          className="p-3 flex items-center justify-between gap-3 bg-white dark:bg-slate-950"
+                          className="p-3 flex items-center justify-between gap-3 bg-white dark:bg-[#121C2B]"
                         >
                           <div className="min-w-0">
-                            <p className="font-bold text-[#0B1F3A] dark:text-white truncate">
+                            <p className="font-bold text-[#0F294A] dark:text-white truncate">
                               {item.title}
                             </p>
                             <p className="text-slate-500 dark:text-slate-400">
@@ -363,11 +346,11 @@ export default async function StudentAnalyticsPage() {
                             </p>
                           </div>
                           <div className="text-right shrink-0 space-y-1">
-                            <p className="font-extrabold text-[#0B1F3A] dark:text-white">
+                            <p className="font-bold text-[#0F294A] dark:text-white tabular-nums">
                               {item.accuracyPercent}%
                             </p>
                             <span
-                              className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${badge.className}`}
+                              className={`inline-block rounded-md border px-2 py-0.5 text-[10px] font-bold ${badge.className}`}
                             >
                               {badge.label}
                             </span>
@@ -381,7 +364,7 @@ export default async function StudentAnalyticsPage() {
 
               {/* Topic Table */}
               <div className="space-y-2">
-                <h3 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
+                <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
                   Topic Performance ({report.topicAnalytics.length})
                 </h3>
                 {report.topicAnalytics.length === 0 ? (

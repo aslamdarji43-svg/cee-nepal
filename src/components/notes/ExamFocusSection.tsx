@@ -64,21 +64,21 @@ export function ExamFocusSection({
   );
 
   return (
-    <section className="rounded-3xl border border-rose-200 dark:border-rose-900 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm">
+    <section className="rounded-xl border border-rose-200 dark:border-rose-900 bg-white dark:bg-[#121C2B] p-5 sm:p-7 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-rose-100 dark:border-rose-900/60">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-700 dark:text-rose-300">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">
             <ShieldAlert className="h-3.5 w-3.5" />
             MECEE-BL Exam Focus &amp; Common Pitfalls
           </span>
-          <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white mt-0.5">
+          <h2 className="font-display text-xl font-bold text-[#0F294A] dark:text-white mt-0.5">
             {chapterTitle} — High-Yield Exam Focus
           </h2>
         </div>
         <button
           type="button"
           onClick={onBackToTopics}
-          className="rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-bold text-white"
+          className="rounded-lg bg-[#0F294A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#183B66]"
         >
           Back to Topic View
         </button>

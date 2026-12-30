@@ -120,16 +120,16 @@ export function QotdClient({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0B1F3A] via-[#123058] to-[#1D4ED8] text-white p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-200 flex items-center gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-emerald-200 flex items-center gap-1.5">
             <Zap className="h-4 w-4 text-amber-300" />
             Daily Challenge • Asia/Kathmandu Schedule
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold mt-1">
             Question of the Day
           </h1>
-          <p className="text-sm text-blue-100/90 mt-1 max-w-2xl">
+          <p className="text-sm text-slate-200 mt-1 max-w-2xl">
             One syllabus-matched challenge published daily at 12:00 AM NPT per pathway. Submit once before 11:59 PM NPT; official answers & fastest solvers reveal immediately on close.
           </p>
         </div>

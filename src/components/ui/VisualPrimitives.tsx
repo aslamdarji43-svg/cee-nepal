@@ -468,8 +468,8 @@ const LEARNING_STAGES = [
   {
     step: 5,
     key: "improve",
-    title: "Improve",
-    caption: "Analytics & weak fixes",
+    title: "Analyse",
+    caption: "Weak topics & rank tracking",
     href: "/dashboard/analytics",
     icon: TrendingUp,
   },

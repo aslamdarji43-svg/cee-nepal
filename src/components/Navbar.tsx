@@ -21,7 +21,7 @@ const PRIMARY_LINKS = [
   { href: "/pathways/cee-mecee-bl", label: "CEE Syllabus", featured: true },
   { href: "/sample", label: "Free Sample" },
   { href: "/dashboard/notes", label: "Smart Notes" },
-  { href: "/dashboard/practice", label: "Practice MCQs" },
+  { href: "/dashboard/practice", label: "Practice" },
 ];
 
 const MORE_LEARNING_LINKS = [

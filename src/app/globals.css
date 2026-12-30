@@ -66,13 +66,26 @@ h3,
   letter-spacing: -0.02em;
 }
 
-/* Restrained academic surface helper for uniform light/dark cards */
+/* Restrained academic surface & banner helpers for uniform light/dark cards */
 .cee-card {
   background-color: var(--surface);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-card);
   border-radius: 0.75rem;
   transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.cee-band-navy {
+  background-color: var(--navy-900);
+  border: 1px solid var(--navy-800);
+  border-radius: 0.75rem;
+  color: #ffffff;
+}
+
+.cee-surface-muted {
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
 }
 
 .cee-card-interactive:hover {

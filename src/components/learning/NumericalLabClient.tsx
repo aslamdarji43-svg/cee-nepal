@@ -105,14 +105,14 @@ export function NumericalLabClient({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-4">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-cyan-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
               <Calculator className="h-3.5 w-3.5" />
               Physics &amp; Chemistry Numerical Laboratory
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold">
               Step-by-Step Numerical Studio &amp; Timed Practice Drills
             </h1>
             <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed">

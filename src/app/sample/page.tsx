@@ -78,8 +78,8 @@ export default function FreeSamplePage() {
         <Suspense
           fallback={
             <div className="space-y-6">
-              <div className="h-56 rounded-3xl bg-slate-200 dark:bg-slate-800/70 cee-shimmer" />
-              <div className="h-80 rounded-3xl bg-slate-200 dark:bg-slate-800/70 cee-shimmer" />
+              <div className="h-56 rounded-xl bg-[#EAE7DF] dark:bg-slate-800/70 cee-shimmer" />
+              <div className="h-80 rounded-xl bg-[#EAE7DF] dark:bg-slate-800/70 cee-shimmer" />
             </div>
           }
         >

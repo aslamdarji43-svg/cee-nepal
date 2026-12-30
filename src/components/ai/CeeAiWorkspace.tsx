@@ -335,12 +335,12 @@ export function CeeAiWorkspace({
       )}
 
       {/* Main Chat Panel */}
-      <div className="flex-1 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col overflow-hidden shadow-sm">
+      <div className="flex-1 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] flex flex-col overflow-hidden">
         {/* Top Bar */}
-        <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2.5">
+        <div className="px-4 py-3 border-b border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-xl bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white flex items-center justify-center">
+              <div className="h-8 w-8 rounded-lg bg-[#0F294A] text-white flex items-center justify-center">
                 <Bot className="h-4 w-4" />
               </div>
               <div>

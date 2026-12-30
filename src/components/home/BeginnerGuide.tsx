@@ -144,9 +144,9 @@ export function QuickPathwayFinder() {
   const guidance = TRACK_GUIDANCE[selectedId];
 
   return (
-    <div className="rounded-3xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 overflow-hidden">
       {/* Selector Tabs */}
-      <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/70 p-3 sm:p-4">
+      <div className="border-b border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0B121D] p-3 sm:p-4">
         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-2.5">
           Select what describes you best:
         </p>
@@ -164,10 +164,10 @@ export function QuickPathwayFinder() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedId(pathway.id)}
-                className={`text-left rounded-xl px-4 py-3 border transition-all ${
+                className={`text-left rounded-lg px-4 py-3 border transition-colors ${
                   active
-                    ? "bg-[#0B1F3A] dark:bg-blue-600 text-white border-[#0B1F3A] dark:border-blue-600 shadow-sm"
-                    : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-500 hover:bg-blue-50/40 dark:hover:bg-blue-950/40"
+                    ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white border-[#0F294A] dark:border-[#1B6B52]"
+                    : "bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-200 border-[#E5E2DA] dark:border-slate-800 hover:border-[#1B6B52] dark:hover:border-emerald-500"
                 }`}
               >
                 <span
@@ -285,16 +285,16 @@ export function BeginnerFaqAccordion() {
         return (
           <div
             key={item.q}
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] overflow-hidden"
+            className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] overflow-hidden"
           >
             <button
               type="button"
               onClick={() => setOpenIndex(isOpen ? null : idx)}
               aria-expanded={isOpen}
-              className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-slate-50/70 dark:hover:bg-slate-800/60 transition-colors"
+              className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left hover:bg-[#FAF9F6] dark:hover:bg-slate-800/60 transition-colors"
             >
-              <span className="flex items-center gap-2.5 text-sm sm:text-base font-bold text-[#0B1F3A] dark:text-white">
-                <HelpCircle className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300 shrink-0" />
+              <span className="flex items-center gap-2.5 text-sm sm:text-base font-bold text-[#0F294A] dark:text-white">
+                <HelpCircle className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400 shrink-0" />
                 {item.q}
               </span>
               <ChevronDown

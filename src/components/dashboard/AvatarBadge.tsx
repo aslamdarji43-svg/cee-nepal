@@ -37,7 +37,7 @@ export function AvatarBadge({
   return (
     <span
       aria-hidden="true"
-      className={`${dims} rounded-full bg-gradient-to-br from-[#0B1F3A] to-[#1D4ED8] text-white font-bold flex items-center justify-center shrink-0 ring-2 ring-blue-100 dark:ring-blue-900`}
+      className={`${dims} rounded-full bg-[#0F294A] text-white font-semibold flex items-center justify-center shrink-0 ring-1 ring-[#E5E2DA] dark:ring-slate-700`}
     >
       {getInitials(fullName)}
     </span>

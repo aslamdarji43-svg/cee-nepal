@@ -85,12 +85,12 @@ export function ReportContentErrorButton({
           role="dialog"
           aria-modal="true"
           aria-label={`Report error in ${resourceLabel}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D192B] p-5 sm:p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-xl border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] p-5 sm:p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white">
+                <h3 className="text-base font-bold text-[#0F294A] dark:text-white">
                   Report Content Issue
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[280px]">

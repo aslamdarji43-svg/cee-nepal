@@ -56,17 +56,17 @@ export function OmrPracticeLauncherClient({
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-4">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 shadow-xs space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-2 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-cyan-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
               <CheckSquare className="h-3.5 w-3.5" />
               Realistic Paper-Exam OMR Practice Mode
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold">
               Bubble-Sheet OMR Practice with Marking-Error Detection
             </h1>
-            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
               Practice bubbling circular A/B/C/D OMR rows side-by-side with questions. Catch
               double-bubble smudges and skipped-row alignment drifts before real exam day. Every
               incorrect answer automatically logs to your Mistake Notebook.
@@ -74,7 +74,7 @@ export function OmrPracticeLauncherClient({
           </div>
           <Link
             href="/dashboard/simulator"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2.5 text-xs font-bold text-white shrink-0 w-fit"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 text-xs font-semibold text-white shrink-0 w-fit"
           >
             <ShieldCheck className="h-4 w-4 text-emerald-300" />
             Full 200-Q MEC Simulator
@@ -82,17 +82,17 @@ export function OmrPracticeLauncherClient({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl bg-white/10 border border-white/15 p-3">
-            <p className="text-[11px] font-semibold text-blue-200">Active Pathway</p>
-            <p className="text-base font-extrabold truncate">{pathwayTitle}</p>
+          <div className="rounded-lg bg-white/10 border border-white/15 p-3">
+            <p className="text-[11px] font-medium text-slate-200">Active Pathway</p>
+            <p className="text-base font-bold truncate">{pathwayTitle}</p>
           </div>
-          <div className="rounded-xl bg-white/10 border border-white/15 p-3">
-            <p className="text-[11px] font-semibold text-blue-200">Verified Pool</p>
-            <p className="text-base font-extrabold">{totalPublishedQuestions} MCQs</p>
+          <div className="rounded-lg bg-white/10 border border-white/15 p-3">
+            <p className="text-[11px] font-medium text-slate-200">Verified Pool</p>
+            <p className="text-base font-bold tabular-nums">{totalPublishedQuestions} MCQs</p>
           </div>
-          <div className="rounded-xl bg-white/10 border border-white/15 p-3 col-span-2 sm:col-span-1">
-            <p className="text-[11px] font-semibold text-blue-200">Past-Year (PYQs)</p>
-            <p className="text-base font-extrabold">{totalPyqQuestions} PYQs</p>
+          <div className="rounded-lg bg-white/10 border border-white/15 p-3 col-span-2 sm:col-span-1">
+            <p className="text-[11px] font-medium text-slate-200">Past-Year (PYQs)</p>
+            <p className="text-base font-bold tabular-nums">{totalPyqQuestions} PYQs</p>
           </div>
         </div>
       </section>
@@ -100,7 +100,7 @@ export function OmrPracticeLauncherClient({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <form
           action={formAction}
-          className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-6 shadow-sm space-y-5"
+          className="lg:col-span-7 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-6 shadow-xs space-y-5"
         >
           <input type="hidden" name="pathwayId" value={pathwayId ?? ""} />
           <input type="hidden" name="viewMode" value="omr" />

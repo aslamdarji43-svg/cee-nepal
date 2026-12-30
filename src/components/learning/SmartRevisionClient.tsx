@@ -126,14 +126,14 @@ export function SmartRevisionClient({
   return (
     <div className="space-y-8">
       {/* Header & Due Reminders */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-6">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
               <BellRing className="h-3.5 w-3.5 text-amber-300" />
               Smart Spaced Repetition (D1 • D3 • D7 • D14 • D30)
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold">
               Active Recall &amp; Long-Term Memory Engine
             </h1>
             <p className="text-sm text-blue-100/90">

@@ -101,20 +101,20 @@ export function OfflineVaultClient() {
     savedChapters.find((c) => c.chapterSlug === activeSlug) ?? null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#060F1E] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B121D] px-4 py-6 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto space-y-6">
-        <header className="rounded-3xl bg-[#0B1F3A] text-white p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <header className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-100">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-[#163760] border border-[#244D80] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-200">
                 <HardDriveDownload className="h-3.5 w-3.5" />
                 CEE Nepal Offline Study Vault
               </span>
               <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-[11px] font-semibold ${
                   isOnline
-                    ? "bg-emerald-500/20 text-emerald-200"
-                    : "bg-amber-500/20 text-amber-200"
+                    ? "bg-emerald-950/60 border border-emerald-500/40 text-emerald-200"
+                    : "bg-amber-950/60 border border-amber-500/40 text-amber-200"
                 }`}
               >
                 {isOnline ? (
@@ -128,16 +128,16 @@ export function OfflineVaultClient() {
                 )}
               </span>
               {queuedCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/25 px-2.5 py-0.5 text-[11px] font-bold text-blue-100">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#163760] border border-[#244D80] px-2.5 py-0.5 text-[11px] font-semibold text-slate-200">
                   <RefreshCw className="h-3 w-3" />
                   {queuedCount} queued to sync
                 </span>
               )}
             </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold">
+            <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight">
               Saved Smart Notes ({savedChapters.length})
             </h1>
-            <p className="text-xs sm:text-sm text-blue-100/90">
+            <p className="text-xs sm:text-sm text-slate-200">
               Read downloaded MEC chapters without internet. Section progress
               and notes sync automatically once you reconnect.
             </p>
@@ -146,7 +146,7 @@ export function OfflineVaultClient() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/dashboard/notes"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-4 py-2 text-xs font-bold text-white transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#163760] hover:bg-[#1E467A] border border-[#244D80] px-4 py-2 text-xs font-semibold text-white transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Smart Notes Library

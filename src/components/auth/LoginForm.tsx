@@ -184,7 +184,7 @@ export function LoginForm() {
           <div className="w-full border-t border-[#E5E2DA] dark:border-slate-800" />
         </div>
         <div className="relative flex justify-center text-xs uppercase tracking-wider">
-          <span className="bg-white dark:bg-[#0D192B] px-2.5 font-semibold text-slate-400 dark:text-slate-500">
+          <span className="bg-white dark:bg-[#121C2B] px-2.5 font-semibold text-slate-400 dark:text-slate-500">
             or sign in with email
           </span>
         </div>

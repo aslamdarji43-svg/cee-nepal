@@ -90,16 +90,16 @@ export function StudyRoomsLobby({ rooms, serverNowIso }: StudyRoomsLobbyProps) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0B1F3A] via-[#123058] to-[#1D4ED8] text-white p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-blue-200 flex items-center gap-1.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
             <Users className="h-4 w-4 text-amber-300" />
             Collaborative Focus & Accountability
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
             Virtual Study Rooms
           </h1>
-          <p className="text-sm text-blue-100/90 mt-1 max-w-2xl">
+          <p className="text-sm text-slate-200 mt-1 max-w-2xl">
             Study side-by-side with peers using synchronized Pomodoro timers, shared study targets, subject lounges, and private invite rooms.
           </p>
         </div>
@@ -107,9 +107,9 @@ export function StudyRoomsLobby({ rooms, serverNowIso }: StudyRoomsLobbyProps) {
         <button
           type="button"
           onClick={() => setShowCreate((prev) => !prev)}
-          className="inline-flex items-center gap-2 rounded-xl bg-white text-[#0B1F3A] px-4 py-2.5 text-xs font-bold shadow-sm hover:bg-blue-50 shrink-0"
+          className="inline-flex items-center gap-2 rounded-lg bg-white text-[#0F294A] px-4 py-2.5 text-xs font-bold hover:bg-slate-100 shrink-0"
         >
-          <Plus className="h-4 w-4 text-[#1D4ED8]" />
+          <Plus className="h-4 w-4 text-[#1B6B52]" />
           {showCreate ? "Close Room Builder" : "Create Study Room"}
         </button>
       </div>
@@ -117,10 +117,10 @@ export function StudyRoomsLobby({ rooms, serverNowIso }: StudyRoomsLobbyProps) {
       {/* Invite Code Join Bar */}
       <form
         onSubmit={handleJoinInvite}
-        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-col sm:flex-row sm:items-center gap-3 shadow-sm"
+        className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4 flex flex-col sm:flex-row sm:items-center gap-3"
       >
-        <div className="flex items-center gap-2 text-xs font-bold text-[#0B1F3A] dark:text-white shrink-0">
-          <KeyRound className="h-4 w-4 text-[#1D4ED8]" />
+        <div className="flex items-center gap-2 text-xs font-bold text-[#0F294A] dark:text-white shrink-0">
+          <KeyRound className="h-4 w-4 text-[#1B6B52]" />
           Have a Private Room Invite Code?
         </div>
         <div className="flex flex-1 gap-2">
@@ -129,12 +129,12 @@ export function StudyRoomsLobby({ rooms, serverNowIso }: StudyRoomsLobbyProps) {
             value={inviteCode}
             onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
             placeholder="e.g. CEE-7K4M2P"
-            className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-mono uppercase text-slate-900 dark:text-white"
+            className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-mono uppercase text-slate-900 dark:text-white"
           />
           <button
             type="submit"
             disabled={pending || !inviteCode.trim()}
-            className="rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
           >
             Join Room
           </button>

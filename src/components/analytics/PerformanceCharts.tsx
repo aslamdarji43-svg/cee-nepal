@@ -57,7 +57,7 @@ export function PerformanceCharts({
 
   if (testTrends.length === 0 && !hasBarData) {
     return (
-      <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
+      <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
         Complete at least one practice test or examination to view chronological
         score and accuracy trends.
       </div>
@@ -68,9 +68,9 @@ export function PerformanceCharts({
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Chart 1: Score & Accuracy Trends */}
-        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
           <div>
-            <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+            <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white">
               Score &amp; Accuracy Trend
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -132,9 +132,9 @@ export function PerformanceCharts({
 
         {/* Chart 2: Subject Performance Comparison Bar Chart OR Subject Over Time */}
         {hasBarData ? (
-          <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+          <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+              <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white">
                 Subject Accuracy Comparison
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -189,9 +189,9 @@ export function PerformanceCharts({
             </div>
           </section>
         ) : (
-          <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+          <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
             <div>
-              <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+              <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white">
                 Subject Accuracy Over Time
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -255,9 +255,9 @@ export function PerformanceCharts({
 
       {/* Show Subject Trend Lines underneath if Bar Chart took slot 2 */}
       {hasBarData && subjectSeriesKeys.length > 0 && (
-        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
           <div>
-            <h3 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+            <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white">
               Subject Improvement Over Time
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">

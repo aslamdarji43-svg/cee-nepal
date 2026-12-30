@@ -206,11 +206,11 @@ async function ChapterDetailContent({
                 <Link
                   key={lesson.id}
                   href={`/pathways/${pathway.slug}/lessons/${lesson.id}`}
-                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-white dark:bg-[#0D192B] border border-blue-200/80 dark:border-blue-900/60 p-5 sm:p-6 shadow-sm hover:border-[#1D4ED8] dark:hover:border-cyan-500/70 hover:shadow-md transition-all"
+                  className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 hover:border-[#1B6B52] dark:hover:border-emerald-500/70 transition-colors"
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1 text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300 tabular-nums">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-[#155742] dark:text-emerald-400 tabular-nums">
                         <PlayCircle className="h-3.5 w-3.5" />
                         Lesson {String(lIdx + 1).padStart(2, "0")}
                       </span>

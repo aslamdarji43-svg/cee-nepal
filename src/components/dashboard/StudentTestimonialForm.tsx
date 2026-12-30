@@ -82,12 +82,12 @@ export function StudentTestimonialForm({
   return (
     <section
       id="submit-testimonial"
-      className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4"
+      className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 sm:p-8 space-y-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
-            <MessageSquareHeart className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
+          <h2 className="text-lg font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
+            <MessageSquareHeart className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
             Share Your Genuine CEE Nepal Review
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">

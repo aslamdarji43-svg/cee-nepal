@@ -130,10 +130,10 @@ export function SupportTicketForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-6 sm:p-8 shadow-sm space-y-5"
+      className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-6 sm:p-8 space-y-5"
     >
       <div className="space-y-1">
-        <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white">
+        <h2 className="font-display text-xl font-bold text-[#0F294A] dark:text-white">
           Structured Support, Content Correction &amp; Bug Form
         </h2>
         <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -144,13 +144,13 @@ export function SupportTicketForm({
       </div>
 
       {!isAuthenticated && (
-        <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+        <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
           <span>
             You are browsing as a guest. Sign in to submit tickets in-app, or reach support immediately via WhatsApp / Email.
           </span>
           <Link
             href="/login?next=/feedback"
-            className="rounded-lg bg-[#0B1F3A] px-3 py-1.5 font-bold text-white shrink-0"
+            className="rounded-lg bg-[#0F294A] px-3 py-1.5 font-semibold text-white shrink-0"
           >
             Sign In
           </Link>

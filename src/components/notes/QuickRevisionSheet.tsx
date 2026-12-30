@@ -52,20 +52,20 @@ export function QuickRevisionSheet({
   }
 
   return (
-    <section className="rounded-3xl border-2 border-amber-300 dark:border-amber-800 bg-white dark:bg-slate-900 p-5 sm:p-7 space-y-6 shadow-sm print:border-slate-300 print:shadow-none">
+    <section className="rounded-xl border-2 border-amber-300 dark:border-amber-800 bg-white dark:bg-[#121C2B] p-5 sm:p-7 space-y-6 print:border-slate-300 print:shadow-none">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-amber-200 dark:border-amber-900">
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
             One-Page High-Yield Revision Sheet
           </span>
-          <h2 className="text-xl font-extrabold text-[#0B1F3A] dark:text-white mt-0.5">
+          <h2 className="font-display text-xl font-bold text-[#0F294A] dark:text-white mt-0.5">
             {chapterTitle} — Rapid Recall
           </h2>
         </div>
         <button
           type="button"
           onClick={onBackToTopics}
-          className="rounded-xl bg-[#0B1F3A] px-3.5 py-2 text-xs font-bold text-white print:hidden"
+          className="rounded-lg bg-[#0F294A] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#183B66] print:hidden"
         >
           Back to Detailed Visual Notes
         </button>

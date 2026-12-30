@@ -32,21 +32,21 @@ export function StethoscopeLoader({
             : "w-full flex flex-col items-center justify-center py-8 px-4"
       }
     >
-      <div className="relative flex flex-col items-center gap-4 rounded-3xl border border-blue-200/80 dark:border-cyan-500/25 bg-white/95 dark:bg-[#0D192B]/95 px-8 py-6 shadow-md backdrop-blur-sm">
+      <div className="relative flex flex-col items-center gap-4 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] px-8 py-6 shadow-sm">
         {/* Expanding acoustic pulse rings around chestpiece */}
-        <div className="relative flex items-center justify-center h-24 w-24">
+        <div className="relative flex items-center justify-center h-20 w-20">
           <span
             aria-hidden="true"
-            className="cee-stethoscope-ring absolute inset-1 rounded-full border-2 border-[#1D4ED8]/35 dark:border-cyan-400/40"
+            className="cee-stethoscope-ring absolute inset-1 rounded-full border-2 border-[#0F294A]/25 dark:border-emerald-400/35"
           />
           <span
             aria-hidden="true"
-            className="cee-stethoscope-ring-delayed absolute inset-3 rounded-full border border-[#06B6D4]/45 dark:border-cyan-300/40"
+            className="cee-stethoscope-ring-delayed absolute inset-3 rounded-full border border-[#1B6B52]/35 dark:border-emerald-300/35"
           />
 
           <svg
             viewBox="0 0 120 120"
-            className="cee-stethoscope-float relative h-20 w-20 text-[#0B1F3A] dark:text-cyan-300 drop-shadow-sm"
+            className="cee-stethoscope-float relative h-16 w-16 text-[#0F294A] dark:text-emerald-300"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
@@ -63,8 +63,8 @@ export function StethoscopeLoader({
             {/* Stem & Acoustic Tube loop */}
             <path
               d="M52 58 L52 74 C52 93, 66 102, 81 98 C94 95, 99 82, 95 68"
-              stroke="#1D4ED8"
-              className="dark:stroke-cyan-400"
+              stroke="#1B6B52"
+              className="dark:stroke-emerald-400"
               strokeWidth="5"
               strokeLinecap="round"
             />
@@ -73,23 +73,23 @@ export function StethoscopeLoader({
               cx="94"
               cy="60"
               r="12"
-              fill="#EFF6FF"
+              fill="#EDF6F2"
               className="dark:fill-[#0F2744]"
-              stroke="#1D4ED8"
+              stroke="#0F294A"
               strokeWidth="4.5"
             />
             <circle
               cx="94"
               cy="60"
               r="5"
-              fill="#06B6D4"
+              fill="#1B6B52"
               className="cee-chestpiece-core"
             />
           </svg>
         </div>
 
         {/* Animated ECG Heartbeat Pulse Trace */}
-        <div className="w-52 sm:w-64 overflow-hidden">
+        <div className="w-48 sm:w-56 overflow-hidden">
           <svg
             viewBox="0 0 240 32"
             className="w-full h-7"
@@ -107,34 +107,20 @@ export function StethoscopeLoader({
             />
             <path
               d="M0 18 L54 18 L66 18 L73 9 L80 25 L88 4 L96 29 L103 18 L128 18 L138 14 L145 18 L240 18"
-              stroke="url(#ceeEcgGradient)"
+              stroke="#1B6B52"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
               className="cee-ecg-wave"
             />
-            <defs>
-              <linearGradient
-                id="ceeEcgGradient"
-                x1="0"
-                y1="0"
-                x2="240"
-                y2="0"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#1D4ED8" />
-                <stop offset="0.5" stopColor="#06B6D4" />
-                <stop offset="1" stopColor="#10B981" />
-              </linearGradient>
-            </defs>
           </svg>
         </div>
 
         <div className="text-center space-y-0.5">
-          <p className="text-xs sm:text-sm font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">
+          <p className="text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white tracking-tight">
             {label}
           </p>
-          <p className="text-[11px] font-semibold text-slate-500 dark:text-cyan-300/80">
+          <p className="text-[11px] font-medium text-slate-500 dark:text-emerald-300/80">
             {sublabel}
           </p>
         </div>

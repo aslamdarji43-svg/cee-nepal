@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Flame, PlayCircle, Sparkles } from "lucide-react";
+import { FileText, Flame, PlayCircle } from "lucide-react";
 import type {
   ChapterMasteryHeatmapItem,
   ChapterMasteryTier,
@@ -94,11 +94,11 @@ export function ChapterMasteryHeatmap({
   if (chapters.length === 0) return null;
 
   return (
-    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 sm:p-6 shadow-sm space-y-4">
+    <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 shadow-xs space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
-            <Flame className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-400" />
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
+            <Flame className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
             Chapter Mastery Heatmap ({chapters.length} Chapters)
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -110,7 +110,7 @@ export function ChapterMasteryHeatmap({
         {compact && (
           <Link
             href="/dashboard/analytics"
-            className="text-xs font-bold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
+            className="text-xs font-bold text-[#1D4E89] dark:text-emerald-300 hover:underline"
           >
             Full Heatmap →
           </Link>
@@ -122,10 +122,10 @@ export function ChapterMasteryHeatmap({
         <button
           type="button"
           onClick={() => setTierFilter("all")}
-          className={`rounded-xl px-3 py-1.5 font-bold transition-colors ${
+          className={`rounded-lg px-3 py-1.5 font-semibold transition-colors ${
             tierFilter === "all"
-              ? "bg-[#0B1F3A] text-white dark:bg-[#1D4ED8]"
-              : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+              ? "bg-[#0F294A] text-white dark:bg-[#1B6B52]"
+              : "bg-[#F3F1EC] dark:bg-slate-800 text-slate-700 dark:text-slate-300"
           }`}
         >
           All ({chapters.length})
@@ -137,10 +137,10 @@ export function ChapterMasteryHeatmap({
             key={tier}
             type="button"
             onClick={() => setTierFilter(tier)}
-            className={`rounded-xl px-3 py-1.5 font-bold transition-colors ${
+            className={`rounded-lg px-3 py-1.5 font-semibold transition-colors ${
               tierFilter === tier
                 ? TIER_META[tier].badgeClass
-                : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                : "bg-[#F3F1EC] dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#EAE7DF] dark:hover:bg-slate-700"
             }`}
           >
             {TIER_META[tier].label}: {counts[tier]}
@@ -154,10 +154,10 @@ export function ChapterMasteryHeatmap({
           <button
             type="button"
             onClick={() => setSubjectFilter("all")}
-            className={`rounded-lg px-2.5 py-1 font-bold ${
+            className={`rounded-lg px-2.5 py-1 font-semibold ${
               subjectFilter === "all"
-                ? "bg-[#1D4ED8] text-white"
-                : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                : "bg-[#F3F1EC] dark:bg-slate-800 text-slate-600 dark:text-slate-300"
             }`}
           >
             All Sections
@@ -167,10 +167,10 @@ export function ChapterMasteryHeatmap({
               key={subj}
               type="button"
               onClick={() => setSubjectFilter(subj)}
-              className={`rounded-lg px-2.5 py-1 font-bold ${
+              className={`rounded-lg px-2.5 py-1 font-semibold ${
                 subjectFilter === subj
-                  ? "bg-[#1D4ED8] text-white"
-                  : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "bg-[#F3F1EC] dark:bg-slate-800 text-slate-600 dark:text-slate-300"
               }`}
             >
               {subj}
@@ -186,7 +186,7 @@ export function ChapterMasteryHeatmap({
           return (
             <div
               key={ch.chapterId}
-              className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 ${meta.cardClass}`}
+              className={`rounded-lg border p-3.5 flex flex-col justify-between gap-2.5 ${meta.cardClass}`}
             >
               <div className="space-y-1">
                 <div className="flex items-center justify-between gap-2">
@@ -195,14 +195,14 @@ export function ChapterMasteryHeatmap({
                     {ch.mecWeight > 0 ? ` • ${ch.mecWeight} Qs` : ""}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold shrink-0 ${meta.badgeClass}`}
+                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold shrink-0 tabular-nums ${meta.badgeClass}`}
                   >
                     {ch.questionsAttempted > 0
                       ? `${ch.accuracyPercent}%`
                       : "New"}
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm font-extrabold text-[#0B1F3A] dark:text-white line-clamp-2">
+                <p className="text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white line-clamp-2">
                   {ch.chapterTitle}
                 </p>
                 <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">
@@ -215,14 +215,14 @@ export function ChapterMasteryHeatmap({
               <div className="flex items-center gap-2 pt-1.5 border-t border-black/5 dark:border-white/10">
                 <Link
                   href={`/dashboard/notes/${ch.chapterSlug}`}
-                  className="inline-flex items-center gap-1 rounded-lg bg-white/90 dark:bg-slate-900/90 px-2.5 py-1 text-[11px] font-bold text-[#0B1F3A] dark:text-white hover:bg-white"
+                  className="inline-flex items-center gap-1 rounded-md bg-white/90 dark:bg-slate-900/90 px-2.5 py-1 text-[11px] font-semibold text-[#0F294A] dark:text-white hover:bg-white"
                 >
-                  <Sparkles className="h-3 w-3 text-[#1D4ED8]" />
+                  <FileText className="h-3 w-3 text-[#1B6B52] dark:text-emerald-300" />
                   Notes
                 </Link>
                 <Link
                   href={`/dashboard/practice?chapterId=${ch.chapterId}`}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#0B1F3A] dark:bg-[#1D4ED8] px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-90"
+                  className="inline-flex items-center gap-1 rounded-md bg-[#0F294A] dark:bg-[#1B6B52] px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
                 >
                   <PlayCircle className="h-3 w-3" />
                   Practice

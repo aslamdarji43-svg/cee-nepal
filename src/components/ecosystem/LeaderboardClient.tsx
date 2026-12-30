@@ -110,17 +110,17 @@ export function LeaderboardClient({
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0B1F3A] via-[#102b4f] to-[#1D4ED8] text-white p-6 shadow-sm">
+      <div className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-blue-100 mb-2">
+            <div className="inline-flex items-center gap-2 rounded-md bg-white/10 px-2.5 py-1 text-xs font-semibold text-emerald-200 mb-2">
               <Trophy className="h-3.5 w-3.5 text-amber-300" />
               National Student Leaderboard • {activeScopeMeta.label}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               Pathway Merit Rankings
             </h1>
-            <p className="text-sm text-blue-100/90 mt-1 max-w-2xl">
+            <p className="text-sm text-slate-200 mt-1 max-w-2xl">
               {activeScopeMeta.description} Fairly normalized across accuracy, difficulty, mock performance, consistency, and verified achievements.
             </p>
           </div>

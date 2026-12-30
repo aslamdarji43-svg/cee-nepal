@@ -36,13 +36,13 @@ export default async function AdminPage() {
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <section className="rounded-2xl bg-[#0B1F3A] text-white p-6 sm:p-8 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 border border-amber-300/30 px-3 py-1 text-xs font-bold text-amber-200">
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-950/60 border border-amber-400/40 px-3 py-1 text-xs font-bold text-amber-200">
             <ShieldCheck className="h-3.5 w-3.5" />
             Server-Verified Admin Portal
           </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold mt-3">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-3">
             CEE Nepal Administration
           </h1>
           <p className="text-sm text-slate-300 mt-1">
@@ -122,10 +122,10 @@ export default async function AdminPage() {
       >
         <Link
           href="/admin/materials"
-          className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-blue-400 transition-colors"
+          className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#1B6B52] transition-colors"
         >
-          <FileText className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <FileText className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {overview.totalMaterials}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -135,10 +135,10 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/assessments"
-          className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-blue-400 transition-colors"
+          className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#1B6B52] transition-colors"
         >
-          <HelpCircle className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <HelpCircle className="h-5 w-5 text-[#0F294A] dark:text-slate-300" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {overview.totalQuestions}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -148,10 +148,10 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/assessments"
-          className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-blue-400 transition-colors"
+          className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#1B6B52] transition-colors"
         >
-          <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <ShieldCheck className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {overview.totalPublishedQuestions}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -161,10 +161,10 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/assessments"
-          className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-blue-400 transition-colors"
+          className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#1B6B52] transition-colors"
         >
           <FileWarning className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {overview.totalDraftQuestions}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -174,10 +174,10 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/assessments"
-          className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-blue-400 transition-colors"
+          className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#1B6B52] transition-colors"
         >
           <ShieldAlert className="h-5 w-5 text-rose-600 dark:text-rose-400" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {overview.totalUnverifiedQuestions}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -187,10 +187,10 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/students"
-          className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-blue-400 transition-colors"
+          className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#1B6B52] transition-colors"
         >
-          <Users className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <Users className="h-5 w-5 text-[#0F294A] dark:text-slate-300" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {overview.totalStudents}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -200,10 +200,10 @@ export default async function AdminPage() {
 
         <Link
           href="/admin/assessments"
-          className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm hover:border-blue-400 transition-colors"
+          className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 hover:border-[#1B6B52] transition-colors"
         >
-          <ClipboardList className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <ClipboardList className="h-5 w-5 text-[#0F294A] dark:text-slate-300" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {overview.totalExams}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -211,7 +211,7 @@ export default async function AdminPage() {
           </p>
         </Link>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5">
           <ClipboardCheck className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
           <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
             {overview.totalAttempts}

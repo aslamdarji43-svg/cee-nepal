@@ -227,7 +227,7 @@ async function SubjectDetailContent({
                 href={`/login?next=${encodeURIComponent(
                   `/pathways/${pathway.slug}/subjects/${subject.id}`
                 )}`}
-                className="text-xs font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
+                className="text-xs font-semibold text-[#155742] dark:text-emerald-400 hover:underline"
               >
                 Sign in to open PDFs
               </Link>
@@ -237,11 +237,11 @@ async function SubjectDetailContent({
             {subjectMaterials.map((mat) => (
               <div
                 key={mat.id}
-                className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex items-center justify-between gap-3"
+                className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-[#0B1F3A] dark:text-white truncate flex items-center gap-1.5">
-                    <FileText className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-400 shrink-0" />
+                  <p className="text-sm font-bold text-[#0F294A] dark:text-white truncate flex items-center gap-1.5">
+                    <FileText className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400 shrink-0" />
                     <span className="truncate">{mat.title}</span>
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
@@ -252,7 +252,7 @@ async function SubjectDetailContent({
                 {userId ? (
                   <a
                     href={`/api/resources/${mat.id}?download=1`}
-                    className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3 py-2 text-xs font-bold text-white hover:opacity-90 shrink-0 transition-opacity"
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 shrink-0 transition-opacity"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Download

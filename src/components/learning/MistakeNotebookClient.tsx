@@ -324,40 +324,40 @@ export function MistakeNotebookClient({
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#163760] border border-[#244D80] px-3 py-1 text-xs font-semibold text-slate-200">
               <AlertTriangle className="h-3.5 w-3.5 text-amber-300" />
               Personal Mistake Notebook
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               Turn Every Wrong MCQ into Guaranteed CEE Marks
             </h1>
-            <p className="text-sm text-blue-100/90 leading-relaxed">
+            <p className="text-sm text-slate-200 leading-relaxed">
               Every wrong answer from your CEE mock tests, practice drills, and simulators is automatically saved here. Tag why you missed it and get 2 consecutive right answers to mark it <strong>Mastered</strong>.
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-            <div className="rounded-xl bg-white/10 border border-white/15 p-3.5 text-center">
-              <p className="text-2xl font-extrabold">{data.summary.total}</p>
-              <p className="text-[11px] text-blue-200">Total Logged</p>
+            <div className="rounded-lg bg-[#163760] border border-[#244D80] p-3.5 text-center">
+              <p className="text-2xl font-bold tabular-nums">{data.summary.total}</p>
+              <p className="text-[11px] text-slate-300">Total Logged</p>
             </div>
-            <div className="rounded-xl bg-rose-500/20 border border-rose-400/30 p-3.5 text-center">
-              <p className="text-2xl font-extrabold text-rose-200">
+            <div className="rounded-lg bg-rose-950/60 border border-rose-500/40 p-3.5 text-center">
+              <p className="text-2xl font-bold tabular-nums text-rose-200">
                 {data.summary.unresolved}
               </p>
               <p className="text-[11px] text-rose-100">Unresolved</p>
             </div>
-            <div className="rounded-xl bg-amber-500/20 border border-amber-400/30 p-3.5 text-center">
-              <p className="text-2xl font-extrabold text-amber-200">
+            <div className="rounded-lg bg-amber-950/60 border border-amber-500/40 p-3.5 text-center">
+              <p className="text-2xl font-bold tabular-nums text-amber-200">
                 {data.summary.improving}
               </p>
               <p className="text-[11px] text-amber-100">Improving</p>
             </div>
-            <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/30 p-3.5 text-center">
-              <p className="text-2xl font-extrabold text-emerald-200">
+            <div className="rounded-lg bg-emerald-950/60 border border-emerald-500/40 p-3.5 text-center">
+              <p className="text-2xl font-bold tabular-nums text-emerald-200">
                 {data.summary.mastered}
               </p>
               <p className="text-[11px] text-emerald-100">Mastered</p>
@@ -367,11 +367,11 @@ export function MistakeNotebookClient({
       </section>
 
       {/* Practice My Mistakes Launcher */}
-      <section className="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
+      <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
-              <Flame className="h-5 w-5 text-[#1D4ED8]" />
+            <h2 className="text-lg font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
+              <Flame className="h-5 w-5 text-[#1B6B52]" />
               Practice My Mistakes Mode
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">

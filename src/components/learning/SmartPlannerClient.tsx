@@ -122,36 +122,36 @@ export function SmartPlannerClient({ data }: { data: SmartPlannerPayload }) {
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-6">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#163760] border border-[#244D80] px-3 py-1 text-xs font-semibold text-slate-200">
               <CalendarClock className="h-3.5 w-3.5 text-amber-300" />
               Smart Study Planner &amp; Missed-Target Auto-Rollover
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
               Your Adaptive Daily &amp; Weekly CEE Roadmap
             </h1>
-            <p className="text-sm text-blue-100/90">
+            <p className="text-sm text-slate-200">
               Automatically integrates your weak subjects, syllabus progress ({data.syllabusCompletionPercent}%), {data.dueRevisionsCount} due D1–D30 revisions, and Study Tracker sessions. Checking off any task logs minutes directly to your Study Streak!
             </p>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-            <div className="rounded-xl bg-white/10 border border-white/15 p-3.5 text-center">
-              <p className="text-2xl font-extrabold">
+            <div className="rounded-lg bg-[#163760] border border-[#244D80] p-3.5 text-center">
+              <p className="text-2xl font-bold tabular-nums">
                 {data.daysUntilExam !== null ? `${data.daysUntilExam}d` : "Set Date"}
               </p>
-              <p className="text-[11px] text-blue-200">To Target Exam</p>
+              <p className="text-[11px] text-slate-300">To Target Exam</p>
             </div>
-            <div className="rounded-xl bg-white/10 border border-white/15 p-3.5 text-center">
-              <p className="text-2xl font-extrabold">{data.todayStudiedMinutes}m</p>
-              <p className="text-[11px] text-blue-200">
+            <div className="rounded-lg bg-[#163760] border border-[#244D80] p-3.5 text-center">
+              <p className="text-2xl font-bold tabular-nums">{data.todayStudiedMinutes}m</p>
+              <p className="text-[11px] text-slate-300">
                 of {dailyTargetMinutes}m Today ({todayProgressPct}%)
               </p>
             </div>
-            <div className="rounded-xl bg-amber-500/20 border border-amber-400/30 p-3.5 text-center">
-              <p className="text-2xl font-extrabold text-amber-200">
+            <div className="rounded-lg bg-amber-950/60 border border-amber-500/40 p-3.5 text-center">
+              <p className="text-2xl font-bold tabular-nums text-amber-200">
                 {data.dueRevisionsCount}
               </p>
               <p className="text-[11px] text-amber-100">Due Revisions</p>

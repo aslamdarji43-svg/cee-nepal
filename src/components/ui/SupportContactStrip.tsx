@@ -8,16 +8,16 @@ export function SupportContactStrip({
   compact?: boolean;
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div className="space-y-1">
-        <p className="text-xs font-extrabold uppercase tracking-wider text-[#1D4ED8] dark:text-cyan-300">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#155742] dark:text-emerald-400">
           Official CEE Nepal Support
         </p>
         <h2
           className={
             compact
-              ? "text-base font-extrabold text-[#0B1F3A] dark:text-white"
-              : "text-lg font-extrabold text-[#0B1F3A] dark:text-white"
+              ? "text-base font-bold text-[#0F294A] dark:text-white"
+              : "text-lg font-bold text-[#0F294A] dark:text-white"
           }
         >
           Need Help, Content Corrections, or Technical Support?
@@ -33,14 +33,14 @@ export function SupportContactStrip({
           href={SUPPORT_CONTACTS.whatsappHref}
           target="_blank"
           rel="noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 text-xs font-bold text-white transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B6B52] hover:bg-[#155742] px-3.5 py-2 text-xs font-semibold text-white transition-colors"
         >
           <MessageCircle className="h-4 w-4" />
           WhatsApp Support
         </a>
         <a
           href={SUPPORT_CONTACTS.mailtoHref}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-3.5 py-2 text-xs font-bold text-white transition-opacity"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] hover:bg-[#183B66] px-3.5 py-2 text-xs font-semibold text-white transition-colors"
         >
           <Mail className="h-4 w-4" />
           Email Support

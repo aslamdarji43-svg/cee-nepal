@@ -48,9 +48,9 @@ export default async function AdminAnalyticsPage() {
 
       {/* Overview Metrics */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <Users className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5">
+          <Users className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {analytics.totalStudents}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -58,9 +58,9 @@ export default async function AdminAnalyticsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <Activity className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5">
+          <Activity className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {analytics.activeStudentsLast7Days}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -68,9 +68,9 @@ export default async function AdminAnalyticsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <Activity className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5">
+          <Activity className="h-5 w-5 text-[#0F294A] dark:text-slate-300" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {analytics.activeStudentsLast30Days}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -78,9 +78,9 @@ export default async function AdminAnalyticsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <ClipboardCheck className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5">
+          <ClipboardCheck className="h-5 w-5 text-[#0F294A] dark:text-slate-300" />
+          <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
             {analytics.totalAttempts}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -88,9 +88,9 @@ export default async function AdminAnalyticsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
-          <BarChart3 className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#1D4ED8] dark:text-cyan-300 mt-3">
+        <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5">
+          <BarChart3 className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
+          <p className="text-2xl font-bold text-[#1B6B52] dark:text-emerald-400 mt-3 tabular-nums">
             {analytics.averageScorePercent}%
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
@@ -101,8 +101,8 @@ export default async function AdminAnalyticsPage() {
 
       {/* Most Attempted Exams & Subjects */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+        <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 space-y-4">
+          <h2 className="text-base font-bold text-[#0F294A] dark:text-white">
             Most Attempted Examinations
           </h2>
           {analytics.mostAttemptedExams.length === 0 ? (
@@ -110,15 +110,15 @@ export default async function AdminAnalyticsPage() {
               No examination attempts recorded yet.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+            <div className="divide-y divide-[#E5E2DA] dark:divide-slate-800 text-xs">
               {analytics.mostAttemptedExams.map((exam) => (
                 <div
                   key={exam.examId}
                   className="py-3 flex items-center justify-between gap-3"
                 >
-                  <p className="font-bold text-[#0B1F3A] dark:text-white">{exam.title}</p>
+                  <p className="font-bold text-[#0F294A] dark:text-white">{exam.title}</p>
                   <div className="text-right shrink-0">
-                    <p className="font-extrabold text-[#1D4ED8] dark:text-cyan-300">
+                    <p className="font-bold text-[#1B6B52] dark:text-emerald-400 tabular-nums">
                       {exam.attemptsCount}{" "}
                       {exam.attemptsCount === 1 ? "attempt" : "attempts"}
                     </p>
@@ -132,8 +132,8 @@ export default async function AdminAnalyticsPage() {
           )}
         </section>
 
-        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-[#0B1F3A] dark:text-white">
+        <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 space-y-4">
+          <h2 className="text-base font-bold text-[#0F294A] dark:text-white">
             Most Attempted Subjects
           </h2>
           {analytics.mostAttemptedSubjects.length === 0 ? (

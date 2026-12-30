@@ -135,31 +135,31 @@ export default async function AttemptResultDetailPage({
       </div>
 
       {/* Summary Scorecard */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#071426] via-[#0B1F3A] to-[#123058] text-white p-6 sm:p-8 shadow-md space-y-6">
+      <section className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-bold text-blue-200">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
               <Clock className="h-3.5 w-3.5" />
               {attempt.status === "expired"
                 ? "Auto-Finalized on Expiry"
                 : "Submitted"}
             </span>
-            <h1 className="text-2xl sm:text-3xl font-extrabold mt-3">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold mt-3">
               {attempt.title}
             </h1>
-            <p className="text-xs sm:text-sm text-blue-200 mt-1">
+            <p className="text-xs sm:text-sm text-slate-200 mt-1">
               Scoring rule: +{attempt.marks_per_correct} correct • -
               {attempt.negative_marks_per_wrong} wrong • 0 unanswered
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white/10 border border-white/15 px-5 py-4 text-right">
-            <p className="text-xs font-semibold text-blue-200 uppercase">
+          <div className="rounded-xl bg-white/10 border border-white/15 px-5 py-4 text-right">
+            <p className="text-xs font-semibold text-emerald-200 uppercase">
               Marks Obtained
             </p>
-            <p className="text-3xl font-extrabold text-white">
+            <p className="font-display text-3xl font-bold text-white tabular-nums">
               {attempt.marks_obtained}{" "}
-              <span className="text-base font-semibold text-blue-200">
+              <span className="text-base font-semibold text-slate-200">
                 / {attempt.max_marks}
               </span>
             </p>
@@ -167,35 +167,35 @@ export default async function AttemptResultDetailPage({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <div className="rounded-xl bg-white/10 p-3.5">
-            <p className="text-xl font-extrabold">{attempt.total_questions}</p>
-            <p className="text-xs text-blue-200">Total Questions</p>
+          <div className="rounded-lg bg-white/10 p-3.5">
+            <p className="text-xl font-bold tabular-nums">{attempt.total_questions}</p>
+            <p className="text-xs text-slate-200">Total Questions</p>
           </div>
-          <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/30 p-3.5">
-            <p className="text-xl font-extrabold text-emerald-200">
+          <div className="rounded-lg bg-emerald-500/20 border border-emerald-400/30 p-3.5">
+            <p className="text-xl font-bold text-emerald-200 tabular-nums">
               {attempt.correct_count}
             </p>
             <p className="text-xs text-emerald-100">Correct</p>
           </div>
-          <div className="rounded-xl bg-red-500/20 border border-red-400/30 p-3.5">
-            <p className="text-xl font-extrabold text-red-200">
+          <div className="rounded-lg bg-red-500/20 border border-red-400/30 p-3.5">
+            <p className="text-xl font-bold text-red-200 tabular-nums">
               {attempt.incorrect_count}
             </p>
             <p className="text-xs text-red-100">Incorrect</p>
           </div>
-          <div className="rounded-xl bg-white/10 p-3.5">
-            <p className="text-xl font-extrabold">{attempt.unanswered_count}</p>
-            <p className="text-xs text-blue-200">Unanswered</p>
+          <div className="rounded-lg bg-white/10 p-3.5">
+            <p className="text-xl font-bold tabular-nums">{attempt.unanswered_count}</p>
+            <p className="text-xs text-slate-200">Unanswered</p>
           </div>
-          <div className="rounded-xl bg-white/10 p-3.5">
-            <p className="text-xl font-extrabold">{attempt.accuracy_percent}%</p>
-            <p className="text-xs text-blue-200">Accuracy</p>
+          <div className="rounded-lg bg-white/10 p-3.5">
+            <p className="text-xl font-bold tabular-nums">{attempt.accuracy_percent}%</p>
+            <p className="text-xs text-slate-200">Accuracy</p>
           </div>
-          <div className="rounded-xl bg-white/10 p-3.5">
-            <p className="text-base font-extrabold">
+          <div className="rounded-lg bg-white/10 p-3.5">
+            <p className="text-base font-bold tabular-nums">
               {formatTimeTaken(attempt.time_taken_seconds)}
             </p>
-            <p className="text-xs text-blue-200">Time Taken</p>
+            <p className="text-xs text-slate-200">Time Taken</p>
           </div>
         </div>
       </section>
@@ -242,7 +242,7 @@ export default async function AttemptResultDetailPage({
       )}
 
       {/* Visual Attempt Outcome Doughnut & Mistakes Action */}
-      <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+      <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
         <div className="md:col-span-7">
           <OutcomeDoughnutChart
             correct={attempt.correct_count}
@@ -286,7 +286,7 @@ export default async function AttemptResultDetailPage({
       {(subjectBreakdown.length > 0 || chapterBreakdown.length > 0) && (
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {subjectBreakdown.length > 0 && (
-            <div className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-5 shadow-sm space-y-3">
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 shadow-xs space-y-3">
               <h2 className="text-sm font-bold text-[#0B1F3A] dark:text-white">
                 Subject-Wise Breakdown
               </h2>

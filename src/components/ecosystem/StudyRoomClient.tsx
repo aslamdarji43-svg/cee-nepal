@@ -210,31 +210,31 @@ export function StudyRoomClient({
       </div>
 
       {/* Room Hero + Synced Timer */}
-      <div className="rounded-2xl bg-gradient-to-br from-[#0B1F3A] via-[#123058] to-[#1D4ED8] text-white p-6 shadow-sm">
+      <div className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white p-6">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
           <div className="lg:col-span-2 space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="rounded-full bg-white/15 px-3 py-1 font-semibold">
+              <span className="rounded-md bg-[#163760] border border-[#244D80] px-3 py-1 font-semibold">
                 {members.length} Active Participant{members.length === 1 ? "" : "s"}
               </span>
               {room.is_silent && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 text-amber-200 px-3 py-1 font-semibold">
+                <span className="inline-flex items-center gap-1 rounded-md bg-amber-950/60 border border-amber-500/40 text-amber-200 px-3 py-1 font-semibold">
                   <VolumeX className="h-3.5 w-3.5" /> Silent Focus Mode
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-extrabold">{room.title}</h1>
-            <p className="text-sm text-blue-100/90">
+            <h1 className="font-display text-2xl font-bold tracking-tight">{room.title}</h1>
+            <p className="text-sm text-slate-200">
               Shared Room Target: <strong>{room.shared_target}</strong>
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white/10 border border-white/15 p-5 text-center space-y-3">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-blue-200 flex items-center justify-center gap-1.5">
+          <div className="rounded-xl bg-[#163760] border border-[#244D80] p-5 text-center space-y-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center justify-center gap-1.5">
               <Clock className="h-3.5 w-3.5" />
               Synchronized Room Timer
             </p>
-            <p className="text-4xl font-mono font-extrabold tracking-wider">
+            <p className="text-4xl font-mono font-bold tracking-wider tabular-nums">
               {minsDisplay}:{secsDisplay}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2">
