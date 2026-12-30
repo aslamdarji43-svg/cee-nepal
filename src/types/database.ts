@@ -422,6 +422,10 @@ export interface SanitizedExamQuestion {
   questionText: string;
   imageUrl: string | null;
   difficulty: QuestionDifficulty;
+  source?: string | null;
+  sourceYear?: number | null;
+  isVerified?: boolean;
+  questionStyle?: string | null;
   options: {
     id: string;
     optionLabel: OptionLabel;

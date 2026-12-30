@@ -228,7 +228,17 @@ export async function loadActiveAttemptForStudent(
 
   const questionMap = new Map<
     string,
-    Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">
+    Pick<
+      QuestionRecord,
+      | "id"
+      | "question_text"
+      | "image_url"
+      | "difficulty"
+      | "source"
+      | "source_year"
+      | "is_verified"
+      | "question_style"
+    >
   >();
   const optionsByQuestion = new Map<string, QuestionOptionRecord[]>();
 
@@ -237,7 +247,9 @@ export async function loadActiveAttemptForStudent(
     const [questionsRes, optionsRes] = await Promise.all([
       supabase
         .from("questions")
-        .select("id, question_text, image_url, difficulty")
+        .select(
+          "id, question_text, image_url, difficulty, source, source_year, is_verified, question_style"
+        )
         .in("id", chunk),
       supabase
         .from("question_options")
@@ -249,7 +261,17 @@ export async function loadActiveAttemptForStudent(
     for (const q of questionsRes.data ?? []) {
       questionMap.set(
         q.id as string,
-        q as Pick<QuestionRecord, "id" | "question_text" | "image_url" | "difficulty">
+        q as Pick<
+          QuestionRecord,
+          | "id"
+          | "question_text"
+          | "image_url"
+          | "difficulty"
+          | "source"
+          | "source_year"
+          | "is_verified"
+          | "question_style"
+        >
       );
     }
 
@@ -261,7 +283,7 @@ export async function loadActiveAttemptForStudent(
   }
 
   const sanitizedQuestions: SanitizedExamQuestion[] = answers
-    .map((ans) => {
+    .map((ans): SanitizedExamQuestion | null => {
       const q = questionMap.get(ans.question_id);
       if (!q) return null;
       const opts = (optionsByQuestion.get(ans.question_id) ?? []).map((o) => ({
@@ -276,6 +298,10 @@ export async function loadActiveAttemptForStudent(
         questionText: q.question_text,
         imageUrl: q.image_url,
         difficulty: q.difficulty,
+        source: q.source ?? null,
+        sourceYear: q.source_year ?? null,
+        isVerified: q.is_verified,
+        questionStyle: q.question_style ?? null,
         options: opts,
         selectedLabel: ans.selected_label,
         markedForReview: ans.marked_for_review,

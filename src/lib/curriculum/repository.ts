@@ -274,6 +274,9 @@ export interface LessonRichPayload {
     question_text: string;
     difficulty: "easy" | "medium" | "hard";
     source: string;
+    source_year?: number | null;
+    is_verified?: boolean;
+    question_style?: string | null;
     options: Array<{
       option_label: "A" | "B" | "C" | "D";
       option_text: string;
@@ -371,7 +374,7 @@ export async function loadLessonRichPayload({
       supabase
         .from("questions")
         .select(
-          "id, question_text, difficulty, source, question_options(option_label, option_text, display_order)"
+          "id, question_text, difficulty, source, source_year, is_verified, question_style, question_options(option_label, option_text, display_order)"
         )
         .eq("chapter_id", chapterId)
         .eq("is_published", true)
@@ -402,6 +405,9 @@ export async function loadLessonRichPayload({
       question_text: string;
       difficulty: string;
       source: string | null;
+      source_year?: number | null;
+      is_verified?: boolean;
+      question_style?: string | null;
       question_options: Array<{
         option_label: string;
         option_text: string;
@@ -424,6 +430,9 @@ export async function loadLessonRichPayload({
           ? q.difficulty
           : "medium",
       source: String(q.source ?? ""),
+      source_year: q.source_year ?? null,
+      is_verified: q.is_verified !== false,
+      question_style: q.question_style ?? null,
       options: [...(q.question_options ?? [])]
         .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
         .map((opt) => ({

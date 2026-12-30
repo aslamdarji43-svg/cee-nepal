@@ -19,7 +19,10 @@ import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
 import { DifficultyBars } from "@/components/ui/VisualPrimitives";
 import { finalizeExamAttemptAction } from "@/app/dashboard/practice/actions";
-import { detectOmrMarkingIssues } from "@/lib/exams/scoring";
+import {
+  classifyQuestionSourceBadge,
+  detectOmrMarkingIssues,
+} from "@/lib/exams/scoring";
 import type {
   ExamAttemptRecord,
   OptionLabel,
@@ -397,11 +400,34 @@ export function ExamRoomClient({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EAE7DF] dark:border-slate-800">
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span className="rounded-md bg-[#EDF6F2] dark:bg-emerald-950/60 px-3 py-1 text-xs font-bold text-[#1B6B52] dark:text-emerald-300 tabular-nums">
                 Question {currentIndex + 1} of {questions.length}
               </span>
               <DifficultyBars difficulty={currentQuestion.difficulty} />
+              {(() => {
+                const badge = classifyQuestionSourceBadge({
+                  source: currentQuestion.source,
+                  sourceYear: currentQuestion.sourceYear,
+                  isVerified: currentQuestion.isVerified,
+                  questionStyle: currentQuestion.questionStyle,
+                });
+                const badgeStyle =
+                  badge.kind === "official_pyq"
+                    ? "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-200 dark:border-indigo-800"
+                    : badge.kind === "adapted_pyq"
+                    ? "bg-purple-50 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-200 dark:border-purple-800"
+                    : badge.kind === "verified_model"
+                    ? "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
+                    : "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800";
+                return (
+                  <span
+                    className={`rounded-md border px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
+                  >
+                    {badge.label}
+                  </span>
+                );
+              })()}
             </div>
 
             <div className="flex items-center gap-2">

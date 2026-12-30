@@ -54,6 +54,9 @@ export interface LessonPracticeQuestionItem {
   question_text: string;
   difficulty: "easy" | "medium" | "hard";
   source: string;
+  source_year?: number | null;
+  is_verified?: boolean;
+  question_style?: string | null;
   options: Array<{
     option_label: "A" | "B" | "C" | "D";
     option_text: string;
@@ -1154,9 +1157,11 @@ export function StructuredLessonWorkspace({
                     const isBusy = loadingQId === q.id;
                     const srcBadge = classifyQuestionSourceBadge({
                       source: q.source,
-                      isVerified: true,
+                      sourceYear: q.source_year,
+                      isVerified: q.is_verified ?? true,
                       questionStyle:
-                        q.source?.toLowerCase().includes("pyq") ? "pyq" : "conceptual",
+                        q.question_style ??
+                        (q.source?.toLowerCase().includes("pyq") ? "pyq" : "conceptual"),
                     });
 
                     return (
