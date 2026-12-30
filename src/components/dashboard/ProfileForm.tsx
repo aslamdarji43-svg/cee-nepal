@@ -6,9 +6,14 @@ import { useRouter } from "next/navigation";
 import { Award, CheckCircle2, Loader2, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { isValidPathway, LEARNING_PATHWAYS } from "@/data/pathways";
+import { MEC_PROGRAM_GROUPS } from "@/data/mec-syllabus";
 import { validatePublicUsername } from "@/lib/ecosystem/scoring";
 import { AvatarBadge } from "./AvatarBadge";
-import type { LearningPathwayId, StudentProfile } from "@/types/database";
+import type {
+  CeeProgramGroup,
+  LearningPathwayId,
+  StudentProfile,
+} from "@/types/database";
 
 interface ProfileFormProps {
   profile: StudentProfile;
@@ -23,6 +28,9 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     isValidPathway(profile.learning_pathway)
       ? profile.learning_pathway
       : "cee-mecee-bl"
+  );
+  const [ceeProgramGroup, setCeeProgramGroup] = useState<CeeProgramGroup>(
+    profile.cee_program_group ?? "group_1_mbbs"
   );
   const [nebLevel, setNebLevel] = useState<"class-11" | "class-12">(
     profile.neb_level === "class-12" ? "class-12" : "class-11"
@@ -115,6 +123,8 @@ export function ProfileForm({ profile }: ProfileFormProps) {
           full_name: trimmedName,
           username: handleCheck.cleaned,
           learning_pathway: pathway,
+          cee_program_group:
+            pathway === "cee-mecee-bl" ? ceeProgramGroup : "group_1_mbbs",
           neb_level: pathway === "neb-pcb" ? nebLevel : null,
           show_on_leaderboard: showOnLeaderboard,
           gemini_consent: geminiConsent,
@@ -254,6 +264,31 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             ))}
           </select>
         </div>
+
+        {pathway === "cee-mecee-bl" && (
+          <div>
+            <label
+              htmlFor="profile-program-group"
+              className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-1.5"
+            >
+              Target MEC Entrance Group (2026 Syllabus)
+            </label>
+            <select
+              id="profile-program-group"
+              value={ceeProgramGroup}
+              onChange={(e) =>
+                setCeeProgramGroup(e.target.value as CeeProgramGroup)
+              }
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 focus:border-[#1D4ED8] focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            >
+              {MEC_PROGRAM_GROUPS.map((grp) => (
+                <option key={grp.id} value={grp.id}>
+                  {grp.code}: {grp.shortLabel}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {pathway === "neb-pcb" && (
           <div>

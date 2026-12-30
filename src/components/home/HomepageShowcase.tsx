@@ -14,7 +14,9 @@ import {
   Timer,
 } from "lucide-react";
 import { AnimatedCounter, CircularProgressRing } from "@/components/ui/MotionPrimitives";
+import { MEC_PROGRAM_GROUPS, getMecProgramGroupSpec } from "@/data/mec-syllabus";
 import type { CeePublicHomepageData } from "@/lib/curriculum/public-cee";
+import type { CeeProgramGroup } from "@/types/database";
 
 const SUBJECT_VISUALS: Record<
   CeePublicHomepageData["subjects"][number]["key"],
@@ -62,14 +64,6 @@ const SUBJECT_VISUALS: Record<
   },
 };
 
-const PREVIEW_BLUEPRINT = [
-  { subject: "Physics", qs: 50, pct: 25, marks: "50", color: "bg-[#0F294A]" },
-  { subject: "Chemistry", qs: 50, pct: 25, marks: "50", color: "bg-[#1D4E89]" },
-  { subject: "Botany", qs: 40, pct: 20, marks: "40", color: "bg-[#1B6B52]" },
-  { subject: "Zoology", qs: 40, pct: 20, marks: "40", color: "bg-[#8B3A3A]" },
-  { subject: "Mental Ability (MAT)", qs: 20, pct: 10, marks: "20", color: "bg-[#8A5A19]" },
-];
-
 const SUBJECT_SHARE_PCT: Record<CeePublicHomepageData["subjects"][number]["key"], number> = {
   physics: 25,
   chemistry: 25,
@@ -91,6 +85,9 @@ export function HeroStudyPreviewCard() {
   const [activeTab, setActiveTab] = useState<"blueprint" | "notes" | "mcq">(
     "blueprint"
   );
+  const [selectedGroup, setSelectedGroup] =
+    useState<CeeProgramGroup>("group_1_mbbs");
+  const activeGroupSpec = getMecProgramGroupSpec(selectedGroup);
 
   return (
     <div className="rounded-xl border border-[#DFDBD2] dark:border-slate-800 bg-white dark:bg-[#121C2B] shadow-sm overflow-hidden">
@@ -147,45 +144,74 @@ export function HeroStudyPreviewCard() {
       {/* Tab Body */}
       <div className="p-5 space-y-4">
         {activeTab === "blueprint" && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
-              <span>MEC Bachelor Level Distribution</span>
+          <div className="space-y-3.5">
+            {/* Program Group Switcher (MEC Revised 2026) */}
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-1">
+              {MEC_PROGRAM_GROUPS.map((grp) => (
+                <button
+                  key={grp.id}
+                  type="button"
+                  onClick={() => setSelectedGroup(grp.id)}
+                  className={`flex-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
+                    selectedGroup === grp.id
+                      ? "bg-[#0F294A] text-white dark:bg-[#1B6B52]"
+                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {grp.code}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <span className="font-semibold text-[#0F294A] dark:text-white">
+                {activeGroupSpec.code}: {activeGroupSpec.shortLabel}
+              </span>
               <span className="font-semibold text-[#155742] dark:text-emerald-300">
                 180 min · +1 / −0.25
               </span>
             </div>
 
             <div className="flex h-2 w-full rounded-sm overflow-hidden bg-slate-100 dark:bg-slate-800 gap-0.5">
-              {PREVIEW_BLUEPRINT.map((row) => (
+              {activeGroupSpec.distribution.map((row) => (
                 <div
-                  key={row.subject}
+                  key={row.label}
                   className={row.color}
-                  style={{ width: `${(row.qs / 200) * 100}%` }}
-                  title={`${row.subject}: ${row.qs} Questions`}
+                  style={{ width: `${row.pct}%` }}
+                  title={`${row.label}: ${row.questions} Questions`}
                 />
               ))}
             </div>
 
             <div className="divide-y divide-[#ECEAE4] dark:divide-slate-800 border-y border-[#ECEAE4] dark:border-slate-800 text-xs">
-              {PREVIEW_BLUEPRINT.map((row) => (
+              {activeGroupSpec.distribution.map((row) => (
                 <div
-                  key={row.subject}
+                  key={row.label}
                   className="py-2 flex items-center justify-between gap-2"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <span
                       className={`h-2.5 w-2.5 rounded-xs ${row.color} shrink-0`}
                     />
-                    <span className="font-medium text-slate-800 dark:text-slate-200">
-                      {row.subject}
+                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
+                      {row.label}
                     </span>
+                    {row.bankStatus === "specialty_pending" && (
+                      <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 shrink-0">
+                        PCL Bank Pending
+                      </span>
+                    )}
                   </div>
-                  <span className="font-semibold text-[#0F294A] dark:text-white tabular-nums">
-                    {row.qs} Questions
+                  <span className="font-semibold text-[#0F294A] dark:text-white tabular-nums shrink-0">
+                    {row.questions} Qs
                   </span>
                 </div>
               ))}
             </div>
+
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+              {activeGroupSpec.readinessNote}
+            </p>
 
             <div className="flex items-center justify-between pt-1 text-xs">
               <Link

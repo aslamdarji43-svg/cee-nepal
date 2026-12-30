@@ -12,6 +12,10 @@ import {
   getNptWeekWindow,
 } from "../src/lib/analytics/weekly-report-core.ts";
 import {
+  MEC_PROGRAM_GROUPS,
+  getMecProgramGroupSpec,
+} from "../src/data/mec-syllabus.ts";
+import {
   SAMPLE_CHAPTERS,
   SAMPLE_LESSONS,
   SAMPLE_LEVELS,
@@ -362,4 +366,30 @@ test("normalizeCeeSectionKey converts capitalized/display DB mec_section labels 
     (arr) => [...arr]
   );
   assert.equal(sprint100.questionIds.length, 100);
+});
+
+test("MEC 2026 program groups I-IV total 200 marks and preserve Group I default", () => {
+  assert.equal(MEC_PROGRAM_GROUPS.length, 4);
+  const ids = MEC_PROGRAM_GROUPS.map((g) => g.id);
+  assert.deepEqual(ids, [
+    "group_1_mbbs",
+    "group_2_allied",
+    "group_3_bph",
+    "group_4_bns",
+  ]);
+
+  for (const group of MEC_PROGRAM_GROUPS) {
+    const sum = group.distribution.reduce((acc, row) => acc + row.questions, 0);
+    assert.equal(sum, 200, `${group.id} distribution must total 200`);
+    assert.equal(group.durationMinutes, 180);
+    assert.equal(group.marksPerCorrect, 1);
+    assert.equal(group.negativeMarksPerWrong, 0.25);
+    assert.equal(group.fullBankSupported, group.id === "group_1_mbbs");
+  }
+
+  assert.equal(getMecProgramGroupSpec(null).id, "group_1_mbbs");
+  assert.equal(getMecProgramGroupSpec("unknown").id, "group_1_mbbs");
+  assert.equal(getMecProgramGroupSpec("group_2_allied").id, "group_2_allied");
+  assert.equal(getMecProgramGroupSpec("group_3_bph").id, "group_3_bph");
+  assert.equal(getMecProgramGroupSpec("group_4_bns").id, "group_4_bns");
 });

@@ -1,4 +1,4 @@
-import type { SyllabusNodeLevel } from "@/types/database";
+import type { CeeProgramGroup, SyllabusNodeLevel } from "@/types/database";
 
 export type MecExamSectionKey =
   | "Zoology"
@@ -6,6 +6,132 @@ export type MecExamSectionKey =
   | "Chemistry"
   | "Physics"
   | "Mental Agility Test (MAT)";
+
+export interface MecProgramSectionRow {
+  label: string;
+  questions: number;
+  pct: number;
+  color: string;
+  bankStatus: "live" | "specialty_pending";
+}
+
+export interface MecProgramGroupSpec {
+  id: CeeProgramGroup;
+  code: string;
+  shortLabel: string;
+  programsLabel: string;
+  totalQuestions: number;
+  durationMinutes: number;
+  marksPerCorrect: number;
+  negativeMarksPerWrong: number;
+  passCriterion: string;
+  isDefault: boolean;
+  fullBankSupported: boolean;
+  readinessNote: string;
+  distribution: MecProgramSectionRow[];
+}
+
+/**
+ * Official MEC Bachelor Level Common Entrance Examination (2020, Revised 2026)
+ * program-specific blueprints for Groups I–IV.
+ */
+export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
+  {
+    id: "group_1_mbbs",
+    code: "Group I",
+    shortLabel: "MBBS / BDS / B.Sc. Nursing / Midwifery",
+    programsLabel: "MBBS, BDS, B.Sc. Nursing, B.Sc. Midwifery, BASLP & Perfusion Tech",
+    totalQuestions: 200,
+    durationMinutes: 180,
+    marksPerCorrect: 1,
+    negativeMarksPerWrong: 0.25,
+    passCriterion: "50th percentile",
+    isDefault: true,
+    fullBankSupported: true,
+    readinessNote: "Full 200-Q chapterwise mock bank live across all 32 MEC chapters.",
+    distribution: [
+      { label: "Physics", questions: 50, pct: 25, color: "bg-[#0F294A]", bankStatus: "live" },
+      { label: "Chemistry", questions: 50, pct: 25, color: "bg-[#1D4E89]", bankStatus: "live" },
+      { label: "Botany", questions: 40, pct: 20, color: "bg-[#1B6B52]", bankStatus: "live" },
+      { label: "Zoology", questions: 40, pct: 20, color: "bg-[#8B3A3A]", bankStatus: "live" },
+      { label: "Mental Ability (MAT)", questions: 20, pct: 10, color: "bg-[#8A5A19]", bankStatus: "live" },
+    ],
+  },
+  {
+    id: "group_2_allied",
+    code: "Group II",
+    shortLabel: "BAMS / MLT / MIT / BPT / B.Pharm / Optometry",
+    programsLabel: "BAMS, B.Sc. MLT, B.Sc. MIT, BPT, B. Pharmacy & B. Optometry",
+    totalQuestions: 200,
+    durationMinutes: 180,
+    marksPerCorrect: 1,
+    negativeMarksPerWrong: 0.25,
+    passCriterion: "50th percentile",
+    isDefault: false,
+    fullBankSupported: false,
+    readinessNote:
+      "Science & MAT sections (180 Qs: Zoology 40, Botany 40, Chemistry 40, Physics 40, MAT 20) are live; the 20-Q program-specific PCL component awaits dedicated verified PCL MCQs.",
+    distribution: [
+      { label: "Zoology", questions: 40, pct: 20, color: "bg-[#8B3A3A]", bankStatus: "live" },
+      { label: "Botany", questions: 40, pct: 20, color: "bg-[#1B6B52]", bankStatus: "live" },
+      { label: "Chemistry", questions: 40, pct: 20, color: "bg-[#1D4E89]", bankStatus: "live" },
+      { label: "Physics", questions: 40, pct: 20, color: "bg-[#0F294A]", bankStatus: "live" },
+      { label: "Program-Specific PCL Content", questions: 20, pct: 10, color: "bg-slate-500", bankStatus: "specialty_pending" },
+      { label: "Mental Ability (MAT)", questions: 20, pct: 10, color: "bg-[#8A5A19]", bankStatus: "live" },
+    ],
+  },
+  {
+    id: "group_3_bph",
+    code: "Group III",
+    shortLabel: "BPH (Bachelor in Public Health)",
+    programsLabel: "BPH (Bachelor in Public Health)",
+    totalQuestions: 200,
+    durationMinutes: 180,
+    marksPerCorrect: 1,
+    negativeMarksPerWrong: 0.25,
+    passCriterion: "50th percentile",
+    isDefault: false,
+    fullBankSupported: false,
+    readinessNote:
+      "Science & MAT sections (180 Qs: Zoology 40, Botany 40, Chemistry 40, Physics 40, MAT 20) are live; the 20-Q Pre-requisite Health Knowledge module awaits dedicated verified MCQs.",
+    distribution: [
+      { label: "Zoology", questions: 40, pct: 20, color: "bg-[#8B3A3A]", bankStatus: "live" },
+      { label: "Botany", questions: 40, pct: 20, color: "bg-[#1B6B52]", bankStatus: "live" },
+      { label: "Chemistry", questions: 40, pct: 20, color: "bg-[#1D4E89]", bankStatus: "live" },
+      { label: "Physics", questions: 40, pct: 20, color: "bg-[#0F294A]", bankStatus: "live" },
+      { label: "Pre-requisite Health Knowledge", questions: 20, pct: 10, color: "bg-slate-500", bankStatus: "specialty_pending" },
+      { label: "Mental Ability (MAT)", questions: 20, pct: 10, color: "bg-[#8A5A19]", bankStatus: "live" },
+    ],
+  },
+  {
+    id: "group_4_bns",
+    code: "Group IV",
+    shortLabel: "BNS / BMS (Post-PCL Nursing & Midwifery)",
+    programsLabel: "BNS (Bachelor in Nursing Science) & BMS (Midwifery Science)",
+    totalQuestions: 200,
+    durationMinutes: 180,
+    marksPerCorrect: 1,
+    negativeMarksPerWrong: 0.25,
+    passCriterion: "50th percentile",
+    isDefault: false,
+    fullBankSupported: false,
+    readinessNote:
+      "MAT (20 Qs) is live; Core Nursing Subjects (150 Qs) and Basic & Integrated Health Science (30 Qs) follow the official PCL Nursing syllabus and await specialty MCQ uploads.",
+    distribution: [
+      { label: "Core Nursing Subjects", questions: 150, pct: 75, color: "bg-[#1B6B52]", bankStatus: "specialty_pending" },
+      { label: "Basic & Integrated Health Science", questions: 30, pct: 15, color: "bg-[#1D4E89]", bankStatus: "specialty_pending" },
+      { label: "Mental Ability (MAT)", questions: 20, pct: 10, color: "bg-[#8A5A19]", bankStatus: "live" },
+    ],
+  },
+];
+
+export function getMecProgramGroupSpec(
+  groupId?: string | null
+): MecProgramGroupSpec {
+  return (
+    MEC_PROGRAM_GROUPS.find((g) => g.id === groupId) ?? MEC_PROGRAM_GROUPS[0]
+  );
+}
 
 export interface MecBlueprintChapterSpec {
   section: MecExamSectionKey;

@@ -6,7 +6,8 @@ import "katex/contrib/mhchem";
 import { formatProseSegment } from "./formatProse";
 
 export function renderMixedKatexHtml(input: string): string {
-  const pattern = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+?\$)/g;
+  const pattern =
+    /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$(?:\\.|[^$\n])+?\$|\\\((?:\\.|[^)\n])+?\\\))/g;
   let result = "";
   let lastIndex = 0;
 
@@ -17,16 +18,28 @@ export function renderMixedKatexHtml(input: string): string {
     }
 
     const token = match[0];
-    const isDisplay = token.startsWith("$$") && token.endsWith("$$");
-    const expr = isDisplay ? token.slice(2, -2) : token.slice(1, -1);
+    const isDisplay =
+      (token.startsWith("$$") && token.endsWith("$$")) ||
+      (token.startsWith("\\[") && token.endsWith("\\]"));
+    const expr = token.slice(
+      token.startsWith("$$") || token.startsWith("\\[") || token.startsWith("\\(")
+        ? 2
+        : 1,
+      token.endsWith("$$") || token.endsWith("\\]") || token.endsWith("\\)")
+        ? -2
+        : -1
+    );
 
     try {
-      result += katex.renderToString(expr, {
+      const rendered = katex.renderToString(expr, {
         displayMode: isDisplay,
         throwOnError: false,
         strict: false,
         trust: false,
       });
+      result += isDisplay
+        ? `<div class="overflow-x-auto max-w-full py-1">${rendered}</div>`
+        : rendered;
     } catch {
       result += formatProseSegment(token);
     }

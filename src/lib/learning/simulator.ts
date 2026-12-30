@@ -4,7 +4,11 @@ import {
   normalizeCeeSectionKey,
   type CeeSectionKey,
 } from "@/lib/learning/engines";
-import type { AttemptPercentileReport, ExamAttemptRecord } from "@/types/database";
+import type {
+  AttemptPercentileReport,
+  CeeProgramGroup,
+  ExamAttemptRecord,
+} from "@/types/database";
 
 export interface CeeSimulatorPoolCounts {
   physics: number;
@@ -27,6 +31,7 @@ export interface SimulatorChapterBlueprintRow {
 
 export interface CeeSimulatorData {
   ceePathwayId: string | null;
+  programGroup: CeeProgramGroup;
   poolCounts: CeeSimulatorPoolCounts;
   blueprintChapters: SimulatorChapterBlueprintRow[];
   isOfficial200Ready: boolean;
@@ -40,7 +45,8 @@ export interface CeeSimulatorData {
  * plus the student's previous timed simulator attempts and latest platform percentile.
  */
 export async function loadCeeSimulatorData(
-  userId: string
+  userId: string,
+  programGroup: CeeProgramGroup = "group_1_mbbs"
 ): Promise<CeeSimulatorData> {
   const supabase = await createServerSupabaseClient();
   const emptyCounts: CeeSimulatorPoolCounts = {
@@ -55,6 +61,7 @@ export async function loadCeeSimulatorData(
   if (!supabase) {
     return {
       ceePathwayId: null,
+      programGroup,
       poolCounts: emptyCounts,
       blueprintChapters: [],
       isOfficial200Ready: false,
@@ -74,6 +81,7 @@ export async function loadCeeSimulatorData(
   if (!ceePathwayId) {
     return {
       ceePathwayId: null,
+      programGroup,
       poolCounts: emptyCounts,
       blueprintChapters: [],
       isOfficial200Ready: false,
@@ -200,6 +208,7 @@ export async function loadCeeSimulatorData(
 
   return {
     ceePathwayId,
+    programGroup,
     poolCounts: counts,
     blueprintChapters,
     isOfficial200Ready,

@@ -13,7 +13,8 @@ import {
   type StrictBlueprintCandidate,
 } from "@/lib/learning/engines";
 import { createAttemptWithQuestions, shuffleItems } from "@/lib/learning/attempts";
-import type { SimulatorTier } from "@/types/database";
+import { getMecProgramGroupSpec } from "@/data/mec-syllabus";
+import type { CeeProgramGroup, SimulatorTier } from "@/types/database";
 
 export interface SimulatorActionState {
   error?: string;
@@ -31,6 +32,15 @@ export async function startCeeSimulatorAction(
 
   const tierRaw = String(formData.get("tier") ?? "full_200") as SimulatorTier;
   const tier: SimulatorTier = VALID_TIERS.has(tierRaw) ? tierRaw : "full_200";
+  const programGroupRaw = String(
+    formData.get("programGroup") ?? "group_1_mbbs"
+  ) as CeeProgramGroup;
+  const groupSpec = getMecProgramGroupSpec(programGroupRaw);
+  if (tier === "full_200" && !groupSpec.fullBankSupported) {
+    return {
+      error: `${groupSpec.code} (${groupSpec.shortLabel}) requires dedicated specialty PCL MCQs before launching a full 200-Q official mock. Switch to Group I for a 200-Q mock or run a 50-Q / 100-Q Science & MAT sprint.`,
+    };
+  }
   const negRaw = Number(formData.get("negativeMarks") ?? 0.25);
   const negativeMarks = Number.isFinite(negRaw)
     ? Math.max(0, Math.min(1, Number(negRaw.toFixed(2))))

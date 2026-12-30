@@ -95,11 +95,15 @@ export function MarkdownMath({ content }: { content: string }) {
                 );
               }
               if (/^[-*]\s+/.test(trimmed)) {
+                const bulletText = trimmed
+                  .replace(/^[-*]\s+/, "")
+                  .replace(/^[•\-*]\s+/, "")
+                  .trim();
                 return (
                   <div key={`ul-${lIdx}`} className="flex items-start gap-2 pl-1">
                     <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#1D4ED8] shrink-0" />
                     <span className="flex-1">
-                      {renderInlineFormatting(trimmed.replace(/^[-*]\s+/, ""))}
+                      {renderInlineFormatting(bulletText)}
                     </span>
                   </div>
                 );
@@ -107,13 +111,14 @@ export function MarkdownMath({ content }: { content: string }) {
               if (/^\d+\.\s+/.test(trimmed)) {
                 const numMatch = trimmed.match(/^(\d+\.)\s+(.*)$/);
                 if (numMatch) {
+                  const cleanBody = numMatch[2].replace(/^\d+\.\s+/, "").trim();
                   return (
                     <div key={`ol-${lIdx}`} className="flex items-start gap-2 pl-1">
                       <span className="font-bold text-[#1D4ED8] dark:text-blue-400 shrink-0">
                         {numMatch[1]}
                       </span>
                       <span className="flex-1">
-                        {renderInlineFormatting(numMatch[2])}
+                        {renderInlineFormatting(cleanBody)}
                       </span>
                     </div>
                   );

@@ -226,3 +226,15 @@ html.dark .cee-shimmer::after {
     border-color: #cbd5e1 !important;
   }
 }
+
+.katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}
+
+.katex {
+  max-width: 100%;
+}

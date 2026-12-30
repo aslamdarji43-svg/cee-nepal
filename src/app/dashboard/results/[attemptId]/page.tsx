@@ -597,12 +597,26 @@ export default async function AttemptResultDetailPage({
                         </Link>
                       )}
                       {q.chapterSlug && (
-                        <Link
-                          href={`/dashboard/notes/${q.chapterSlug}`}
-                          className="rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#0F294A] dark:text-cyan-300 hover:underline"
-                        >
-                          Related Smart Notes →
-                        </Link>
+                        <>
+                          <Link
+                            href={`/dashboard/notes/${q.chapterSlug}`}
+                            className="rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#0F294A] dark:text-cyan-300 hover:underline"
+                          >
+                            Smart Notes →
+                          </Link>
+                          <Link
+                            href={`/dashboard/notes/${q.chapterSlug}?tab=mind_map`}
+                            className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#155742] dark:text-emerald-300 hover:underline"
+                          >
+                            Mind Map &amp; Diagrams →
+                          </Link>
+                          <Link
+                            href={`/dashboard/notes/${q.chapterSlug}?tab=formula_sheet`}
+                            className="rounded-lg border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-indigo-700 dark:text-indigo-300 hover:underline"
+                          >
+                            Formula Sheet →
+                          </Link>
+                        </>
                       )}
                       {q.chapterId && (
                         <Link
@@ -627,6 +641,12 @@ export default async function AttemptResultDetailPage({
                       }
                     />
                   </div>
+                  {(sourceBadge.kind === "official_pyq" ||
+                    sourceBadge.kind === "adapted_pyq") && (
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                      Key Transparency: Recall-based entrance compilation from {sourceBadge.label}; report any key discrepancy via the error flag above.
+                    </p>
+                  )}
                 </div>
               </article>
             );

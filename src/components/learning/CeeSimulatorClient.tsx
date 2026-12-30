@@ -20,8 +20,9 @@ import {
   type SimulatorActionState,
 } from "@/app/dashboard/simulator/actions";
 import { CEE_SIMULATOR_BLUEPRINTS } from "@/lib/learning/engines";
+import { MEC_PROGRAM_GROUPS, getMecProgramGroupSpec } from "@/data/mec-syllabus";
 import type { CeeSimulatorData } from "@/lib/learning/simulator";
-import type { SimulatorTier } from "@/types/database";
+import type { CeeProgramGroup, SimulatorTier } from "@/types/database";
 
 const TIER_ORDER: SimulatorTier[] = ["full_200", "half_100", "sectional_50"];
 
@@ -34,6 +35,9 @@ const SECTION_ORDER_META = [
 ];
 
 export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
+  const [selectedGroup, setSelectedGroup] = useState<CeeProgramGroup>(
+    data.programGroup
+  );
   const [selectedTier, setSelectedTier] = useState<SimulatorTier>("full_200");
   const [negativeMarks, setNegativeMarks] = useState("0.25");
   const [marksPerCorrect, setMarksPerCorrect] = useState("1");
@@ -44,8 +48,11 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
     FormData
   >(startCeeSimulatorAction, {});
 
+  const groupSpec = getMecProgramGroupSpec(selectedGroup);
   const activeBlueprint = CEE_SIMULATOR_BLUEPRINTS[selectedTier];
-  const fullBlocked = selectedTier === "full_200" && !data.isOfficial200Ready;
+  const fullBlocked =
+    selectedTier === "full_200" &&
+    (!data.isOfficial200Ready || !groupSpec.fullBankSupported);
 
   return (
     <div className="space-y-8">
@@ -55,13 +62,13 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           <div className="space-y-2 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-1 text-xs font-semibold text-emerald-200">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
-              Official MECEE-BL Computer-Based Examination Simulator
+              MEC Revised 2026 Program-Specific Examination Simulator
             </span>
             <h1 className="font-display text-2xl sm:text-3xl font-bold">
               Realistic CEE Examination Hall Experience
             </h1>
             <p className="text-sm text-slate-200 leading-relaxed">
-              Experience exact MECEE-BL subject weighting (Physics 25%, Chemistry 25%, Zoology 20%, Botany 20%, MAT 10%), server-locked countdown timer, mark-for-review question palette, negative marking, and real peer percentile analysis.
+              Active Program: <strong>{groupSpec.code} ({groupSpec.shortLabel})</strong>. Change your target group below or in Profile Settings to inspect Group I–IV distributions alongside server-locked countdown timing and peer percentile ranking.
             </p>
           </div>
 
@@ -109,7 +116,56 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
         action={action}
         className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 shadow-xs space-y-6"
       >
-        <div className="space-y-2">
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0F294A] dark:text-white">
+                0. Program Blueprint (MEC 2020 • Revised 2026)
+              </h2>
+              <Link
+                href="/dashboard/profile"
+                className="text-xs font-semibold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
+              >
+                Save Default Program in Profile →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {MEC_PROGRAM_GROUPS.map((grp) => {
+                const isGrpActive = selectedGroup === grp.id;
+                return (
+                  <button
+                    key={grp.id}
+                    type="button"
+                    onClick={() => setSelectedGroup(grp.id)}
+                    className={`rounded-lg border p-3 text-left transition-colors ${
+                      isGrpActive
+                        ? "border-[#0F294A] dark:border-emerald-500 bg-[#EEF3FA] dark:bg-emerald-950/30"
+                        : "border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-xs font-bold text-[#0F294A] dark:text-white">
+                        {grp.code}
+                      </span>
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                          grp.fullBankSupported
+                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                            : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                        }`}
+                      >
+                        {grp.fullBankSupported ? "200-Q Ready" : "PCL Pending"}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 line-clamp-2">
+                      {grp.shortLabel}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
             1. Select Simulation Format
           </h2>
@@ -147,12 +203,13 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
             })}
           </div>
           <input type="hidden" name="tier" value={selectedTier} />
+          <input type="hidden" name="programGroup" value={selectedGroup} />
 
           {/* Graphical Pre-Start Overview Strip */}
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-bold text-[#0B1F3A] dark:text-white">
-                Pre-Exam Overview: {activeBlueprint.label}
+                {groupSpec.code} Blueprint: {activeBlueprint.label}
               </span>
               <span className="text-slate-600 dark:text-slate-300 tabular-nums">
                 {activeBlueprint.totalQuestions} Qs &bull;{" "}
@@ -162,20 +219,23 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
             </div>
             <div
               className="flex h-2.5 w-full rounded-full overflow-hidden gap-0.5 bg-slate-200 dark:bg-slate-800"
-              aria-label="MECEE-BL Subject Distribution Bar"
+              aria-label="Program Subject Distribution Bar"
             >
-              <div className="bg-[#0F294A]" style={{ width: "25%" }} title="Physics: 25%" />
-              <div className="bg-[#1D4E89]" style={{ width: "25%" }} title="Chemistry: 25%" />
-              <div className="bg-[#1B6B52]" style={{ width: "20%" }} title="Botany: 20%" />
-              <div className="bg-[#9F2D3A]" style={{ width: "20%" }} title="Zoology: 20%" />
-              <div className="bg-[#9A6314]" style={{ width: "10%" }} title="MAT: 10%" />
+              {groupSpec.distribution.map((row) => (
+                <div
+                  key={row.label}
+                  className={row.color}
+                  style={{ width: `${row.pct}%` }}
+                  title={`${row.label}: ${row.pct}% (${row.questions} Qs)`}
+                />
+              ))}
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-              <span>Physics 25%</span>
-              <span>Chemistry 25%</span>
-              <span>Botany 20%</span>
-              <span>Zoology 20%</span>
-              <span>MAT 10%</span>
+              {groupSpec.distribution.map((row) => (
+                <span key={row.label}>
+                  {row.label} {row.pct}% ({row.questions} Qs)
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -247,8 +307,9 @@ export function CeeSimulatorClient({ data }: { data: CeeSimulatorData }) {
           <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>
-              Official 200-Q MEC blueprint is currently blocked because{" "}
-              {data.underfilledChapterCount} chapter(s) have fewer approved verified MCQs than their official quota. Choose a 50-Q or 100-Q Practice Sprint below or inspect chapter gaps below.
+              {!groupSpec.fullBankSupported
+                ? `${groupSpec.readinessNote} Select Group I (MBBS / BDS / B.Sc. Nursing) for full 200-Q strict mock tests, or launch a 50-Q / 100-Q Science & MAT Practice Sprint.`
+                : `Official 200-Q MEC blueprint is currently blocked because ${data.underfilledChapterCount} chapter(s) have fewer approved verified MCQs than their official quota. Choose a 50-Q or 100-Q Practice Sprint below or inspect chapter gaps below.`}
             </span>
           </div>
         )}

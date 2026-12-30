@@ -1,5 +1,11 @@
 export type LearningPathwayId = "cee-mecee-bl" | "neb-pcb" | "prc";
 
+export type CeeProgramGroup =
+  | "group_1_mbbs"
+  | "group_2_allied"
+  | "group_3_bph"
+  | "group_4_bns";
+
 export type UserRole = "student" | "admin";
 
 export interface StudentProfile {
@@ -11,6 +17,7 @@ export interface StudentProfile {
   phone_verified_at?: string | null;
   avatar_url: string | null;
   learning_pathway: string;
+  cee_program_group?: CeeProgramGroup | null;
   username?: string | null;
   neb_level?: "class-11" | "class-12" | null;
   show_on_leaderboard?: boolean;

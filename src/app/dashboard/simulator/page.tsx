@@ -9,7 +9,10 @@ export const metadata = {
 };
 
 export default async function CeeSimulatorPage() {
-  const { userId } = await requireAuthenticatedProfile("/dashboard/simulator");
-  const data = await loadCeeSimulatorData(userId);
+  const { userId, profile } = await requireAuthenticatedProfile("/dashboard/simulator");
+  const data = await loadCeeSimulatorData(
+    userId,
+    profile.cee_program_group ?? "group_1_mbbs"
+  );
   return <CeeSimulatorClient data={data} />;
 }

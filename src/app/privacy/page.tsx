@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, Database, Lock, ShieldCheck, Trash2 } from "lucide-react";
+import { ArrowLeft, Database, Lock, ShieldCheck, Trash2 } from "lucide-react";
 
 export const metadata = {
   title: "Privacy Policy | CEE Nepal",
@@ -7,7 +7,7 @@ export const metadata = {
     "How CEE Nepal collects, processes, protects, retains, and allows deletion of student learning data across Supabase, Vercel, Google OAuth, and optional AI features.",
 };
 
-const EFFECTIVE_DATE = "December 26, 2026";
+const EFFECTIVE_DATE = "December 30, 2026";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -30,25 +30,6 @@ export default function PrivacyPolicyPage() {
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
             Effective Date: {EFFECTIVE_DATE} &bull; Platform: CEE Nepal (cee-nepal.vercel.app)
           </p>
-        </div>
-
-        {/* Legal Counsel Review Flag */}
-        <div
-          role="note"
-          className="rounded-xl border border-amber-300 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/30 p-4 sm:p-5 flex gap-3"
-        >
-          <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed space-y-1">
-            <p className="font-bold">Items Flagged for Legal Review Before Commercial Scale</p>
-            <p>
-              This policy accurately describes CEE Nepal&apos;s live technical architecture. Before
-              incorporating paid plans or formal institutional partnerships, legal counsel should
-              verify: (1) the registered Nepali legal entity name, physical office address, and
-              designated Data Protection Officer contact; (2) parental-consent wording under
-              Nepal&apos;s Individual Privacy Act 2075 for learners aged 15&ndash;17; and (3) final
-              retention windows for anonymized exam analytics.
-            </p>
-          </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111C2E] p-6 sm:p-10 space-y-8 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed shadow-sm">
@@ -129,17 +110,16 @@ export default function PrivacyPolicyPage() {
                     <td className="py-2.5 pr-4 font-semibold">Supabase</td>
                     <td className="py-2.5 pr-4">
                       Authentication (6-digit email OTP, password login, OAuth tokens), PostgreSQL
-                      storage (`ap-south-1`), and PDF/image Storage.
+                      storage (ap-south-1), and PDF/image Storage.
                     </td>
                     <td className="py-2.5">
-                      Row Level Security (RLS) restricts private rows to your authenticated user ID;
-                      service-role keys remain strictly server-side.
+                      Row Level Security restricts private rows to your authenticated account; private service credentials remain strictly server-side.
                     </td>
                   </tr>
                   <tr>
                     <td className="py-2.5 pr-4 font-semibold">Vercel</td>
                     <td className="py-2.5 pr-4">
-                      Next.js application hosting, edge CDN delivery, and server functions (`bom1`).
+                      Next.js application hosting, edge CDN delivery, and server functions (Mumbai region).
                     </td>
                     <td className="py-2.5">HTTPS/TLS encryption in transit and security headers.</td>
                   </tr>
@@ -154,8 +134,7 @@ export default function PrivacyPolicyPage() {
                   <tr>
                     <td className="py-2.5 pr-4 font-semibold">Google Gemini API</td>
                     <td className="py-2.5 pr-4">
-                      Processes academic doubt queries on server routes only when `ai_gemini_consent`
-                      is turned on.
+                      Processes academic doubt queries on server routes only when you opt in to AI assistance in your profile settings.
                     </td>
                     <td className="py-2.5">Opt-in consent gate; API key never exposed to browsers.</td>
                   </tr>
@@ -183,8 +162,8 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               CEE Nepal sets essential authentication cookies managed by Supabase SSR to keep you
-              signed in across page navigations, plus browser storage (`localStorage` / cache) for
-              your dark/light theme choice and offline PWA caching of study notes. We do not embed
+              signed in across page navigations, plus local browser storage and cache for
+              your dark/light theme choice and offline caching of study notes. We do not embed
               third-party advertising trackers.
             </p>
           </section>

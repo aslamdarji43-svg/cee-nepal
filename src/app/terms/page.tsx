@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, BookOpenCheck, Scale, ShieldAlert } from "lucide-react";
+import { ArrowLeft, BookOpenCheck, Scale, ShieldAlert } from "lucide-react";
 
 export const metadata = {
   title: "Terms of Use | CEE Nepal",
@@ -7,7 +7,7 @@ export const metadata = {
     "Terms governing use of CEE Nepal, educational content disclaimers (non-affiliation with MEC/NEB/CTEVT), academic integrity, intellectual property, and account rules.",
 };
 
-const EFFECTIVE_DATE = "December 26, 2026";
+const EFFECTIVE_DATE = "December 30, 2026";
 
 export default function TermsPage() {
   return (
@@ -30,23 +30,6 @@ export default function TermsPage() {
           <p className="text-sm text-slate-600 dark:text-slate-400 mt-2">
             Effective Date: {EFFECTIVE_DATE} &bull; Platform: CEE Nepal (cee-nepal.vercel.app)
           </p>
-        </div>
-
-        {/* Legal Counsel Review Flag */}
-        <div
-          role="note"
-          className="rounded-xl border border-amber-300 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/30 p-4 sm:p-5 flex gap-3"
-        >
-          <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
-          <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-200 leading-relaxed space-y-1">
-            <p className="font-bold">Items Flagged for Legal Review Before Commercial Scale</p>
-            <p>
-              Before introducing paid subscriptions or institutional licenses, legal counsel should
-              review: (1) local Nepali governing-law and Kathmandu court-venue language; (2) explicit
-              copyright licensing for user-contributed PDFs/past recall papers; and (3) refund /
-              cancellation clauses if paid tiers are added later.
-            </p>
-          </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111C2E] p-6 sm:p-10 space-y-8 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed shadow-sm">

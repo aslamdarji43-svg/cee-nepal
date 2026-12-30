@@ -16,6 +16,7 @@ import {
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getPathwayInfo } from "@/data/pathways";
+import { getMecProgramGroupSpec } from "@/data/mec-syllabus";
 import {
   getDefaultLeaderboardScope,
   getNptDateString,
@@ -442,7 +443,11 @@ export default async function DashboardPage({
                 ) : (
                   <Compass className="h-3.5 w-3.5" />
                 )}
-                <span>{isCeePrimary ? "CEE / MECEE-BL" : activeTitle}</span>
+                <span>
+                  {isCeePrimary
+                    ? `CEE / MECEE-BL · ${getMecProgramGroupSpec(profile.cee_program_group).code}`
+                    : activeTitle}
+                </span>
               </span>
               <span className="text-[11px] font-medium text-slate-300">
                 {dataset.isLiveDatabase

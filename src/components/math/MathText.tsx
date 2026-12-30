@@ -14,7 +14,9 @@ const LazyKatexFormulaSpan = dynamic(() => import("./KatexFormulaSpan"), {
 });
 
 function hasMathDelimiter(input: string): boolean {
-  return /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\n])+?\$)/.test(input);
+  return /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$(?:\\.|[^$\n])+?\$|\\\((?:\\.|[^)\n])+?\\\))/.test(
+    input
+  );
 }
 
 export function MathText({ text, className = "" }: MathTextProps) {

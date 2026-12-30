@@ -203,7 +203,12 @@ export function RichLessonContent({ content }: { content: string }) {
         i < lines.length &&
         (lines[i].trim().startsWith("- ") || lines[i].trim().startsWith("* "))
       ) {
-        items.push(lines[i].trim().slice(2));
+        const cleanedBullet = lines[i]
+          .trim()
+          .slice(2)
+          .replace(/^[•\-*]\s+/, "")
+          .trim();
+        items.push(cleanedBullet);
         i += 1;
       }
       blocks.push(
@@ -218,6 +223,29 @@ export function RichLessonContent({ content }: { content: string }) {
       continue;
     }
 
+    if (/^\d+\.\s+/.test(trimmed)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+        const cleanedStep = lines[i]
+          .trim()
+          .replace(/^\d+\.\s+/, "")
+          .replace(/^\d+\.\s+/, "")
+          .trim();
+        items.push(cleanedStep);
+        i += 1;
+      }
+      blocks.push(
+        <ol key={`ol-${i}`} className="list-decimal pl-5 space-y-1.5 text-sm sm:text-base text-slate-700 dark:text-slate-200">
+          {items.map((item, idx) => (
+            <li key={idx}>
+              <InlineRichText text={item} />
+            </li>
+          ))}
+        </ol>
+      );
+      continue;
+    }
+
     const paraLines: string[] = [];
     while (
       i < lines.length &&
@@ -227,6 +255,7 @@ export function RichLessonContent({ content }: { content: string }) {
       !lines[i].trim().startsWith("> ") &&
       !lines[i].trim().startsWith("- ") &&
       !lines[i].trim().startsWith("* ") &&
+      !/^\d+\.\s+/.test(lines[i].trim()) &&
       !/^-{3,}$/.test(lines[i].trim()) &&
       !isTableRow(lines[i])
     ) {
