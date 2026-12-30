@@ -238,6 +238,124 @@ export async function importMistakesToRevisionAction(): Promise<RevisionActionSt
   return { success: `Imported ${inserts.length} mistake flashcards into D1 queue.` };
 }
 
+export async function importCompletedLessonsToRevisionAction(): Promise<RevisionActionState> {
+  const { userId } = await requireAuthenticatedProfile("/dashboard/revision");
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return { error: "Database unavailable." };
+
+  const [progressRes, cardsRes] = await Promise.all([
+    supabase
+      .from("student_lesson_progress")
+      .select("lesson_id, pathway_id, subject_id, chapter_id, topic_id")
+      .eq("user_id", userId)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: false })
+      .limit(40),
+    supabase
+      .from("revision_cards")
+      .select("source_lesson_id")
+      .eq("user_id", userId)
+      .not("source_lesson_id", "is", null),
+  ]);
+
+  const existing = new Set(
+    ((cardsRes.data ?? []) as Array<{ source_lesson_id: string | null }>)
+      .map((c) => c.source_lesson_id)
+      .filter((v): v is string => Boolean(v))
+  );
+
+  const candidates = (
+    (progressRes.data ?? []) as Array<{
+      lesson_id: string;
+      pathway_id: string;
+      subject_id: string;
+      chapter_id: string;
+      topic_id: string;
+    }>
+  )
+    .filter((p) => !existing.has(p.lesson_id))
+    .slice(0, 15);
+
+  if (candidates.length === 0) {
+    return {
+      success: "All your completed lessons already have active revision flashcards.",
+    };
+  }
+
+  const lessonIds = candidates.map((c) => c.lesson_id);
+  const topicIds = Array.from(new Set(candidates.map((c) => c.topic_id)));
+
+  const [lessonRes, topicRes] = await Promise.all([
+    supabase
+      .from("lessons")
+      .select("id, title, description, written_content")
+      .in("id", lessonIds),
+    supabase.from("topics").select("id, title").in("id", topicIds),
+  ]);
+
+  const lessonMap = new Map(
+    (
+      (lessonRes.data ?? []) as Array<{
+        id: string;
+        title: string;
+        description: string | null;
+        written_content: string | null;
+      }>
+    ).map((l) => [l.id, l])
+  );
+  const topicMap = new Map(
+    ((topicRes.data ?? []) as Array<{ id: string; title: string }>).map((t) => [
+      t.id,
+      t.title,
+    ])
+  );
+
+  const todayNpt = getNptDateString();
+  const nowIso = new Date().toISOString();
+
+  const rows = candidates
+    .map((c) => {
+      const l = lessonMap.get(c.lesson_id);
+      if (!l) return null;
+      const tTitle = topicMap.get(c.topic_id) ?? "";
+      const summary = (l.description || l.written_content || "")
+        .replace(/[#>*_`]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 650);
+
+      return {
+        user_id: userId,
+        pathway_id: c.pathway_id,
+        subject_id: c.subject_id,
+        chapter_id: c.chapter_id,
+        topic_id: c.topic_id,
+        source_lesson_id: c.lesson_id,
+        front_prompt: `Recall core concepts & definitions from: ${l.title}${tTitle ? ` (${tTitle})` : ""}`,
+        back_answer:
+          summary ||
+          `Review key mechanisms, units, and CEE facts from "${l.title}".`,
+        formula_hint: tTitle ? `Topic: ${tTitle}` : "",
+        interval_stage: "D1",
+        interval_days: 1,
+        due_npt_date: todayNpt,
+        due_at: nowIso,
+      };
+    })
+    .filter((row): row is NonNullable<typeof row> => Boolean(row));
+
+  if (rows.length === 0) {
+    return { error: "Could not load details for completed lessons." };
+  }
+
+  const { error } = await supabase.from("revision_cards").insert(rows);
+  if (error) return { error: error.message };
+
+  revalidatePath("/dashboard/revision");
+  revalidatePath("/dashboard");
+  return { success: `Scheduled ${rows.length} completed lesson(s) into D1 recall.` };
+}
+
 export async function generateAiFlashcardsAction(
   subjectId: string,
   subjectName: string,

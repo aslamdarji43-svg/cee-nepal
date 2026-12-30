@@ -49,6 +49,8 @@ import {
 import { LazyPerformanceCharts } from "@/components/analytics/LazyPerformanceCharts";
 import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
 import { SupportContactStrip } from "@/components/ui/SupportContactStrip";
+import { DailyMissionBoard } from "@/components/dashboard/DailyMissionBoard";
+import { ensureTodayMissionTasksForUser } from "@/lib/learning/planner";
 import type { LeaderboardEntry, StudyGoalRecord } from "@/types/database";
 
 export const metadata = {
@@ -98,12 +100,10 @@ export default async function DashboardPage({
     goalsRes,
     sessions84Res,
     threadsRes,
-    qotdTodayRes,
-    roomsCountRes,
     mistakesCountRes,
     revisionAllRes,
     smartNotesProgressRes,
-    todayPlanTasksRes,
+    plannerData,
   ] = await Promise.all([
     loadCurriculumDataset(userId),
     loadStudentTestHistory(userId),
@@ -150,21 +150,6 @@ export default async function DashboardPage({
       : Promise.resolve({ data: [] }),
     supabase
       ? supabase
-          .from("daily_questions")
-          .select("id, difficulty, points_reward, pathway_id")
-          .eq("scheduled_date", todayNpt)
-          .eq("is_published", true)
-          .limit(3)
-      : Promise.resolve({ data: [] }),
-    supabase
-      ? supabase
-          .from("study_rooms")
-          .select("id", { count: "exact", head: true })
-          .eq("is_active", true)
-          .eq("is_private", false)
-      : Promise.resolve({ count: 0 }),
-    supabase
-      ? supabase
           .from("mistake_notebook_entries")
           .select("id", { count: "exact", head: true })
           .eq("user_id", userId)
@@ -182,13 +167,7 @@ export default async function DashboardPage({
           .select("chapter_id, percent_complete, completed_at")
           .eq("user_id", userId)
       : Promise.resolve({ data: [] }),
-    supabase
-      ? supabase
-          .from("study_plan_tasks")
-          .select("id, is_completed")
-          .eq("user_id", userId)
-          .eq("scheduled_npt_date", todayNpt)
-      : Promise.resolve({ data: [] }),
+    ensureTodayMissionTasksForUser(userId, profile.learning_pathway),
   ]);
 
   const summaries = buildPathwaySummaries(dataset);
@@ -294,8 +273,6 @@ export default async function DashboardPage({
     accepted_reply_id: string | null;
   }[];
 
-  const qotdTodayCount = (qotdTodayRes.data ?? []).length;
-  const publicRoomsCount = roomsCountRes.count ?? 0;
   const unresolvedMistakesCount = mistakesCountRes.count ?? 0;
 
   const revisionCards = (revisionAllRes.data ?? []) as Array<{
@@ -330,10 +307,9 @@ export default async function DashboardPage({
     (smartNotesCompletedCount / totalCeeChaptersCount) * 100
   );
 
-  const todayPlanRows = (todayPlanTasksRes.data ?? []) as Array<{
-    id: string;
-    is_completed: boolean;
-  }>;
+  const todayPlanRows = plannerData.tasks.filter(
+    (t) => t.scheduled_npt_date === todayNpt
+  );
   const todayPlanTotal = todayPlanRows.length;
   const todayPlanDone = todayPlanRows.filter((t) => t.is_completed).length;
 
@@ -537,6 +513,27 @@ export default async function DashboardPage({
           isCeePrimary={isCeePrimary}
         />
       </section>
+
+      {/* 1A. TODAY'S MISSION PERSONALIZED LEARNING HUB */}
+      <DailyMissionBoard
+        todayNpt={todayNpt}
+        pathwaySlug={activeSlug}
+        targetExamName={plannerData.settings.target_exam_name}
+        daysUntilExam={plannerData.daysUntilExam}
+        initialTasks={todayPlanRows}
+        pendingLessonsCount={Math.max(0, totalLessonsCount - completedLessonsCount)}
+        todayMcqsAttempted={plannerData.todayMcqsAttempted}
+        dailyMcqTarget={plannerData.settings.daily_mcq_target}
+        pendingPyqsCount={plannerData.pendingPyqsCount}
+        dueRevisionsCount={dueRevisionsCount}
+        weeklyMinutes={weeklyMinutes}
+        weeklyTargetHours={plannerData.settings.weekly_study_hours}
+        continueLearningHref={
+          continueTarget
+            ? getContinueLearningHref(continueTarget)
+            : `/pathways/${activeSlug}`
+        }
+      />
 
       {/* 1B. NEXT BEST ACTION RECOMMENDATIONS */}
       {visibleActions.length > 0 && (
@@ -812,44 +809,45 @@ export default async function DashboardPage({
         <div className="p-5 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
-              Quick Study Tools
+              Recent Test Results
             </h3>
             <Link
-              href="/dashboard/qotd"
+              href="/dashboard/results"
               className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
             >
-              Daily Q ({qotdTodayCount > 0 ? "Live" : "Archive"}) →
+              All Results →
             </Link>
           </div>
-          <ul className="divide-y divide-[#F0EEE8] dark:divide-slate-800 text-xs">
-            <li className="py-2 first:pt-0 flex items-center justify-between">
-              <Link
-                href="/dashboard/notes"
-                className="font-semibold text-[#0F294A] dark:text-white hover:underline"
-              >
-                32-Chapter Smart Notes
-              </Link>
-              <span className="text-slate-500">1-page summaries</span>
-            </li>
-            <li className="py-2 flex items-center justify-between">
-              <Link
-                href="/dashboard/community"
-                className="font-semibold text-[#0F294A] dark:text-white hover:underline"
-              >
-                Doubt Community &amp; Rooms
-              </Link>
-              <span className="text-slate-500">{publicRoomsCount} live rooms</span>
-            </li>
-            <li className="py-2 last:pb-0 flex items-center justify-between">
-              <Link
-                href="/dashboard/ai"
-                className="font-semibold text-[#0F294A] dark:text-white hover:underline"
-              >
-                Step-by-Step Doubt Helper
-              </Link>
-              <span className="text-slate-500">EN / नेपाली</span>
-            </li>
-          </ul>
+          {completedTests.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              No submitted quizzes yet. Start a practice set or mock test to see recent scores and solutions here.
+            </p>
+          ) : (
+            <ul className="divide-y divide-[#F0EEE8] dark:divide-slate-800 text-xs">
+              {completedTests.slice(0, 3).map((att) => (
+                <li
+                  key={att.id}
+                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
+                >
+                  <Link
+                    href={`/dashboard/results/${att.id}`}
+                    className="min-w-0 hover:underline"
+                  >
+                    <p className="font-semibold text-[#0F294A] dark:text-white truncate">
+                      {att.title}
+                    </p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {att.correct_count}/{att.total_questions} correct &bull;{" "}
+                      {att.marks_obtained}/{att.max_marks} marks
+                    </p>
+                  </Link>
+                  <span className="text-xs font-bold text-[#1B6B52] dark:text-emerald-300 shrink-0 tabular-nums">
+                    {att.accuracy_percent}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 

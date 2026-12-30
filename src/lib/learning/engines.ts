@@ -8,6 +8,7 @@ import type {
   SimulatorTier,
   StudyPlanFocus,
   StudyPlanTaskType,
+  SubjectPriorityLevel,
 } from "@/types/database";
 
 export interface MistakeCategoryMeta {
@@ -666,9 +667,17 @@ export interface GeneratedStudyTaskInput {
   chapter_id: string | null;
 }
 
+export interface PlannerChapterCandidate {
+  subjectId: string;
+  chapterId: string;
+  chapterTitle: string;
+  mecWeight?: number;
+}
+
 /**
  * Generates an actionable 7-day personalized study schedule combining weak subjects,
- * due spaced revisions, unresolved mistakes, syllabus lessons, and timed simulators.
+ * due spaced revisions, unresolved mistakes, high-weightage syllabus lessons, PYQ drills,
+ * selected study days, subject priorities, and realistic daily time budgets.
  */
 export function buildPersonalizedStudyPlan(params: {
   todayNpt: string;
@@ -678,9 +687,13 @@ export function buildPersonalizedStudyPlan(params: {
   dueRevisionsCount: number;
   unresolvedMistakesCount: number;
   weakSubjects: Array<{ subjectId: string; subjectName: string; accuracy: number }>;
-  incompleteChapters: Array<{ subjectId: string; chapterId: string; chapterTitle: string }>;
+  incompleteChapters: PlannerChapterCandidate[];
   includeSpacedRevisions: boolean;
   targetExamDate: string | null;
+  studyDays?: number[];
+  subjectPriorities?: Record<string, SubjectPriorityLevel>;
+  dailyMcqTarget?: number;
+  pendingPyqsCount?: number;
 }): GeneratedStudyTaskInput[] {
   const {
     todayNpt,
@@ -693,9 +706,16 @@ export function buildPersonalizedStudyPlan(params: {
     incompleteChapters,
     includeSpacedRevisions,
     targetExamDate,
+    studyDays = [0, 1, 2, 3, 4, 5, 6],
+    subjectPriorities = {},
+    dailyMcqTarget = 40,
+    pendingPyqsCount = 0,
   } = params;
 
-  const dailyMinutesBudget = Math.max(60, Math.round(dailyHours * 60));
+  const studyDaySet = new Set(
+    studyDays.length > 0 ? studyDays : [0, 1, 2, 3, 4, 5, 6]
+  );
+  const dailyMinutesBudget = Math.max(45, Math.min(720, Math.round(dailyHours * 60)));
   const tasks: GeneratedStudyTaskInput[] = [];
 
   const [y, m, d] = todayNpt.split("-").map(Number);
@@ -703,8 +723,30 @@ export function buildPersonalizedStudyPlan(params: {
 
   const addDaysIso = (offset: number) => {
     const dt = new Date(baseDateUtc.getTime() + offset * 86400000);
-    return dt.toISOString().slice(0, 10);
+    return {
+      dateStr: dt.toISOString().slice(0, 10),
+      dayOfWeek: dt.getUTCDay(),
+    };
   };
+
+  const priorityRank = (level?: SubjectPriorityLevel) =>
+    level === "high" ? 2 : level === "low" ? 0 : 1;
+
+  const prioritizedWeakSubjects = [...weakSubjects].sort((a, b) => {
+    const pDiff =
+      priorityRank(subjectPriorities[b.subjectId]) -
+      priorityRank(subjectPriorities[a.subjectId]);
+    if (pDiff !== 0) return pDiff;
+    return a.accuracy - b.accuracy;
+  });
+
+  const prioritizedChapters = [...incompleteChapters].sort((a, b) => {
+    const pDiff =
+      priorityRank(subjectPriorities[b.subjectId]) -
+      priorityRank(subjectPriorities[a.subjectId]);
+    if (pDiff !== 0) return pDiff;
+    return (b.mecWeight ?? 0) - (a.mecWeight ?? 0);
+  });
 
   const daysUntilExam = targetExamDate
     ? Math.max(
@@ -716,24 +758,51 @@ export function buildPersonalizedStudyPlan(params: {
       )
     : null;
 
+  let activeStudyDayIndex = 0;
+
   for (let day = 0; day < daysAhead; day++) {
-    const dateStr = addDaysIso(day);
+    const { dateStr, dayOfWeek } = addDaysIso(day);
+    const isSelectedStudyDay = studyDaySet.has(dayOfWeek);
+
+    // On off/rest days, only schedule a lightweight 15-min revision check if due on day 0
+    if (!isSelectedStudyDay) {
+      if (includeSpacedRevisions && day === 0 && dueRevisionsCount > 0) {
+        tasks.push({
+          scheduled_npt_date: dateStr,
+          task_type: "spaced_revision",
+          title: `Light Rest-Day Recall (${Math.min(10, dueRevisionsCount)} Cards)`,
+          description:
+            "Selected off-day in your schedule — quick 15-minute D1–D30 recall check only.",
+          estimated_minutes: 15,
+          priority_score: 70,
+          subject_id: null,
+          chapter_id: null,
+        });
+      }
+      continue;
+    }
+
     let remainingMins = dailyMinutesBudget;
+    const seqIdx = activeStudyDayIndex;
+    activeStudyDayIndex += 1;
 
     // 1. Spaced Revision block (higher urgency if dueRevisionsCount > 0)
-    if (includeSpacedRevisions && (day === 0 || day % 2 === 0 || focus === "revision_heavy")) {
-      const mins = Math.min(45, Math.max(20, Math.round(dailyMinutesBudget * 0.2)));
+    if (
+      includeSpacedRevisions &&
+      (seqIdx === 0 || seqIdx % 2 === 0 || focus === "revision_heavy")
+    ) {
+      const mins = Math.min(45, Math.max(15, Math.round(dailyMinutesBudget * 0.18)));
       tasks.push({
         scheduled_npt_date: dateStr,
         task_type: "spaced_revision",
         title:
           day === 0 && dueRevisionsCount > 0
-            ? `Clear ${dueRevisionsCount} Due D1–D30 Flashcards`
-            : "Spaced Repetition Recall Session",
+            ? `Complete ${dueRevisionsCount} Due D1–D30 Revisions`
+            : "Scheduled Spaced Revision Session",
         description:
-          "Active recall review for due D1, D3, D7, D14, and D30 cards to lock long-term retention.",
+          "Active recall review for due D1, D3, D7, D14, and D30 cards to prevent forgetting.",
         estimated_minutes: mins,
-        priority_score: 95,
+        priority_score: 96,
         subject_id: null,
         chapter_id: null,
       });
@@ -741,33 +810,39 @@ export function buildPersonalizedStudyPlan(params: {
     }
 
     // 2. Mistake Review block if unresolved mistakes exist
-    if (unresolvedMistakesCount > 0 && (day % 2 === 0 || focus === "weak_first")) {
-      const mins = Math.min(45, Math.max(25, Math.round(remainingMins * 0.28)));
+    if (
+      unresolvedMistakesCount > 0 &&
+      remainingMins >= 25 &&
+      (seqIdx === 0 || seqIdx % 2 === 0 || focus === "weak_first")
+    ) {
+      const mins = Math.min(40, Math.max(20, Math.round(remainingMins * 0.25)));
       tasks.push({
         scheduled_npt_date: dateStr,
         task_type: "mistake_review",
         title:
           day === 0
-            ? `Practice ${Math.min(20, unresolvedMistakesCount)} Mistake Notebook MCQs`
-            : "Mistake Notebook Error-Clearing Drill",
+            ? `Review ${Math.min(15, unresolvedMistakesCount)} Mistake Notebook Qs`
+            : "Mistake Notebook Error-Recovery Drill",
         description:
-          "Re-attempt previously missed questions and tag error causes until reaching Mastered status.",
+          "Re-attempt wrong MCQs and mark concepts understood after verifying solutions.",
         estimated_minutes: mins,
-        priority_score: 90,
-        subject_id: weakSubjects[day % Math.max(1, weakSubjects.length)]?.subjectId ?? null,
+        priority_score: 92,
+        subject_id:
+          prioritizedWeakSubjects[seqIdx % Math.max(1, prioritizedWeakSubjects.length)]
+            ?.subjectId ?? null,
         chapter_id: null,
       });
       remainingMins -= mins;
     }
 
-    // 3. Timed Simulator on Day 3 & Day 6 (or more often when mock_intensive / exam near)
+    // 3. Timed Simulator on Key Checkpoints (respecting realistic time budget)
     const shouldScheduleMock =
       (focus === "mock_intensive" && (day === 1 || day === 3 || day === 5)) ||
       (daysUntilExam !== null && daysUntilExam <= 30 && (day === 2 || day === 5)) ||
       day === 3 ||
       day === 6;
 
-    if (shouldScheduleMock && remainingMins >= 50) {
+    if (shouldScheduleMock && remainingMins >= 45) {
       const fullMock = remainingMins >= 165 && (day === 6 || focus === "mock_intensive");
       const mins = fullMock ? 180 : remainingMins >= 95 ? 90 : 45;
       tasks.push({
@@ -779,7 +854,7 @@ export function buildPersonalizedStudyPlan(params: {
           ? "Half-Length 100-Q CEE Timed Mock"
           : "50-Q Full-Syllabus CEE Speed Sprint",
         description:
-          "Strict server-timed mock examination with negative marking (-0.25) and percentile analysis.",
+          "Timed examination with negative marking (-0.25) and weak-chapter diagnostic report.",
         estimated_minutes: mins,
         priority_score: 88,
         subject_id: null,
@@ -788,37 +863,69 @@ export function buildPersonalizedStudyPlan(params: {
       remainingMins -= mins;
     }
 
-    // 4. Weak Subject Adaptive / Chapter Drill
-    if (remainingMins >= 30 && weakSubjects.length > 0) {
-      const targetSubject = weakSubjects[day % weakSubjects.length];
-      const mins = Math.min(90, Math.max(30, Math.round(remainingMins * 0.55)));
-      tasks.push({
-        scheduled_npt_date: dateStr,
-        task_type: "weak_topic_drill",
-        title: `${targetSubject.subjectName} Weak-Area Adaptive Drill`,
-        description: `Current ${targetSubject.accuracy}% accuracy. Focus on high-yield MCQs in ${targetSubject.subjectName} to lift net score.`,
-        estimated_minutes: mins,
-        priority_score: 85,
-        subject_id: targetSubject.subjectId,
-        chapter_id: null,
-      });
-      remainingMins -= mins;
-    }
-
-    // 5. Remaining budget goes to Syllabus Lesson Progression
-    if (remainingMins >= 25 && incompleteChapters.length > 0) {
-      const chapter = incompleteChapters[day % incompleteChapters.length];
+    // 4. Syllabus Lesson Progression (Prioritized by Subject Priority + MEC Weight)
+    if (remainingMins >= 30 && prioritizedChapters.length > 0) {
+      const chapter = prioritizedChapters[seqIdx % prioritizedChapters.length];
+      const mins = Math.min(75, Math.max(25, Math.round(remainingMins * 0.48)));
       tasks.push({
         scheduled_npt_date: dateStr,
         task_type: "syllabus_lesson",
         title: `Study Chapter: ${chapter.chapterTitle}`,
         description:
-          "Complete unread lessons and formula notes, then convert key points into D1 flashcards.",
-        estimated_minutes: Math.min(75, remainingMins),
-        priority_score: 70,
+          chapter.mecWeight && chapter.mecWeight > 0
+            ? `MEC weightage: ~${chapter.mecWeight} Qs. Read lessons, mark complete, and schedule D1 recall.`
+            : "Complete unread chapter lessons and Smart Notes before attempting chapter MCQs.",
+        estimated_minutes: mins,
+        priority_score: 84,
         subject_id: chapter.subjectId,
         chapter_id: chapter.chapterId,
       });
+      remainingMins -= mins;
+    }
+
+    // 5. Daily MCQ / Verified PYQ Target Block
+    const mcqTargetForDay = Math.max(10, Math.min(dailyMcqTarget, Math.round(remainingMins * 1.1)));
+    if (remainingMins >= 20) {
+      if (pendingPyqsCount > 0 && seqIdx % 2 === 1) {
+        const pyqBatch = Math.min(30, mcqTargetForDay);
+        tasks.push({
+          scheduled_npt_date: dateStr,
+          task_type: "pyq_practice",
+          title: `Solve ${pyqBatch} Verified Past Year Questions (PYQs)`,
+          description:
+            "Build exam pattern familiarity using authentic past medical entrance MCQs.",
+          estimated_minutes: Math.min(60, remainingMins),
+          priority_score: 82,
+          subject_id: prioritizedWeakSubjects[0]?.subjectId ?? null,
+          chapter_id: null,
+        });
+      } else if (prioritizedWeakSubjects.length > 0) {
+        const targetSubject =
+          prioritizedWeakSubjects[seqIdx % prioritizedWeakSubjects.length];
+        tasks.push({
+          scheduled_npt_date: dateStr,
+          task_type: "weak_topic_drill",
+          title: `Attempt ${mcqTargetForDay} ${targetSubject.subjectName} MCQs`,
+          description: `Targeted practice (current accuracy ${targetSubject.accuracy}%) to convert weak topics into gains.`,
+          estimated_minutes: Math.min(60, remainingMins),
+          priority_score: 86,
+          subject_id: targetSubject.subjectId,
+          chapter_id: null,
+        });
+      } else if (prioritizedChapters.length > 0) {
+        const chap = prioritizedChapters[seqIdx % prioritizedChapters.length];
+        tasks.push({
+          scheduled_npt_date: dateStr,
+          task_type: "weak_topic_drill",
+          title: `Attempt ${mcqTargetForDay} MCQs: ${chap.chapterTitle}`,
+          description:
+            "Reinforce today's chapter concepts with timed MCQs and immediate mistake logging.",
+          estimated_minutes: Math.min(50, remainingMins),
+          priority_score: 80,
+          subject_id: chap.subjectId,
+          chapter_id: chap.chapterId,
+        });
+      }
     }
   }
 

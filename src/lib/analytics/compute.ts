@@ -143,9 +143,46 @@ export interface LearningProgressIntegration {
   }[];
 }
 
+export interface QuestionSourceBreakdownItem {
+  attempted: number;
+  correct: number;
+  incorrect: number;
+  accuracyPercent: number;
+}
+
+export interface NegativeMarkingSummary {
+  grossPositiveMarks: number;
+  marksLostToNegatives: number;
+  netMarksObtained: number;
+  avgLossPerCompletedTest: number;
+}
+
+export interface RevisionEffectivenessSummary {
+  reviewsCount: number;
+  recallAccuracyPercent: number | null;
+  masteredCount: number;
+}
+
+export interface ImprovementOverTimeSummary {
+  completedTestsCount: number;
+  firstHalfAvgScorePercent: number | null;
+  secondHalfAvgScorePercent: number | null;
+  deltaPercent: number | null;
+}
+
 export interface StudentAnalyticsReport {
   pathway: PathwayRecord | null;
   overview: StudentAnalyticsOverview;
+  sourceBreakdown: {
+    pyq: QuestionSourceBreakdownItem;
+    model: QuestionSourceBreakdownItem;
+  };
+  negativeMarking: NegativeMarkingSummary;
+  revisionEffectiveness: RevisionEffectivenessSummary;
+  improvementOverTime: ImprovementOverTimeSummary;
+  attentionRequiredAreas: Array<
+    GranularAnalyticsItem & { daysSinceLastPractice: number }
+  >;
   subjectAnalytics: SubjectAnalyticsItem[];
   chapterAnalytics: GranularAnalyticsItem[];
   chapterHeatmap: ChapterMasteryHeatmapItem[];
@@ -183,17 +220,19 @@ export interface ComputeAnalyticsInput {
   lessons: LessonRecord[];
   attempts: ExamAttemptRecord[];
   answers: AttemptAnswerRecord[];
-  questions: Pick<
+  questions: (Pick<
     QuestionRecord,
-    | "id"
-    | "pathway_id"
-    | "subject_id"
-    | "chapter_id"
-    | "topic_id"
-    | "micro_concept_id"
-  >[];
+    "id" | "pathway_id" | "subject_id" | "chapter_id" | "topic_id"
+  > & {
+    micro_concept_id?: string | null;
+    source?: string | null;
+    source_year?: number | null;
+    question_style?: string | null;
+  })[];
   microConcepts?: { id: string; title: string; chapter_id: string }[];
   lessonProgress: StudentLessonProgressRecord[];
+  revisionStats?: RevisionEffectivenessSummary;
+  referenceNowMs?: number;
 }
 
 export function computeStudentAnalytics(
@@ -333,10 +372,46 @@ export function computeStudentAnalytics(
     }
   >();
 
+  let grossPositiveMarks = 0;
+  let marksLostToNegatives = 0;
+
+  let pyqCorrect = 0;
+  let pyqIncorrect = 0;
+  let modelCorrect = 0;
+  let modelIncorrect = 0;
+
+  const isQuestionPyq = (q: ComputeAnalyticsInput["questions"][number]): boolean => {
+    if (q.question_style === "pyq" || (typeof q.source_year === "number" && q.source_year > 1990)) {
+      return true;
+    }
+    const src = (q.source ?? "").toLowerCase();
+    return (
+      src.includes("pyq") ||
+      src.includes("iom") ||
+      src.includes("pahs") ||
+      src.includes("bpkihs") ||
+      src.includes("cee 20")
+    );
+  };
+
   for (const ans of completedAnswers) {
+    const awarded = Number(ans.marks_awarded ?? 0);
+    if (awarded > 0) grossPositiveMarks += awarded;
+    else if (awarded < 0) marksLostToNegatives += Math.abs(awarded);
+
     const q = questionMap.get(ans.question_id);
     const att = attemptMap.get(ans.attempt_id);
     if (!q || !att) continue;
+
+    if (ans.selected_label !== null) {
+      if (isQuestionPyq(q)) {
+        if (ans.is_correct === true) pyqCorrect += 1;
+        else if (ans.is_correct === false) pyqIncorrect += 1;
+      } else {
+        if (ans.is_correct === true) modelCorrect += 1;
+        else if (ans.is_correct === false) modelIncorrect += 1;
+      }
+    }
 
     const attDate = att.submitted_at ?? att.created_at;
     const isAnswered = ans.selected_label !== null;
@@ -750,6 +825,61 @@ export function computeStudentAnalytics(
       lastAccessedAt: lp.last_accessed_at,
     }));
 
+  const pyqAttempted = pyqCorrect + pyqIncorrect;
+  const modelAttempted = modelCorrect + modelIncorrect;
+
+  // Improvement over time: compare real first half vs recent half when >= 2 tests exist
+  let improvementOverTime: ImprovementOverTimeSummary = {
+    completedTestsCount: completedAttempts.length,
+    firstHalfAvgScorePercent: null,
+    secondHalfAvgScorePercent: null,
+    deltaPercent: null,
+  };
+  if (completedAttempts.length >= 2) {
+    const pcts = completedAttempts.map((a) =>
+      Number(a.max_marks) > 0
+        ? (Number(a.marks_obtained) / Number(a.max_marks)) * 100
+        : 0
+    );
+    const mid = Math.floor(pcts.length / 2);
+    const firstSlice = pcts.slice(0, Math.max(1, mid));
+    const secondSlice = pcts.slice(Math.max(1, mid));
+    const firstAvg =
+      firstSlice.reduce((s, v) => s + v, 0) / Math.max(1, firstSlice.length);
+    const secondAvg =
+      secondSlice.reduce((s, v) => s + v, 0) / Math.max(1, secondSlice.length);
+    improvementOverTime = {
+      completedTestsCount: completedAttempts.length,
+      firstHalfAvgScorePercent: Number(firstAvg.toFixed(1)),
+      secondHalfAvgScorePercent: Number(secondAvg.toFixed(1)),
+      deltaPercent: Number((secondAvg - firstAvg).toFixed(1)),
+    };
+  }
+
+  // Attention Required: topics/chapters not practiced in >= 10 days relative to referenceNowMs
+  const refMs =
+    input.referenceNowMs ??
+    (completedAttempts.length > 0
+      ? new Date(
+          completedAttempts[completedAttempts.length - 1].submitted_at ??
+            completedAttempts[completedAttempts.length - 1].created_at
+        ).getTime()
+      : 0);
+
+  const attentionRequiredAreas =
+    refMs > 0
+      ? [...topicAnalytics, ...chapterAnalytics]
+          .map((item) => {
+            const daysSinceLastPractice = Math.floor(
+              (refMs - new Date(item.lastPracticedAt).getTime()) / 86400000
+            );
+            return { ...item, daysSinceLastPractice };
+          })
+          .filter((item) => item.daysSinceLastPractice >= 10)
+          .sort((a, b) => b.daysSinceLastPractice - a.daysSinceLastPractice)
+          .slice(0, 6)
+      : [];
+
   return {
     pathway: input.activePathway,
     overview: {
@@ -769,6 +899,42 @@ export function computeStudentAnalytics(
       bestScoreLabel,
       averageTimePerQuestionSeconds,
     },
+    sourceBreakdown: {
+      pyq: {
+        attempted: pyqAttempted,
+        correct: pyqCorrect,
+        incorrect: pyqIncorrect,
+        accuracyPercent:
+          pyqAttempted > 0
+            ? Number(((pyqCorrect / pyqAttempted) * 100).toFixed(1))
+            : 0,
+      },
+      model: {
+        attempted: modelAttempted,
+        correct: modelCorrect,
+        incorrect: modelIncorrect,
+        accuracyPercent:
+          modelAttempted > 0
+            ? Number(((modelCorrect / modelAttempted) * 100).toFixed(1))
+            : 0,
+      },
+    },
+    negativeMarking: {
+      grossPositiveMarks: Number(grossPositiveMarks.toFixed(2)),
+      marksLostToNegatives: Number(marksLostToNegatives.toFixed(2)),
+      netMarksObtained: Number(totalMarksObtained.toFixed(2)),
+      avgLossPerCompletedTest:
+        completedAttempts.length > 0
+          ? Number((marksLostToNegatives / completedAttempts.length).toFixed(2))
+          : 0,
+    },
+    revisionEffectiveness: input.revisionStats ?? {
+      reviewsCount: 0,
+      recallAccuracyPercent: null,
+      masteredCount: 0,
+    },
+    improvementOverTime,
+    attentionRequiredAreas,
     subjectAnalytics,
     chapterAnalytics,
     chapterHeatmap,

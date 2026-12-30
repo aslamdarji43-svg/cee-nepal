@@ -72,6 +72,11 @@ export interface AchievementProgressMetrics {
   mcqAccuracyPercent: number;
   completedTests: number;
   bestMockScorePercent: number;
+  firstTestAccuracyPercent: number | null;
+  latestTestAccuracyPercent: number | null;
+  improvementDeltaPercent: number | null;
+  chaptersCompletedCount: number;
+  mistakesMasteredCount: number;
   discussionPosts: number;
   helpfulVotesReceived: number;
   acceptedSolutions: number;
@@ -97,6 +102,10 @@ export async function getStudentAchievementsData(userId: string): Promise<{
     answersRes,
     threadsCountRes,
     repliesRes,
+    mistakesMasteredRes,
+    lessonProgRes,
+    topicsRes,
+    lessonsRes,
   ] = await Promise.all([
     supabase
       .from("achievement_definitions")
@@ -114,9 +123,10 @@ export async function getStudentAchievementsData(userId: string): Promise<{
       .eq("user_id", userId),
     supabase
       .from("exam_attempts")
-      .select("total_questions, accuracy_percent")
+      .select("total_questions, accuracy_percent, created_at")
       .eq("user_id", userId)
-      .in("status", ["submitted", "expired"]),
+      .in("status", ["submitted", "expired"])
+      .order("created_at", { ascending: true }),
     supabase
       .from("attempt_answers")
       .select("selected_label, is_correct, exam_attempts!inner(user_id, status)")
@@ -130,6 +140,18 @@ export async function getStudentAchievementsData(userId: string): Promise<{
       .from("community_replies")
       .select("helpful_count, is_accepted")
       .eq("user_id", userId),
+    supabase
+      .from("mistake_notebook_entries")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("mastery_status", "mastered"),
+    supabase
+      .from("student_lesson_progress")
+      .select("lesson_id")
+      .eq("user_id", userId)
+      .eq("status", "completed"),
+    supabase.from("topics").select("id, chapter_id").eq("is_published", true),
+    supabase.from("lessons").select("id, topic_id").eq("is_published", true),
   ]);
 
   const definitions = (defsRes.data ?? []) as AchievementDefinition[];
@@ -167,6 +189,42 @@ export async function getStudentAchievementsData(userId: string): Promise<{
       ? Math.max(...eligibleMocks.map((a) => Number(a.accuracy_percent ?? 0)))
       : 0;
 
+  const firstTestAccuracyPercent =
+    attempts.length >= 2 ? Number(attempts[0].accuracy_percent ?? 0) : null;
+  const latestTestAccuracyPercent =
+    attempts.length >= 2
+      ? Number(attempts[attempts.length - 1].accuracy_percent ?? 0)
+      : null;
+  const improvementDeltaPercent =
+    firstTestAccuracyPercent !== null && latestTestAccuracyPercent !== null
+      ? Number((latestTestAccuracyPercent - firstTestAccuracyPercent).toFixed(1))
+      : null;
+
+  const completedLessonIds = new Set(
+    ((lessonProgRes.data ?? []) as Array<{ lesson_id: string }>).map(
+      (r) => r.lesson_id
+    )
+  );
+  const topicChapMap = new Map(
+    ((topicsRes.data ?? []) as Array<{ id: string; chapter_id: string }>).map(
+      (t) => [t.id, t.chapter_id]
+    )
+  );
+  const lessonsByChap = new Map<string, string[]>();
+  for (const l of (lessonsRes.data ?? []) as Array<{ id: string; topic_id: string }>) {
+    const cId = topicChapMap.get(l.topic_id);
+    if (!cId) continue;
+    const arr = lessonsByChap.get(cId) ?? [];
+    arr.push(l.id);
+    lessonsByChap.set(cId, arr);
+  }
+  let chaptersCompletedCount = 0;
+  for (const lIds of lessonsByChap.values()) {
+    if (lIds.length > 0 && lIds.every((id) => completedLessonIds.has(id))) {
+      chaptersCompletedCount += 1;
+    }
+  }
+
   return {
     definitions,
     unlocked,
@@ -184,6 +242,11 @@ export async function getStudentAchievementsData(userId: string): Promise<{
       mcqAccuracyPercent,
       completedTests: attempts.length,
       bestMockScorePercent,
+      firstTestAccuracyPercent,
+      latestTestAccuracyPercent,
+      improvementDeltaPercent,
+      chaptersCompletedCount,
+      mistakesMasteredCount: mistakesMasteredRes.count ?? 0,
       discussionPosts: (threadsCountRes.count ?? 0) + replies.length,
       helpfulVotesReceived: replies.reduce(
         (sum, r) => sum + Number(r.helpful_count ?? 0),
@@ -260,6 +323,7 @@ export interface CommunityThreadWithMeta extends CommunityThreadRecord {
   author_avatar: string | null;
   pathway_label: string | null;
   subject_name: string | null;
+  chapter_title: string | null;
   replies: (CommunityReplyRecord & {
     author_handle: string;
     author_avatar: string | null;
@@ -267,51 +331,98 @@ export interface CommunityThreadWithMeta extends CommunityThreadRecord {
   })[];
 }
 
+export interface StudyPartnerCard {
+  user_id: string;
+  display_handle: string;
+  avatar_url: string | null;
+  learning_pathway: string;
+  total_achievement_points: number;
+}
+
+export interface CommunityRoomLinkItem {
+  id: string;
+  title: string;
+  category: string;
+  shared_target: string;
+}
+
 export async function getCommunityData(userId: string): Promise<{
   threads: CommunityThreadWithMeta[];
   pathways: { id: string; slug: string; short_title: string }[];
   subjects: { id: string; pathway_id: string; name: string }[];
+  chapters: { id: string; subject_id: string; title: string }[];
+  partners: StudyPartnerCard[];
+  activeRooms: CommunityRoomLinkItem[];
 }> {
   const supabase = await requireDb();
-  const [threadsRes, repliesRes, votesRes, cardsRes, pathwaysRes, subjectsRes] =
-    await Promise.all([
-      supabase
-        .from("community_threads")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(40),
-      supabase
-        .from("community_replies")
-        .select("*")
-        .order("is_accepted", { ascending: false })
-        .order("helpful_count", { ascending: false })
-        .order("created_at", { ascending: true })
-        .limit(300),
-      supabase
-        .from("community_helpful_votes")
-        .select("reply_id")
-        .eq("user_id", userId),
-      supabase
-        .from("student_public_cards")
-        .select("user_id, display_handle, avatar_url"),
-      supabase
-        .from("pathways")
-        .select("id, slug, short_title")
-        .eq("is_published", true)
-        .order("display_order", { ascending: true }),
-      supabase
-        .from("subjects")
-        .select("id, pathway_id, name")
-        .eq("is_published", true)
-        .order("display_order", { ascending: true }),
-    ]);
+  const [
+    threadsRes,
+    repliesRes,
+    votesRes,
+    cardsRes,
+    pathwaysRes,
+    subjectsRes,
+    chaptersRes,
+    roomsRes,
+  ] = await Promise.all([
+    supabase
+      .from("community_threads")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(60),
+    supabase
+      .from("community_replies")
+      .select("*")
+      .order("is_accepted", { ascending: false })
+      .order("helpful_count", { ascending: false })
+      .order("created_at", { ascending: true })
+      .limit(300),
+    supabase
+      .from("community_helpful_votes")
+      .select("reply_id")
+      .eq("user_id", userId),
+    supabase
+      .from("student_public_cards")
+      .select(
+        "user_id, display_handle, avatar_url, learning_pathway, show_on_leaderboard, total_achievement_points"
+      )
+      .order("total_achievement_points", { ascending: false })
+      .limit(40),
+    supabase
+      .from("pathways")
+      .select("id, slug, short_title")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("subjects")
+      .select("id, pathway_id, name")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("chapters")
+      .select("id, subject_id, title")
+      .eq("is_published", true)
+      .order("display_order", { ascending: true }),
+    supabase
+      .from("study_rooms")
+      .select("id, title, category, shared_target")
+      .eq("is_active", true)
+      .eq("is_private", false)
+      .order("created_at", { ascending: false })
+      .limit(6),
+  ]);
 
-  const cardMap = new Map<string, { display_handle: string; avatar_url: string | null }>();
-  for (const c of (cardsRes.data ?? []) as {
+  const cardRows = (cardsRes.data ?? []) as Array<{
     user_id: string;
     display_handle: string;
     avatar_url: string | null;
-  }[]) {
+    learning_pathway: string;
+    show_on_leaderboard: boolean;
+    total_achievement_points: number;
+  }>;
+
+  const cardMap = new Map<string, { display_handle: string; avatar_url: string | null }>();
+  for (const c of cardRows) {
     cardMap.set(c.user_id, {
       display_handle: c.display_handle,
       avatar_url: c.avatar_url,
@@ -328,8 +439,14 @@ export async function getCommunityData(userId: string): Promise<{
     pathway_id: string;
     name: string;
   }[];
+  const chapters = (chaptersRes.data ?? []) as {
+    id: string;
+    subject_id: string;
+    title: string;
+  }[];
   const pathwayMap = new Map(pathways.map((p) => [p.id, p.short_title]));
   const subjectMap = new Map(subjects.map((s) => [s.id, s.name]));
+  const chapterMap = new Map(chapters.map((c) => [c.id, c.title]));
   const votedSet = new Set(
     ((votesRes.data ?? []) as { reply_id: string }[]).map((v) => v.reply_id)
   );
@@ -356,13 +473,29 @@ export async function getCommunityData(userId: string): Promise<{
     const author = cardMap.get(t.user_id);
     return {
       ...t,
+      thread_category: t.thread_category ?? "chapter_doubt",
+      chapter_id: t.chapter_id ?? null,
       author_handle: author?.display_handle ?? "Student",
       author_avatar: author?.avatar_url ?? null,
       pathway_label: t.pathway_id ? pathwayMap.get(t.pathway_id) ?? null : null,
       subject_name: t.subject_id ? subjectMap.get(t.subject_id) ?? null : null,
+      chapter_title: t.chapter_id ? chapterMap.get(t.chapter_id) ?? null : null,
       replies: repliesByThread.get(t.id) ?? [],
     };
   });
 
-  return { threads, pathways, subjects };
+  const partners: StudyPartnerCard[] = cardRows
+    .filter((c) => c.show_on_leaderboard && c.user_id !== userId)
+    .slice(0, 12)
+    .map((c) => ({
+      user_id: c.user_id,
+      display_handle: c.display_handle,
+      avatar_url: c.avatar_url,
+      learning_pathway: c.learning_pathway,
+      total_achievement_points: Number(c.total_achievement_points ?? 0),
+    }));
+
+  const activeRooms = (roomsRes.data ?? []) as CommunityRoomLinkItem[];
+
+  return { threads, pathways, subjects, chapters, partners, activeRooms };
 }

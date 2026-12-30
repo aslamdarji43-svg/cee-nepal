@@ -85,6 +85,7 @@ const NAV_GROUPS: {
     heading: "Analyze",
     items: [
       { href: "/dashboard/analytics", label: "Mastery & Analytics", icon: BarChart3 },
+      { href: "/dashboard/weekly-report", label: "Weekly Report", icon: CalendarClock },
       { href: "/dashboard/roadmap", label: "Rank Roadmap", icon: Compass },
       { href: "/dashboard/results", label: "Test Results", icon: Award },
       { href: "/dashboard/planner", label: "Smart Planner", icon: CalendarClock },

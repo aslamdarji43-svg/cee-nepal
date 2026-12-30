@@ -8,7 +8,6 @@ import {
 import type {
   AttemptAnswerRecord,
   ExamAttemptRecord,
-  QuestionRecord,
 } from "@/types/database";
 
 export * from "./compute";
@@ -35,7 +34,13 @@ const loadAnalyticsForRequest = cache(
       });
     }
 
-    const [curriculum, microConceptsRes, attemptsRes] = await Promise.all([
+    const [
+      curriculum,
+      microConceptsRes,
+      attemptsRes,
+      revCardsRes,
+      revLogsRes,
+    ] = await Promise.all([
       loadCurriculumDataset(userId),
       supabase
         .from("syllabus_micro_nodes")
@@ -47,6 +52,15 @@ const loadAnalyticsForRequest = cache(
         .select("*")
         .eq("user_id", userId)
         .order("created_at", { ascending: true }),
+      supabase
+        .from("revision_cards")
+        .select("interval_stage")
+        .eq("user_id", userId),
+      supabase
+        .from("revision_review_logs")
+        .select("recall_correct")
+        .eq("user_id", userId)
+        .limit(500),
     ]);
 
     const activePathway =
@@ -60,15 +74,17 @@ const loadAnalyticsForRequest = cache(
     const attemptIds = attempts.map((a) => a.id);
 
     let answers: AttemptAnswerRecord[] = [];
-    let questions: Pick<
-      QuestionRecord,
-      | "id"
-      | "pathway_id"
-      | "subject_id"
-      | "chapter_id"
-      | "topic_id"
-      | "micro_concept_id"
-    >[] = [];
+    const questions: Array<{
+      id: string;
+      pathway_id: string;
+      subject_id: string;
+      chapter_id: string | null;
+      topic_id: string | null;
+      micro_concept_id: string | null;
+      source: string | null;
+      source_year: number | null;
+      question_style: string | null;
+    }> = [];
 
     if (attemptIds.length > 0) {
       const { data: answerRows } = await supabase
@@ -78,16 +94,32 @@ const loadAnalyticsForRequest = cache(
       answers = (answerRows ?? []) as AttemptAnswerRecord[];
 
       const qIds = Array.from(new Set(answers.map((a) => a.question_id)));
-      if (qIds.length > 0) {
+      for (let i = 0; i < qIds.length; i += 200) {
+        const chunk = qIds.slice(i, i + 200);
         const { data: qRows } = await supabase
           .from("questions")
           .select(
-            "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id"
+            "id, pathway_id, subject_id, chapter_id, topic_id, micro_concept_id, source, source_year, question_style"
           )
-          .in("id", qIds);
-        questions = (qRows ?? []) as typeof questions;
+          .in("id", chunk);
+        if (qRows) questions.push(...(qRows as typeof questions));
       }
     }
+
+    const revLogs = (revLogsRes.data ?? []) as Array<{ recall_correct: boolean }>;
+    const reviewsCount = revLogs.length;
+    const recallAccuracyPercent =
+      reviewsCount > 0
+        ? Number(
+            (
+              (revLogs.filter((r) => r.recall_correct).length / reviewsCount) *
+              100
+            ).toFixed(1)
+          )
+        : null;
+    const masteredCount = (
+      (revCardsRes.data ?? []) as Array<{ interval_stage: string }>
+    ).filter((c) => c.interval_stage === "MASTERED").length;
 
     return computeStudentAnalytics({
       activePathway,
@@ -107,6 +139,12 @@ const loadAnalyticsForRequest = cache(
           }[])
         : [],
       lessonProgress: curriculum.lessonProgress,
+      revisionStats: {
+        reviewsCount,
+        recallAccuracyPercent,
+        masteredCount,
+      },
+      referenceNowMs: Date.now(),
     });
   }
 );

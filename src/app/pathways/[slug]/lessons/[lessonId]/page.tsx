@@ -347,6 +347,42 @@ async function LessonDetailContent({
               <VideoPlayer videoUrl={lesson.video_url} title={lesson.title} />
             )}
 
+            {/* Connected LEARN -> PRACTICE -> REVISE Banner after lesson completion */}
+            {isCompleted && userId && (
+              <div className="rounded-xl border border-[#C7E2D6] dark:border-emerald-800 bg-[#EDF6F2] dark:bg-[#0E2B22] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#155742] dark:text-emerald-300 flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Lesson Completed &amp; Scheduled for D1 Revision
+                  </p>
+                  <p className="text-xs text-slate-700 dark:text-slate-200">
+                    Next step: reinforce this chapter immediately with targeted MCQs or Past Year Questions.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <Link
+                    href={`/dashboard/practice?chapterId=${chapter.id}&preset=chapterwise`}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-95"
+                  >
+                    Practice Chapter MCQs
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                  <Link
+                    href={`/dashboard/practice?chapterId=${chapter.id}&sourceFilter=pyq_only`}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C7E2D6] dark:border-emerald-700 bg-white dark:bg-[#121C2B] px-3 py-1.5 text-xs font-semibold text-[#0F294A] dark:text-emerald-200"
+                  >
+                    Solve Chapter PYQs
+                  </Link>
+                  <Link
+                    href="/dashboard/revision"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C7E2D6] dark:border-emerald-700 bg-white dark:bg-[#121C2B] px-3 py-1.5 text-xs font-semibold text-[#155742] dark:text-emerald-300"
+                  >
+                    D1 Revision Deck
+                  </Link>
+                </div>
+              </div>
+            )}
+
             {/* Written / Visual Lesson Content */}
             <section className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">

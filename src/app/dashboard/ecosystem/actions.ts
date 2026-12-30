@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { checkRateLimit, isValidUuid } from "@/lib/security/rate-limit";
-import type { LeaderboardPeriod, LeaderboardScope, StudySessionType } from "@/types/database";
+import type {
+  CommunityThreadCategory,
+  LeaderboardPeriod,
+  LeaderboardScope,
+  StudySessionType,
+} from "@/types/database";
 
 async function requireDb() {
   const client = await createServerSupabaseClient();
@@ -194,9 +199,18 @@ export async function deleteStudyGoalAction(goalId: string) {
   return { ok: true };
 }
 
+const VALID_CATEGORIES = new Set<CommunityThreadCategory>([
+  "chapter_doubt",
+  "subject_discussion",
+  "study_partner",
+  "daily_question",
+]);
+
 export async function createCommunityThreadAction(input: {
   pathwayId: string | null;
   subjectId: string | null;
+  chapterId?: string | null;
+  threadCategory?: CommunityThreadCategory;
   title: string;
   body: string;
 }) {
@@ -215,11 +229,18 @@ export async function createCommunityThreadAction(input: {
     return { ok: false, error: "Details must be between 10 and 4000 characters." };
   }
 
+  const category: CommunityThreadCategory =
+    input.threadCategory && VALID_CATEGORIES.has(input.threadCategory)
+      ? input.threadCategory
+      : "chapter_doubt";
+
   const supabase = await requireDb();
   const { error } = await supabase.from("community_threads").insert({
     user_id: userId,
     pathway_id: input.pathwayId && isValidUuid(input.pathwayId) ? input.pathwayId : null,
     subject_id: input.subjectId && isValidUuid(input.subjectId) ? input.subjectId : null,
+    chapter_id: input.chapterId && isValidUuid(input.chapterId) ? input.chapterId : null,
+    thread_category: category,
     title,
     body,
   });
@@ -228,6 +249,37 @@ export async function createCommunityThreadAction(input: {
   await supabase.rpc("evaluate_my_achievements");
   revalidatePath("/dashboard/community");
   revalidatePath("/dashboard/achievements");
+  return { ok: true };
+}
+
+export async function reportCommunityPostAction(input: {
+  threadId?: string | null;
+  replyId?: string | null;
+  reason: string;
+}) {
+  const { userId } = await requireAuthenticatedProfile("/dashboard/community");
+  const rate = checkRateLimit(`comm-report:${userId}`, 6, 60_000);
+  if (!rate.allowed) {
+    return { ok: false, error: "Rate limit reached. Please wait a moment." };
+  }
+  const reason = (input.reason ?? "").trim();
+  if (reason.length < 5 || reason.length > 600) {
+    return { ok: false, error: "Please provide a brief reason (5-600 chars)." };
+  }
+  const tId = input.threadId && isValidUuid(input.threadId) ? input.threadId : null;
+  const rId = input.replyId && isValidUuid(input.replyId) ? input.replyId : null;
+  if (!tId && !rId) {
+    return { ok: false, error: "Invalid post reference." };
+  }
+
+  const supabase = await requireDb();
+  const { error } = await supabase.from("community_reports").insert({
+    reporter_id: userId,
+    thread_id: tId,
+    reply_id: rId,
+    reason,
+  });
+  if (error) return { ok: false, error: error.message };
   return { ok: true };
 }
 

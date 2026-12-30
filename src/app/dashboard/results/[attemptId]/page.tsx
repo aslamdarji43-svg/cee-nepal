@@ -2,15 +2,19 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
+  BookOpen,
   CheckCircle2,
   Clock,
   HelpCircle,
   MinusCircle,
+  RotateCcw,
   XCircle,
 } from "lucide-react";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadAttemptResults } from "@/lib/exams/repository";
+import { loadCurriculumDataset } from "@/lib/curriculum/repository";
 import { classifyQuestionSourceBadge } from "@/lib/exams/scoring";
 import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
@@ -38,12 +42,15 @@ export default async function AttemptResultDetailPage({
 }: {
   params: Promise<{ attemptId: string }>;
 }) {
-  const [{ userId }, { attemptId }] = await Promise.all([
+  const [{ userId, profile }, { attemptId }] = await Promise.all([
     requireAuthenticatedProfile("/dashboard/results"),
     params,
   ]);
 
-  const payload = await loadAttemptResults(attemptId, userId);
+  const [payload, curriculum] = await Promise.all([
+    loadAttemptResults(attemptId, userId),
+    loadCurriculumDataset(userId),
+  ]);
   if (!payload) {
     notFound();
   }
@@ -53,6 +60,36 @@ export default async function AttemptResultDetailPage({
   }
 
   const { attempt, questions, subjectBreakdown, chapterBreakdown } = payload;
+
+  const pathwaySlug =
+    curriculum.pathways.find((p) => p.id === attempt.pathway_id)?.slug ??
+    profile.learning_pathway;
+  const lessonByTopic = new Map<string, string>();
+  for (const l of curriculum.lessons) {
+    if (!lessonByTopic.has(l.topic_id)) {
+      lessonByTopic.set(l.topic_id, l.id);
+    }
+  }
+  const lessonHrefByChapter = new Map<string, { lessonId: string; title: string }>();
+  for (const t of curriculum.topics) {
+    if (lessonHrefByChapter.has(t.chapter_id)) continue;
+    const lId = lessonByTopic.get(t.id);
+    if (lId) {
+      const lessonObj = curriculum.lessons.find((l) => l.id === lId);
+      lessonHrefByChapter.set(t.chapter_id, {
+        lessonId: lId,
+        title: lessonObj?.title ?? "Lesson",
+      });
+    }
+  }
+
+  const weakChapterIds = chapterBreakdown
+    .filter((c) => c.incorrectCount > 0 || c.accuracyPercent < 70)
+    .map((c) => c.id);
+  const firstWeakLesson =
+    weakChapterIds
+      .map((cId) => lessonHrefByChapter.get(cId))
+      .find(Boolean) ?? null;
 
   const supabase = await createServerSupabaseClient();
   const qIds = questions.map((q) => q.questionId);
@@ -241,44 +278,91 @@ export default async function AttemptResultDetailPage({
         </section>
       )}
 
-      {/* Visual Attempt Outcome Doughnut & Mistakes Action */}
-      <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-        <div className="md:col-span-7">
-          <OutcomeDoughnutChart
-            correct={attempt.correct_count}
-            incorrect={attempt.incorrect_count}
-            unanswered={attempt.unanswered_count}
-            size={112}
-            centerTitle={`${attempt.accuracy_percent}%`}
-            centerSubtitle="Accuracy"
-          />
+      {/* Visual Attempt Outcome Doughnut & Connected Workflow */}
+      <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div className="md:col-span-7">
+            <OutcomeDoughnutChart
+              correct={attempt.correct_count}
+              incorrect={attempt.incorrect_count}
+              unanswered={attempt.unanswered_count}
+              size={112}
+              centerTitle={`${attempt.accuracy_percent}%`}
+              centerSubtitle="Accuracy"
+            />
+          </div>
+          <div className="md:col-span-5 flex flex-col gap-2 text-xs">
+            <p className="font-bold text-[#0F294A] dark:text-white text-sm">
+              {attempt.incorrect_count > 0
+                ? `${attempt.incorrect_count} Incorrect Answer${
+                    attempt.incorrect_count === 1 ? "" : "s"
+                  } Saved to Mistake Notebook`
+                : "Clean Accuracy Sheet — Zero Incorrect Answers"}
+            </p>
+            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+              Average pace:{" "}
+              <strong>
+                {attempt.total_questions > 0
+                  ? Math.round(attempt.time_taken_seconds / attempt.total_questions)
+                  : 0}
+                s / question
+              </strong>
+              . Follow the connected workflow below to revise weak lessons, schedule D1 flashcards, and retest.
+            </p>
+          </div>
         </div>
-        <div className="md:col-span-5 flex flex-col gap-2 text-xs">
-          <p className="font-bold text-[#0B1F3A] dark:text-white text-sm">
-            {attempt.incorrect_count > 0
-              ? `${attempt.incorrect_count} Incorrect Answer${
-                  attempt.incorrect_count === 1 ? "" : "s"
-                } Saved to Mistake Notebook`
-              : "Clean Accuracy Sheet — Zero Incorrect Answers"}
-          </p>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Average pace:{" "}
-            <strong>
-              {attempt.total_questions > 0
-                ? Math.round(attempt.time_taken_seconds / attempt.total_questions)
-                : 0}
-              s / question
-            </strong>
-            . Review option-wise reasoning below or re-practice missed questions.
-          </p>
-          {attempt.incorrect_count > 0 && (
+
+        {/* Connected LEARN -> PRACTICE -> ANALYSE -> REVISE -> RETEST Strip */}
+        <div className="pt-4 border-t border-[#ECEAE4] dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 font-semibold text-slate-600 dark:text-slate-300">
+            <span className="rounded bg-emerald-50 dark:bg-emerald-950/50 text-[#155742] dark:text-emerald-300 px-2 py-0.5">
+              1. Practice ✓
+            </span>
+            <span>→</span>
+            <span className="rounded bg-emerald-50 dark:bg-emerald-950/50 text-[#155742] dark:text-emerald-300 px-2 py-0.5">
+              2. Analyse ✓
+            </span>
+            <span>→</span>
+            <span className="rounded bg-[#EEF3F9] dark:bg-slate-800 text-[#0F294A] dark:text-white px-2 py-0.5">
+              3. Revise &amp; Retest
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {firstWeakLesson && (
+              <Link
+                href={`/pathways/${pathwaySlug}/lessons/${firstWeakLesson.lessonId}`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 px-3 py-1.5 font-semibold text-[#0F294A] dark:text-white hover:border-[#1B6B52]"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-[#1B6B52]" />
+                Review Lesson
+              </Link>
+            )}
             <Link
-              href="/dashboard/mistakes"
-              className="self-start inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-bold text-white hover:opacity-95"
+              href="/dashboard/revision"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 px-3 py-1.5 font-semibold text-[#0F294A] dark:text-white hover:border-[#1B6B52]"
             >
-              Open Mistake Notebook →
+              D1–D30 Revision
             </Link>
-          )}
+            {attempt.incorrect_count > 0 && (
+              <Link
+                href="/dashboard/mistakes"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3 py-1.5 font-semibold text-white hover:opacity-95"
+              >
+                Fix Mistakes
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            )}
+            {weakChapterIds.length > 0 && (
+              <Link
+                href={`/dashboard/practice?chapterIds=${weakChapterIds.slice(0, 4).join(",")}&preset=multi_chapter`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B6B52] px-3 py-1.5 font-semibold text-white hover:bg-[#155742]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Retest Weak Chapters
+              </Link>
+            )}
+          </div>
         </div>
       </section>
 
@@ -504,10 +588,18 @@ export default async function AttemptResultDetailPage({
                       <span>Explanation &amp; Option Analysis</span>
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
+                      {q.chapterId && lessonHrefByChapter.get(q.chapterId) && (
+                        <Link
+                          href={`/pathways/${pathwaySlug}/lessons/${lessonHrefByChapter.get(q.chapterId)!.lessonId}`}
+                          className="rounded-lg border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#155742] dark:text-emerald-300 hover:underline"
+                        >
+                          Revise Lesson →
+                        </Link>
+                      )}
                       {q.chapterSlug && (
                         <Link
                           href={`/dashboard/notes/${q.chapterSlug}`}
-                          className="rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#1D4ED8] dark:text-cyan-300 hover:underline"
+                          className="rounded-lg border border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-[#0F294A] dark:text-cyan-300 hover:underline"
                         >
                           Related Smart Notes →
                         </Link>
@@ -515,7 +607,7 @@ export default async function AttemptResultDetailPage({
                       {q.chapterId && (
                         <Link
                           href={`/dashboard/practice?chapterId=${q.chapterId}`}
-                          className="rounded-lg bg-[#0B1F3A] dark:bg-[#1D4ED8] px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-90"
+                          className="rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-90"
                         >
                           Practice Similar Qs →
                         </Link>

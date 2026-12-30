@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Calendar,
@@ -300,20 +301,28 @@ export function QotdClient({
                         <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                         Official Correct Answer: Option {todaySolution.correct_label}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          triggerCeeAiAssistant({
-                            mode: "academic",
-                            prompt: `Explain this Question of the Day and why option ${todaySolution.correct_label} is right:\n\n${todayQuestion.question_text}\nA) ${todayQuestion.option_a}\nB) ${todayQuestion.option_b}\nC) ${todayQuestion.option_c}\nD) ${todayQuestion.option_d}`,
-                            contextRef: `qotd:${todayQuestion.id}`,
-                          })
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 px-2.5 py-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-300"
-                      >
-                        <Sparkles className="h-3.5 w-3.5" />
-                        Explain this question
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href="/dashboard/community?category=daily_question"
+                          className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 border border-[#C7E2D6] dark:border-emerald-800 px-2.5 py-1 text-xs font-semibold text-[#155742] dark:text-emerald-300"
+                        >
+                          Discuss in Community →
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            triggerCeeAiAssistant({
+                              mode: "academic",
+                              prompt: `Explain this Question of the Day and why option ${todaySolution.correct_label} is right:\n\n${todayQuestion.question_text}\nA) ${todayQuestion.option_a}\nB) ${todayQuestion.option_b}\nC) ${todayQuestion.option_c}\nD) ${todayQuestion.option_d}`,
+                              contextRef: `qotd:${todayQuestion.id}`,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 px-2.5 py-1 text-xs font-semibold text-[#1D4ED8] dark:text-blue-300"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Explain this question
+                        </button>
+                      </div>
                     </div>
                     {todaySolution.explanation && (
                       <div className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">

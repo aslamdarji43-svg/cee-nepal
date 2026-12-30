@@ -6,7 +6,11 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { getNptDateString } from "@/lib/ecosystem/scoring";
 import { buildPersonalizedStudyPlan } from "@/lib/learning/engines";
 import { loadSmartPlannerData } from "@/lib/learning/planner";
-import type { StudyPlanFocus, StudyPlanTaskType } from "@/types/database";
+import type {
+  StudyPlanFocus,
+  StudyPlanTaskType,
+  SubjectPriorityLevel,
+} from "@/types/database";
 
 export interface PlannerActionState {
   error?: string;
@@ -20,6 +24,15 @@ const VALID_FOCUS = new Set<StudyPlanFocus>([
   "revision_heavy",
 ]);
 
+const VALID_TASK_TYPES = new Set<StudyPlanTaskType>([
+  "weak_topic_drill",
+  "spaced_revision",
+  "syllabus_lesson",
+  "mock_simulator",
+  "mistake_review",
+  "pyq_practice",
+]);
+
 export async function saveStudyPlanSettingsAndGenerateAction(
   _prev: PlannerActionState,
   formData: FormData
@@ -28,14 +41,52 @@ export async function saveStudyPlanSettingsAndGenerateAction(
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { error: "Database unavailable." };
 
+  const targetExamNameRaw = String(formData.get("targetExamName") ?? "").trim();
+  const targetExamName =
+    targetExamNameRaw.length >= 2
+      ? targetExamNameRaw.slice(0, 120)
+      : "MECEE-BL MBBS/BDS";
+
   const targetExamDateRaw = String(formData.get("targetExamDate") ?? "").trim();
   const targetExamDate = /^\d{4}-\d{2}-\d{2}$/.test(targetExamDateRaw)
     ? targetExamDateRaw
     : null;
+
   const hoursRaw = Number(formData.get("dailyHours") ?? 4);
   const dailyHours = Number.isFinite(hoursRaw)
     ? Math.max(0.5, Math.min(16, Number(hoursRaw.toFixed(1))))
     : 4;
+
+  const mcqRaw = Number(formData.get("dailyMcqTarget") ?? 40);
+  const dailyMcqTarget = Number.isFinite(mcqRaw)
+    ? Math.max(5, Math.min(300, Math.round(mcqRaw)))
+    : 40;
+
+  const studyDayNums = formData
+    .getAll("studyDays")
+    .map((v) => Number(v))
+    .filter((n) => Number.isInteger(n) && n >= 0 && n <= 6);
+  const studyDays =
+    studyDayNums.length > 0
+      ? Array.from(new Set(studyDayNums)).sort()
+      : [0, 1, 2, 3, 4, 5, 6];
+
+  const weeklyHoursRaw = Number(formData.get("weeklyStudyHours") ?? 0);
+  const weeklyStudyHours =
+    Number.isFinite(weeklyHoursRaw) && weeklyHoursRaw >= 1
+      ? Math.min(112, Number(weeklyHoursRaw.toFixed(1)))
+      : Number(Math.max(1, Math.min(112, dailyHours * studyDays.length)).toFixed(1));
+
+  const subjectPriorities: Record<string, SubjectPriorityLevel> = {};
+  for (const [key, val] of formData.entries()) {
+    if (!key.startsWith("priority_")) continue;
+    const subId = key.slice("priority_".length);
+    const level = String(val);
+    if (subId && (level === "high" || level === "medium" || level === "low")) {
+      subjectPriorities[subId] = level;
+    }
+  }
+
   const focusRaw = String(formData.get("preferredFocus") ?? "balanced") as StudyPlanFocus;
   const preferredFocus: StudyPlanFocus = VALID_FOCUS.has(focusRaw)
     ? focusRaw
@@ -52,8 +103,13 @@ export async function saveStudyPlanSettingsAndGenerateAction(
       {
         user_id: userId,
         pathway_id: snapshot.pathwayId,
+        target_exam_name: targetExamName,
         target_exam_date: targetExamDate,
         daily_study_hours: dailyHours,
+        daily_mcq_target: dailyMcqTarget,
+        weekly_study_hours: weeklyStudyHours,
+        study_days: studyDays,
+        subject_priorities: subjectPriorities,
         preferred_focus: preferredFocus,
         include_spaced_revisions: includeSpacedRevisions,
       },
@@ -84,6 +140,10 @@ export async function saveStudyPlanSettingsAndGenerateAction(
     incompleteChapters: snapshot.incompleteChapters,
     includeSpacedRevisions,
     targetExamDate,
+    studyDays,
+    subjectPriorities,
+    dailyMcqTarget,
+    pendingPyqsCount: snapshot.pendingPyqsCount,
   });
 
   if (generated.length > 0) {
@@ -109,8 +169,9 @@ export async function saveStudyPlanSettingsAndGenerateAction(
 
   revalidatePath("/dashboard/planner");
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/weekly-report");
   return {
-    success: `Generated a personalized 7-day study schedule (${generated.length} priority tasks).`,
+    success: `Generated a realistic 7-day study schedule (${generated.length} priority tasks across ${studyDays.length} active study day${studyDays.length === 1 ? "" : "s"}).`,
   };
 }
 
@@ -121,7 +182,7 @@ export async function togglePlanTaskCompleteAction(
   subjectId: string | null,
   taskTitle: string
 ): Promise<PlannerActionState> {
-  const { userId } = await requireAuthenticatedProfile("/dashboard/planner");
+  const { userId, profile } = await requireAuthenticatedProfile("/dashboard/planner");
   const supabase = await createServerSupabaseClient();
   if (!supabase) return { error: "Database unavailable." };
 
@@ -137,18 +198,24 @@ export async function togglePlanTaskCompleteAction(
 
   if (error) return { error: error.message };
 
-  // When marking complete, automatically log into existing Study Tracker
+  // When marking complete, log session using valid study_sessions schema columns
   if (complete) {
     const todayNpt = getNptDateString();
+    const { data: pw } = await supabase
+      .from("pathways")
+      .select("id")
+      .eq("slug", profile.learning_pathway)
+      .maybeSingle();
+
     await supabase.from("study_sessions").insert({
       user_id: userId,
+      pathway_id: (pw as { id?: string } | null)?.id ?? null,
       subject_id: subjectId || null,
-      duration_minutes: Math.max(10, Math.min(360, Math.round(estimatedMinutes))),
-      topic_note: `Planner: ${taskTitle}`.slice(0, 200),
-      session_mode: "manual",
+      duration_minutes: Math.max(5, Math.min(360, Math.round(estimatedMinutes))),
+      notes: `Mission: ${taskTitle}`.slice(0, 480),
+      session_type: "self_study",
+      completed_at: nowIso,
       npt_date: todayNpt,
-      started_at: nowIso,
-      ended_at: nowIso,
     });
     await supabase.rpc("evaluate_my_achievements");
   }
@@ -156,9 +223,10 @@ export async function togglePlanTaskCompleteAction(
   revalidatePath("/dashboard/planner");
   revalidatePath("/dashboard/study-tracker");
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/weekly-report");
   return {
     success: complete
-      ? "Task completed & synced to Study Tracker."
+      ? "Task completed & study minutes recorded."
       : "Task reopened.",
   };
 }
@@ -184,6 +252,10 @@ export async function addCustomPlanTaskAction(
   const taskTypeRaw = String(
     formData.get("taskType") ?? "syllabus_lesson"
   ) as StudyPlanTaskType;
+  const taskType: StudyPlanTaskType = VALID_TASK_TYPES.has(taskTypeRaw)
+    ? taskTypeRaw
+    : "syllabus_lesson";
+  const subjectId = String(formData.get("subjectId") ?? "").trim() || null;
 
   if (title.length < 2) {
     return { error: "Task title must be at least 2 characters." };
@@ -198,8 +270,9 @@ export async function addCustomPlanTaskAction(
   const { error } = await supabase.from("study_plan_tasks").insert({
     user_id: userId,
     pathway_id: (pw as { id?: string } | null)?.id ?? null,
+    subject_id: subjectId,
     scheduled_npt_date: scheduledNptDate,
-    task_type: taskTypeRaw,
+    task_type: taskType,
     title: title.slice(0, 200),
     description: "Custom scheduled target.",
     estimated_minutes: estimatedMinutes,
@@ -209,7 +282,49 @@ export async function addCustomPlanTaskAction(
   if (error) return { error: error.message };
 
   revalidatePath("/dashboard/planner");
+  revalidatePath("/dashboard");
   return { success: "Custom study task added." };
+}
+
+export async function editPlanTaskAction(input: {
+  taskId: string;
+  title: string;
+  scheduledDate: string;
+  estimatedMinutes: number;
+  taskType: StudyPlanTaskType;
+}): Promise<PlannerActionState> {
+  const { userId } = await requireAuthenticatedProfile("/dashboard/planner");
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return { error: "Database unavailable." };
+
+  const cleanTitle = input.title.trim();
+  if (cleanTitle.length < 2) {
+    return { error: "Task title must be at least 2 characters." };
+  }
+  const cleanDate = /^\d{4}-\d{2}-\d{2}$/.test(input.scheduledDate)
+    ? input.scheduledDate
+    : getNptDateString();
+  const mins = Math.max(5, Math.min(360, Math.round(input.estimatedMinutes || 30)));
+  const taskType = VALID_TASK_TYPES.has(input.taskType)
+    ? input.taskType
+    : "syllabus_lesson";
+
+  const { error } = await supabase
+    .from("study_plan_tasks")
+    .update({
+      title: cleanTitle.slice(0, 200),
+      scheduled_npt_date: cleanDate,
+      estimated_minutes: mins,
+      task_type: taskType,
+    })
+    .eq("id", input.taskId)
+    .eq("user_id", userId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/dashboard/planner");
+  revalidatePath("/dashboard");
+  return { success: "Study task updated." };
 }
 
 export async function deletePlanTaskAction(
@@ -227,5 +342,6 @@ export async function deletePlanTaskAction(
 
   if (error) return { error: error.message };
   revalidatePath("/dashboard/planner");
+  revalidatePath("/dashboard");
   return { success: "Task removed." };
 }

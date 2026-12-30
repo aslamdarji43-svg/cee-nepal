@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { getNptDateString } from "@/lib/ecosystem/scoring";
 
 export async function recordTopicVisit(params: {
   userId: string;
@@ -186,9 +187,68 @@ export async function toggleLessonCompletionAction(formData: FormData) {
     { onConflict: "user_id,lesson_id" }
   );
 
+  // Automatically schedule a D1 spaced-repetition card on lesson completion without duplicates
+  if (nextStatus === "completed") {
+    const [{ data: existingCard }, { data: lessonRow }, { data: topicRow }] =
+      await Promise.all([
+        supabase
+          .from("revision_cards")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("source_lesson_id", lessonId)
+          .maybeSingle(),
+        supabase
+          .from("lessons")
+          .select("title, description, written_content")
+          .eq("id", lessonId)
+          .maybeSingle(),
+        supabase
+          .from("topics")
+          .select("title")
+          .eq("id", topicId)
+          .maybeSingle(),
+      ]);
+
+    if (!existingCard && lessonRow) {
+      const l = lessonRow as {
+        title: string;
+        description: string | null;
+        written_content: string | null;
+      };
+      const topicTitle = (topicRow as { title?: string } | null)?.title ?? "";
+      const rawBody = (l.description || l.written_content || "")
+        .replace(/[#>*_`]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const summary =
+        rawBody.slice(0, 650) ||
+        `Recall definitions, mechanisms, and exam facts covered in "${l.title}".`;
+      const todayNpt = getNptDateString();
+
+      await supabase.from("revision_cards").insert({
+        user_id: user.id,
+        pathway_id: pathwayId,
+        subject_id: subjectId,
+        chapter_id: chapterId,
+        topic_id: topicId,
+        source_lesson_id: lessonId,
+        front_prompt: `Recall key concepts & formulas from: ${l.title}${topicTitle ? ` (${topicTitle})` : ""}`,
+        back_answer: summary,
+        formula_hint: topicTitle ? `Topic: ${topicTitle}` : "",
+        interval_stage: "D1",
+        interval_days: 1,
+        due_npt_date: todayNpt,
+        due_at: now,
+      });
+    }
+  }
+
   revalidatePath("/dashboard");
   revalidatePath("/dashboard/learning");
   revalidatePath("/dashboard/bookmarks");
+  revalidatePath("/dashboard/revision");
+  revalidatePath("/dashboard/planner");
+  revalidatePath("/dashboard/weekly-report");
   if (pathwaySlug) {
     revalidatePath(`/pathways/${pathwaySlug}`);
     revalidatePath(`/pathways/${pathwaySlug}/subjects/${subjectId}`);

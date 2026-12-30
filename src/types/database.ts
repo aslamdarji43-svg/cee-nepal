@@ -538,11 +538,19 @@ export interface StudyGoalRecord {
   updated_at: string;
 }
 
+export type CommunityThreadCategory =
+  | "chapter_doubt"
+  | "subject_discussion"
+  | "study_partner"
+  | "daily_question";
+
 export interface CommunityThreadRecord {
   id: string;
   user_id: string;
   pathway_id: string | null;
   subject_id: string | null;
+  chapter_id: string | null;
+  thread_category: CommunityThreadCategory;
   title: string;
   body: string;
   accepted_reply_id: string | null;
@@ -761,6 +769,7 @@ export interface RevisionCardRecord {
   chapter_id: string | null;
   topic_id: string | null;
   source_question_id: string | null;
+  source_lesson_id: string | null;
   front_prompt: string;
   back_answer: string;
   formula_hint: string;
@@ -802,13 +811,21 @@ export type StudyPlanTaskType =
   | "spaced_revision"
   | "syllabus_lesson"
   | "mock_simulator"
-  | "mistake_review";
+  | "mistake_review"
+  | "pyq_practice";
+
+export type SubjectPriorityLevel = "high" | "medium" | "low";
 
 export interface StudyPlanSettingsRecord {
   user_id: string;
   pathway_id: string | null;
+  target_exam_name: string;
   target_exam_date: string | null;
   daily_study_hours: number;
+  daily_mcq_target: number;
+  weekly_study_hours: number;
+  study_days: number[];
+  subject_priorities: Record<string, SubjectPriorityLevel>;
   preferred_focus: StudyPlanFocus;
   include_spaced_revisions: boolean;
   updated_at: string;

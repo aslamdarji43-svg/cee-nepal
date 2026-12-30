@@ -187,6 +187,81 @@ export async function sendMistakeToRevisionAction(
   return { success: "Added to D1 Smart Revision queue." };
 }
 
+export async function markMistakeUnderstoodAction(
+  entryId: string
+): Promise<MistakeActionState> {
+  const { userId } = await requireAuthenticatedProfile("/dashboard/mistakes");
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return { error: "Database unavailable." };
+
+  const { error } = await supabase
+    .from("mistake_notebook_entries")
+    .update({
+      mastery_status: "mastered",
+      correct_after_mistake_count: 2,
+      last_practiced_correct_at: new Date().toISOString(),
+    })
+    .eq("id", entryId)
+    .eq("user_id", userId);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/dashboard/mistakes");
+  revalidatePath("/dashboard");
+  return { success: "Marked concept as understood (Mastered)." };
+}
+
+export async function startUnansweredPracticeAction(): Promise<MistakeActionState> {
+  const { userId, profile } = await requireAuthenticatedProfile("/dashboard/mistakes");
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) return { error: "Database unavailable." };
+
+  const { data: skippedRows, error } = await supabase
+    .from("attempt_answers")
+    .select("question_id, exam_attempts!inner(user_id, pathway_id, status)")
+    .eq("exam_attempts.user_id", userId)
+    .in("exam_attempts.status", ["submitted", "expired"])
+    .is("selected_label", null)
+    .limit(120);
+
+  if (error) return { error: error.message };
+
+  const uniqueIds = Array.from(
+    new Set(
+      ((skippedRows ?? []) as Array<{ question_id: string }>).map(
+        (r) => r.question_id
+      )
+    )
+  );
+  if (uniqueIds.length === 0) {
+    return { error: "You have no unanswered questions recorded from submitted tests." };
+  }
+
+  const chosen = shuffleItems(uniqueIds).slice(0, 20);
+  const { data: pw } = await supabase
+    .from("pathways")
+    .select("id")
+    .eq("slug", profile.learning_pathway)
+    .maybeSingle();
+
+  const { attemptId, error: createErr } = await createAttemptWithQuestions({
+    supabase,
+    userId,
+    pathwayId: (pw as { id?: string } | null)?.id ?? "",
+    attemptMode: "mistake_practice",
+    title: `Unanswered Test Questions Drill (${chosen.length} Qs)`,
+    questionIds: chosen,
+    durationMinutes: Math.max(10, Math.round(chosen.length * 1.2)),
+    marksPerCorrect: 1,
+    negativeMarksPerWrong: 0.25,
+  });
+
+  if (createErr || !attemptId) {
+    return { error: createErr ?? "Could not start drill." };
+  }
+  redirect(`/dashboard/practice/attempt/${attemptId}`);
+}
+
 export async function startMistakePracticeAction(
   _prevState: MistakeActionState,
   formData: FormData

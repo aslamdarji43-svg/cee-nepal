@@ -239,36 +239,52 @@ export function AchievementsClient({
         </div>
       </div>
 
-      {/* Quick Activity Snapshot */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      {/* Quick Activity & Real Learning Milestones Snapshot */}
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">Current NPT Streak</p>
-          <p className="text-xl font-bold text-[#0B1F3A] dark:text-white mt-0.5">
-            {metrics.currentStreak} days
+          <p className="text-xl font-bold text-[#0F294A] dark:text-white mt-0.5 tabular-nums">
+            {metrics.currentStreak}d
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Chapters Done</p>
+          <p className="text-xl font-bold text-[#1B6B52] dark:text-emerald-400 mt-0.5 tabular-nums">
+            {metrics.chaptersCompletedCount}
+          </p>
+        </div>
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Mistakes Conquered</p>
+          <p className="text-xl font-bold text-[#0F294A] dark:text-white mt-0.5 tabular-nums">
+            {metrics.mistakesMasteredCount}
+          </p>
+        </div>
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">MCQs Answered</p>
-          <p className="text-xl font-bold text-[#0B1F3A] dark:text-white mt-0.5">
+          <p className="text-xl font-bold text-[#0F294A] dark:text-white mt-0.5 tabular-nums">
             {metrics.answeredMcqs}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">Tracked Study Time</p>
-          <p className="text-xl font-bold text-[#0B1F3A] dark:text-white mt-0.5">
-            {(metrics.totalStudyMinutes / 60).toFixed(1)} hrs
+          <p className="text-xl font-bold text-[#0F294A] dark:text-white mt-0.5 tabular-nums">
+            {(metrics.totalStudyMinutes / 60).toFixed(1)}h
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">Best Mock (10+ Qs)</p>
-          <p className="text-xl font-bold text-[#0B1F3A] dark:text-white mt-0.5">
+          <p className="text-xl font-bold text-[#0F294A] dark:text-white mt-0.5 tabular-nums">
             {metrics.bestMockScorePercent.toFixed(0)}%
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Helpful Answers</p>
-          <p className="text-xl font-bold text-[#0B1F3A] dark:text-white mt-0.5">
-            {metrics.helpfulVotesReceived} votes
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">Score Improvement</p>
+          <p className="text-xl font-bold text-[#1B6B52] dark:text-emerald-400 mt-0.5 tabular-nums">
+            {metrics.improvementDeltaPercent !== null
+              ? `${metrics.improvementDeltaPercent >= 0 ? "+" : ""}${
+                  metrics.improvementDeltaPercent
+                }%`
+              : "Need 2+ Tests"}
           </p>
         </div>
       </div>

@@ -93,6 +93,12 @@ export default async function StudentAnalyticsPage() {
             contextRef="analytics"
           />
           <Link
+            href="/dashboard/weekly-report"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#C7E2D6] dark:border-emerald-800 bg-[#EDF6F2] dark:bg-[#0E2B22] px-4 py-2 text-xs font-semibold text-[#155742] dark:text-emerald-300 hover:opacity-90"
+          >
+            Weekly Report
+          </Link>
+          <Link
             href="/dashboard/results"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] px-4 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-100 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
           >
@@ -221,6 +227,158 @@ export default async function StudentAnalyticsPage() {
                   {overview.averageTimePerQuestionSeconds}s
                 </p>
               </div>
+            </div>
+          </section>
+
+          {/* 1B. PYQ vs Model, Negative Loss, Revision Effectiveness & Improvement */}
+          <section
+            aria-label="Diagnostic efficiency breakdown"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+          >
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 space-y-1.5">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                PYQ vs Model MCQ Accuracy
+              </p>
+              <div className="flex items-baseline justify-between gap-2 text-sm font-bold text-[#0F294A] dark:text-white tabular-nums">
+                <span>
+                  PYQ: {report.sourceBreakdown.pyq.attempted > 0 ? `${report.sourceBreakdown.pyq.accuracyPercent}%` : "—"}
+                </span>
+                <span>
+                  Model: {report.sourceBreakdown.model.attempted > 0 ? `${report.sourceBreakdown.model.accuracyPercent}%` : "—"}
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {report.sourceBreakdown.pyq.attempted} PYQ Qs &bull;{" "}
+                {report.sourceBreakdown.model.attempted} Model Qs attempted
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 space-y-1.5">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Negative Marking Losses
+              </p>
+              <p className="font-display text-2xl font-bold text-rose-700 dark:text-rose-400 tabular-nums">
+                &minus;{report.negativeMarking.marksLostToNegatives} marks
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Gross earned: +{report.negativeMarking.grossPositiveMarks} &bull; Avg &minus;
+                {report.negativeMarking.avgLossPerCompletedTest}/test
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 space-y-1.5">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Spaced Revision Effectiveness
+              </p>
+              <p className="font-display text-2xl font-bold text-[#1B6B52] dark:text-emerald-400 tabular-nums">
+                {report.revisionEffectiveness.recallAccuracyPercent !== null
+                  ? `${report.revisionEffectiveness.recallAccuracyPercent}%`
+                  : "—"}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {report.revisionEffectiveness.reviewsCount} recall checks &bull;{" "}
+                {report.revisionEffectiveness.masteredCount} cards mastered
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 space-y-1.5">
+              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                Improvement Over Time
+              </p>
+              <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white tabular-nums">
+                {report.improvementOverTime.deltaPercent !== null
+                  ? `${report.improvementOverTime.deltaPercent >= 0 ? "+" : ""}${
+                      report.improvementOverTime.deltaPercent
+                    }%`
+                  : "Need 2+ Tests"}
+              </p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {report.improvementOverTime.deltaPercent !== null
+                  ? `Early avg ${report.improvementOverTime.firstHalfAvgScorePercent}% → Recent ${report.improvementOverTime.secondHalfAvgScorePercent}%`
+                  : "Complete at least 2 tests to compare halves"}
+              </p>
+            </div>
+          </section>
+
+          {/* 1C. Strong Areas / Weak Areas / Attention Required */}
+          <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#C7E2D6] dark:border-emerald-900/60 p-5 space-y-3">
+              <h2 className="text-sm font-bold text-[#155742] dark:text-emerald-300 uppercase tracking-wider">
+                Strong Areas
+              </h2>
+              {report.topicAnalytics.filter((t) => t.strength === "strong").length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  No strong topics (&ge;75% across &ge;{MIN_WEAK_ASSESSMENT_QUESTIONS} Qs) recorded yet.
+                </p>
+              ) : (
+                <ul className="space-y-2 text-xs">
+                  {report.topicAnalytics
+                    .filter((t) => t.strength === "strong")
+                    .sort((a, b) => b.accuracyPercent - a.accuracyPercent)
+                    .slice(0, 4)
+                    .map((item) => (
+                      <li key={item.id} className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#0F294A] dark:text-white truncate">
+                          {item.title}
+                        </span>
+                        <span className="font-bold text-[#155742] dark:text-emerald-300 tabular-nums">
+                          {item.accuracyPercent}% ({item.questionsAttempted} Qs)
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-rose-200 dark:border-rose-900/60 p-5 space-y-3">
+              <h2 className="text-sm font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">
+                Weak Areas
+              </h2>
+              {report.topicAnalytics.filter((t) => t.strength === "weak").length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  No topics under {WEAK_ACCURACY_THRESHOLD}% (&ge;{MIN_WEAK_ASSESSMENT_QUESTIONS} Qs attempted).
+                </p>
+              ) : (
+                <ul className="space-y-2 text-xs">
+                  {report.topicAnalytics
+                    .filter((t) => t.strength === "weak")
+                    .slice(0, 4)
+                    .map((item) => (
+                      <li key={item.id} className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#0F294A] dark:text-white truncate">
+                          {item.title}
+                        </span>
+                        <span className="font-bold text-rose-700 dark:text-rose-300 tabular-nums">
+                          {item.accuracyPercent}% ({item.questionsAttempted} Qs)
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-amber-200 dark:border-amber-900/60 p-5 space-y-3">
+              <h2 className="text-sm font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+                Attention Required
+              </h2>
+              {report.attentionRequiredAreas.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  All practised topics were reviewed within the past 10 days.
+                </p>
+              ) : (
+                <ul className="space-y-2 text-xs">
+                  {report.attentionRequiredAreas.slice(0, 4).map((item) => (
+                    <li key={item.id} className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-[#0F294A] dark:text-white truncate">
+                        {item.title}
+                      </span>
+                      <span className="font-bold text-amber-700 dark:text-amber-300 tabular-nums shrink-0">
+                        {item.daysSinceLastPractice}d ago
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </section>
 
