@@ -437,12 +437,20 @@ const LEARNING_STAGES = [
     step: 1,
     key: "learn",
     title: "Learn",
-    caption: "Visual lessons & diagrams",
+    caption: "MEC syllabus lessons",
     href: "/pathways/cee-mecee-bl",
     icon: BookOpen,
   },
   {
     step: 2,
+    key: "understand",
+    title: "Understand",
+    caption: "Interactive diagrams",
+    href: "/dashboard/diagrams",
+    icon: Microscope,
+  },
+  {
+    step: 3,
     key: "practice",
     title: "Practice",
     caption: "Chapter & PYQ drills",
@@ -450,7 +458,7 @@ const LEARNING_STAGES = [
     icon: ClipboardCheck,
   },
   {
-    step: 3,
+    step: 4,
     key: "revise",
     title: "Revise",
     caption: "Smart Notes & D1–D30",
@@ -458,7 +466,7 @@ const LEARNING_STAGES = [
     icon: Repeat,
   },
   {
-    step: 4,
+    step: 5,
     key: "mock",
     title: "Mock Test",
     caption: "200-Q CBT & OMR",
@@ -466,10 +474,10 @@ const LEARNING_STAGES = [
     icon: Timer,
   },
   {
-    step: 5,
+    step: 6,
     key: "improve",
     title: "Analyse",
-    caption: "Weak topics & rank tracking",
+    caption: "Mastery & weak topics",
     href: "/dashboard/analytics",
     icon: TrendingUp,
   },
@@ -484,7 +492,7 @@ export function LearningJourneyPipeline({
 }) {
   return (
     <div
-      className={`grid grid-cols-2 sm:grid-cols-5 gap-2.5 ${
+      className={`grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 ${
         compact ? "" : "p-1"
       }`}
     >

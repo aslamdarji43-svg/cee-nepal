@@ -34,11 +34,15 @@ export function stripLeadingStepNumber(text: string): string {
 
 /**
  * Formats safe inline prose (**bold**, *italic*, `code`, and newlines) after escaping HTML.
+ * Supports nested single-asterisk italics inside **bold** spans (e.g. **chlorophyll *a*, *b***).
  * Preserves @@CEEMATH_N@@ placeholder tokens so formatting spanning inline math stays intact.
  */
 export function formatProseSegment(segment: string): string {
   return escapeHtml(segment)
-    .replace(/\*\*([^*]+?)\*\*/g, "<strong>$1</strong>")
+    .replace(
+      /\*\*((?:[^*\n]|\*(?!\*))+?)\*\*/g,
+      "<strong>$1</strong>"
+    )
     .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>")
     .replace(
       /`([^`]+?)`/g,

@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   ClipboardCheck,
   Compass,
   Lightbulb,
@@ -51,6 +50,7 @@ import { LazyPerformanceCharts } from "@/components/analytics/LazyPerformanceCha
 import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
 import { SupportContactStrip } from "@/components/ui/SupportContactStrip";
 import { DailyMissionBoard } from "@/components/dashboard/DailyMissionBoard";
+import { AvatarBadge } from "@/components/dashboard/AvatarBadge";
 import { ensureTodayMissionTasksForUser } from "@/lib/learning/planner";
 import type { LeaderboardEntry, StudyGoalRecord } from "@/types/database";
 
@@ -209,7 +209,6 @@ export default async function DashboardPage({
 
   const goals = (goalsRes.data ?? []) as StudyGoalRecord[];
   const upcomingGoals = goals.filter((g) => !g.is_completed);
-  const completedGoalsCount = goals.filter((g) => g.is_completed).length;
 
   const sessionRows84 = (sessions84Res.data ?? []) as {
     npt_date: string;
@@ -434,650 +433,611 @@ export default async function DashboardPage({
         </div>
       )}
 
-      {/* 1. CALM STUDY HEADER & CONTINUE LEARNING */}
-      <section className="rounded-xl bg-[#0F294A] text-white p-5 sm:p-6 border border-[#183B66] space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
-                {isCeePrimary ? (
-                  <Stethoscope className="h-3.5 w-3.5" />
-                ) : (
-                  <Compass className="h-3.5 w-3.5" />
-                )}
-                <span>
-                  {isCeePrimary
-                    ? `CEE / MECEE-BL · ${getMecProgramGroupSpec(profile.cee_program_group).code}`
-                    : activeTitle}
-                </span>
-              </span>
-              <span className="text-[11px] font-medium text-slate-300">
-                {dataset.isLiveDatabase
-                  ? "Synced with your study record"
-                  : "Sample curriculum view"}
-              </span>
-            </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
-              {greeting}, {profile.full_name}
-            </h1>
-            {continueTarget ? (
-              <p className="text-xs sm:text-sm text-slate-200">
-                Up next: <strong className="text-white">{continueTarget.chapter.title}</strong> →{" "}
-                {continueTarget.lesson?.title ?? continueTarget.topic.title}
-              </p>
-            ) : (
-              <p className="text-xs sm:text-sm text-slate-200">
-                {isCeePrimary
-                  ? "Select a subject below to continue studying Physics, Chemistry, Botany, Zoology, or MAT."
-                  : `Continue your ${activeTitle} curriculum lessons and MCQ practice.`}
-              </p>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <Link
-              href={
-                continueTarget
-                  ? getContinueLearningHref(continueTarget)
-                  : `/pathways/${activeSlug}`
-              }
-              className="inline-flex items-center gap-2 rounded-lg bg-[#1B6B52] hover:bg-[#155742] px-4 py-2.5 text-xs font-semibold text-white transition-colors"
-            >
-              <PlayCircle className="h-4 w-4" />
-              {continueTarget ? "Continue Learning" : "Browse Subjects"}
-            </Link>
-            <Link
-              href="/dashboard/practice"
-              className="inline-flex items-center gap-2 rounded-lg bg-white text-[#0F294A] px-4 py-2.5 text-xs font-bold hover:bg-slate-100 transition-colors"
-            >
-              <ClipboardCheck className="h-4 w-4" />
-              Practice MCQs
-            </Link>
-            <Link
-              href="/dashboard/simulator"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 hover:bg-white/15 px-3.5 py-2.5 text-xs font-semibold text-white transition-colors"
-            >
-              <Timer className="h-4 w-4" />
-              Mock Test
-            </Link>
-          </div>
-        </div>
-
-        <DashboardHeroProgressVisual
-          progressPercent={progressPercent}
-          completedLessonsCount={completedLessonsCount}
-          totalLessonsCount={totalLessonsCount}
-          totalTopicsCount={totalTopicsCount}
-          totalQuestionsAttempted={analytics.overview.totalQuestionsAttempted}
-          totalAvailableMcqs={totalAvailableMcqs}
-          weeklyMinutes={weeklyMinutes}
-          smartNotesCompletedCount={smartNotesCompletedCount}
-          smartNotesStartedCount={smartNotesStartedCount}
-          smartNotesTotalChapters={totalCeeChaptersCount}
-          smartNotesProgressPercent={smartNotesProgressPercent}
-          revisionMasteredCount={masteredRevisionCardsCount}
-          revisionTotalCount={totalRevisionCardsCount}
-          dueRevisionsCount={dueRevisionsCount}
-          isCeePrimary={isCeePrimary}
-        />
-      </section>
-
-      {/* 1A. TODAY'S MISSION PERSONALIZED LEARNING HUB */}
-      <DailyMissionBoard
-        todayNpt={todayNpt}
-        pathwaySlug={activeSlug}
-        targetExamName={plannerData.settings.target_exam_name}
-        daysUntilExam={plannerData.daysUntilExam}
-        initialTasks={todayPlanRows}
-        pendingLessonsCount={pendingProgressUnits}
-        todayMcqsAttempted={plannerData.todayMcqsAttempted}
-        dailyMcqTarget={plannerData.settings.daily_mcq_target}
-        pendingPyqsCount={plannerData.pendingPyqsCount}
-        dueRevisionsCount={dueRevisionsCount}
-        weeklyMinutes={weeklyMinutes}
-        weeklyTargetHours={plannerData.settings.weekly_study_hours}
-        continueLearningHref={
-          continueTarget
-            ? getContinueLearningHref(continueTarget)
-            : `/pathways/${activeSlug}`
-        }
-      />
-
-      {/* 1B. NEXT BEST ACTION RECOMMENDATIONS */}
-      {visibleActions.length > 0 && (
-        <section className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm sm:text-base font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
-              <Lightbulb className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
-              Next Best Actions for Today
-            </h2>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              Ranked from your live study &amp; quiz record
-            </span>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            {visibleActions.map((act) => (
-              <Link
-                key={`${act.tag}:${act.title}`}
-                href={act.href}
-                className={`rounded-xl border border-[#E5E2DA] dark:border-slate-800 border-l-4 ${act.toneClass} p-4 hover:shadow-sm transition-all flex flex-col justify-between gap-3`}
-              >
-                <div className="space-y-1">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {act.tag}
-                  </span>
-                  <h3 className="text-sm font-bold text-[#0F294A] dark:text-white leading-snug">
-                    {act.title}
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {act.detail}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F294A] dark:text-emerald-300">
-                  {act.cta}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 2. CORE STUDY KPIS */}
-      <DashboardKpiStrip
-        currentStreak={currentStreak}
-        todayStudyMinutes={todayStudyMinutes}
-        overallAccuracyPercent={analytics.overview.overallAccuracyPercent}
-        totalCorrectAnswers={analytics.overview.correctAnswers}
-        totalQuestionsAttempted={analytics.overview.totalQuestionsAttempted}
-        totalTestsCompleted={analytics.overview.totalTestsCompleted}
-        averageScorePercent={analytics.overview.averageScorePercent}
-        bestScorePercent={analytics.overview.bestScorePercent}
-        myRank={myRankRow?.rank ?? null}
-        weeklyPoints={myRankRow ? myRankRow.total_points : null}
-        unlockedBadges={unlockedBadges}
-      />
-
-      {/* 3. SUBJECT-WISE PROGRESS */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base sm:text-lg font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
-            <BookOpen className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
-            Subject-Wise Progress ({activeSubjects.length} Subjects)
-          </h2>
-          <Link
-            href={`/pathways/${activeSlug}`}
-            className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
-          >
-            Open All Chapters →
-          </Link>
-        </div>
-
-        <div
-          className={`grid grid-cols-1 sm:grid-cols-2 ${
-            activeSubjects.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
-          } gap-3.5`}
-        >
-          {activeSubjects.map((item) => {
-            let subCorrect = 0;
-            let subAttempted = 0;
-            if (item.key === "botany" || item.key === "zoology") {
-              const prefix = item.key === "botany" ? "botany-" : "zoology-";
-              for (const ch of analytics.chapterHeatmap) {
-                if (ch.chapterSlug.startsWith(prefix)) {
-                  subCorrect += ch.correctCount;
-                  subAttempted += ch.questionsAttempted;
-                }
-              }
-            } else {
-              const sa = subjectAnalyticsMap.get(item.subject.id);
-              subCorrect = sa?.correctCount ?? 0;
-              subAttempted = sa?.questionsAttempted ?? 0;
-            }
-            const subAccuracy =
-              subAttempted > 0
-                ? Number(((subCorrect / subAttempted) * 100).toFixed(1))
-                : 0;
-            const visualMeta = getSubjectVisualMeta(item.subject.title);
-            const SubIcon = visualMeta.icon;
-            const masteryLabel =
-              subAttempted === 0
-                ? "Unattempted"
-                : subAttempted < 3
-                ? "Started"
-                : subAccuracy >= 85
-                ? "Strong"
-                : subAccuracy >= 60
-                ? "Improving"
-                : "Needs Focus";
-            const masteryClass =
-              subAttempted >= 3 && subAccuracy < 60
-                ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800"
-                : subAttempted >= 3 && subAccuracy >= 85
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
-                : "bg-[#EEF3F9] text-[#0F294A] border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700";
-
-            return (
-              <Link
-                key={item.key ?? item.subject.id}
-                href={
-                  item.href ??
-                  `/pathways/${activeSlug}/subjects/${item.subject.id}`
-                }
-                className={`rounded-xl border border-[#E5E2DA] dark:border-slate-800 border-t-[3px] ${visualMeta.topBorderClass} bg-white dark:bg-[#121C2B] p-4 hover:shadow-sm transition-all flex flex-col justify-between gap-3`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className={`h-8 w-8 rounded-lg inline-flex items-center justify-center ${visualMeta.iconBoxClass}`}
-                    >
-                      <SubIcon className="h-4 w-4" />
-                    </span>
-                    {item.level ? (
-                      <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                        {item.level.title}
-                      </span>
+      {/* 3-COLUMN EDUCORE-STYLE WORKSPACE (Sidebar via Shell + Main 8-Col + Right Profile/Progress Rail 4-Col) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* MAIN LEARNING & ACTIVITY COLUMN */}
+        <div className="lg:col-span-8 space-y-6 min-w-0">
+          {/* 1. CALM STUDY HEADER & CONTINUE LEARNING */}
+          <section className="rounded-xl bg-[#0F294A] text-white p-5 sm:p-6 border border-[#183B66] space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-white/10 border border-white/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
+                    {isCeePrimary ? (
+                      <Stethoscope className="h-3.5 w-3.5" />
                     ) : (
-                      <span
-                        className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${masteryClass}`}
-                      >
-                        {subAttempted > 0 ? `${subAccuracy}% · ${masteryLabel}` : masteryLabel}
-                      </span>
+                      <Compass className="h-3.5 w-3.5" />
                     )}
-                  </div>
-                  <h3 className="text-sm font-bold text-[#0F294A] dark:text-white mt-2.5">
-                    {item.subject.title}
-                  </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    {item.chapterCount} chapters &bull;{" "}
-                    {subAttempted > 0
-                      ? `${subCorrect}/${subAttempted} MCQs right`
-                      : "Start first quiz"}
-                  </p>
-                </div>
-
-                <div className="space-y-1.5 pt-2 border-t border-[#ECEAE4] dark:border-slate-800">
-                  <div className="flex items-center justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     <span>
-                      Lessons ({item.completedCount}/
-                      {item.lessonCount > 0 ? item.lessonCount : item.topicCount})
+                      {isCeePrimary
+                        ? `CEE / MECEE-BL · ${getMecProgramGroupSpec(profile.cee_program_group).code}`
+                        : activeTitle}
                     </span>
-                    <span className="tabular-nums font-semibold">
-                      {item.progressPercent}%
+                  </span>
+                  <span className="text-[11px] font-medium text-slate-300">
+                    {dataset.isLiveDatabase
+                      ? "Synced with your study record"
+                      : "Sample curriculum view"}
+                  </span>
+                </div>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                  {greeting}, {profile.full_name}
+                </h1>
+                {continueTarget ? (
+                  <p className="text-xs sm:text-sm text-slate-200">
+                    Up next: <strong className="text-white">{continueTarget.chapter.title}</strong> →{" "}
+                    {continueTarget.lesson?.title ?? continueTarget.topic.title}
+                  </p>
+                ) : (
+                  <p className="text-xs sm:text-sm text-slate-200">
+                    {isCeePrimary
+                      ? "Select a subject below to continue studying Physics, Chemistry, Botany, Zoology, or MAT."
+                      : `Continue your ${activeTitle} curriculum lessons and MCQ practice.`}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <Link
+                  href={
+                    continueTarget
+                      ? getContinueLearningHref(continueTarget)
+                      : `/pathways/${activeSlug}`
+                  }
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#1B6B52] hover:bg-[#155742] px-4 py-2.5 text-xs font-semibold text-white transition-colors"
+                >
+                  <PlayCircle className="h-4 w-4" />
+                  {continueTarget ? "Continue Learning" : "Browse Subjects"}
+                </Link>
+                <Link
+                  href="/dashboard/practice"
+                  className="inline-flex items-center gap-2 rounded-lg bg-white text-[#0F294A] px-4 py-2.5 text-xs font-bold hover:bg-slate-100 transition-colors"
+                >
+                  <ClipboardCheck className="h-4 w-4" />
+                  Practice MCQs
+                </Link>
+                <Link
+                  href="/dashboard/simulator"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 hover:bg-white/15 px-3.5 py-2.5 text-xs font-semibold text-white transition-colors"
+                >
+                  <Timer className="h-4 w-4" />
+                  Mock Test
+                </Link>
+              </div>
+            </div>
+
+            <DashboardHeroProgressVisual
+              progressPercent={progressPercent}
+              completedLessonsCount={completedLessonsCount}
+              totalLessonsCount={totalLessonsCount}
+              totalTopicsCount={totalTopicsCount}
+              totalQuestionsAttempted={analytics.overview.totalQuestionsAttempted}
+              totalAvailableMcqs={totalAvailableMcqs}
+              weeklyMinutes={weeklyMinutes}
+              smartNotesCompletedCount={smartNotesCompletedCount}
+              smartNotesStartedCount={smartNotesStartedCount}
+              smartNotesTotalChapters={totalCeeChaptersCount}
+              smartNotesProgressPercent={smartNotesProgressPercent}
+              revisionMasteredCount={masteredRevisionCardsCount}
+              revisionTotalCount={totalRevisionCardsCount}
+              dueRevisionsCount={dueRevisionsCount}
+              isCeePrimary={isCeePrimary}
+            />
+          </section>
+
+          {/* 2. CORE STUDY KPIS */}
+          <DashboardKpiStrip
+            currentStreak={currentStreak}
+            todayStudyMinutes={todayStudyMinutes}
+            overallAccuracyPercent={analytics.overview.overallAccuracyPercent}
+            totalCorrectAnswers={analytics.overview.correctAnswers}
+            totalQuestionsAttempted={analytics.overview.totalQuestionsAttempted}
+            totalTestsCompleted={analytics.overview.totalTestsCompleted}
+            averageScorePercent={analytics.overview.averageScorePercent}
+            bestScorePercent={analytics.overview.bestScorePercent}
+            myRank={myRankRow?.rank ?? null}
+            weeklyPoints={myRankRow ? myRankRow.total_points : null}
+            unlockedBadges={unlockedBadges}
+          />
+
+          {/* 3. LEARNING ACTIVITY OVERVIEW (WEEKLY BARS & CONSISTENCY HEATMAP) */}
+          <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-5">
+            <WeeklyActivityBars days={last7DaysBars} />
+            <div className="pt-4 border-t border-[#ECEAE4] dark:border-slate-800">
+              <StudyConsistencyHeatmap cells={activityCells} />
+            </div>
+          </section>
+
+          {/* 4. SUBJECT-WISE PROGRESS */}
+          <section className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
+                Subject-Wise Progress ({activeSubjects.length} Subjects)
+              </h2>
+              <Link
+                href={`/pathways/${activeSlug}`}
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                Open All Chapters →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+              {activeSubjects.map((item) => {
+                let subCorrect = 0;
+                let subAttempted = 0;
+                if (item.key === "botany" || item.key === "zoology") {
+                  const prefix = item.key === "botany" ? "botany-" : "zoology-";
+                  for (const ch of analytics.chapterHeatmap) {
+                    if (ch.chapterSlug.startsWith(prefix)) {
+                      subCorrect += ch.correctCount;
+                      subAttempted += ch.questionsAttempted;
+                    }
+                  }
+                } else {
+                  const sa = subjectAnalyticsMap.get(item.subject.id);
+                  subCorrect = sa?.correctCount ?? 0;
+                  subAttempted = sa?.questionsAttempted ?? 0;
+                }
+                const subAccuracy =
+                  subAttempted > 0
+                    ? Number(((subCorrect / subAttempted) * 100).toFixed(1))
+                    : 0;
+                const visualMeta = getSubjectVisualMeta(item.subject.title);
+                const SubIcon = visualMeta.icon;
+                const masteryLabel =
+                  subAttempted === 0
+                    ? "Unattempted"
+                    : subAttempted < 3
+                    ? "Started"
+                    : subAccuracy >= 85
+                    ? "Strong"
+                    : subAccuracy >= 60
+                    ? "Improving"
+                    : "Needs Focus";
+                const masteryClass =
+                  subAttempted >= 3 && subAccuracy < 60
+                    ? "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800"
+                    : subAttempted >= 3 && subAccuracy >= 85
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800"
+                    : "bg-[#EEF3F9] text-[#0F294A] border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700";
+
+                return (
+                  <Link
+                    key={item.key ?? item.subject.id}
+                    href={
+                      item.href ??
+                      `/pathways/${activeSlug}/subjects/${item.subject.id}`
+                    }
+                    className={`rounded-xl border border-[#E5E2DA] dark:border-slate-800 border-t-[3px] ${visualMeta.topBorderClass} bg-white dark:bg-[#121C2B] p-4 hover:shadow-sm transition-all flex flex-col justify-between gap-3`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`h-8 w-8 rounded-lg inline-flex items-center justify-center ${visualMeta.iconBoxClass}`}
+                        >
+                          <SubIcon className="h-4 w-4" />
+                        </span>
+                        {item.level ? (
+                          <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+                            {item.level.title}
+                          </span>
+                        ) : (
+                          <span
+                            className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${masteryClass}`}
+                          >
+                            {subAttempted > 0 ? `${subAccuracy}% · ${masteryLabel}` : masteryLabel}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-sm font-bold text-[#0F294A] dark:text-white mt-2.5">
+                        {item.subject.title}
+                      </h3>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                        {item.chapterCount} chapters &bull;{" "}
+                        {subAttempted > 0
+                          ? `${subCorrect}/${subAttempted} MCQs right`
+                          : "Start first quiz"}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5 pt-2 border-t border-[#ECEAE4] dark:border-slate-800">
+                      <div className="flex items-center justify-between text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                        <span>
+                          Lessons ({item.completedCount}/
+                          {item.lessonCount > 0 ? item.lessonCount : item.topicCount})
+                        </span>
+                        <span className="tabular-nums font-semibold">
+                          {item.progressPercent}%
+                        </span>
+                      </div>
+                      <SubjectAnimatedProgressBar
+                        percent={item.progressPercent}
+                        barClassName={visualMeta.barClass}
+                      />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* 5. TODAY'S MISSION PERSONALIZED LEARNING HUB */}
+          <DailyMissionBoard
+            todayNpt={todayNpt}
+            pathwaySlug={activeSlug}
+            targetExamName={plannerData.settings.target_exam_name}
+            daysUntilExam={plannerData.daysUntilExam}
+            initialTasks={todayPlanRows}
+            pendingLessonsCount={pendingProgressUnits}
+            todayMcqsAttempted={plannerData.todayMcqsAttempted}
+            dailyMcqTarget={plannerData.settings.daily_mcq_target}
+            pendingPyqsCount={plannerData.pendingPyqsCount}
+            dueRevisionsCount={dueRevisionsCount}
+            weeklyMinutes={weeklyMinutes}
+            weeklyTargetHours={plannerData.settings.weekly_study_hours}
+            continueLearningHref={
+              continueTarget
+                ? getContinueLearningHref(continueTarget)
+                : `/pathways/${activeSlug}`
+            }
+          />
+
+          {/* 6. NEXT BEST ACTION RECOMMENDATIONS */}
+          {visibleActions.length > 0 && (
+            <section className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm sm:text-base font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4 text-[#1B6B52] dark:text-emerald-400" />
+                  Next Best Actions for Today
+                </h2>
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Ranked from your live study &amp; quiz record
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                {visibleActions.map((act) => (
+                  <Link
+                    key={`${act.tag}:${act.title}`}
+                    href={act.href}
+                    className={`rounded-xl border border-[#E5E2DA] dark:border-slate-800 border-l-4 ${act.toneClass} p-4 hover:shadow-sm transition-all flex flex-col justify-between gap-3`}
+                  >
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                        {act.tag}
+                      </span>
+                      <h3 className="text-sm font-bold text-[#0F294A] dark:text-white leading-snug">
+                        {act.title}
+                      </h3>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                        {act.detail}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F294A] dark:text-emerald-300">
+                      {act.cta}
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </span>
-                  </div>
-                  <SubjectAnimatedProgressBar
-                    percent={item.progressPercent}
-                    barClassName={visualMeta.barClass}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 7. RECENTLY STUDIED TOPICS & TEST HISTORY */}
+          <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] divide-y md:divide-y-0 md:divide-x divide-[#ECEAE4] dark:divide-slate-800 grid grid-cols-1 md:grid-cols-2">
+            <div className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
+                  Recently Studied Topics
+                </h3>
+                <Link
+                  href="/dashboard/learning"
+                  className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+                >
+                  My Learning →
+                </Link>
+              </div>
+              {recentlyVisitedTopics.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  No chapters opened yet. Start with any subject above to record
+                  your study history.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#F0EEE8] dark:divide-slate-800 text-xs">
+                  {recentlyVisitedTopics.map((item) => (
+                    <li
+                      key={item.topicId}
+                      className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
+                    >
+                      <Link
+                        href={`/pathways/${activeSlug}/topics/${item.topicId}`}
+                        className="min-w-0 hover:underline"
+                      >
+                        <p className="font-semibold text-[#0F294A] dark:text-white truncate">
+                          {item.topicTitle}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {item.chapterTitle}
+                        </p>
+                      </Link>
+                      <span className="text-[10px] font-semibold uppercase text-[#1B6B52] dark:text-emerald-300 shrink-0">
+                        {item.status === "completed" ? "Done" : "Active"}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
+                  Recent Test Results
+                </h3>
+                <Link
+                  href="/dashboard/results"
+                  className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+                >
+                  All Results →
+                </Link>
+              </div>
+              {completedTests.length === 0 ? (
+                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  No submitted quizzes yet. Start a practice set or mock test to see recent scores and solutions here.
+                </p>
+              ) : (
+                <ul className="divide-y divide-[#F0EEE8] dark:divide-slate-800 text-xs">
+                  {completedTests.slice(0, 3).map((att) => (
+                    <li
+                      key={att.id}
+                      className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
+                    >
+                      <Link
+                        href={`/dashboard/results/${att.id}`}
+                        className="min-w-0 hover:underline"
+                      >
+                        <p className="font-semibold text-[#0F294A] dark:text-white truncate">
+                          {att.title}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {att.correct_count}/{att.total_questions} correct &bull;{" "}
+                          {att.marks_obtained}/{att.max_marks} marks
+                        </p>
+                      </Link>
+                      <span className="text-xs font-bold text-[#1B6B52] dark:text-emerald-300 shrink-0 tabular-nums">
+                        {att.accuracy_percent}%
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        </div>
+
+        {/* RIGHT EDUCORE-STYLE PROGRESS, PROFILE & REMINDERS RAIL */}
+        <aside className="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+          {/* Card 1: Profile & Today's Study Target Ring */}
+          <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Your Profile
+              </span>
+              <Link
+                href="/dashboard/profile"
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                Edit Profile
+              </Link>
+            </div>
+
+            <div className="flex flex-col items-center text-center gap-2.5 pt-1">
+              <div className="relative inline-flex items-center justify-center">
+                <CircularProgressRing
+                  percent={dailyGoalPercent}
+                  size={84}
+                  strokeWidth={5}
+                  accentColor={dailyGoalPercent >= 100 ? "#10B981" : "#1D4E89"}
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <AvatarBadge
+                    fullName={profile.full_name}
+                    avatarUrl={profile.avatar_url}
+                    size="md"
                   />
                 </div>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+                <MilestoneBurst active={dailyGoalPercent >= 100} />
+              </div>
 
-      {/* 4. RECENTLY STUDIED CHAPTERS & PRACTICAL ACTION QUEUE */}
-      <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] divide-y lg:divide-y-0 lg:divide-x divide-[#ECEAE4] dark:divide-slate-800 grid grid-cols-1 lg:grid-cols-3">
-        <div className="p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
-              Recently Studied Topics
-            </h3>
-            <Link
-              href="/dashboard/learning"
-              className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
-            >
-              My Learning →
-            </Link>
-          </div>
-          {recentlyVisitedTopics.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              No chapters opened yet. Start with any subject above to record
-              your study history.
-            </p>
-          ) : (
-            <ul className="divide-y divide-[#F0EEE8] dark:divide-slate-800 text-xs">
-              {recentlyVisitedTopics.map((item) => (
-                <li
-                  key={item.topicId}
-                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
+              <div className="space-y-0.5 min-w-0">
+                <p className="font-display text-base font-bold text-[#0F294A] dark:text-white truncate">
+                  {profile.full_name}
+                </p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {todayStudyMinutes}/{dailyTargetMinutes} min logged today ({dailyGoalPercent}%)
+                </p>
+              </div>
+
+              <div className="flex flex-wrap justify-center gap-2 pt-1">
+                <Link
+                  href="/dashboard/leaderboard"
+                  className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-[#0F294A] dark:text-slate-200 hover:border-[#0F294A]"
                 >
-                  <Link
-                    href={`/pathways/${activeSlug}/topics/${item.topicId}`}
-                    className="min-w-0 hover:underline"
-                  >
-                    <p className="font-semibold text-[#0F294A] dark:text-white truncate">
-                      {item.topicTitle}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                      {item.chapterTitle}
-                    </p>
-                  </Link>
-                  <span className="text-[10px] font-semibold uppercase text-[#1B6B52] dark:text-emerald-300 shrink-0">
-                    {item.status === "completed" ? "Done" : "Active"}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
-              Revision &amp; Practice Queue
-            </h3>
-            <Link
-              href="/dashboard/adaptive"
-              className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
-            >
-              Adaptive Drill →
-            </Link>
+                  {myRankRow?.rank ? `Rank #${myRankRow.rank}` : "Rank Unplaced"}
+                </Link>
+                <span className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-[#1B6B52] dark:text-emerald-300">
+                  {unlockedBadges} {unlockedBadges === 1 ? "Badge" : "Badges"}
+                </span>
+              </div>
+            </div>
           </div>
-          <ul className="divide-y divide-[#F0EEE8] dark:divide-slate-800 text-xs">
-            <li className="py-2 first:pt-0 flex items-center justify-between">
+
+          {/* Card 2: Overall Question Breakdown Donut */}
+          <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#0F294A] dark:text-white">
+                Overall Breakdown
+              </h2>
               <Link
-                href="/dashboard/mistakes"
-                className="font-semibold text-[#0F294A] dark:text-white hover:underline"
+                href="/dashboard/analytics"
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
               >
-                Mistake Notebook
+                Analytics →
               </Link>
-              <span className="font-semibold text-amber-700 dark:text-amber-300">
-                {unresolvedMistakesCount} active
-              </span>
-            </li>
-            <li className="py-2 flex items-center justify-between">
-              <Link
-                href="/dashboard/revision"
-                className="font-semibold text-[#0F294A] dark:text-white hover:underline"
-              >
-                D1–D30 Spaced Revision Cards
-              </Link>
-              <span className="font-semibold text-[#1B6B52] dark:text-emerald-300">
-                {dueRevisionsCount} due today
-              </span>
-            </li>
-            <li className="py-2 last:pb-0 flex items-center justify-between">
-              <Link
-                href="/dashboard/planner"
-                className="font-semibold text-[#0F294A] dark:text-white hover:underline"
-              >
-                7-Day Study Planner
-              </Link>
-              <span className="font-medium text-slate-500 dark:text-slate-400">
-                {todayPlanTotal > 0
-                  ? `${todayPlanDone}/${todayPlanTotal} today`
-                  : "Set plan"}
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <div className="p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
-              Recent Test Results
-            </h3>
-            <Link
-              href="/dashboard/results"
-              className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
-            >
-              All Results →
-            </Link>
-          </div>
-          {completedTests.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              No submitted quizzes yet. Start a practice set or mock test to see recent scores and solutions here.
-            </p>
-          ) : (
-            <ul className="divide-y divide-[#F0EEE8] dark:divide-slate-800 text-xs">
-              {completedTests.slice(0, 3).map((att) => (
-                <li
-                  key={att.id}
-                  className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-2"
-                >
-                  <Link
-                    href={`/dashboard/results/${att.id}`}
-                    className="min-w-0 hover:underline"
-                  >
-                    <p className="font-semibold text-[#0F294A] dark:text-white truncate">
-                      {att.title}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {att.correct_count}/{att.total_questions} correct &bull;{" "}
-                      {att.marks_obtained}/{att.max_marks} marks
-                    </p>
-                  </Link>
-                  <span className="text-xs font-bold text-[#1B6B52] dark:text-emerald-300 shrink-0 tabular-nums">
-                    {att.accuracy_percent}%
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      {/* 5. WEAK TOPICS & DAILY TARGETS */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-amber-600" />
-              Weak Topics &amp; Practice Recommendations
-            </h2>
-            <Link
-              href="/dashboard/analytics"
-              className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
-            >
-              Full Report
-            </Link>
-          </div>
-
-          {weakAreas.length === 0 && lowChapters.length === 0 ? (
-            <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-900 border border-[#ECEAE4] dark:border-slate-800 p-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
-              <p className="font-semibold text-[#0F294A] dark:text-white flex items-center gap-1.5">
-                <Lightbulb className="h-4 w-4 text-[#1B6B52]" />
-                {analytics.recommendations[0]?.title ??
-                  "Build Your Topic Diagnostic Map"}
-              </p>
-              <p>
-                {analytics.recommendations[0]?.message ??
-                  "Complete practice sets across chapters so CEE Nepal can identify your lowest-accuracy topics."}
-              </p>
             </div>
-          ) : (
-            <div className="divide-y divide-[#ECEAE4] dark:divide-slate-800 border-y border-[#ECEAE4] dark:border-slate-800">
-              {(weakAreas.length > 0 ? weakAreas : lowChapters).map((area) => (
-                <div
-                  key={area.id}
-                  className="py-2.5 flex items-center justify-between gap-3 text-xs"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold text-[#0F294A] dark:text-white truncate">
-                      {area.title}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {area.subjectTitle} · {area.incorrectCount}/
-                      {area.questionsAttempted} missed
-                    </p>
-                  </div>
-                  <span className="rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 px-2 py-0.5 font-bold text-amber-800 dark:text-amber-300 shrink-0 tabular-nums">
-                    {area.accuracyPercent}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
 
-          <div className="flex flex-wrap items-center gap-3">
-            {latestCompletedTest ? (
-              <Link
-                href={`/dashboard/results/${latestCompletedTest.id}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95"
-              >
-                Review Latest Test Result
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            ) : (
-              <Link
-                href="/dashboard/practice"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95"
-              >
-                Start Practice Quiz
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* Daily Study Targets */}
-        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#0F294A] dark:text-white flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#1B6B52]" />
-              Daily Targets &amp; Study Goals
-            </h2>
-            <Link
-              href="/dashboard/study-tracker"
-              className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
-            >
-              Manage Targets
-            </Link>
-          </div>
-
-          <div className="relative rounded-xl border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900/70 p-4 flex items-center gap-4">
-            <div className="relative">
-              <CircularProgressRing
-                percent={dailyGoalPercent}
-                size={68}
-                strokeWidth={6}
-                accentColor={dailyGoalPercent >= 100 ? "#10B981" : "#1D4E89"}
-                label={`${dailyGoalPercent}%`}
-                sublabel="Today"
-              />
-              <MilestoneBurst active={dailyGoalPercent >= 100} />
-            </div>
-            <div className="space-y-1 text-xs min-w-0">
-              <p className="font-bold text-[#0F294A] dark:text-white">
-                {todayStudyMinutes}/{dailyTargetMinutes} minutes logged today
-              </p>
-              <p className="text-slate-500 dark:text-slate-400">
-                {todayPlanTotal > 0
-                  ? `${todayPlanDone}/${todayPlanTotal} planned tasks completed`
-                  : `${completedGoalsCount} active study goals completed`}
-              </p>
-            </div>
-          </div>
-
-          {upcomingGoals.length === 0 ? (
-            <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-900 border border-[#ECEAE4] dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-              <p className="font-semibold text-[#0F294A] dark:text-white">
-                {completedGoalsCount > 0
-                  ? `All ${completedGoalsCount} active targets completed.`
-                  : "No active study targets set yet"}
-              </p>
-              <p>
-                Set concrete daily study goals (for example: &ldquo;Solve 50
-                Electrostatics MCQs&rdquo;) in Study Tracker.
-              </p>
-            </div>
-          ) : (
-            <div className="divide-y divide-[#ECEAE4] dark:divide-slate-800 border-y border-[#ECEAE4] dark:border-slate-800">
-              {upcomingGoals.slice(0, 4).map((goal) => (
-                <div
-                  key={goal.id}
-                  className="py-2.5 flex items-center justify-between gap-3 text-xs"
-                >
-                  <span className="font-medium text-slate-800 dark:text-slate-100 truncate">
-                    {goal.title}
-                  </span>
-                  <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-[#0F294A] dark:text-slate-300 shrink-0 capitalize">
-                    {goal.period} · {goal.target_minutes}m
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/dashboard/study-tracker"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95"
-            >
-              Log Study Session
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <Link
-              href="/dashboard/community"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              Forum ({recentThreads.length})
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* 5B. LEARNING ACTIVITY HEATMAP & PERFORMANCE CHARTS */}
-      <section className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-5">
-            <StudyConsistencyHeatmap cells={activityCells} />
-            <div className="pt-4 border-t border-[#ECEAE4] dark:border-slate-800">
-              <WeeklyActivityBars days={last7DaysBars} />
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 flex flex-col justify-between gap-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-bold text-[#0F294A] dark:text-white">
-                Question Outcome Breakdown
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Real cumulative accuracy across your completed attempts.
-              </p>
-            </div>
             <OutcomeDoughnutChart
               correct={analytics.overview.correctAnswers}
               incorrect={analytics.overview.incorrectAnswers}
               unanswered={analytics.overview.unansweredQuestions}
-              size={124}
+              size={116}
               centerTitle={`${analytics.overview.overallAccuracyPercent}%`}
               centerSubtitle="Accuracy"
             />
-            <div className="pt-3 border-t border-[#ECEAE4] dark:border-slate-800 flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400">
-                Avg time/question:{" "}
-                <strong className="text-[#0F294A] dark:text-white">
-                  {analytics.overview.averageTimePerQuestionSeconds}s
-                </strong>
-              </span>
+
+            <div className="pt-3 border-t border-[#ECEAE4] dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Avg time/question</span>
+              <strong className="text-[#0F294A] dark:text-white tabular-nums">
+                {analytics.overview.averageTimePerQuestionSeconds}s
+              </strong>
+            </div>
+          </div>
+
+          {/* Card 3: Revision Queue, Weak Topics & Study Reminders */}
+          <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#0F294A] dark:text-white flex items-center gap-1.5">
+                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                Revision &amp; Weak Areas
+              </h2>
               <Link
-                href="/dashboard/analytics"
-                className="font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+                href="/dashboard/study-tracker"
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
               >
-                Deep Analytics →
+                Targets
+              </Link>
+            </div>
+
+            <ul className="divide-y divide-[#ECEAE4] dark:divide-slate-800 text-xs">
+              <li className="py-2 first:pt-0 flex items-center justify-between">
+                <Link
+                  href="/dashboard/mistakes"
+                  className="font-semibold text-[#0F294A] dark:text-white hover:underline"
+                >
+                  Mistake Notebook
+                </Link>
+                <span className="font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                  {unresolvedMistakesCount} active
+                </span>
+              </li>
+              <li className="py-2 flex items-center justify-between">
+                <Link
+                  href="/dashboard/revision"
+                  className="font-semibold text-[#0F294A] dark:text-white hover:underline"
+                >
+                  D1–D30 Spaced Revision
+                </Link>
+                <span className="font-semibold text-[#1B6B52] dark:text-emerald-300 tabular-nums">
+                  {dueRevisionsCount} due today
+                </span>
+              </li>
+              <li className="py-2 last:pb-0 flex items-center justify-between">
+                <Link
+                  href="/dashboard/planner"
+                  className="font-semibold text-[#0F294A] dark:text-white hover:underline"
+                >
+                  7-Day Study Planner
+                </Link>
+                <span className="font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                  {todayPlanTotal > 0 ? `${todayPlanDone}/${todayPlanTotal} today` : "Configure"}
+                </span>
+              </li>
+            </ul>
+
+            {(weakAreas.length > 0 || lowChapters.length > 0) ? (
+              <div className="pt-2 border-t border-[#ECEAE4] dark:border-slate-800 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Lowest Accuracy Topics
+                </p>
+                {(weakAreas.length > 0 ? weakAreas : lowChapters).slice(0, 3).map((area) => (
+                  <div
+                    key={area.id}
+                    className="flex items-center justify-between gap-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-slate-900 px-2.5 py-1.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#0F294A] dark:text-white truncate">
+                        {area.title}
+                      </p>
+                      <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {area.subjectTitle} · {area.incorrectCount}/{area.questionsAttempted} missed
+                      </p>
+                    </div>
+                    <span className="rounded bg-amber-100 dark:bg-amber-950/60 px-1.5 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300 tabular-nums shrink-0">
+                      {area.accuracyPercent}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : upcomingGoals.length > 0 ? (
+              <div className="pt-2 border-t border-[#ECEAE4] dark:border-slate-800 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Upcoming Study Goals
+                </p>
+                {upcomingGoals.slice(0, 3).map((goal) => (
+                  <div
+                    key={goal.id}
+                    className="flex items-center justify-between gap-2 text-xs rounded-lg bg-[#FAF9F6] dark:bg-slate-900 px-2.5 py-1.5"
+                  >
+                    <span className="font-medium text-slate-800 dark:text-slate-100 truncate">
+                      {goal.title}
+                    </span>
+                    <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 shrink-0 capitalize">
+                      {goal.period} · {goal.target_minutes}m
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="pt-2 border-t border-[#ECEAE4] dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                {analytics.recommendations[0]?.message ??
+                  "Attempt chapter quizzes to unlock personalized weak-topic reminders."}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Link
+                href={latestCompletedTest ? `/dashboard/results/${latestCompletedTest.id}` : "/dashboard/study-tracker"}
+                className="flex-1 text-center rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3 py-2 text-xs font-semibold text-white hover:opacity-95"
+              >
+                {latestCompletedTest ? "Review Latest Test" : "Log Study Session"}
+              </Link>
+              <Link
+                href="/dashboard/community"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
+              >
+                <MessageSquare className="h-3.5 w-3.5" />
+                ({recentThreads.length})
               </Link>
             </div>
           </div>
-        </div>
+        </aside>
+      </div>
 
-        {(analytics.testTrends.length > 0 ||
-          analytics.subjectAnalytics.some((s) => s.questionsAttempted > 0)) && (
-          <LazyPerformanceCharts
-            testTrends={analytics.testTrends}
-            subjectTrends={analytics.subjectTrends}
-            subjectSeriesKeys={analytics.subjectSeriesKeys}
-            subjectComparison={analytics.subjectAnalytics.map((s) => ({
-              subject: s.subjectTitle,
-              accuracyPercent: s.accuracyPercent,
-              questionsAttempted: s.questionsAttempted,
-            }))}
-          />
-        )}
-      </section>
+      {/* PERFORMANCE TRAJECTORY CHARTS */}
+      {(analytics.testTrends.length > 0 ||
+        analytics.subjectAnalytics.some((s) => s.questionsAttempted > 0)) && (
+        <LazyPerformanceCharts
+          testTrends={analytics.testTrends}
+          subjectTrends={analytics.subjectTrends}
+          subjectSeriesKeys={analytics.subjectSeriesKeys}
+          subjectComparison={analytics.subjectAnalytics.map((s) => ({
+            subject: s.subjectTitle,
+            accuracyPercent: s.accuracyPercent,
+            questionsAttempted: s.questionsAttempted,
+          }))}
+        />
+      )}
 
       {/* 6. CHAPTER MASTERY HEATMAP */}
       <ChapterMasteryHeatmap chapters={analytics.chapterHeatmap} compact />

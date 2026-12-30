@@ -58,7 +58,7 @@ export function FloatingAiWidget({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open CEE Nepal AI Study Companion"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-lg bg-[#0F294A] hover:bg-[#183B66] px-4 py-2.5 text-xs font-semibold text-white shadow-md transition-colors border border-[#244D80]"
+          className="fixed bottom-20 lg:bottom-5 right-4 lg:right-5 z-40 inline-flex items-center gap-2 rounded-lg bg-[#0F294A] hover:bg-[#183B66] px-3.5 py-2 lg:px-4 lg:py-2.5 text-xs font-semibold text-white shadow-md transition-colors border border-[#244D80]"
         >
           <Sparkles className="h-4 w-4 text-amber-300" />
           <span>CEE Nepal AI</span>

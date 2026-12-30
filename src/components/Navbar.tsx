@@ -18,13 +18,19 @@ import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 
 const PRIMARY_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/pathways/cee-mecee-bl", label: "CEE Syllabus", featured: true },
-  { href: "/sample", label: "Free Sample" },
+  { href: "/pathways/cee-mecee-bl", label: "Learn", featured: true },
   { href: "/dashboard/notes", label: "Smart Notes" },
   { href: "/dashboard/practice", label: "Practice" },
+  { href: "/dashboard/simulator", label: "Mock Tests" },
+  { href: "/dashboard/community", label: "Community" },
 ];
 
 const MORE_LEARNING_LINKS = [
+  {
+    href: "/sample",
+    label: "Free Sample Lesson",
+    note: "Preview Botany Smart Notes, diagrams & MCQs freely",
+  },
   {
     href: "/dashboard/qotd",
     label: "Daily Challenge",
@@ -44,11 +50,6 @@ const MORE_LEARNING_LINKS = [
     href: "/dashboard/study-tracker",
     label: "Study Tracker",
     note: "Daily focus blocks & NPT streak tracking",
-  },
-  {
-    href: "/dashboard/community",
-    label: "Student Discussion Forum",
-    note: "Peer medical entrance Q&A and study rooms",
   },
   {
     href: "/pathways/neb-pcb?level=class-11",
@@ -253,13 +254,13 @@ function NavbarInner() {
                 href="/login"
                 className="rounded-lg px-3 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#EEECE6] dark:hover:bg-slate-800 transition-colors"
               >
-                Login
+                Sign In
               </Link>
               <Link
                 href="/register?pathway=cee-mecee-bl"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
               >
-                Register
+                Get Started
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </>
@@ -351,14 +352,14 @@ function NavbarInner() {
                     onClick={() => setMobileOpen(false)}
                     className="flex-1 text-center rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] px-4 py-2.5 text-sm font-semibold text-[#0F294A] dark:text-white"
                   >
-                    Login
+                    Sign In
                   </Link>
                   <Link
                     href="/register?pathway=cee-mecee-bl"
                     onClick={() => setMobileOpen(false)}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2.5 text-sm font-semibold text-white"
                   >
-                    Start Learning
+                    Get Started
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </>

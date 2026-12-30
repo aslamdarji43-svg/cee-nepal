@@ -67,16 +67,21 @@ export function PerformanceCharts({
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Chart 1: Score & Accuracy Trends */}
+        {/* Chart 1: Growth & Score Trajectory */}
         <section className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4">
-          <div>
-            <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white">
-              Score &amp; Accuracy Trend
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Chronological progression across your {testTrends.length}{" "}
-              completed {testTrends.length === 1 ? "test" : "tests"}.
-            </p>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white">
+                Student Growth &amp; Score Trajectory
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Chronological progression across your {testTrends.length}{" "}
+                completed {testTrends.length === 1 ? "test" : "tests"}.
+              </p>
+            </div>
+            <span className="rounded-md bg-[#EEF3F9] dark:bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-[#1D4E89] dark:text-emerald-300">
+              Live History
+            </span>
           </div>
 
           <div className="h-64 w-full">

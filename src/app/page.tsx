@@ -116,7 +116,7 @@ async function CeeLiveStatsAndGridSection() {
               id="study-workflow-heading"
               className="font-display text-xl sm:text-2xl font-bold text-[#0F294A] dark:text-white mt-0.5"
             >
-              One Structured Workflow from Concept to Rank Improvement
+              6-Stage Workflow from Concept to Medical Rank
             </h2>
           </div>
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -376,6 +376,38 @@ export default function HomePage() {
         >
           <PublicTrustAndTestimonialsBlock />
         </Suspense>
+
+        {/* G2. FINAL ACADEMIC CALL TO ACTION */}
+        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10">
+          <div className="rounded-xl bg-[#0F294A] border border-[#183B66] text-white px-6 py-8 sm:px-10 sm:py-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#7CD4B2]">
+                Start Your Preparation Today
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">
+                Study the Complete Official MEC Syllabus in One Workspace
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Track every lesson, labelled diagram, past paper question, mistake notebook item, and 180-minute CBT mock inside one distraction-free study account.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/register?pathway=cee-mecee-bl"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#1B6B52] hover:bg-[#155742] px-5 py-3 text-sm font-semibold text-white transition-colors"
+              >
+                Create Free Account
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link
+                href="/sample"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/25 hover:bg-white/10 px-4 py-3 text-sm font-semibold text-white transition-colors"
+              >
+                Try Free Lesson
+              </Link>
+            </div>
+          </div>
+        </section>
 
         {/* H. SECONDARY LEARNING PATHWAYS (NEB CLASS 11/12 & PRC) */}
         <section className="border-t border-[#E5E2DA] dark:border-slate-800 bg-[#F3F1EC] dark:bg-[#0D1623] py-10">

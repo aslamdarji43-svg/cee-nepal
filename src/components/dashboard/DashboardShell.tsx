@@ -407,10 +407,45 @@ export function DashboardShell({ profile, children }: DashboardShellProps) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 max-w-6xl w-full mx-auto min-w-0 focus:outline-none"
+          className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-16 max-w-7xl w-full mx-auto min-w-0 focus:outline-none"
         >
           {children}
         </main>
+
+        {/* Compact Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Quick mobile dashboard navigation"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E2DA] dark:border-slate-800 bg-white/95 dark:bg-[#0B1D35]/95 backdrop-blur-md px-1 py-1.5 print:hidden"
+        >
+          <div className="grid grid-cols-5 gap-0.5 max-w-md mx-auto">
+            {[
+              { href: "/dashboard", label: "Home", icon: LayoutDashboard, exact: true },
+              { href: "/dashboard/learning", label: "Learn", icon: BookOpenCheck, exact: false },
+              { href: "/dashboard/notes", label: "Notes", icon: FileText, exact: false },
+              { href: "/dashboard/practice", label: "Practice", icon: ClipboardCheck, exact: false },
+              { href: "/dashboard/analytics", label: "Analyse", icon: BarChart3, exact: false },
+            ].map((item) => {
+              const Icon = item.icon;
+              const isActive = item.exact
+                ? pathname === item.href
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex flex-col items-center justify-center rounded-lg py-1 text-[10px] font-semibold transition-colors ${
+                    isActive
+                      ? "text-[#1B6B52] dark:text-emerald-300 bg-[#EDF6F2] dark:bg-emerald-950/50"
+                      : "text-slate-600 dark:text-slate-300 hover:text-[#0F294A] dark:hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 mb-0.5" />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
       </div>
 
       {!hideFloatingAi && (

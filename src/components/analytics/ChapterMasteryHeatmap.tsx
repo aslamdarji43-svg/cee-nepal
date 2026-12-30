@@ -117,6 +117,25 @@ export function ChapterMasteryHeatmap({
         )}
       </div>
 
+      {/* Semantic Mastery Scale Gradient Legend (Ref 4-inspired) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#FAF9F6] dark:bg-slate-900/70 border border-[#ECEAE4] dark:border-slate-800 px-3.5 py-2 text-[11px]">
+        <span className="font-semibold text-slate-600 dark:text-slate-300">
+          Mastery Scale:
+        </span>
+        <div className="flex items-center gap-2 flex-1 max-w-xs">
+          <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 shrink-0">
+            Needs Support
+          </span>
+          <div
+            aria-hidden="true"
+            className="h-2 flex-1 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 via-blue-500 to-emerald-500"
+          />
+          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+            Mastered
+          </span>
+        </div>
+      </div>
+
       {/* Mastery Tier Pills */}
       <div className="flex flex-wrap gap-2 text-[11px]">
         <button

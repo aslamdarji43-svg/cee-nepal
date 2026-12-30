@@ -260,82 +260,109 @@ export function ExamRoomClient({
 
   return (
     <div className="space-y-5">
-      {/* Top CBT Header Bar */}
-      <header className="rounded-xl bg-[#0F294A] border border-[#1B3A63] text-white p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <h1 className="text-lg sm:text-xl font-extrabold">{attempt.title}</h1>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-200">
-            <span>
-              Scoring: +{attempt.marks_per_correct} / -
-              {attempt.negative_marks_per_wrong}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              {saveState === "error" ? (
-                <>
-                  <WifiOff className="h-3.5 w-3.5 text-red-300" />
-                  <span className="text-red-200">Autosave warning</span>
-                </>
-              ) : saveState === "saving" ? (
-                <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-300" />
-                  <span>Saving...</span>
-                </>
-              ) : (
-                <>
-                  <Wifi className="h-3.5 w-3.5 text-emerald-300" />
-                  <span>{saveState === "saved" ? "Saved" : "Autosave Ready"}</span>
-                </>
-              )}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex rounded-lg bg-white/10 p-1 border border-white/15">
-            <button
-              type="button"
-              onClick={() => setViewMode("cbt")}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                viewMode === "cbt"
-                  ? "bg-white text-[#0F294A]"
-                  : "text-slate-200 hover:text-white"
-              }`}
-            >
-              CBT View
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("omr")}
-              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                viewMode === "omr"
-                  ? "bg-[#1B6B52] text-white"
-                  : "text-slate-200 hover:text-white"
-              }`}
-            >
-              OMR Sheet
-            </button>
+      {/* Focused RapidHunt-Style CBT Examination Header */}
+      <header className="rounded-xl bg-[#0B1D35] border border-[#1B3A63] text-white shadow-sm overflow-hidden">
+        <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10">
+          <div className="space-y-0.5 min-w-0">
+            <h1 className="font-display text-base sm:text-lg font-extrabold truncate">
+              {attempt.title}
+            </h1>
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+              <span>
+                Marking: +{attempt.marks_per_correct} / −{attempt.negative_marks_per_wrong}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                {saveState === "error" ? (
+                  <>
+                    <WifiOff className="h-3.5 w-3.5 text-rose-300" />
+                    <span className="text-rose-200">Autosave warning</span>
+                  </>
+                ) : saveState === "saving" ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-sky-300" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <Wifi className="h-3.5 w-3.5 text-emerald-300" />
+                    <span>{saveState === "saved" ? "Saved" : "Autosave Ready"}</span>
+                  </>
+                )}
+              </span>
+            </div>
           </div>
 
           <div
-            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-mono font-bold ${
+            className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm sm:text-base font-mono font-bold tabular-nums ${
               isLowTime
-                ? "bg-red-500/20 text-red-200 border border-red-400/40"
-                : "bg-white/10 text-white border border-white/15"
+                ? "bg-rose-500/20 text-rose-200 border border-rose-400/50"
+                : "bg-white/10 text-emerald-300 border border-white/15"
             }`}
+            aria-label="Time remaining"
           >
-            <Clock className="h-4 w-4" />
+            <Clock className="h-4 w-4 shrink-0" />
             <span>{formatCountdown(secondsLeft)}</span>
           </div>
 
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={() => setShowConfirmModal(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B6B52] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-[#155742] disabled:opacity-60 transition-colors"
-          >
-            <Send className="h-4 w-4" />
-            Submit Exam
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg bg-white/10 p-1 border border-white/15">
+              <button
+                type="button"
+                onClick={() => setViewMode("cbt")}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  viewMode === "cbt"
+                    ? "bg-white text-[#0B1D35]"
+                    : "text-slate-200 hover:text-white"
+                }`}
+              >
+                CBT View
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("omr")}
+                className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  viewMode === "omr"
+                    ? "bg-[#1B6B52] text-white"
+                    : "text-slate-200 hover:text-white"
+                }`}
+              >
+                OMR Sheet
+              </button>
+            </div>
+
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setShowConfirmModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B6B52] hover:bg-[#155742] px-4 py-2 text-xs sm:text-sm font-bold text-white disabled:opacity-60 transition-colors"
+            >
+              <Send className="h-3.5 w-3.5" />
+              Finish
+            </button>
+          </div>
+        </div>
+
+        {/* Live Exam Hall Telemetry Strip */}
+        <div className="px-4 sm:px-5 py-2.5 bg-[#0F294A] flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-4 tabular-nums">
+            <span className="text-slate-300">
+              Questions: <strong className="text-white">{questions.length}</strong>
+            </span>
+            <span className="text-slate-300">
+              Answered: <strong className="text-emerald-300">{answeredCount}</strong>
+            </span>
+            <span className="text-slate-300">
+              Marked: <strong className="text-amber-300">{reviewCount}</strong>
+            </span>
+            <span className="text-slate-300">
+              Skipped: <strong className="text-slate-200">{unansweredCount}</strong>
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold text-slate-300 tabular-nums">
+            {questions.length > 0
+              ? `${Math.round((answeredCount / questions.length) * 100)}% completed`
+              : "0% completed"}
+          </span>
         </div>
       </header>
 
@@ -369,8 +396,8 @@ export function ExamRoomClient({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Main Question Area */}
-        <section className="lg:col-span-8 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
+        {/* Main Question Area (Right on Desktop, First on Mobile) */}
+        <section className="order-1 lg:order-2 lg:col-span-8 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 sm:p-8 shadow-sm space-y-6">
           {/* Live Practice/Exam Progress Strip */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400">
@@ -559,8 +586,8 @@ export function ExamRoomClient({
           </div>
         </section>
 
-        {/* Question Navigation Palette OR Realistic OMR Bubble Sheet */}
-        <aside className="lg:col-span-4 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 shadow-sm space-y-4">
+        {/* Left Question Navigation Palette OR OMR Bubble Sheet (Left on Desktop, Below Question on Mobile) */}
+        <aside className="order-2 lg:order-1 lg:col-span-4 lg:sticky lg:top-6 rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5 shadow-sm space-y-4">
           {viewMode === "omr" ? (
             <>
               <div className="flex items-center justify-between border-b border-[#EAE7DF] dark:border-slate-800 pb-3">
@@ -675,21 +702,23 @@ export function ExamRoomClient({
                 </span>
               </div>
 
-              <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 max-h-[420px] overflow-y-auto cee-scroll-thin p-0.5">
                 {questions.map((q, idx) => {
                   const isCurrent = idx === currentIndex;
                   const isAnswered = q.selectedLabel !== null;
                   const isReview = q.markedForReview;
 
                   let tileClass =
-                    "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100";
+                    "border-slate-300 dark:border-slate-700 bg-transparent text-slate-700 dark:text-slate-300 hover:border-[#0F294A] dark:hover:border-slate-400";
                   if (isReview && isAnswered) {
                     tileClass =
-                      "border-amber-400 bg-blue-600 text-white ring-2 ring-amber-300";
+                      "border-amber-400 bg-[#1D4E89] text-white";
                   } else if (isReview) {
-                    tileClass = "border-amber-300 bg-amber-100 text-amber-900";
+                    tileClass =
+                      "border-amber-400 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300";
                   } else if (isAnswered) {
-                    tileClass = "border-emerald-300 bg-emerald-600 text-white";
+                    tileClass =
+                      "border-emerald-500 bg-emerald-500/15 dark:bg-emerald-500/20 text-[#155742] dark:text-emerald-300";
                   }
 
                   return (
@@ -697,8 +726,11 @@ export function ExamRoomClient({
                       key={q.questionId}
                       type="button"
                       onClick={() => setCurrentIndex(idx)}
-                      className={`h-10 rounded-xl border text-xs font-bold transition-all ${tileClass} ${
-                        isCurrent ? "ring-2 ring-offset-1 ring-[#0B1F3A]" : ""
+                      aria-label={`Jump to question ${idx + 1}${isAnswered ? ", answered" : ""}${isReview ? ", marked for review" : ""}`}
+                      className={`h-9 w-9 mx-auto rounded-full border-2 text-xs font-bold tabular-nums transition-all flex items-center justify-center ${tileClass} ${
+                        isCurrent
+                          ? "!bg-[#0F294A] !text-white !border-[#0F294A] dark:!bg-white dark:!text-[#0B1D35] dark:!border-white ring-2 ring-offset-2 ring-[#2563EB] dark:ring-emerald-400 dark:ring-offset-[#121C2B]"
+                          : ""
                       }`}
                     >
                       {idx + 1}
@@ -744,43 +776,43 @@ export function ExamRoomClient({
           aria-labelledby="submit-dialog-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
         >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-5">
+          <div className="w-full max-w-md rounded-2xl border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] p-6 shadow-2xl space-y-5">
             <div>
               <h2
                 id="submit-dialog-title"
-                className="text-lg font-extrabold text-[#0B1F3A]"
+                className="text-lg font-extrabold text-[#0B1F3A] dark:text-white"
               >
                 Submit Examination?
               </h2>
-              <p className="text-sm text-slate-600 mt-1">
+              <p className="text-sm text-slate-600 dark:text-slate-300 mt-1">
                 Once submitted, your answers are locked and graded on the server.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <p className="text-xl font-extrabold text-[#0B1F3A]">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+                <p className="text-xl font-extrabold text-[#0B1F3A] dark:text-white tabular-nums">
                   {questions.length}
                 </p>
-                <p className="text-xs text-slate-500">Total Questions</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Total Questions</p>
               </div>
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-3">
-                <p className="text-xl font-extrabold text-emerald-700">
+              <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3">
+                <p className="text-xl font-extrabold text-emerald-700 dark:text-emerald-300 tabular-nums">
                   {answeredCount}
                 </p>
-                <p className="text-xs text-emerald-700">Answered</p>
+                <p className="text-xs text-emerald-700 dark:text-emerald-300">Answered</p>
               </div>
-              <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
-                <p className="text-xl font-extrabold text-slate-700">
+              <div className="rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3">
+                <p className="text-xl font-extrabold text-slate-700 dark:text-slate-200 tabular-nums">
                   {unansweredCount}
                 </p>
-                <p className="text-xs text-slate-500">Unanswered</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Unanswered</p>
               </div>
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3">
-                <p className="text-xl font-extrabold text-amber-800">
+              <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 p-3">
+                <p className="text-xl font-extrabold text-amber-800 dark:text-amber-300 tabular-nums">
                   {reviewCount}
                 </p>
-                <p className="text-xs text-amber-800">Marked for Review</p>
+                <p className="text-xs text-amber-800 dark:text-amber-300">Marked for Review</p>
               </div>
             </div>
 
@@ -789,7 +821,7 @@ export function ExamRoomClient({
                 type="button"
                 disabled={submitting}
                 onClick={() => setShowConfirmModal(false)}
-                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
               >
                 Continue Test
               </button>
@@ -797,7 +829,7 @@ export function ExamRoomClient({
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleFinalize()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-2 text-sm font-bold text-white hover:bg-[#123058] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0B1F3A] dark:bg-[#1B6B52] px-5 py-2 text-sm font-bold text-white hover:opacity-95 disabled:opacity-60"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {submitting ? "Grading..." : "Confirm Submit"}

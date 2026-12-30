@@ -47,6 +47,26 @@ html.dark body {
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Accessible keyboard focus ring & crisp interactive transitions */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+html.dark :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #34d399;
+}
+
+/* Scrollbar polish inside diagram studio & exam palettes */
+.cee-scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 41, 74, 0.24) transparent;
+}
+
+html.dark .cee-scroll-thin {
+  scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+}
+
 html {
   scroll-behavior: smooth;
 }
