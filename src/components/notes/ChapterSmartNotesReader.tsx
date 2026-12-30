@@ -22,10 +22,14 @@ import {
   Layers,
   ListChecks,
   Menu,
+  Network,
   NotebookPen,
   Printer,
+  RotateCw,
   Search,
   ShieldAlert,
+  Sigma,
+  Sparkles,
   Type,
   X,
 } from "lucide-react";
@@ -39,17 +43,57 @@ import { SubjectFocusCallout } from "./SubjectFocusCallout";
 import { ExamFocusSection } from "./ExamFocusSection";
 import { QuickRevisionSheet } from "./QuickRevisionSheet";
 import { ChapterPracticeHub } from "./ChapterPracticeHub";
+import { MindMapViewer } from "@/components/visual/MindMapViewer";
+import { ConceptPostcardGrid } from "@/components/visual/ConceptPostcardGrid";
+import { FormulaSheetPanel } from "@/components/visual/FormulaSheetPanel";
+import { InteractiveFlashcardDeck } from "@/components/visual/InteractiveFlashcardDeck";
+import { ComparisonAndFlowPanel } from "@/components/visual/ComparisonAndFlowPanel";
+import { buildChapterVisualToolkit } from "@/lib/learning/visual-synthesizer";
 import { enqueueProgressSync } from "@/lib/pwa/offline-vault";
 import {
   saveFlashcardToRevisionDeckAction,
   saveSmartNoteProgressAction,
   toggleSmartNoteBookmarkAction,
 } from "@/app/dashboard/notes/actions";
+import { upsertStudentVisualInteractionAction } from "@/app/dashboard/notes/visual-actions";
 import type { ChapterSmartNoteDetailData } from "@/lib/learning/smart-notes";
 import type { FlashcardBlock, SmartNoteSectionRecord } from "@/types/smart-notes";
+import type {
+  MindMapNode,
+  StudentVisualInteractionRecord,
+  UnifiedChapterVisualToolkit,
+  VisualResourceType,
+} from "@/types/visual-learning";
+
+type SmartNoteViewMode =
+  | "focus"
+  | "all"
+  | "mind_map"
+  | "concept_cards"
+  | "formula_sheet"
+  | "visual_lab"
+  | "flashcards"
+  | "exam_focus"
+  | "revision"
+  | "practice";
+
+const VALID_INITIAL_TABS = new Set<SmartNoteViewMode>([
+  "focus",
+  "all",
+  "mind_map",
+  "concept_cards",
+  "formula_sheet",
+  "visual_lab",
+  "flashcards",
+  "exam_focus",
+  "revision",
+  "practice",
+]);
 
 interface ChapterSmartNotesReaderProps {
   data: ChapterSmartNoteDetailData;
+  visualToolkit?: UnifiedChapterVisualToolkit;
+  initialTab?: string;
 }
 
 const SECTION_TYPE_META: Record<
@@ -93,7 +137,11 @@ const SECTION_TYPE_META: Record<
   },
 };
 
-export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) {
+export function ChapterSmartNotesReader({
+  data,
+  visualToolkit: providedToolkit,
+  initialTab,
+}: ChapterSmartNotesReaderProps) {
   const {
     chapter,
     chapterNote,
@@ -107,15 +155,41 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
     nextChapter,
   } = data;
 
+  const fallbackToolkit = useMemo(
+    () =>
+      buildChapterVisualToolkit({
+        chapterId: chapter.id,
+        chapterSlug: chapter.slug,
+        chapterTitle: chapter.title,
+        subjectId: chapter.subject_id,
+        mecSection: chapter.mec_section,
+        chapterNote,
+        sections,
+        microTopics: microNodes
+          .filter((n) => n.node_level === "topic")
+          .map((n) => ({ id: n.id, title: n.title, mcqCount: n.mcqCount })),
+        explicitResources: [],
+        interactions: [],
+      }),
+    [chapter, chapterNote, sections, microNodes]
+  );
+
+  const toolkit = providedToolkit ?? fallbackToolkit;
+
+  const [visualInteractions, setVisualInteractions] = useState<
+    Record<string, StudentVisualInteractionRecord>
+  >(() => toolkit.interactionsByKey);
+
   const foundLastIdx = progress?.last_section_id
     ? sections.findIndex((s) => s.id === progress.last_section_id)
     : -1;
   const [activeIndex, setActiveIndex] = useState(
     foundLastIdx >= 0 ? foundLastIdx : 0
   );
-  const [viewMode, setViewMode] = useState<
-    "focus" | "all" | "visual_lab" | "exam_focus" | "revision" | "practice"
-  >("focus");
+  const [viewMode, setViewMode] = useState<SmartNoteViewMode>(() => {
+    const candidate = (initialTab ?? "").toLowerCase() as SmartNoteViewMode;
+    return VALID_INITIAL_TABS.has(candidate) ? candidate : "focus";
+  });
   const [collapsedSectionIds, setCollapsedSectionIds] = useState<Set<string>>(
     () => new Set()
   );
@@ -459,6 +533,86 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
     }
   };
 
+  const handleVisualInteraction = (input: {
+    resourceKey: string;
+    resourceType: VisualResourceType;
+    resourceTitle: string;
+    isBookmarked?: boolean;
+    isCompleted?: boolean;
+    confidenceRating?: "easy" | "medium" | "hard";
+    tabSuffix?: string;
+  }) => {
+    const prev = visualInteractions[input.resourceKey];
+    const nextBookmarked =
+      typeof input.isBookmarked === "boolean"
+        ? input.isBookmarked
+        : Boolean(prev?.is_bookmarked);
+    const nextCompleted =
+      typeof input.isCompleted === "boolean"
+        ? input.isCompleted
+        : Boolean(prev?.is_completed);
+    const nextConfidence =
+      input.confidenceRating !== undefined
+        ? input.confidenceRating
+        : (prev?.confidence_rating ?? null);
+    const href = `/dashboard/notes/${chapter.slug}${input.tabSuffix ? `?tab=${input.tabSuffix}` : ""}`;
+
+    setVisualInteractions((curr) => ({
+      ...curr,
+      [input.resourceKey]: {
+        id: prev?.id ?? input.resourceKey,
+        user_id: prev?.user_id ?? "",
+        chapter_id: chapter.id,
+        subject_id: chapter.subject_id,
+        resource_key: input.resourceKey,
+        resource_type: input.resourceType,
+        resource_title: input.resourceTitle,
+        resource_href: href,
+        is_bookmarked: nextBookmarked,
+        is_completed: nextCompleted,
+        confidence_rating: nextConfidence,
+        last_viewed_at: new Date().toISOString(),
+        created_at: prev?.created_at ?? new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+    }));
+
+    startTransition(async () => {
+      await upsertStudentVisualInteractionAction({
+        chapterId: chapter.id,
+        subjectId: chapter.subject_id,
+        resourceKey: input.resourceKey,
+        resourceType: input.resourceType,
+        resourceTitle: input.resourceTitle,
+        resourceHref: href,
+        isBookmarked: nextBookmarked,
+        isCompleted: nextCompleted,
+        confidenceRating: nextConfidence,
+      });
+    });
+  };
+
+  const handleMindMapNavigate = (node: MindMapNode) => {
+    if (node.targetSectionId) {
+      const idx = sections.findIndex((s) => s.id === node.targetSectionId);
+      if (idx >= 0) {
+        setSearchQuery("");
+        setActiveIndex(idx);
+        setViewMode("focus");
+        return;
+      }
+    }
+    if (node.targetTab === "formulas" && toolkit.hasFormulaSheet) {
+      setViewMode("formula_sheet");
+    } else if (node.targetTab === "visuals") {
+      setViewMode("visual_lab");
+    } else if (node.targetTab === "quick") {
+      setViewMode("revision");
+    } else {
+      setViewMode("focus");
+    }
+  };
+
   if (!chapterNote) {
     return (
       <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-8 text-center space-y-4">
@@ -536,77 +690,132 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
               </span>
             </div>
 
-            {/* View mode switcher */}
-            <div className="inline-flex flex-wrap rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 print:hidden">
-              <button
-                type="button"
-                onClick={() => setViewMode("focus")}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  viewMode === "focus"
-                    ? "bg-[#1D4ED8] text-white"
-                    : "text-slate-600 dark:text-slate-300"
-                }`}
-              >
-                Concepts
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("all")}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  viewMode === "all"
-                    ? "bg-[#1D4ED8] text-white"
-                    : "text-slate-600 dark:text-slate-300"
-                }`}
-              >
-                All ({sections.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("visual_lab")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  viewMode === "visual_lab"
-                    ? "bg-emerald-600 text-white"
-                    : "text-emerald-700 dark:text-emerald-300"
-                }`}
-              >
-                <ImageIcon className="h-3 w-3" />
-                Visuals ({visualLabItems.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode("exam_focus")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  viewMode === "exam_focus"
-                    ? "bg-rose-600 text-white"
-                    : "text-rose-700 dark:text-rose-300"
-                }`}
-              >
-                <ShieldAlert className="h-3 w-3" />
-                Exam Focus
-              </button>
+            {/* Study Lens + Resource Tabs */}
+            <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-slate-900 p-1 print:hidden">
               <button
                 type="button"
                 onClick={() => setViewMode("revision")}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
                   viewMode === "revision"
-                    ? "bg-amber-500 text-white"
-                    : "text-amber-700 dark:text-amber-300"
+                    ? "bg-amber-600 text-white"
+                    : "text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-800"
                 }`}
+                title="Quick Revision: 1-page overview, formulas, definitions, traps"
               >
                 <FileCheck2 className="h-3 w-3" />
-                1-Page Sheet
+                Quick Revision
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("focus")}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "focus" || viewMode === "all"
+                    ? "bg-[#0F294A] text-white"
+                    : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                }`}
+              >
+                Deep Notes
+              </button>
+              {viewMode === "focus" && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("all")}
+                  className="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  All ({sections.length})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setViewMode("mind_map")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "mind_map"
+                    ? "bg-[#1B6B52] text-white"
+                    : "text-[#155742] dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                <Network className="h-3 w-3" />
+                Mind Map
+              </button>
+              {toolkit.conceptPostcards.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("concept_cards")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "concept_cards"
+                      ? "bg-[#0F294A] text-white dark:bg-blue-700"
+                      : "text-[#0F294A] dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <Sparkles className="h-3 w-3" />
+                  Concept Cards ({toolkit.conceptPostcards.length})
+                </button>
+              )}
+              {toolkit.hasFormulaSheet && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("formula_sheet")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "formula_sheet"
+                      ? "bg-indigo-700 text-white"
+                      : "text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <Sigma className="h-3 w-3" />
+                  Formulas ({toolkit.formulas.length})
+                </button>
+              )}
+              {(visualLabItems.length > 0 || toolkit.hasDiagramsOrFlows) && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("visual_lab")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "visual_lab"
+                      ? "bg-[#1B6B52] text-white"
+                      : "text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <ImageIcon className="h-3 w-3" />
+                  Diagrams &amp; Flow
+                </button>
+              )}
+              {toolkit.flashcards.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("flashcards")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "flashcards"
+                      ? "bg-[#0F294A] text-white dark:bg-emerald-700"
+                      : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <RotateCw className="h-3 w-3" />
+                  Active Recall ({toolkit.flashcards.length})
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setViewMode("exam_focus")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "exam_focus"
+                    ? "bg-rose-700 text-white"
+                    : "text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                <ShieldAlert className="h-3 w-3" />
+                Exam Traps
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("practice")}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
                   viewMode === "practice"
-                    ? "bg-[#0B1F3A] text-white dark:bg-cyan-600"
-                    : "text-[#1D4ED8] dark:text-cyan-300"
+                    ? "bg-[#1B6B52] text-white"
+                    : "text-[#155742] dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-800"
                 }`}
               >
                 <FlaskConical className="h-3 w-3" />
-                Practice ({mcqSummary.totalMcqs})
+                MCQs ({mcqSummary.totalMcqs})
               </button>
             </div>
 
@@ -675,53 +884,103 @@ export function ChapterSmartNotesReader({ data }: ChapterSmartNotesReaderProps) 
         onOpenRevision={() => setViewMode("revision")}
       />
 
-      {/* VIEW LENSES: VISUAL LAB / EXAM FOCUS / 1-PAGE REVISION / PRACTICE */}
-      {viewMode === "visual_lab" ? (
-        <section className="rounded-xl border border-[#BFE0D4] dark:border-emerald-800 bg-white dark:bg-[#121C2B] p-5 sm:p-7 space-y-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#EAE7DF] dark:border-emerald-900">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#1B6B52] dark:text-emerald-300">
-                Visual Learning Lab ({visualLabItems.length} Diagrams, Charts, Flowcharts &amp; Tables)
-              </span>
-              <h2 className="text-xl font-extrabold text-[#0F294A] dark:text-white mt-0.5">
-                {chapter.title} — All Visuals &amp; Schematics
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setViewMode("focus")}
-              className="rounded-lg bg-[#0F294A] px-3.5 py-2 text-xs font-semibold text-white"
-            >
-              Back to Topic View
-            </button>
-          </div>
-
-          {visualLabItems.length === 0 ? (
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              No dedicated diagram blocks added for this chapter yet.
-            </p>
-          ) : (
-            <div className="space-y-5">
-              {visualLabItems.map((item) => (
-                <div key={item.blockKey} className="space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Topic: {item.sectionTitle}
-                  </p>
-                  <NoteBlockRenderer
-                    block={item.block}
-                    blockKey={item.blockKey}
-                    isHighlighted={highlightedBlockSet.has(item.blockKey)}
-                    onToggleHighlight={handleToggleHighlight}
-                    completedCheckIds={completedCheckSet}
-                    weakCheckIds={weakCheckSet}
-                    onCheckSolved={handleCheckSolved}
-                    onSaveFlashcard={handleSaveFlashcard}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
+      {/* VIEW LENSES: MIND MAP / CONCEPT CARDS / FORMULA SHEET / DIAGRAMS & FLOW / ACTIVE RECALL / EXAM FOCUS / REVISION / PRACTICE */}
+      {viewMode === "mind_map" ? (
+        <MindMapViewer
+          items={toolkit.mindMaps}
+          onNavigateNode={handleMindMapNavigate}
+        />
+      ) : viewMode === "concept_cards" ? (
+        <ConceptPostcardGrid
+          chapterId={chapter.id}
+          items={toolkit.conceptPostcards}
+          interactionsByKey={visualInteractions}
+          isAuthenticated={true}
+          onToggleBookmark={(item) =>
+            handleVisualInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "concept_postcard",
+              resourceTitle: item.title,
+              isBookmarked: !visualInteractions[item.resourceKey]?.is_bookmarked,
+              tabSuffix: "concept_cards",
+            })
+          }
+          onToggleComplete={(item) =>
+            handleVisualInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "concept_postcard",
+              resourceTitle: item.title,
+              isCompleted: !visualInteractions[item.resourceKey]?.is_completed,
+              tabSuffix: "concept_cards",
+            })
+          }
+        />
+      ) : viewMode === "formula_sheet" ? (
+        <FormulaSheetPanel
+          chapterId={chapter.id}
+          chapterTitle={chapter.title}
+          formulas={toolkit.formulas}
+          interactionsByKey={visualInteractions}
+          isAuthenticated={true}
+          onToggleBookmark={(item) =>
+            handleVisualInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "formula_sheet",
+              resourceTitle: item.title,
+              isBookmarked: !visualInteractions[item.resourceKey]?.is_bookmarked,
+              tabSuffix: "formula_sheet",
+            })
+          }
+          onToggleComplete={(item) =>
+            handleVisualInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "formula_sheet",
+              resourceTitle: item.title,
+              isCompleted: !visualInteractions[item.resourceKey]?.is_completed,
+              tabSuffix: "formula_sheet",
+            })
+          }
+        />
+      ) : viewMode === "flashcards" ? (
+        <InteractiveFlashcardDeck
+          cards={toolkit.flashcards}
+          interactionsByKey={visualInteractions}
+          isAuthenticated={true}
+          onRateConfidence={(item) =>
+            handleVisualInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "flashcard",
+              resourceTitle: item.title,
+              confidenceRating: item.confidence,
+              isCompleted: true,
+              tabSuffix: "flashcards",
+            })
+          }
+          onToggleBookmark={(item) =>
+            handleVisualInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "flashcard",
+              resourceTitle: item.title,
+              isBookmarked: !visualInteractions[item.resourceKey]?.is_bookmarked,
+              tabSuffix: "flashcards",
+            })
+          }
+          onSaveToRevisionDeck={async (card) => {
+            await handleSaveFlashcard({
+              type: "flashcard",
+              id: card.front.slice(0, 24),
+              front: card.front,
+              back: card.back,
+              hint: card.hint,
+            });
+          }}
+        />
+      ) : viewMode === "visual_lab" ? (
+        <ComparisonAndFlowPanel
+          diagrams={toolkit.diagrams}
+          flowcharts={toolkit.flowcharts}
+          comparisons={toolkit.comparisons}
+        />
       ) : viewMode === "exam_focus" ? (
         <ExamFocusSection
           chapterTitle={chapter.title}

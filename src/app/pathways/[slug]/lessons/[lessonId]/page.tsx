@@ -21,12 +21,15 @@ import { VideoPlayer } from "@/components/curriculum/VideoPlayer";
 import { LessonSidebar } from "@/components/curriculum/LessonSidebar";
 import { RichLessonContent } from "@/components/curriculum/RichLessonContent";
 import { StructuredLessonWorkspace } from "@/components/curriculum/StructuredLessonWorkspace";
+import { LessonVisualToolkitTabs } from "@/components/curriculum/LessonVisualToolkitTabs";
 import { ContextualAiButton } from "@/components/ai/ContextualAiButton";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   loadCurriculumDataset,
   loadLessonRichPayload,
 } from "@/lib/curriculum/repository";
+import { loadLessonVisualToolkit } from "@/lib/learning/visual-resources";
+import type { MecSection } from "@/types/smart-notes";
 import {
   recordLessonAccess,
   toggleLessonBookmarkAction,
@@ -77,7 +80,15 @@ async function LessonDetailContent({
     notFound();
   }
 
-  const [richPayload] = await Promise.all([
+  const mecSectionValue: MecSection | null =
+    chapter.mec_section &&
+    ["physics", "chemistry", "botany", "zoology", "mat"].includes(
+      chapter.mec_section.toLowerCase()
+    )
+      ? (chapter.mec_section.toLowerCase() as MecSection)
+      : null;
+
+  const [richPayload, visualToolkit] = await Promise.all([
     dataset.isLiveDatabase
       ? loadLessonRichPayload({
           lessonId: lesson.id,
@@ -92,6 +103,16 @@ async function LessonDetailContent({
           practiceQuestions: [],
           hasPublishedSmartNote: false,
         }),
+    dataset.isLiveDatabase
+      ? loadLessonVisualToolkit({
+          chapterId: chapter.id,
+          chapterSlug: chapter.slug,
+          chapterTitle: chapter.title,
+          subjectId: subject.id,
+          mecSection: mecSectionValue,
+          userId,
+        })
+      : Promise.resolve(undefined),
     userId && dataset.isLiveDatabase && dataset.hasLessonsSchema
       ? recordLessonAccess({
           userId,
@@ -418,11 +439,35 @@ async function LessonDetailContent({
                 <StructuredLessonWorkspace
                   lessonTitle={lesson.title}
                   lessonPath={`/pathways/${pathway.slug}/lessons/${lesson.id}`}
+                  chapterId={chapter.id}
+                  chapterSlug={chapter.slug}
+                  subjectId={subject.id}
+                  pathwayId={pathway.id}
+                  visualToolkit={visualToolkit}
                   structured={richPayload.structuredContent}
                   practiceQuestions={richPayload.practiceQuestions}
                   miniExam={richPayload.miniExam}
                   isAuthenticated={Boolean(userId)}
                 />
+              ) : visualToolkit ? (
+                <LessonVisualToolkitTabs
+                  chapterId={chapter.id}
+                  chapterSlug={chapter.slug}
+                  chapterTitle={chapter.title}
+                  subjectId={subject.id}
+                  pathwayId={pathway.id}
+                  toolkit={visualToolkit}
+                  isAuthenticated={Boolean(userId)}
+                >
+                  <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
+                    <RichLessonContent
+                      content={
+                        effectiveWrittenContent ||
+                        "Written lesson content is being prepared by our academic team."
+                      }
+                    />
+                  </div>
+                </LessonVisualToolkitTabs>
               ) : (
                 <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 sm:p-6">
                   <RichLessonContent

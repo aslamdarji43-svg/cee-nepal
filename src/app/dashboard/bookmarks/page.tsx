@@ -6,6 +6,7 @@ import {
   buildBookmarkedLessons,
   loadCurriculumDataset,
 } from "@/lib/curriculum/repository";
+import { loadStudentVisualPersonalizationSummary } from "@/lib/learning/visual-resources";
 import { toggleLessonBookmarkAction } from "@/app/pathways/actions";
 import { MathText } from "@/components/math/MathText";
 import { QuestionBookmarkButton } from "@/components/practice/QuestionBookmarkButton";
@@ -21,9 +22,10 @@ export const metadata = {
 
 export default async function BookmarksPage() {
   const { userId } = await requireAuthenticatedProfile("/dashboard/bookmarks");
-  const [dataset, supabase] = await Promise.all([
+  const [dataset, supabase, visualSummary] = await Promise.all([
     loadCurriculumDataset(userId),
     createServerSupabaseClient(),
+    loadStudentVisualPersonalizationSummary(userId),
   ]);
   const bookmarkedLessons = buildBookmarkedLessons(dataset);
 
@@ -277,6 +279,87 @@ export default async function BookmarksPage() {
                 </article>
               );
             })}
+          </div>
+        )}
+      </section>
+
+      {/* Personal Visual Revision Collection: Saved Cards, Formulas, Flashcards & Recents */}
+      <section className="space-y-4 pt-4 border-t border-[#E5E2DA] dark:border-slate-800">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#0F294A] dark:text-white">
+              Saved Concept Cards, Formulas &amp; Flashcards ({visualSummary.bookmarkedVisuals.length})
+            </h2>
+            <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+              Personal visual revision items you saved &bull; {visualSummary.completedCount} visual items mastered
+            </p>
+          </div>
+          <Link
+            href="/dashboard/notes"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] px-3.5 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-100 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
+          >
+            Browse Smart Notes
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {visualSummary.bookmarkedVisuals.length === 0 ? (
+          <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-6 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Save any Concept Postcard, Formula entry, or Flashcard inside Smart Notes or Lessons to build your personal visual revision collection here.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {visualSummary.bookmarkedVisuals.map((item) => (
+              <Link
+                key={item.id}
+                href={item.resource_href || "/dashboard/notes"}
+                className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-4 flex items-center justify-between gap-3 hover:border-[#1B6B52] transition-colors"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded bg-[#EEF3FA] dark:bg-blue-950/60 px-2 py-0.5 text-[10px] font-bold uppercase text-[#0F294A] dark:text-blue-200">
+                      {item.resource_type.replace(/_/g, " ")}
+                    </span>
+                    {item.confidence_rating && (
+                      <span className="rounded bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 text-[10px] font-semibold uppercase text-amber-800 dark:text-amber-300">
+                        {item.confidence_rating}
+                      </span>
+                    )}
+                    {item.is_completed && (
+                      <span className="rounded bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        Mastered
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm font-bold text-[#0F294A] dark:text-white truncate">
+                    {item.resource_title}
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-slate-400 shrink-0" />
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {visualSummary.recentVisuals.length > 0 && (
+          <div className="pt-2 space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Recently Studied Visual Materials
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {visualSummary.recentVisuals.slice(0, 8).map((item) => (
+                <Link
+                  key={`recent-${item.id}`}
+                  href={item.resource_href || "/dashboard/notes"}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-[#0F294A] dark:text-slate-200 hover:border-[#1B6B52]"
+                >
+                  <span className="text-[10px] font-bold uppercase text-[#155742] dark:text-emerald-400">
+                    {item.resource_type.replace(/_/g, " ")}
+                  </span>
+                  <span className="truncate max-w-[200px]">{item.resource_title}</span>
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </section>

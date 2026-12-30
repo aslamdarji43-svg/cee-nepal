@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { loadChapterSmartNoteDetail } from "@/lib/learning/smart-notes";
+import { loadChapterVisualResources } from "@/lib/learning/visual-resources";
 import { ChapterSmartNotesReader } from "@/components/notes/ChapterSmartNotesReader";
 
 export async function generateMetadata({
@@ -16,12 +17,15 @@ export async function generateMetadata({
 
 export default async function ChapterSmartNotesPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ chapterId: string }>;
+  searchParams?: Promise<{ tab?: string }>;
 }) {
-  const [{ userId, profile }, { chapterId }] = await Promise.all([
+  const [{ userId, profile }, { chapterId }, sp] = await Promise.all([
     requireAuthenticatedProfile("/dashboard/notes"),
     params,
+    searchParams ?? Promise.resolve({ tab: undefined }),
   ]);
 
   const detail = await loadChapterSmartNoteDetail({
@@ -34,5 +38,26 @@ export default async function ChapterSmartNotesPage({
     notFound();
   }
 
-  return <ChapterSmartNotesReader data={detail} />;
+  const visualToolkit = await loadChapterVisualResources({
+    chapterId: detail.chapter.id,
+    chapterSlug: detail.chapter.slug,
+    chapterTitle: detail.chapter.title,
+    subjectId: detail.chapter.subject_id,
+    mecSection: detail.chapter.mec_section,
+    chapterNote: detail.chapterNote,
+    sections: detail.sections,
+    microTopics: detail.microNodes
+      .filter((n) => n.node_level === "topic")
+      .map((n) => ({ id: n.id, title: n.title, mcqCount: n.mcqCount })),
+    userId,
+    includeDrafts: profile.role === "admin",
+  });
+
+  return (
+    <ChapterSmartNotesReader
+      data={detail}
+      visualToolkit={visualToolkit}
+      initialTab={sp?.tab}
+    />
+  );
 }

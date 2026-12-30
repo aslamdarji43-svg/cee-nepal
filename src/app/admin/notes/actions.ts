@@ -11,12 +11,18 @@ import {
   validateChapterNotesJsonImport,
   validateSmartNoteBlock,
 } from "@/lib/learning/smart-notes-validator";
+import { sanitizeSvgMarkup } from "@/lib/security/svg-sanitizer";
 import type {
   OnePageRevisionData,
   SmartNoteBlock,
   SmartNoteReviewStatus,
   SmartNoteSectionType,
 } from "@/types/smart-notes";
+import type {
+  VisualResourcePayload,
+  VisualResourceType,
+  VisualVerificationStatus,
+} from "@/types/visual-learning";
 
 async function getAuthorizedAdmin() {
   const { userId, profile } = await requireAdminProfile();
@@ -358,11 +364,22 @@ export async function uploadSmartNoteDiagramAction(
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
   const storagePath = `${chapterSlug}/${Date.now()}_${safeName}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
+  let uploadBody: Buffer = Buffer.from(await file.arrayBuffer());
+
+  if (file.type === "image/svg+xml") {
+    const svgCheck = sanitizeSvgMarkup(uploadBody.toString("utf-8"));
+    if (!svgCheck.ok || !svgCheck.sanitized) {
+      return {
+        ok: false,
+        error: svgCheck.error ?? "Unsafe SVG markup detected and blocked.",
+      };
+    }
+    uploadBody = Buffer.from(svgCheck.sanitized, "utf-8");
+  }
 
   const { error: uploadError } = await supabase.storage
     .from("smart-note-diagrams")
-    .upload(storagePath, buffer, {
+    .upload(storagePath, uploadBody, {
       contentType: file.type,
       upsert: false,
     });
@@ -549,4 +566,194 @@ export async function importChapterNotesJsonAction(input: {
 
   revalidateSmartNotePaths(input.chapterId, input.chapterSlug);
   return { ok: true, importedSections: rowsToInsert.length };
+}
+
+const VALID_VISUAL_TYPES = new Set<VisualResourceType>([
+  "mind_map",
+  "concept_postcard",
+  "formula_sheet",
+  "flashcard",
+  "comparison_table",
+  "flowchart",
+  "diagram",
+  "revision_note",
+]);
+
+export async function saveChapterVisualResourceAction(input: {
+  id?: string | null;
+  chapterId: string;
+  chapterSlug?: string;
+  topicId?: string | null;
+  lessonId?: string | null;
+  subjectId: string;
+  pathwayId: string;
+  mecSection: string | null;
+  subtopicLabel: string;
+  resourceType: VisualResourceType;
+  title: string;
+  summary: string;
+  payload: VisualResourcePayload;
+  sourceReference: string;
+  authorName: string;
+  verificationStatus: VisualVerificationStatus;
+  isPublished: boolean;
+  displayOrder: number;
+}): Promise<{ ok: boolean; id?: string; error?: string }> {
+  const { supabase, adminId } = await getAuthorizedAdmin();
+
+  if (!VALID_VISUAL_TYPES.has(input.resourceType)) {
+    return { ok: false, error: "Unsupported visual resource type." };
+  }
+
+  const title = input.title.trim();
+  if (title.length < 2) {
+    return { ok: false, error: "Resource title is required." };
+  }
+
+  const verificationStatus: VisualVerificationStatus =
+    input.verificationStatus === "verified" ||
+    input.verificationStatus === "reviewed"
+      ? input.verificationStatus
+      : "draft";
+
+  if (input.isPublished && verificationStatus !== "verified") {
+    return {
+      ok: false,
+      error:
+        "Unverified resources cannot be published automatically. Set Verification Status to Verified before publishing.",
+    };
+  }
+
+  const payload = structuredClone(input.payload) as unknown as Record<string, unknown>;
+  if (typeof payload.sanitizedSvg === "string" && payload.sanitizedSvg.trim()) {
+    const svgCheck = sanitizeSvgMarkup(payload.sanitizedSvg);
+    if (!svgCheck.ok || !svgCheck.sanitized) {
+      return {
+        ok: false,
+        error: svgCheck.error ?? "SVG diagram failed safety sanitization.",
+      };
+    }
+    payload.sanitizedSvg = svgCheck.sanitized;
+  }
+
+  const row = {
+    chapter_id: input.chapterId,
+    topic_id: input.topicId || null,
+    lesson_id: input.lessonId || null,
+    subject_id: input.subjectId,
+    pathway_id: input.pathwayId,
+    mec_section: input.mecSection,
+    subtopic_label: input.subtopicLabel.trim(),
+    resource_type: input.resourceType,
+    title,
+    summary: input.summary.trim(),
+    payload,
+    source_reference: input.sourceReference.trim(),
+    author_name: input.authorName.trim() || "CEE Nepal Academic Team",
+    verification_status: verificationStatus,
+    is_published: Boolean(input.isPublished),
+    display_order: Math.max(1, Math.round(Number(input.displayOrder || 1))),
+    updated_by: adminId,
+  };
+
+  let savedId = input.id ?? null;
+  if (savedId) {
+    const { error } = await supabase
+      .from("chapter_visual_resources")
+      .update(row)
+      .eq("id", savedId);
+    if (error) return { ok: false, error: error.message };
+  } else {
+    const { data, error } = await supabase
+      .from("chapter_visual_resources")
+      .insert({ ...row, created_by: adminId })
+      .select("id")
+      .single();
+    if (error || !data) {
+      return {
+        ok: false,
+        error: error?.message ?? "Failed to create visual resource.",
+      };
+    }
+    savedId = String(data.id);
+  }
+
+  await logAdminAction({
+    supabase,
+    adminId,
+    action: input.id
+      ? "update_chapter_visual_resource"
+      : "create_chapter_visual_resource",
+    resourceType: "chapter_visual_resources",
+    resourceId: savedId,
+    summary: `Saved ${input.resourceType} "${title}" (${input.isPublished ? "published & verified" : verificationStatus}).`,
+  });
+
+  revalidateSmartNotePaths(input.chapterId, input.chapterSlug);
+  return { ok: true, id: savedId };
+}
+
+export async function toggleVisualResourcePublishAction(input: {
+  id: string;
+  chapterId: string;
+  chapterSlug?: string;
+  nextPublished: boolean;
+  verificationStatus: VisualVerificationStatus;
+  title: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const { supabase, adminId } = await getAuthorizedAdmin();
+  if (input.nextPublished && input.verificationStatus !== "verified") {
+    return {
+      ok: false,
+      error: "Only verified resources can be published to students.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("chapter_visual_resources")
+    .update({ is_published: input.nextPublished, updated_by: adminId })
+    .eq("id", input.id);
+
+  if (error) return { ok: false, error: error.message };
+
+  await logAdminAction({
+    supabase,
+    adminId,
+    action: input.nextPublished
+      ? "publish_chapter_visual_resource"
+      : "unpublish_chapter_visual_resource",
+    resourceType: "chapter_visual_resources",
+    resourceId: input.id,
+    summary: `${input.nextPublished ? "Published" : "Unpublished"} visual resource "${input.title}".`,
+  });
+
+  revalidateSmartNotePaths(input.chapterId, input.chapterSlug);
+  return { ok: true };
+}
+
+export async function deleteChapterVisualResourceAction(input: {
+  id: string;
+  chapterId: string;
+  chapterSlug?: string;
+  title: string;
+}): Promise<{ ok: boolean; error?: string }> {
+  const { supabase, adminId } = await getAuthorizedAdmin();
+  const { error } = await supabase
+    .from("chapter_visual_resources")
+    .delete()
+    .eq("id", input.id);
+
+  if (error) return { ok: false, error: error.message };
+
+  await logAdminAction({
+    supabase,
+    adminId,
+    action: "delete_chapter_visual_resource",
+    resourceType: "chapter_visual_resources",
+    resourceId: input.id,
+    summary: `Deleted visual resource "${input.title}".`,
+  });
+
+  revalidateSmartNotePaths(input.chapterId, input.chapterSlug);
+  return { ok: true };
 }

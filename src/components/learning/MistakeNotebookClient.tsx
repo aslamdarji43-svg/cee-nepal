@@ -250,6 +250,34 @@ function MistakeCard({ item }: { item: HydratedMistakeEntry }) {
             </Link>
           )}
 
+          {item.chapterSlug && (
+            <>
+              <Link
+                href={`/dashboard/notes/${item.chapterSlug}?tab=concept_cards`}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:border-[#1B6B52]"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                Concept Cards
+              </Link>
+              {(item.subjectTitle.toLowerCase().includes("phys") ||
+                item.subjectTitle.toLowerCase().includes("chem")) && (
+                <Link
+                  href={`/dashboard/notes/${item.chapterSlug}?tab=formula_sheet`}
+                  className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 dark:border-indigo-800 px-2.5 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/30"
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  Formula Sheet
+                </Link>
+              )}
+              <Link
+                href={`/dashboard/notes/${item.chapterSlug}?tab=mind_map`}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-[#155742] dark:text-emerald-300 hover:border-[#1B6B52]"
+              >
+                Mind Map &amp; Diagrams
+              </Link>
+            </>
+          )}
+
           <ContextualAiButton
             label="AI Concept Fix"
             mode="academic"

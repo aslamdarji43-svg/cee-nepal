@@ -15,13 +15,23 @@ import {
   Layers,
   ListChecks,
   Lock,
+  Network,
   PlayCircle,
   RotateCcw,
   ShieldAlert,
+  Sigma,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 import { NoteBlockRenderer } from "@/components/notes/NoteBlockRenderer";
 import { MathText } from "@/components/math/MathText";
+import { MindMapViewer } from "@/components/visual/MindMapViewer";
+import { ConceptPostcardGrid } from "@/components/visual/ConceptPostcardGrid";
+import { FormulaSheetPanel } from "@/components/visual/FormulaSheetPanel";
+import { InteractiveFlashcardDeck } from "@/components/visual/InteractiveFlashcardDeck";
+import { ComparisonAndFlowPanel } from "@/components/visual/ComparisonAndFlowPanel";
+import { useVisualInteractions } from "@/components/visual/useVisualInteractions";
+import { buildChapterVisualToolkit } from "@/lib/learning/visual-synthesizer";
 import { startConfiguredExamAction } from "@/app/dashboard/practice/actions";
 import { DifficultyBars } from "@/components/ui/VisualPrimitives";
 import { classifyQuestionSourceBadge } from "@/lib/exams/scoring";
@@ -31,11 +41,13 @@ import type {
 } from "@/types/database";
 import type {
   BulletCardBlock,
+  ChapterSmartNoteRecord,
   ComparisonTableBlock,
   ExamFactBlock,
   FlashcardBlock,
-  FormulaCardBlock,
+  SmartNoteSectionRecord,
 } from "@/types/smart-notes";
+import type { UnifiedChapterVisualToolkit } from "@/types/visual-learning";
 
 export interface LessonPracticeQuestionItem {
   id: string;
@@ -71,6 +83,11 @@ interface CheckedResult {
 interface StructuredLessonWorkspaceProps {
   lessonTitle: string;
   lessonPath: string;
+  chapterId?: string;
+  chapterSlug?: string;
+  subjectId?: string;
+  pathwayId?: string;
+  visualToolkit?: UnifiedChapterVisualToolkit;
   structured: StructuredLessonContent;
   practiceQuestions: LessonPracticeQuestionItem[];
   miniExam: LessonMiniExamSummary | null;
@@ -121,6 +138,11 @@ const SECTION_TYPE_META: Record<
 export function StructuredLessonWorkspace({
   lessonTitle,
   lessonPath,
+  chapterId = "",
+  chapterSlug = "",
+  subjectId = "",
+  pathwayId = "",
+  visualToolkit: providedToolkit,
   structured,
   practiceQuestions,
   miniExam,
@@ -131,8 +153,132 @@ export function StructuredLessonWorkspace({
     [structured.sections]
   );
   const [viewMode, setViewMode] = useState<
-    "sections" | "diagrams" | "exam_facts" | "revision" | "practice"
+    | "overview"
+    | "sections"
+    | "mind_map"
+    | "concept_cards"
+    | "formula_sheet"
+    | "diagrams"
+    | "practice"
+    | "revision"
   >("sections");
+
+  const lessonToolkit = useMemo(() => {
+    const pseudoSections: SmartNoteSectionRecord[] = sections.map((sec, idx) => ({
+      id: sec.id,
+      chapter_note_id: chapterId || "lesson",
+      chapter_id: chapterId || "lesson",
+      micro_node_id: null,
+      section_type: sec.section_type,
+      title: sec.title,
+      subtitle: sec.subtitle ?? "",
+      short_summary: sec.short_summary ?? "",
+      content_blocks: sec.content_blocks,
+      is_official_mec: true,
+      needs_admin_review: false,
+      estimated_minutes: sec.estimated_minutes ?? 8,
+      display_order: idx + 1,
+      is_published: true,
+      created_at: "",
+      updated_at: "",
+    }));
+
+    const pseudoNote: ChapterSmartNoteRecord | null = structured.one_page_revision
+      ? {
+          id: "lesson-note",
+          chapter_id: chapterId || "lesson",
+          pathway_id: pathwayId,
+          subject_id: subjectId,
+          mec_section: null,
+          title: lessonTitle,
+          summary_intro: structured.summary_intro ?? "",
+          learning_objectives: structured.learning_objectives ?? [],
+          importance_note: structured.importance_note ?? "",
+          estimated_reading_minutes: structured.estimated_reading_minutes ?? 15,
+          one_page_revision: structured.one_page_revision,
+          is_official_mec_aligned: true,
+          review_status: "published",
+          is_published: true,
+          created_by: null,
+          updated_by: null,
+          created_at: "",
+          updated_at: "",
+        }
+      : null;
+
+    const synthesizedFromLesson = buildChapterVisualToolkit({
+      chapterId: chapterId || "lesson",
+      chapterSlug: chapterSlug || "lesson",
+      chapterTitle: lessonTitle,
+      subjectId,
+      mecSection: providedToolkit?.mecSection ?? null,
+      chapterNote: pseudoNote,
+      sections: pseudoSections,
+      explicitResources: [],
+      interactions: Object.values(providedToolkit?.interactionsByKey ?? {}),
+    });
+
+    if (!providedToolkit) return synthesizedFromLesson;
+
+    // Merge lesson-specific synthesized cards/mindmap with chapter DB toolkit cleanly
+    return {
+      ...providedToolkit,
+      mindMaps:
+        providedToolkit.mindMaps.some((m) => m.sourceOrigin === "admin_cms")
+          ? providedToolkit.mindMaps
+          : synthesizedFromLesson.mindMaps,
+      conceptPostcards:
+        synthesizedFromLesson.conceptPostcards.length > 0
+          ? [
+              ...providedToolkit.conceptPostcards.filter(
+                (c) => c.sourceOrigin === "admin_cms"
+              ),
+              ...synthesizedFromLesson.conceptPostcards,
+            ]
+          : providedToolkit.conceptPostcards,
+      formulas:
+        synthesizedFromLesson.formulas.length > 0
+          ? [
+              ...providedToolkit.formulas.filter(
+                (f) => f.sourceOrigin === "admin_cms"
+              ),
+              ...synthesizedFromLesson.formulas,
+            ]
+          : providedToolkit.formulas,
+      flashcards:
+        synthesizedFromLesson.flashcards.length > 0
+          ? [
+              ...providedToolkit.flashcards.filter(
+                (fc) => fc.sourceOrigin === "admin_cms"
+              ),
+              ...synthesizedFromLesson.flashcards,
+            ]
+          : providedToolkit.flashcards,
+      hasFormulaSheet:
+        providedToolkit.hasFormulaSheet || synthesizedFromLesson.hasFormulaSheet,
+      hasDiagramsOrFlows:
+        providedToolkit.hasDiagramsOrFlows ||
+        synthesizedFromLesson.hasDiagramsOrFlows,
+    };
+  }, [
+    sections,
+    structured,
+    chapterId,
+    chapterSlug,
+    subjectId,
+    pathwayId,
+    lessonTitle,
+    providedToolkit,
+  ]);
+
+  const { interactionsByKey, updateInteraction, saveFlashcardToDeck, toast } =
+    useVisualInteractions({
+      chapterId: chapterId || "lesson",
+      chapterSlug: chapterSlug || "lesson",
+      subjectId,
+      pathwayId,
+      initialByKey: lessonToolkit.interactionsByKey,
+    });
   const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => {
     const initial = new Set<string>();
     sections.slice(1).forEach((sec) => initial.add(sec.id));
@@ -163,7 +309,7 @@ export function StructuredLessonWorkspace({
     [sections]
   );
 
-  const { examFacts, flashcards, formulas, tables, keyDefinitions } =
+  const { examFacts, flashcards, tables, keyDefinitions } =
     useMemo(() => {
       const facts: Array<{
         key: string;
@@ -171,7 +317,6 @@ export function StructuredLessonWorkspace({
         block: ExamFactBlock;
       }> = [];
       const cards: Array<{ key: string; block: FlashcardBlock }> = [];
-      const forms: FormulaCardBlock[] = [];
       const tbls: ComparisonTableBlock[] = [];
       const defs: Array<{ title: string; keyTerm: string; firstBullet: string }> =
         [];
@@ -186,8 +331,6 @@ export function StructuredLessonWorkspace({
             });
           } else if (blk.type === "flashcard") {
             cards.push({ key: `${sec.id}:fc:${idx}`, block: blk });
-          } else if (blk.type === "formula_card") {
-            forms.push(blk);
           } else if (blk.type === "comparison_table") {
             tbls.push(blk);
           } else if (blk.type === "bullet_card" && blk.keyTerm) {
@@ -204,7 +347,6 @@ export function StructuredLessonWorkspace({
       return {
         examFacts: facts,
         flashcards: cards,
-        formulas: forms,
         tables: tbls,
         keyDefinitions: defs,
       };
@@ -336,65 +478,98 @@ export function StructuredLessonWorkspace({
           )}
       </section>
 
-      {/* Workspace Mode Tabs */}
+      {/* Workspace Mode Tabs (Overview, Learn, Mind Map, Concept Cards, Formula Sheet, Diagrams, Practice, Quick Revision) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DA] dark:border-slate-800 pb-3">
         <div className="flex flex-wrap gap-1.5 w-full lg:w-auto">
           <button
             type="button"
+            onClick={() => setViewMode("overview")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              viewMode === "overview"
+                ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            Overview
+          </button>
+
+          <button
+            type="button"
             onClick={() => setViewMode("sections")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
               viewMode === "sections"
                 ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
-                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
+                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
             }`}
           >
             <BookOpen className="h-3.5 w-3.5" />
-            All Sections ({sections.length})
+            Learn ({sections.length})
           </button>
 
-          <button
-            type="button"
-            onClick={() => setViewMode("diagrams")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
-              viewMode === "diagrams"
-                ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
-                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
-            }`}
-          >
-            <ImageIcon className="h-3.5 w-3.5" />
-            Diagrams ({diagramItems.length})
-          </button>
+          {lessonToolkit.mindMaps.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setViewMode("mind_map")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                viewMode === "mind_map"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+              }`}
+            >
+              <Network className="h-3.5 w-3.5" />
+              Mind Map
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setViewMode("exam_facts")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
-              viewMode === "exam_facts"
-                ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
-                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
-            }`}
-          >
-            <ShieldAlert className="h-3.5 w-3.5" />
-            Exam Facts ({examFacts.length})
-          </button>
+          {lessonToolkit.conceptPostcards.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setViewMode("concept_cards")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                viewMode === "concept_cards"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Concept Cards ({lessonToolkit.conceptPostcards.length})
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setViewMode("revision")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
-              viewMode === "revision"
-                ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
-                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
-            }`}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            Revision &amp; Flashcards
-          </button>
+          {lessonToolkit.hasFormulaSheet && (
+            <button
+              type="button"
+              onClick={() => setViewMode("formula_sheet")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                viewMode === "formula_sheet"
+                  ? "bg-indigo-700 text-white"
+                  : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+              }`}
+            >
+              <Sigma className="h-3.5 w-3.5" />
+              Formula Sheet ({lessonToolkit.formulas.length})
+            </button>
+          )}
+
+          {(diagramItems.length > 0 || lessonToolkit.hasDiagramsOrFlows) && (
+            <button
+              type="button"
+              onClick={() => setViewMode("diagrams")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                viewMode === "diagrams"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+              }`}
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              Diagrams ({diagramItems.length})
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => setViewMode("practice")}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
               viewMode === "practice"
                 ? "bg-[#1B6B52] text-white"
                 : "border border-[#C7E2D6] dark:border-emerald-800 bg-[#EDF6F2] dark:bg-[#0E2B22] text-[#155742] dark:text-emerald-300 hover:opacity-90"
@@ -402,8 +577,21 @@ export function StructuredLessonWorkspace({
           >
             <ListChecks className="h-3.5 w-3.5" />
             {isAuthenticated
-              ? `${practiceQuestions.length} MCQs & Mini Test`
-              : "MCQs & Mini Test"}
+              ? `Practice (${practiceQuestions.length})`
+              : "Practice"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode("revision")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              viewMode === "revision"
+                ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Quick Revision
           </button>
         </div>
 
@@ -426,6 +614,57 @@ export function StructuredLessonWorkspace({
           </div>
         )}
       </div>
+
+      {toast && (
+        <p className="rounded-lg border border-[#C7E2D6] bg-[#EDF6F2] px-3 py-2 text-xs font-semibold text-[#155742]">
+          {toast}
+        </p>
+      )}
+
+      {/* Mode 0: Overview */}
+      {viewMode === "overview" && (
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-4">
+          <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
+            {lessonTitle} — Visual Resource Roadmap
+          </h2>
+          <div className="grid sm:grid-cols-3 gap-3 text-xs">
+            <div className="rounded-lg border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-3.5">
+              <p className="font-semibold text-slate-500">Lesson Sections</p>
+              <p className="text-lg font-bold text-[#0F294A] dark:text-white mt-0.5">
+                {sections.length} Sections
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-3.5">
+              <p className="font-semibold text-slate-500">Concept Cards &amp; Visuals</p>
+              <p className="text-lg font-bold text-[#155742] dark:text-emerald-400 mt-0.5">
+                {lessonToolkit.conceptPostcards.length} Cards &bull; {diagramItems.length} Diagrams
+              </p>
+            </div>
+            <div className="rounded-lg border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-3.5">
+              <p className="font-semibold text-slate-500">Active Recall &amp; MCQs</p>
+              <p className="text-lg font-bold text-[#0F294A] dark:text-white mt-0.5">
+                {lessonToolkit.flashcards.length} Flashcards &bull; {practiceQuestions.length} MCQs
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setViewMode("sections")}
+              className="rounded-lg bg-[#0F294A] px-4 py-2 text-xs font-semibold text-white"
+            >
+              Start Reading Lesson →
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("mind_map")}
+              className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-4 py-2 text-xs font-semibold text-[#0F294A] dark:text-white"
+            >
+              Explore Mind Map
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Mode 1: Interactive Lesson Sections */}
       {viewMode === "sections" && (
@@ -501,6 +740,84 @@ export function StructuredLessonWorkspace({
         </div>
       )}
 
+      {/* Mind Map */}
+      {viewMode === "mind_map" && (
+        <MindMapViewer
+          items={lessonToolkit.mindMaps}
+          onNavigateNode={(node) => {
+            if (node.targetSectionId) {
+              setCollapsedIds((prev) => {
+                const next = new Set(prev);
+                next.delete(node.targetSectionId!);
+                return next;
+              });
+              setViewMode("sections");
+            } else if (node.targetTab === "formulas" && lessonToolkit.hasFormulaSheet) {
+              setViewMode("formula_sheet");
+            } else {
+              setViewMode("sections");
+            }
+          }}
+        />
+      )}
+
+      {/* Concept Postcards */}
+      {viewMode === "concept_cards" && (
+        <ConceptPostcardGrid
+          chapterId={chapterId || "lesson"}
+          items={lessonToolkit.conceptPostcards}
+          interactionsByKey={interactionsByKey}
+          isAuthenticated={isAuthenticated}
+          onToggleBookmark={(item) =>
+            updateInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "concept_postcard",
+              resourceTitle: item.title,
+              isBookmarked: !interactionsByKey[item.resourceKey]?.is_bookmarked,
+              tabSuffix: "concept_cards",
+            })
+          }
+          onToggleComplete={(item) =>
+            updateInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "concept_postcard",
+              resourceTitle: item.title,
+              isCompleted: !interactionsByKey[item.resourceKey]?.is_completed,
+              tabSuffix: "concept_cards",
+            })
+          }
+        />
+      )}
+
+      {/* Formula Sheet */}
+      {viewMode === "formula_sheet" && (
+        <FormulaSheetPanel
+          chapterId={chapterId || "lesson"}
+          chapterTitle={lessonTitle}
+          formulas={lessonToolkit.formulas}
+          interactionsByKey={interactionsByKey}
+          isAuthenticated={isAuthenticated}
+          onToggleBookmark={(item) =>
+            updateInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "formula_sheet",
+              resourceTitle: item.title,
+              isBookmarked: !interactionsByKey[item.resourceKey]?.is_bookmarked,
+              tabSuffix: "formula_sheet",
+            })
+          }
+          onToggleComplete={(item) =>
+            updateInteraction({
+              resourceKey: item.resourceKey,
+              resourceType: "formula_sheet",
+              resourceTitle: item.title,
+              isCompleted: !interactionsByKey[item.resourceKey]?.is_completed,
+              tabSuffix: "formula_sheet",
+            })
+          }
+        />
+      )}
+
       {/* Mode 2: Interactive SVG Diagrams Gallery */}
       {viewMode === "diagrams" && (
         <div className="space-y-4">
@@ -516,40 +833,11 @@ export function StructuredLessonWorkspace({
               <NoteBlockRenderer block={item.block} blockKey={item.key} />
             </div>
           ))}
-        </div>
-      )}
-
-      {/* Mode 3: Exam Facts, Traps & Formula Reference */}
-      {viewMode === "exam_facts" && (
-        <div className="space-y-4">
-          {examFacts.map((item) => (
-            <div
-              key={item.key}
-              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D192B] p-4 sm:p-5 space-y-1.5"
-            >
-              <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-                {item.sectionTitle}
-              </p>
-              <NoteBlockRenderer block={item.block} blockKey={item.key} />
-            </div>
-          ))}
-
-          {formulas.length > 0 && (
-            <div className="space-y-3 pt-2">
-              <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white">
-                Quantitative &amp; Structural Equations ({formulas.length})
-              </h3>
-              <div className="grid sm:grid-cols-2 gap-3">
-                {formulas.map((f, i) => (
-                  <NoteBlockRenderer
-                    key={`formula-${i}`}
-                    block={f}
-                    blockKey={`formula:${i}`}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
+          <ComparisonAndFlowPanel
+            diagrams={[]}
+            flowcharts={lessonToolkit.flowcharts}
+            comparisons={lessonToolkit.comparisons}
+          />
         </div>
       )}
 
@@ -676,21 +964,48 @@ export function StructuredLessonWorkspace({
             </div>
           )}
 
-          {flashcards.length > 0 && (
+          {examFacts.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white">
-                Active Recall Flashcards ({flashcards.length})
+              <h3 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-1.5">
+                <ShieldAlert className="h-4 w-4 text-amber-600" />
+                High-Yield Exam Facts &amp; Traps ({examFacts.length})
               </h3>
-              <div className="grid sm:grid-cols-2 gap-4">
-                {flashcards.map((fc) => (
-                  <NoteBlockRenderer
-                    key={fc.key}
-                    block={fc.block}
-                    blockKey={fc.key}
-                  />
-                ))}
-              </div>
+              {examFacts.map((item) => (
+                <NoteBlockRenderer
+                  key={item.key}
+                  block={item.block}
+                  blockKey={item.key}
+                />
+              ))}
             </div>
+          )}
+
+          {lessonToolkit.flashcards.length > 0 && (
+            <InteractiveFlashcardDeck
+              cards={lessonToolkit.flashcards}
+              interactionsByKey={interactionsByKey}
+              isAuthenticated={isAuthenticated}
+              onRateConfidence={(item) =>
+                updateInteraction({
+                  resourceKey: item.resourceKey,
+                  resourceType: "flashcard",
+                  resourceTitle: item.title,
+                  confidenceRating: item.confidence,
+                  isCompleted: true,
+                  tabSuffix: "flashcards",
+                })
+              }
+              onToggleBookmark={(item) =>
+                updateInteraction({
+                  resourceKey: item.resourceKey,
+                  resourceType: "flashcard",
+                  resourceTitle: item.title,
+                  isBookmarked: !interactionsByKey[item.resourceKey]?.is_bookmarked,
+                  tabSuffix: "flashcards",
+                })
+              }
+              onSaveToRevisionDeck={saveFlashcardToDeck}
+            />
           )}
         </div>
       )}
