@@ -84,7 +84,7 @@ export const MEC_PROGRAM_GROUPS: MecProgramGroupSpec[] = [
   {
     id: "group_2_allied",
     code: "Group II",
-    shortLabel: "BAMS / MLT / MIT / Radiotherapy / BPT / B.Pharm / Optometry",
+    shortLabel: "BAMS / MLT / MIT / B.Sc. Radiotherapy Technology / BPT / B.Pharm / Optometry",
     programsLabel:
       "BAMS, B.Sc. MLT, B.Sc. MIT, B.Sc. Radiotherapy Technology, BPT, B. Pharmacy & B. Optometry",
     totalQuestions: 200,

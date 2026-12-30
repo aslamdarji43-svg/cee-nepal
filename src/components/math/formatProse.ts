@@ -12,7 +12,7 @@ function escapeHtml(raw: string): string {
  * when the surrounding UI already draws a bullet marker.
  */
 export function stripLeadingBullet(text: string): string {
-  return text.replace(/^\s*(?:(?:•|\*)\s*|-\s+)+/, "").trimStart();
+  return text.replace(/^\s*(?:•\s*|[*\-]\s+)+/, "").trimStart();
 }
 
 /**

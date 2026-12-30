@@ -1173,16 +1173,16 @@ export function renderExtraSvgDiagram(
               {show && (
                 <>
                   <text x="340" y="25" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#15803D">Cellulose Cell Wall + Middle Lamella</text>
-                  <text x="16" y="162" fontSize="10.5" fontWeight="bold" fill="#B45309">Plasmodesma</text>
+                  <text x="70" y="162" textAnchor="end" fontSize="10" fontWeight="bold" fill="#B45309">Plasmodesma</text>
                   <text x="365" y="168" textAnchor="middle" fontSize="13" fontWeight="bold" fill="#0369A1">Central Vacuole</text>
                   <text x="365" y="185" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#0284C7">(Tonoplast Membrane)</text>
                   <text x="182" y="114" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#5B21B6">Nucleus</text>
                   <text x="182" y="176" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#4C1D95">Nucleolus</text>
-                  <text x="530" y="88" fontSize="11" fontWeight="bold" fill="#065F46">Chloroplast</text>
+                  <text x="492" y="86" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#065F46">Chloroplast</text>
                   <text x="242" y="68" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#B91C1C">Mitochondrion</text>
                   <text x="148" y="232" fontSize="10.5" fontWeight="bold" fill="#1D4ED8">RER</text>
                   <text x="218" y="274" fontSize="10.5" fontWeight="bold" fill="#C2410C">Dictyosome (Golgi)</text>
-                  <text x="498" y="274" fontSize="10" fontWeight="bold" fill="#92400E">Peroxisome</text>
+                  <text x="496" y="272" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#92400E">Peroxisome</text>
                   <text x="505" y="320" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#475569">Note: Centrioles absent in higher plants</text>
                 </>
               )}

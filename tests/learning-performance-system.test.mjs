@@ -429,6 +429,10 @@ test("stripLeadingBullet and stripLeadingStepNumber eliminate duplicate list pre
   );
   assert.equal(stripLeadingBullet("- * Osmosis"), "Osmosis");
   assert.equal(
+    stripLeadingBullet("**Definition:** A **cell** is the unit of life"),
+    "**Definition:** A **cell** is the unit of life"
+  );
+  assert.equal(
     stripLeadingStepNumber("1. 1 1665 — Robert Hooke"),
     "1665 — Robert Hooke"
   );

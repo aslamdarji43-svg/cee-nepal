@@ -375,8 +375,16 @@ export function MindMapViewer({ items, onNavigateNode }: MindMapViewerProps) {
             const centerX = 420;
             const centerY = svgHeight / 2;
 
-            const truncateSvgLabel = (str: string) =>
-              str.replace(/\$|\\\(|\\\)|\\ce\{|\}/g, "").slice(0, 26);
+            const truncateSvgLabel = (str: string, maxLen = 30) => {
+              const cleaned = str
+                .replace(/\$|\\\(|\\\)|\\ce\{|\}/g, "")
+                .replace(/\*\*/g, "")
+                .trim();
+              if (cleaned.length <= maxLen) return cleaned;
+              const slice = cleaned.slice(0, maxLen - 1);
+              const lastSpace = slice.lastIndexOf(" ");
+              return `${(lastSpace > 12 ? slice.slice(0, lastSpace) : slice).trimEnd()}…`;
+            };
 
             const colorByType = (nt: MindMapNodeType) => {
               if (nt === "formula") return "#4338CA";
