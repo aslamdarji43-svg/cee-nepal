@@ -190,25 +190,29 @@ export default function HomePage() {
                 <p className="text-base text-slate-700 dark:text-slate-300 max-w-2xl leading-relaxed">
                   Prepare Physics, Chemistry, Botany, Zoology, and MAT strictly
                   according to the Medical Education Commission syllabus — with
-                  visual chapter lessons, 1-page Smart Notes, CEE 2021–2026 &amp;
-                  IOM past papers, and timed 200-question mock tests.
+                  visual chapter lessons, 1-page Smart Notes, verified past papers,
+                  and timed 200-question mock tests.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <Link
-                    href="/register?pathway=cee-mecee-bl"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] hover:opacity-95 px-5 py-3 text-sm font-semibold text-white transition-opacity"
+                    href="/sample"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#1B6B52] hover:bg-[#155742] px-5 py-3 text-sm font-semibold text-white transition-colors shadow-xs"
                   >
-                    Start Learning
+                    <BookOpen className="h-4 w-4" />
+                    Try Free Sample Lesson
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href="/sample"
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#D4CFC4] dark:border-slate-700 bg-white dark:bg-[#121C2B] hover:border-[#0F294A] px-5 py-3 text-sm font-semibold text-[#0F294A] dark:text-white transition-colors"
+                    href="/register?pathway=cee-mecee-bl"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#0F294A] dark:border-slate-600 bg-white dark:bg-[#121C2B] hover:bg-[#EEF3F9] dark:hover:bg-slate-800 px-5 py-3 text-sm font-semibold text-[#0F294A] dark:text-white transition-colors"
                   >
-                    Explore Free Lessons
+                    Get Started Free
                   </Link>
                 </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  No sign-up required to read the free Cell Biology sample notes, diagrams, and MCQs.
+                </p>
 
                 <div className="pt-4 border-t border-[#E5E2DA] dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600 dark:text-slate-300">
                   <div className="flex items-start gap-2">

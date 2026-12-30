@@ -32,6 +32,10 @@ import {
   loadCurriculumDataset,
   type SubjectStats,
 } from "@/lib/curriculum/repository";
+import {
+  loadCeeHomepageStats,
+  loadPlatformCurriculumCounts,
+} from "@/lib/curriculum/public-cee";
 
 export async function generateMetadata({
   params,
@@ -67,10 +71,12 @@ function SubjectCard({
   pathwaySlug,
   item,
   showProgress,
+  mcqCount,
 }: {
   pathwaySlug: string;
   item: SubjectStats;
   showProgress: boolean;
+  mcqCount?: number;
 }) {
   const visualMeta = getSubjectVisualMeta(item.subject.title);
   const SubIcon = visualMeta.icon;
@@ -103,14 +109,16 @@ function SubjectCard({
       </div>
 
       <div className="mt-5 pt-4 border-t border-[#EAE7DF] dark:border-slate-800 space-y-3">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
           <span>
             {item.chapterCount}{" "}
             {item.chapterCount === 1 ? "Chapter" : "Chapters"}
           </span>
-          <span>
+          <span className="tabular-nums">
             {item.topicCount} {item.topicCount === 1 ? "Topic" : "Topics"}
-            {item.lessonCount > 0
+            {typeof mcqCount === "number" && mcqCount > 0
+              ? ` · ${mcqCount.toLocaleString()} MCQs`
+              : item.lessonCount > 0
               ? ` · ${item.lessonCount} ${
                   item.lessonCount === 1 ? "Lesson" : "Lessons"
                 }`
@@ -160,11 +168,24 @@ async function PathwayDetailContent({
     userId = userResult?.data.user?.id ?? null;
   }
 
-  const dataset = await loadCurriculumDataset(userId);
+  const [dataset, ceeStats, platformCounts] = await Promise.all([
+    loadCurriculumDataset(userId),
+    slug === "cee-mecee-bl" ? loadCeeHomepageStats() : Promise.resolve(null),
+    slug === "cee-mecee-bl"
+      ? loadPlatformCurriculumCounts()
+      : Promise.resolve(null),
+  ]);
   const pathway = dataset.pathways.find((p) => p.slug === slug);
 
   if (!pathway) {
     notFound();
+  }
+
+  const ceeSubjectMcqs = new Map<string, number>();
+  if (ceeStats) {
+    for (const s of ceeStats.subjects) {
+      ceeSubjectMcqs.set(s.key, s.mcqCount);
+    }
   }
 
   const subjectStats = buildSubjectStatsForPathway(dataset, pathway.id);
@@ -247,7 +268,11 @@ async function PathwayDetailContent({
         </div>
 
         {/* Summary Metrics */}
-        <div className="mt-8 pt-6 border-t border-white/15 grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+        <div
+          className={`mt-8 pt-6 border-t border-white/15 grid grid-cols-2 ${
+            platformCounts ? "sm:grid-cols-3 lg:grid-cols-6" : "sm:grid-cols-5"
+          } gap-3 sm:gap-4`}
+        >
           <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
               <AnimatedCounter value={subjectStats.length} />
@@ -256,21 +281,39 @@ async function PathwayDetailContent({
           </div>
           <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
-              <AnimatedCounter value={totalChapters} />
+              <AnimatedCounter value={platformCounts?.ceeChapters ?? totalChapters} />
             </p>
             <p className="text-xs text-slate-200 mt-0.5">Chapters</p>
           </div>
           <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
-              <AnimatedCounter value={totalTopics} />
+              <AnimatedCounter value={platformCounts?.ceeTopics ?? totalTopics} />
             </p>
             <p className="text-xs text-slate-200 mt-0.5">Curriculum Topics</p>
           </div>
+          {platformCounts && (
+            <div className="rounded-lg bg-white/10 p-4">
+              <p className="font-display text-2xl font-extrabold">
+                <AnimatedCounter value={platformCounts.ceeVerifiedMcqs} />
+              </p>
+              <p className="text-xs text-slate-200 mt-0.5">Verified MCQs</p>
+            </div>
+          )}
           <div className="rounded-lg bg-white/10 p-4">
             <p className="font-display text-2xl font-extrabold">
-              <AnimatedCounter value={totalLessons} />
+              <AnimatedCounter
+                value={
+                  platformCounts
+                    ? platformCounts.publishedSmartNotes
+                    : totalLessons
+                }
+              />
             </p>
-            <p className="text-xs text-slate-200 mt-0.5">Published Lessons</p>
+            <p className="text-xs text-slate-200 mt-0.5">
+              {platformCounts
+                ? `Smart Notes (${totalLessons} Lesson)`
+                : "Published Lessons"}
+            </p>
           </div>
           <div className="rounded-lg bg-white/10 p-4 col-span-2 sm:col-span-1">
             <p className="font-display text-2xl font-extrabold">
@@ -302,14 +345,14 @@ async function PathwayDetailContent({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFE0D4] dark:border-emerald-800 bg-[#EDF6F2] dark:bg-emerald-950/40 px-3.5 py-2 text-xs font-semibold text-[#1B6B52] dark:text-emerald-300 hover:bg-[#E1F1EB]"
               >
                 <BookOpen className="h-3.5 w-3.5" />
-                Smart Notes (32 Ch.)
+                Smart Notes ({platformCounts?.publishedSmartNotes ?? 32} Ch.)
               </Link>
               <Link
                 href="/dashboard/syllabus"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-800/70 px-3.5 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#F3F1EC]"
               >
                 <Layers className="h-3.5 w-3.5 text-[#1B6B52] dark:text-emerald-400" />
-                MEC Micro-Syllabus (442 Concepts)
+                MEC Micro-Syllabus ({platformCounts?.ceeMicroConcepts ?? 442} Concepts)
               </Link>
               <Link
                 href="/dashboard/simulator"
@@ -481,6 +524,9 @@ async function PathwayDetailContent({
                 pathwaySlug={pathway.slug}
                 item={item}
                 showProgress={Boolean(userId)}
+                mcqCount={
+                  item.key ? ceeSubjectMcqs.get(item.key) : undefined
+                }
               />
             ))}
           </div>

@@ -266,6 +266,16 @@ html.dark .cee-shimmer::after {
   padding-bottom: 0.25rem;
 }
 
+/* Subtle micro-interaction for interactive buttons/tabs */
+button:not(:disabled):active {
+  transform: scale(0.99);
+}
+
 .katex {
   max-width: 100%;
+  font-size: 1.02em;
+}
+
+.katex-display > .katex {
+  white-space: normal;
 }

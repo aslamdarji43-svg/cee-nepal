@@ -525,7 +525,28 @@ export default async function DashboardPage({
             />
           </section>
 
-          {/* 2. CORE STUDY KPIS */}
+          {/* 2. TODAY'S STUDY PLAN (HIGHEST PRIORITY ABOVE THE FOLD) */}
+          <DailyMissionBoard
+            todayNpt={todayNpt}
+            pathwaySlug={activeSlug}
+            targetExamName={plannerData.settings.target_exam_name}
+            daysUntilExam={plannerData.daysUntilExam}
+            initialTasks={todayPlanRows}
+            pendingLessonsCount={pendingProgressUnits}
+            todayMcqsAttempted={plannerData.todayMcqsAttempted}
+            dailyMcqTarget={plannerData.settings.daily_mcq_target}
+            pendingPyqsCount={plannerData.pendingPyqsCount}
+            dueRevisionsCount={dueRevisionsCount}
+            weeklyMinutes={weeklyMinutes}
+            weeklyTargetHours={plannerData.settings.weekly_study_hours}
+            continueLearningHref={
+              continueTarget
+                ? getContinueLearningHref(continueTarget)
+                : `/pathways/${activeSlug}`
+            }
+          />
+
+          {/* 3. CORE STUDY KPIS */}
           <DashboardKpiStrip
             currentStreak={currentStreak}
             todayStudyMinutes={todayStudyMinutes}
@@ -539,14 +560,6 @@ export default async function DashboardPage({
             weeklyPoints={myRankRow ? myRankRow.total_points : null}
             unlockedBadges={unlockedBadges}
           />
-
-          {/* 3. LEARNING ACTIVITY OVERVIEW (WEEKLY BARS & CONSISTENCY HEATMAP) */}
-          <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-5">
-            <WeeklyActivityBars days={last7DaysBars} />
-            <div className="pt-4 border-t border-[#ECEAE4] dark:border-slate-800">
-              <StudyConsistencyHeatmap cells={activityCells} />
-            </div>
-          </section>
 
           {/* 4. SUBJECT-WISE PROGRESS */}
           <section className="space-y-3">
@@ -663,28 +676,7 @@ export default async function DashboardPage({
             </div>
           </section>
 
-          {/* 5. TODAY'S MISSION PERSONALIZED LEARNING HUB */}
-          <DailyMissionBoard
-            todayNpt={todayNpt}
-            pathwaySlug={activeSlug}
-            targetExamName={plannerData.settings.target_exam_name}
-            daysUntilExam={plannerData.daysUntilExam}
-            initialTasks={todayPlanRows}
-            pendingLessonsCount={pendingProgressUnits}
-            todayMcqsAttempted={plannerData.todayMcqsAttempted}
-            dailyMcqTarget={plannerData.settings.daily_mcq_target}
-            pendingPyqsCount={plannerData.pendingPyqsCount}
-            dueRevisionsCount={dueRevisionsCount}
-            weeklyMinutes={weeklyMinutes}
-            weeklyTargetHours={plannerData.settings.weekly_study_hours}
-            continueLearningHref={
-              continueTarget
-                ? getContinueLearningHref(continueTarget)
-                : `/pathways/${activeSlug}`
-            }
-          />
-
-          {/* 6. NEXT BEST ACTION RECOMMENDATIONS */}
+          {/* 5. NEXT BEST ACTION RECOMMENDATIONS */}
           {visibleActions.length > 0 && (
             <section className="space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -723,6 +715,14 @@ export default async function DashboardPage({
               </div>
             </section>
           )}
+
+          {/* 6. LEARNING ACTIVITY OVERVIEW (WEEKLY BARS & CONSISTENCY HEATMAP) */}
+          <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-5">
+            <WeeklyActivityBars days={last7DaysBars} />
+            <div className="pt-4 border-t border-[#ECEAE4] dark:border-slate-800">
+              <StudyConsistencyHeatmap cells={activityCells} />
+            </div>
+          </section>
 
           {/* 7. RECENTLY STUDIED TOPICS & TEST HISTORY */}
           <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] divide-y md:divide-y-0 md:divide-x divide-[#ECEAE4] dark:divide-slate-800 grid grid-cols-1 md:grid-cols-2">
@@ -873,65 +873,23 @@ export default async function DashboardPage({
             </div>
           </div>
 
-          {/* Card 2: Overall Question Breakdown Donut */}
-          <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[#0F294A] dark:text-white">
-                Overall Breakdown
-              </h2>
-              <Link
-                href="/dashboard/analytics"
-                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
-              >
-                Analytics →
-              </Link>
-            </div>
-
-            <OutcomeDoughnutChart
-              correct={analytics.overview.correctAnswers}
-              incorrect={analytics.overview.incorrectAnswers}
-              unanswered={analytics.overview.unansweredQuestions}
-              size={116}
-              centerTitle={`${analytics.overview.overallAccuracyPercent}%`}
-              centerSubtitle="Accuracy"
-            />
-
-            <div className="pt-3 border-t border-[#ECEAE4] dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span>Avg time/question</span>
-              <strong className="text-[#0F294A] dark:text-white tabular-nums">
-                {analytics.overview.averageTimePerQuestionSeconds}s
-              </strong>
-            </div>
-          </div>
-
-          {/* Card 3: Revision Queue, Weak Topics & Study Reminders */}
+          {/* Card 2: Due Revisions, Mistake Queue & Weak Topics */}
           <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-[#0F294A] dark:text-white flex items-center gap-1.5">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
-                Revision &amp; Weak Areas
+                Due Revisions &amp; Weak Topics
               </h2>
               <Link
-                href="/dashboard/study-tracker"
+                href="/dashboard/revision"
                 className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
               >
-                Targets
+                Open Deck →
               </Link>
             </div>
 
             <ul className="divide-y divide-[#ECEAE4] dark:divide-slate-800 text-xs">
               <li className="py-2 first:pt-0 flex items-center justify-between">
-                <Link
-                  href="/dashboard/mistakes"
-                  className="font-semibold text-[#0F294A] dark:text-white hover:underline"
-                >
-                  Mistake Notebook
-                </Link>
-                <span className="font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
-                  {unresolvedMistakesCount} active
-                </span>
-              </li>
-              <li className="py-2 flex items-center justify-between">
                 <Link
                   href="/dashboard/revision"
                   className="font-semibold text-[#0F294A] dark:text-white hover:underline"
@@ -940,6 +898,17 @@ export default async function DashboardPage({
                 </Link>
                 <span className="font-semibold text-[#1B6B52] dark:text-emerald-300 tabular-nums">
                   {dueRevisionsCount} due today
+                </span>
+              </li>
+              <li className="py-2 flex items-center justify-between">
+                <Link
+                  href="/dashboard/mistakes"
+                  className="font-semibold text-[#0F294A] dark:text-white hover:underline"
+                >
+                  Mistake Notebook
+                </Link>
+                <span className="font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                  {unresolvedMistakesCount} active
                 </span>
               </li>
               <li className="py-2 last:pb-0 flex items-center justify-between">
@@ -1019,6 +988,37 @@ export default async function DashboardPage({
                 <MessageSquare className="h-3.5 w-3.5" />
                 ({recentThreads.length})
               </Link>
+            </div>
+          </div>
+
+          {/* Card 3: Overall Question Breakdown Donut */}
+          <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#0F294A] dark:text-white">
+                Overall Breakdown
+              </h2>
+              <Link
+                href="/dashboard/analytics"
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                Analytics →
+              </Link>
+            </div>
+
+            <OutcomeDoughnutChart
+              correct={analytics.overview.correctAnswers}
+              incorrect={analytics.overview.incorrectAnswers}
+              unanswered={analytics.overview.unansweredQuestions}
+              size={116}
+              centerTitle={`${analytics.overview.overallAccuracyPercent}%`}
+              centerSubtitle="Accuracy"
+            />
+
+            <div className="pt-3 border-t border-[#ECEAE4] dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span>Avg time/question</span>
+              <strong className="text-[#0F294A] dark:text-white tabular-nums">
+                {analytics.overview.averageTimePerQuestionSeconds}s
+              </strong>
             </div>
           </div>
         </aside>

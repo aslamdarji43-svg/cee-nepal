@@ -309,6 +309,27 @@ export async function loadPlatformCurriculumCounts(): Promise<PlatformCurriculum
   };
 }
 
+export async function loadCeeChapterMcqCounts(): Promise<Record<string, number>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("curriculum", "questions", "cee-homepage");
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return {};
+
+  const { data } = await supabase.rpc("get_cee_public_subject_counts");
+  const out: Record<string, number> = {};
+  for (const row of (data ?? []) as Array<{
+    chapter_id: string | null;
+    mcq_count: number | string;
+  }>) {
+    if (!row.chapter_id) continue;
+    out[String(row.chapter_id)] =
+      (out[String(row.chapter_id)] ?? 0) + Number(row.mcq_count ?? 0);
+  }
+  return out;
+}
+
 export interface PublicTestimonialItem {
   id: string;
   displayName: string;

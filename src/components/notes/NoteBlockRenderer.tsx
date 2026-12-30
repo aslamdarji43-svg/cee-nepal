@@ -83,7 +83,13 @@ function FormulaCardView({ block }: { block: FormulaCardBlock }) {
       </h4>
 
       <div className="rounded-xl bg-white dark:bg-slate-950 border border-indigo-100 dark:border-indigo-900/60 px-4 py-3 text-center text-base font-bold text-[#0B1F3A] dark:text-white overflow-x-auto">
-        <MathText text={block.formulaLatex} />
+        <MathText
+          text={
+            /(\$|\\\(|\\\[)/.test(block.formulaLatex)
+              ? block.formulaLatex
+              : `$$${block.formulaLatex}$$`
+          }
+        />
       </div>
 
       <button
@@ -330,42 +336,42 @@ export function NoteBlockRenderer({
   switch (block.type) {
     case "bullet_card":
       return (
-        <div
-          className={`rounded-2xl border p-4 sm:p-5 space-y-2.5 shadow-sm transition-colors ${
+        <section
+          className={`py-2.5 pl-4 border-l-2 transition-colors space-y-2 ${
             isHighlighted
-              ? "border-amber-300 dark:border-amber-700 bg-amber-50/40 dark:bg-amber-950/20"
-              : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+              ? "border-amber-500 bg-amber-50/40 dark:bg-amber-950/20 pr-3 rounded-r-lg"
+              : "border-[#C8D8EA] dark:border-slate-700"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
+            <h4 className="font-display text-[15px] font-bold text-[#0F294A] dark:text-white leading-snug">
               <MathText text={block.title} />
             </h4>
             <div className="flex items-center gap-1.5">
               {block.keyTerm && (
-                <span className="rounded-full bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8] dark:text-blue-300">
+                <span className="rounded-md bg-[#EEF3F9] dark:bg-slate-800 border border-[#D4DFEA] dark:border-slate-700 px-2 py-0.5 text-[11px] font-semibold text-[#1D4E89] dark:text-sky-300">
                   <MathText text={block.keyTerm} />
                 </span>
               )}
               {highlightButton}
             </div>
           </div>
-          <ul className="space-y-1.5 text-slate-700 dark:text-slate-200">
+          <ul className="space-y-2 text-[14px] sm:text-[15px] text-slate-700 dark:text-slate-200 max-w-[70ch]">
             {block.bullets.map((b, idx) => (
-              <li key={idx} className="flex items-start gap-2 leading-relaxed">
-                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#1D4ED8] shrink-0" />
-                <span>
+              <li key={idx} className="flex items-start gap-2.5 leading-[1.65]">
+                <span className="mt-2.5 h-1.5 w-1.5 rounded-full bg-[#1B6B52] dark:bg-emerald-400 shrink-0" />
+                <span className="min-w-0">
                   <MathText text={stripLeadingBullet(b)} />
                 </span>
               </li>
             ))}
           </ul>
           {block.highlightNote && (
-            <p className="rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200/80 dark:border-blue-900 px-3 py-2 text-xs text-[#0B1F3A] dark:text-blue-100">
-              <strong>Key Point:</strong> <MathText text={block.highlightNote} />
+            <p className="rounded-lg bg-[#EDF6F2] dark:bg-[#0E2B22] border-l-4 border-[#1B6B52] px-3.5 py-2.5 text-xs sm:text-[13px] text-[#0F294A] dark:text-emerald-100 leading-relaxed max-w-[70ch]">
+              <strong>Definition / Key Point:</strong> <MathText text={block.highlightNote} />
             </p>
           )}
-        </div>
+        </section>
       );
 
     case "step_by_step":
@@ -526,10 +532,10 @@ export function NoteBlockRenderer({
       const isTrap = block.category === "trap" || block.category === "confusion";
       return (
         <div
-          className={`rounded-2xl border p-4 sm:p-5 space-y-2.5 ${
+          className={`rounded-r-xl border border-l-4 p-4 sm:p-5 space-y-2.5 ${
             isTrap
-              ? "border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/25"
-              : "border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20"
+              ? "border-amber-200 border-l-amber-600 dark:border-amber-800/70 dark:border-l-amber-400 bg-amber-50/60 dark:bg-amber-950/20"
+              : "border-[#C7E2D6] border-l-[#1B6B52] dark:border-emerald-900/70 dark:border-l-emerald-400 bg-[#EDF6F2]/70 dark:bg-[#0E2B22]/60"
           }`}
         >
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">

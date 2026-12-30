@@ -19,6 +19,9 @@ export interface SubjectChapterCardItem {
   title: string;
   description: string;
   topicCount: number;
+  lessonCount?: number;
+  mcqCount?: number;
+  materialCount?: number;
   status: "completed" | "in_progress" | "not_started";
   mecWeight?: number;
   hasSmartNote?: boolean;
@@ -237,14 +240,30 @@ export function SubjectChaptersExplorer({
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       {item.description}
                     </p>
+                    <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-[#FAF9F6] dark:bg-slate-900 border border-[#E5E2DA] dark:border-slate-800 px-2 py-0.5">
+                        <BookOpen className="h-3 w-3 text-[#1B6B52] dark:text-emerald-400" />
+                        {item.topicCount} {item.topicCount === 1 ? "Topic" : "Topics"}
+                      </span>
+                      {typeof item.mcqCount === "number" && item.mcqCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#EEF3F9] dark:bg-slate-800 px-2 py-0.5 text-[#0F294A] dark:text-sky-300">
+                          {item.mcqCount} MCQs
+                        </span>
+                      )}
+                      {typeof item.lessonCount === "number" && item.lessonCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#EDF6F2] dark:bg-emerald-950/50 px-2 py-0.5 text-[#155742] dark:text-emerald-300">
+                          {item.lessonCount} {item.lessonCount === 1 ? "Lesson" : "Lessons"}
+                        </span>
+                      )}
+                      {typeof item.materialCount === "number" && item.materialCount > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#FAF9F6] dark:bg-slate-900 border border-[#E5E2DA] dark:border-slate-800 px-2 py-0.5">
+                          {item.materialCount} {item.materialCount === 1 ? "PDF" : "PDFs"}
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2.5 shrink-0">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
-                      <BookOpen className="h-3.5 w-3.5 text-[#1B6B52] dark:text-emerald-400" />
-                      {item.topicCount}{" "}
-                      {item.topicCount === 1 ? "Topic" : "Topics"}
-                    </span>
                     <div className="flex flex-wrap items-center gap-2">
                       {isCee && item.hasSmartNote && (
                         <Link
@@ -259,7 +278,11 @@ export function SubjectChaptersExplorer({
                         href={`/pathways/${pathwaySlug}/chapters/${item.id}`}
                         className="inline-flex items-center gap-1 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
                       >
-                        Open Chapter
+                        {item.status === "in_progress"
+                          ? "Continue"
+                          : item.status === "completed"
+                          ? "Review"
+                          : "Start"}
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>

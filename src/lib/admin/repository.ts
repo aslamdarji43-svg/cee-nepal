@@ -17,6 +17,9 @@ export interface AdminOverviewData {
   totalUnverifiedQuestions: number;
   totalExams: number;
   totalLessons: number;
+  totalPublishedLessons: number;
+  totalSmartNotes: number;
+  totalCeeVerifiedMcqs: number;
   totalAttempts: number;
   recentStudents: Pick<
     StudentProfile,
@@ -55,6 +58,9 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
     totalUnverifiedQuestions: 0,
     totalExams: 0,
     totalLessons: 0,
+    totalPublishedLessons: 0,
+    totalSmartNotes: 0,
+    totalCeeVerifiedMcqs: 0,
     totalAttempts: 0,
     recentStudents: [],
     recentUploads: [],
@@ -84,6 +90,9 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
     unverifiedQCountRes,
     examsCountRes,
     lessonsCountRes,
+    publishedLessonsCountRes,
+    smartNotesCountRes,
+    platformCountsRes,
     attemptsCountRes,
     recentStudentsRes,
     recentUploadsRes,
@@ -120,6 +129,15 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       .eq("is_archived", false),
     supabase.from("exams").select("id", { count: "exact", head: true }),
     supabase.from("lessons").select("id", { count: "exact", head: true }),
+    supabase
+      .from("lessons")
+      .select("id", { count: "exact", head: true })
+      .eq("is_published", true),
+    supabase
+      .from("chapter_smart_notes")
+      .select("id", { count: "exact", head: true })
+      .eq("is_published", true),
+    supabase.rpc("get_platform_curriculum_counts"),
     supabase.from("exam_attempts").select("id", { count: "exact", head: true }),
     supabase
       .from("profiles")
@@ -182,6 +200,10 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
       .limit(12),
   ]);
 
+  const platformRow = Array.isArray(platformCountsRes.data)
+    ? platformCountsRes.data[0]
+    : platformCountsRes.data;
+
   return {
     totalStudents: studentsCountRes.count ?? 0,
     totalMaterials: materialsCountRes.count ?? 0,
@@ -191,6 +213,11 @@ export async function loadAdminOverviewData(): Promise<AdminOverviewData> {
     totalUnverifiedQuestions: unverifiedQCountRes.count ?? 0,
     totalExams: examsCountRes.count ?? 0,
     totalLessons: lessonsCountRes.count ?? 0,
+    totalPublishedLessons:
+      Number(platformRow?.platform_lessons ?? publishedLessonsCountRes.count ?? 0),
+    totalSmartNotes:
+      Number(platformRow?.published_smart_notes ?? smartNotesCountRes.count ?? 0),
+    totalCeeVerifiedMcqs: Number(platformRow?.cee_verified_mcqs ?? 0),
     totalAttempts: attemptsCountRes.count ?? 0,
     recentStudents: (recentStudentsRes.data ?? []) as AdminOverviewData["recentStudents"],
     recentUploads: (recentUploadsRes.data ?? []) as LessonResourceRecord[],

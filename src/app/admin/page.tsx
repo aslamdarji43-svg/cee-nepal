@@ -152,10 +152,10 @@ export default async function AdminPage() {
         >
           <ShieldCheck className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
           <p className="text-2xl font-bold text-[#0F294A] dark:text-white mt-3 tabular-nums">
-            {overview.totalPublishedQuestions}
+            {overview.totalCeeVerifiedMcqs || overview.totalPublishedQuestions}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
-            Published Questions
+            Verified CEE MCQs ({overview.totalPublishedQuestions} Total Published)
           </p>
         </Link>
 
@@ -213,11 +213,11 @@ export default async function AdminPage() {
 
         <div className="rounded-xl bg-white dark:bg-[#121C2B] border border-[#E5E2DA] dark:border-slate-800 p-5">
           <ClipboardCheck className="h-5 w-5 text-[#1D4ED8] dark:text-cyan-300" />
-          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3">
+          <p className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-3 tabular-nums">
             {overview.totalAttempts}
           </p>
           <p className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-0.5">
-            Exam Attempts ({overview.totalLessons} Lessons)
+            Exam Attempts &bull; {overview.totalPublishedLessons} Pub Lessons &bull; {overview.totalSmartNotes} Notes
           </p>
         </div>
       </section>

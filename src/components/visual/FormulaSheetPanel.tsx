@@ -207,8 +207,14 @@ export function FormulaSheetPanel({
               </div>
 
               {/* Main Equation Box + Copy */}
-              <div className="relative rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-[#F8FAFF] dark:bg-slate-950 px-4 py-3.5 text-center text-base sm:text-lg font-bold text-[#0F294A] dark:text-white overflow-x-auto">
-                <MathText text={f.formulaLatex} />
+              <div className="relative rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-[#F8FAFF] dark:bg-slate-950 px-4 py-3.5 pr-20 sm:pr-24 text-center text-base sm:text-lg font-bold text-[#0F294A] dark:text-white overflow-x-auto">
+                <MathText
+                  text={
+                    /(\$|\\\(|\\\[)/.test(f.formulaLatex)
+                      ? f.formulaLatex
+                      : `$$${f.formulaLatex}$$`
+                  }
+                />
                 <button
                   type="button"
                   onClick={() => handleCopyFormula(item.resourceKey, f.formulaLatex)}

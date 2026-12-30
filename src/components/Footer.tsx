@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Globe, Mail, MessageCircle, MessageSquare, PlayCircle } from "lucide-react";
+import { Globe, Mail, MessageCircle, MessageSquare } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { SUPPORT_CONTACTS } from "@/data/support";
 
@@ -49,15 +49,6 @@ export function Footer() {
                 <MessageSquare className="h-3.5 w-3.5 text-emerald-300" />
                 Student Forum
               </Link>
-              <a
-                href="https://www.youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="YouTube"
-                className="inline-flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 p-2 text-slate-300 hover:text-white transition-colors"
-              >
-                <PlayCircle className="h-4 w-4" />
-              </a>
               <a
                 href="https://cee-nepal.vercel.app"
                 aria-label="Website"

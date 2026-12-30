@@ -2,9 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  ArrowRight,
   ChevronRight,
   Download,
   FileText,
+  PlayCircle,
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -24,6 +26,7 @@ import {
   loadCurriculumDataset,
   loadPublishedSmartNoteChapterSlugs,
 } from "@/lib/curriculum/repository";
+import { loadCeeChapterMcqCounts } from "@/lib/curriculum/public-cee";
 
 async function SubjectDetailContent({
   params,
@@ -40,9 +43,12 @@ async function SubjectDetailContent({
   const userResult = supabase ? await supabase.auth.getUser() : null;
   const userId = userResult?.data.user?.id ?? null;
 
-  const [dataset, smartNoteSlugs] = await Promise.all([
+  const [dataset, smartNoteSlugs, ceeChapterMcqs] = await Promise.all([
     loadCurriculumDataset(userId),
     loadPublishedSmartNoteChapterSlugs(),
+    slug === "cee-mecee-bl"
+      ? loadCeeChapterMcqCounts()
+      : Promise.resolve({} as Record<string, number>),
   ]);
   const pathway = dataset.pathways.find((p) => p.slug === slug);
   const subject = dataset.subjects.find(
@@ -91,12 +97,34 @@ async function SubjectDetailContent({
   const progressPercent =
     progressUnits > 0 ? Math.round((completedUnits / progressUnits) * 100) : 0;
 
+  const materialCountByChapter = new Map<string, number>();
+  for (const r of subjectMaterials) {
+    if (!r.chapter_id) continue;
+    materialCountByChapter.set(
+      r.chapter_id,
+      (materialCountByChapter.get(r.chapter_id) ?? 0) + 1
+    );
+  }
+
+  const totalSubjectMcqs = chapters.reduce(
+    (sum, c) => sum + (ceeChapterMcqs[c.chapter.id] ?? 0),
+    0
+  );
+  const continuationChapter =
+    chapters.find((c) => c.status === "in_progress") ??
+    chapters.find((c) => c.status === "not_started") ??
+    chapters[0] ??
+    null;
+
   const explorerItems: SubjectChapterCardItem[] = chapters.map((c) => ({
     id: c.chapter.id,
     slug: c.chapter.slug,
     title: c.chapter.title,
     description: c.chapter.description,
     topicCount: c.topicCount,
+    lessonCount: c.lessonCount,
+    mcqCount: ceeChapterMcqs[c.chapter.id] ?? 0,
+    materialCount: materialCountByChapter.get(c.chapter.id) ?? 0,
     status: c.status,
     mecWeight: c.chapter.mec_question_weight ?? 0,
     hasSmartNote: smartNoteSlugs.has(c.chapter.slug),
@@ -161,14 +189,40 @@ async function SubjectDetailContent({
                 )}
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#0F294A] dark:text-white">
-                {subject.title}
+                {activeBranch === "botany"
+                  ? "Botany (CEE Biology)"
+                  : activeBranch === "zoology"
+                  ? "Zoology (CEE Biology)"
+                  : subject.title}
               </h1>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                 {subject.description}
               </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {continuationChapter && (
+                  <Link
+                    href={`/pathways/${pathway.slug}/chapters/${continuationChapter.chapter.id}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-4 py-2 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
+                  >
+                    <PlayCircle className="h-3.5 w-3.5" />
+                    {continuationChapter.status === "in_progress"
+                      ? `Continue: ${continuationChapter.chapter.title}`
+                      : `Start: ${continuationChapter.chapter.title}`}
+                  </Link>
+                )}
+                {totalSubjectMcqs > 0 && (
+                  <Link
+                    href="/dashboard/practice"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:border-[#0F294A]"
+                  >
+                    Practice {totalSubjectMcqs.toLocaleString()} MCQs
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+              </div>
             </div>
 
-            <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-900/90 border border-[#E5E2DA] dark:border-slate-800 p-4 min-w-[240px] flex items-center gap-4">
+            <div className="rounded-xl bg-[#FAF9F6] dark:bg-slate-900/90 border border-[#E5E2DA] dark:border-slate-800 p-4 min-w-[260px] flex items-center gap-4">
               <CircularProgressRing
                 percent={userId ? progressPercent : 0}
                 size={68}
@@ -179,9 +233,11 @@ async function SubjectDetailContent({
               />
               <div className="flex-1 space-y-2 min-w-0">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-400">
-                  <span>{actualLessonCount > 0 ? "Published Lessons" : "Topics"}</span>
+                  <span>{chapters.length} Chapters &bull; {totalTopics} Topics</span>
                   <span className="text-[#0F294A] dark:text-white font-bold tabular-nums">
-                    {actualLessonCount > 0 ? actualLessonCount : totalTopics}
+                    {totalSubjectMcqs > 0
+                      ? `${totalSubjectMcqs} MCQs`
+                      : `${actualLessonCount} Lessons`}
                   </span>
                 </div>
                 <AnimatedProgressBar
@@ -190,7 +246,8 @@ async function SubjectDetailContent({
                 />
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {completedUnits}/{progressUnits}{" "}
-                  {actualLessonCount > 0 ? "lessons" : "topics"} complete · {totalTopics} topics
+                  {actualLessonCount > 0 ? "lessons" : "topics"} complete
+                  {subjectMaterials.length > 0 ? ` · ${subjectMaterials.length} PDFs` : ""}
                 </p>
               </div>
             </div>

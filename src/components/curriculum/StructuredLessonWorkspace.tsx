@@ -732,8 +732,8 @@ export function StructuredLessonWorkspace({
             </div>
           </aside>
 
-          {/* Center Distraction-Free Reading Stream (<72ch comfortable prose measure) */}
-          <div className="lg:col-span-9 xl:col-span-6 space-y-4 min-w-0">
+          {/* Center Distraction-Free Digital Textbook Reading Stream (~68ch comfortable measure) */}
+          <div className="lg:col-span-9 space-y-5 min-w-0">
             {sections.map((sec) => {
               const isCollapsed = collapsedIds.has(sec.id);
               const meta =
@@ -743,7 +743,7 @@ export function StructuredLessonWorkspace({
                 <article
                   id={`lesson-sec-${sec.id}`}
                   key={sec.id}
-                  className="scroll-mt-20 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 sm:p-6 shadow-sm space-y-4"
+                  className="scroll-mt-20 rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#0D192B] p-5 sm:p-7 shadow-xs space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1">
@@ -759,11 +759,11 @@ export function StructuredLessonWorkspace({
                           </span>
                         )}
                       </div>
-                      <h2 className="font-display text-lg sm:text-xl font-bold text-[#0F294A] dark:text-white">
+                      <h2 className="font-display text-lg sm:text-xl font-bold text-[#0F294A] dark:text-white tracking-tight">
                         {sec.title}
                       </h2>
                       {sec.subtitle && (
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-[68ch]">
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-[68ch] leading-relaxed">
                           {sec.subtitle}
                         </p>
                       )}
@@ -790,7 +790,7 @@ export function StructuredLessonWorkspace({
                   </div>
 
                   {!isCollapsed && (
-                    <div className="space-y-5 pt-3 border-t border-[#ECEAE4] dark:border-slate-800">
+                    <div className="space-y-5 pt-4 border-t border-[#ECEAE4] dark:border-slate-800">
                       {sec.content_blocks.map((block, bIdx) => (
                         <NoteBlockRenderer
                           key={`${sec.id}-${bIdx}`}
@@ -804,59 +804,6 @@ export function StructuredLessonWorkspace({
               );
             })}
           </div>
-
-          {/* Right Contextual Learning Tools & Quick Recall Rail */}
-          <aside className="hidden xl:block xl:col-span-3 xl:sticky xl:top-6 space-y-4">
-            <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-4 space-y-3">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Study Tools
-              </p>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-900 border border-[#ECEAE4] dark:border-slate-800 p-2.5">
-                  <p className="text-[10px] text-slate-500">Diagrams</p>
-                  <p className="font-bold text-[#0F294A] dark:text-white tabular-nums">
-                    {diagramItems.length}
-                  </p>
-                </div>
-                <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-900 border border-[#ECEAE4] dark:border-slate-800 p-2.5">
-                  <p className="text-[10px] text-slate-500">Flashcards</p>
-                  <p className="font-bold text-[#1B6B52] dark:text-emerald-300 tabular-nums">
-                    {lessonToolkit.flashcards.length}
-                  </p>
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                {lessonToolkit.mindMaps.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setViewMode("mind_map")}
-                    className="w-full rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3 py-2 text-left text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
-                  >
-                    Mind Map View →
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setViewMode("revision")}
-                  className="w-full rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-3 py-2 text-left text-xs font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#FAF9F6] dark:hover:bg-slate-800"
-                >
-                  Quick 1-Page Sheet →
-                </button>
-              </div>
-            </div>
-
-            {examFacts.length > 0 && (
-              <div className="rounded-xl border border-amber-200/80 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/20 p-4 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                  <ShieldAlert className="h-3.5 w-3.5" />
-                  Exam Traps ({examFacts.length})
-                </p>
-                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                  Review all {examFacts.length} exam trap callouts inside Quick Revision after finishing the sections.
-                </p>
-              </div>
-            )}
-          </aside>
         </div>
       )}
 

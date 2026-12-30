@@ -5,9 +5,16 @@ import { formatProseSegment } from "./formatProse.ts";
 const MATH_TOKEN_REGEX =
   /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$(?:\\.|[^$\n])+?\$|\\\((?:\\.|[^)\n])+?\\\))/g;
 
+function normalizeKatexExpr(expr: string): string {
+  return expr
+    .trim()
+    .replace(/\\degree\b/g, "^{\\circ}");
+}
+
 function renderSafeKatexExpr(expr: string, isDisplay: boolean): string {
+  const cleaned = normalizeKatexExpr(expr);
   try {
-    const rendered = katex.renderToString(expr.trim(), {
+    const rendered = katex.renderToString(cleaned, {
       displayMode: isDisplay,
       throwOnError: true,
       strict: false,
@@ -15,9 +22,9 @@ function renderSafeKatexExpr(expr: string, isDisplay: boolean): string {
     });
     return isDisplay
       ? `<div class="overflow-x-auto max-w-full py-1">${rendered}</div>`
-      : rendered;
+      : `<span class="inline-block max-w-full overflow-x-auto align-middle">${rendered}</span>`;
   } catch {
-    const safeExpr = expr
+    const safeExpr = cleaned
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
