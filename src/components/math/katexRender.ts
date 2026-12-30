@@ -21,8 +21,8 @@ function renderSafeKatexExpr(expr: string, isDisplay: boolean): string {
       trust: false,
     });
     return isDisplay
-      ? `<div class="overflow-x-auto max-w-full py-1">${rendered}</div>`
-      : `<span class="inline-block max-w-full overflow-x-auto align-middle">${rendered}</span>`;
+      ? `<div class="overflow-x-auto overflow-y-hidden max-w-full py-1">${rendered}</div>`
+      : `<span class="inline-block max-w-full overflow-x-auto overflow-y-hidden align-baseline leading-normal py-0.5">${rendered}</span>`;
   } catch {
     const safeExpr = cleaned
       .replace(/&/g, "&amp;")
