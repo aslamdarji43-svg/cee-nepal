@@ -204,10 +204,10 @@ export function FormulaSheetPanel({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                    {f.subtopic}
+                    <MathText text={f.subtopic} />
                   </span>
                   <h3 className="font-display text-base sm:text-lg font-bold text-[#0F294A] dark:text-white mt-0.5">
-                    {f.formulaName}
+                    <MathText text={f.formulaName} />
                   </h3>
                 </div>
 
@@ -258,9 +258,19 @@ export function FormulaSheetPanel({
                   <div className="rounded-xl border border-[#C7E2D6] dark:border-emerald-800 bg-[#EDF6F2]/50 dark:bg-[#0E2B22]/40 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#155742] dark:text-emerald-300">
-                        {rotated.length >= 2
-                          ? `Select the matching equation for "${f.formulaName}":`
-                          : `Recall equation for "${f.formulaName}" before revealing:`}
+                        {rotated.length >= 2 ? (
+                          <>
+                            Select the matching equation for &ldquo;
+                            <MathText text={f.formulaName} />
+                            &rdquo;:
+                          </>
+                        ) : (
+                          <>
+                            Recall equation for &ldquo;
+                            <MathText text={f.formulaName} />
+                            &rdquo; before revealing:
+                          </>
+                        )}
                       </span>
                       <button
                         type="button"
