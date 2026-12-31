@@ -86,6 +86,9 @@ export const VALID_SVG_DIAGRAM_KEYS: SvgDiagramKey[] = [
   "prokaryotic_cell_structure",
   "fluid_mosaic_membrane",
   "er_golgi_endomembrane",
+  "mitosis_vs_meiosis",
+  "physics_mechanics_cheat_sheet",
+  "motion_graphs_poster",
 ];
 
 export const VALID_BLOCK_TYPES = new Set<SmartNoteBlock["type"]>([

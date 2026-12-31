@@ -76,7 +76,10 @@ export type SvgDiagramKey =
   | "animal_cell_structure"
   | "prokaryotic_cell_structure"
   | "fluid_mosaic_membrane"
-  | "er_golgi_endomembrane";
+  | "er_golgi_endomembrane"
+  | "mitosis_vs_meiosis"
+  | "physics_mechanics_cheat_sheet"
+  | "motion_graphs_poster";
 
 export interface BulletCardBlock {
   type: "bullet_card";

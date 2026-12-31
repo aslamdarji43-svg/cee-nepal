@@ -23,6 +23,7 @@ import {
   stripLeadingStepNumber,
 } from "@/components/math/formatProse";
 import { MathText } from "@/components/math/MathText";
+import { ComparisonPosterCard } from "@/components/visual/ComparisonPosterCard";
 import { NoteFlowchart } from "./NoteFlowchart";
 import { BuiltinSvgDiagram, UploadedDiagramViewer } from "./SvgDiagramRegistry";
 
@@ -484,52 +485,12 @@ export function NoteBlockRenderer({
 
     case "comparison_table":
       return (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 shadow-sm">
-          <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-            <MathText text={block.title} />
-          </h4>
-          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table className="min-w-full text-xs text-left">
-              <thead className="bg-[#0B1F3A] text-white">
-                <tr>
-                  {block.headers.map((h, i) => (
-                    <th key={i} className="px-3.5 py-2.5 font-bold whitespace-nowrap">
-                      <MathText text={h} />
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {block.rows.map((row, rIdx) => (
-                  <tr
-                    key={rIdx}
-                    className={
-                      rIdx % 2 === 0
-                        ? "bg-white dark:bg-slate-900"
-                        : "bg-slate-50/70 dark:bg-slate-950/50"
-                    }
-                  >
-                    {row.map((cell, cIdx) => (
-                      <td
-                        key={cIdx}
-                        className={`px-3.5 py-2.5 text-slate-700 dark:text-slate-200 ${
-                          cIdx === 0 ? "font-bold text-[#0B1F3A] dark:text-white" : ""
-                        }`}
-                      >
-                        <MathText text={cell} />
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {block.caption && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-              <MathText text={block.caption} />
-            </p>
-          )}
-        </div>
+        <ComparisonPosterCard
+          title={block.title}
+          headers={block.headers}
+          rows={block.rows}
+          caption={block.caption}
+        />
       );
 
     case "flowchart":

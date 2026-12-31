@@ -48,6 +48,7 @@ import { ConceptPostcardGrid } from "@/components/visual/ConceptPostcardGrid";
 import { FormulaSheetPanel } from "@/components/visual/FormulaSheetPanel";
 import { InteractiveFlashcardDeck } from "@/components/visual/InteractiveFlashcardDeck";
 import { ComparisonAndFlowPanel } from "@/components/visual/ComparisonAndFlowPanel";
+import { AnimatedMotionGraphsLab } from "@/components/visual/AnimatedMotionGraphsLab";
 import { buildChapterVisualToolkit } from "@/lib/learning/visual-synthesizer";
 import { enqueueProgressSync } from "@/lib/pwa/offline-vault";
 import {
@@ -81,7 +82,8 @@ type SmartNoteViewMode =
   | "traps"
   | "exam_focus"
   | "revision"
-  | "practice";
+  | "practice"
+  | "graphs_lab";
 
 const VALID_INITIAL_TABS = new Set<SmartNoteViewMode>([
   "focus",
@@ -100,6 +102,7 @@ const VALID_INITIAL_TABS = new Set<SmartNoteViewMode>([
   "exam_focus",
   "revision",
   "practice",
+  "graphs_lab",
 ]);
 
 interface ChapterSmartNotesReaderProps {
@@ -789,6 +792,17 @@ export function ChapterSmartNotesReader({
                   Flowcharts ({toolkit.flowcharts.length})
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setViewMode("graphs_lab")}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "graphs_lab"
+                    ? "bg-[#0F294A] text-white dark:bg-[#1B6B52]"
+                    : "text-[#0F294A] dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                Graphs &amp; Animations
+              </button>
               {toolkit.flashcards.length > 0 && (
                 <button
                   type="button"
@@ -1021,6 +1035,12 @@ export function ChapterSmartNotesReader({
             viewMode === "flowcharts"
               ? viewMode
               : "all"
+          }
+        />
+      ) : viewMode === "graphs_lab" ? (
+        <AnimatedMotionGraphsLab
+          defaultScenario={
+            chapter.mec_section === "chemistry" ? "first_order" : "accelerate"
           }
         />
       ) : viewMode === "mnemonics" ? (() => {

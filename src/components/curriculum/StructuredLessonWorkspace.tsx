@@ -30,6 +30,7 @@ import { ConceptPostcardGrid } from "@/components/visual/ConceptPostcardGrid";
 import { FormulaSheetPanel } from "@/components/visual/FormulaSheetPanel";
 import { InteractiveFlashcardDeck } from "@/components/visual/InteractiveFlashcardDeck";
 import { ComparisonAndFlowPanel } from "@/components/visual/ComparisonAndFlowPanel";
+import { AnimatedMotionGraphsLab } from "@/components/visual/AnimatedMotionGraphsLab";
 import { useVisualInteractions } from "@/components/visual/useVisualInteractions";
 import { buildChapterVisualToolkit } from "@/lib/learning/visual-synthesizer";
 import { startConfiguredExamAction } from "@/app/dashboard/practice/actions";
@@ -158,12 +159,15 @@ export function StructuredLessonWorkspace({
   const [viewMode, setViewMode] = useState<
     | "overview"
     | "sections"
-    | "mind_map"
-    | "concept_cards"
-    | "formula_sheet"
     | "diagrams"
-    | "practice"
+    | "mind_map"
+    | "comparisons"
+    | "formula_sheet"
+    | "concept_cards"
     | "revision"
+    | "flowcharts"
+    | "practice"
+    | "graphs_lab"
   >("sections");
 
   const lessonToolkit = useMemo(() => {
@@ -257,6 +261,33 @@ export function StructuredLessonWorkspace({
               ...synthesizedFromLesson.flashcards,
             ]
           : providedToolkit.flashcards,
+      comparisons:
+        synthesizedFromLesson.comparisons.length > 0
+          ? [
+              ...providedToolkit.comparisons.filter(
+                (c) => c.sourceOrigin === "admin_cms"
+              ),
+              ...synthesizedFromLesson.comparisons,
+            ]
+          : providedToolkit.comparisons,
+      flowcharts:
+        synthesizedFromLesson.flowcharts.length > 0
+          ? [
+              ...providedToolkit.flowcharts.filter(
+                (fl) => fl.sourceOrigin === "admin_cms"
+              ),
+              ...synthesizedFromLesson.flowcharts,
+            ]
+          : providedToolkit.flowcharts,
+      diagrams:
+        synthesizedFromLesson.diagrams.length > 0
+          ? [
+              ...providedToolkit.diagrams.filter(
+                (d) => d.sourceOrigin === "admin_cms"
+              ),
+              ...synthesizedFromLesson.diagrams,
+            ]
+          : providedToolkit.diagrams,
       hasFormulaSheet:
         providedToolkit.hasFormulaSheet || synthesizedFromLesson.hasFormulaSheet,
       hasDiagramsOrFlows:
@@ -483,7 +514,7 @@ export function StructuredLessonWorkspace({
           )}
       </section>
 
-      {/* Workspace Mode Tabs (Overview, Learn, Mind Map, Concept Cards, Formula Sheet, Diagrams, Practice, Quick Revision) */}
+      {/* Workspace Mode Tabs (Aligned to Learning Priority 1–10) */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E2DA] dark:border-slate-800 pb-3">
         <div className="flex flex-wrap gap-1.5 w-full lg:w-auto">
           <button
@@ -511,6 +542,21 @@ export function StructuredLessonWorkspace({
             Learn ({sections.length})
           </button>
 
+          {(diagramItems.length > 0 || lessonToolkit.diagrams.length > 0) && (
+            <button
+              type="button"
+              onClick={() => setViewMode("diagrams")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                viewMode === "diagrams"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+              }`}
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              Diagrams ({Math.max(diagramItems.length, lessonToolkit.diagrams.length)})
+            </button>
+          )}
+
           {lessonToolkit.mindMaps.length > 0 && (
             <button
               type="button"
@@ -526,18 +572,17 @@ export function StructuredLessonWorkspace({
             </button>
           )}
 
-          {lessonToolkit.conceptPostcards.length > 0 && (
+          {lessonToolkit.comparisons.length > 0 && (
             <button
               type="button"
-              onClick={() => setViewMode("concept_cards")}
+              onClick={() => setViewMode("comparisons")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                viewMode === "concept_cards"
+                viewMode === "comparisons"
                   ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
                   : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              Concept Cards ({lessonToolkit.conceptPostcards.length})
+              Comparisons ({lessonToolkit.comparisons.length})
             </button>
           )}
 
@@ -556,18 +601,45 @@ export function StructuredLessonWorkspace({
             </button>
           )}
 
-          {(diagramItems.length > 0 || lessonToolkit.hasDiagramsOrFlows) && (
+          {lessonToolkit.conceptPostcards.length > 0 && (
             <button
               type="button"
-              onClick={() => setViewMode("diagrams")}
+              onClick={() => setViewMode("concept_cards")}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-                viewMode === "diagrams"
+                viewMode === "concept_cards"
                   ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
                   : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
               }`}
             >
-              <ImageIcon className="h-3.5 w-3.5" />
-              Diagrams ({diagramItems.length})
+              <Sparkles className="h-3.5 w-3.5" />
+              Concept Cards ({lessonToolkit.conceptPostcards.length})
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setViewMode("revision")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+              viewMode === "revision"
+                ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            Quick Revision
+          </button>
+
+          {lessonToolkit.flowcharts.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setViewMode("flowcharts")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
+                viewMode === "flowcharts"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
+              }`}
+            >
+              Flowcharts ({lessonToolkit.flowcharts.length})
             </button>
           )}
 
@@ -588,15 +660,14 @@ export function StructuredLessonWorkspace({
 
           <button
             type="button"
-            onClick={() => setViewMode("revision")}
+            onClick={() => setViewMode("graphs_lab")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors ${
-              viewMode === "revision"
+              viewMode === "graphs_lab"
                 ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
                 : "border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] text-slate-700 dark:text-slate-300"
             }`}
           >
-            <Layers className="h-3.5 w-3.5" />
-            Quick Revision
+            Graphs &amp; Animations
           </button>
         </div>
 
@@ -626,31 +697,52 @@ export function StructuredLessonWorkspace({
         </p>
       )}
 
-      {/* Mode 0: Overview */}
+      {/* Mode 0: Overview + Priority 1–10 Learning Resource Directory */}
       {viewMode === "overview" && (
-        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-4">
-          <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
-            {lessonTitle} — Visual Resource Roadmap
-          </h2>
-          <div className="grid sm:grid-cols-3 gap-3 text-xs">
-            <div className="rounded-lg border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-3.5">
-              <p className="font-semibold text-slate-500">Lesson Sections</p>
-              <p className="text-lg font-bold text-[#0F294A] dark:text-white mt-0.5">
-                {sections.length} Sections
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-3.5">
-              <p className="font-semibold text-slate-500">Concept Cards &amp; Visuals</p>
-              <p className="text-lg font-bold text-[#155742] dark:text-emerald-400 mt-0.5">
-                {lessonToolkit.conceptPostcards.length} Cards &bull; {diagramItems.length} Diagrams
-              </p>
-            </div>
-            <div className="rounded-lg border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-3.5">
-              <p className="font-semibold text-slate-500">Active Recall &amp; MCQs</p>
-              <p className="text-lg font-bold text-[#0F294A] dark:text-white mt-0.5">
-                {lessonToolkit.flashcards.length} Flashcards &bull; {practiceQuestions.length} MCQs
-              </p>
-            </div>
+        <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
+              {lessonTitle} — Priority 1–10 Visual Learning Roadmap
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Follow resources in recommended pedagogical order from Foundation concepts to Interactive Relationship Graphs.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+            {[
+              { p: 1, title: "Detailed Chapter Lesson", goal: "Foundation", mode: "sections" as const, count: `${sections.length} sections` },
+              { p: 2, title: "Scientific Diagrams", goal: "Visual understanding", mode: "diagrams" as const, count: `${Math.max(diagramItems.length, lessonToolkit.diagrams.length)} visuals` },
+              { p: 3, title: "Mind Maps", goal: "Concept connections", mode: "mind_map" as const, count: `${lessonToolkit.mindMaps.length} map` },
+              { p: 4, title: "Comparison Cards", goal: "Avoid confusion", mode: "comparisons" as const, count: `${lessonToolkit.comparisons.length} posters` },
+              { p: 5, title: "Formula Sheets", goal: "Numerical preparation", mode: "formula_sheet" as const, count: `${lessonToolkit.formulas.length} formulas` },
+              { p: 6, title: "Visual Postcards", goal: "Quick revision", mode: "concept_cards" as const, count: `${lessonToolkit.conceptPostcards.length} cards` },
+              { p: 7, title: "Flashcards", goal: "Long-term retention", mode: "revision" as const, count: `${lessonToolkit.flashcards.length} cards` },
+              { p: 8, title: "Flowcharts", goal: "Understand processes", mode: "flowcharts" as const, count: `${lessonToolkit.flowcharts.length} flows` },
+              { p: 9, title: "Interactive Quizzes", goal: "Check understanding", mode: "practice" as const, count: `${practiceQuestions.length} MCQs` },
+              { p: 10, title: "Graphs & Animations", goal: "Understand relationships", mode: "graphs_lab" as const, count: "Live simulator" },
+            ].map((item) => (
+              <button
+                key={item.p}
+                type="button"
+                onClick={() => setViewMode(item.mode)}
+                className="text-left rounded-xl border border-[#ECEAE4] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-3 hover:border-[#0F294A] dark:hover:border-emerald-500 transition-colors space-y-1"
+              >
+                <div className="flex items-center justify-between gap-1">
+                  <span className="rounded bg-[#0F294A] dark:bg-[#1B6B52] px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">
+                    P{item.p}
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#155742] dark:text-emerald-300">
+                    {item.count}
+                  </span>
+                </div>
+                <p className="font-bold text-[#0F294A] dark:text-white leading-snug">
+                  {item.title}
+                </p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {item.goal}
+                </p>
+              </button>
+            ))}
           </div>
           <div className="flex flex-wrap gap-2">
             <button
@@ -662,10 +754,10 @@ export function StructuredLessonWorkspace({
             </button>
             <button
               type="button"
-              onClick={() => setViewMode("mind_map")}
+              onClick={() => setViewMode("graphs_lab")}
               className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-4 py-2 text-xs font-semibold text-[#0F294A] dark:text-white"
             >
-              Explore Mind Map
+              Open Graphs &amp; Animation Lab
             </button>
           </div>
         </div>
@@ -910,6 +1002,37 @@ export function StructuredLessonWorkspace({
             comparisons={lessonToolkit.comparisons}
           />
         </div>
+      )}
+
+      {/* Comparison Cards Tab */}
+      {viewMode === "comparisons" && (
+        <ComparisonAndFlowPanel
+          diagrams={[]}
+          flowcharts={[]}
+          comparisons={lessonToolkit.comparisons}
+          filterSection="comparisons"
+        />
+      )}
+
+      {/* Flowcharts Tab */}
+      {viewMode === "flowcharts" && (
+        <ComparisonAndFlowPanel
+          diagrams={[]}
+          flowcharts={lessonToolkit.flowcharts}
+          comparisons={[]}
+          filterSection="flowcharts"
+        />
+      )}
+
+      {/* Graphs & Animations Lab (Priority 10) */}
+      {viewMode === "graphs_lab" && (
+        <AnimatedMotionGraphsLab
+          defaultScenario={
+            lessonTitle.toLowerCase().includes("kinetics")
+              ? "first_order"
+              : "accelerate"
+          }
+        />
       )}
 
       {/* Mode 4: One-Page Revision Sheet, Comparison Tables & Flashcards */}

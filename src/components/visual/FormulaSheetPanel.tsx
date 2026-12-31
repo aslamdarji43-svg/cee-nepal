@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Copy,
   FlaskConical,
+  LayoutGrid,
   Printer,
   Search,
   Sigma,
@@ -51,9 +52,17 @@ export function FormulaSheetPanel({
   const [subtopicFilter, setSubtopicFilter] = useState("all");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [practiceMode, setPracticeMode] = useState(false);
+  const [sheetMode, setSheetMode] = useState<"cards" | "cheat_sheet" | "recall">("cards");
+  const practiceMode = sheetMode === "recall";
   const [revealedIds, setRevealedIds] = useState<Set<string>>(() => new Set());
   const [quizChoiceByKey, setQuizChoiceByKey] = useState<Record<string, number>>({});
+
+  const CHEAT_SHEET_PALETTES = [
+    { border: "border-amber-200 dark:border-amber-900/70", header: "bg-amber-100/90 text-amber-950 dark:bg-amber-950/60 dark:text-amber-200" },
+    { border: "border-blue-200 dark:border-blue-900/70", header: "bg-blue-100/90 text-blue-950 dark:bg-blue-950/60 dark:text-blue-200" },
+    { border: "border-purple-200 dark:border-purple-900/70", header: "bg-purple-100/90 text-purple-950 dark:bg-purple-950/60 dark:text-purple-200" },
+    { border: "border-emerald-200 dark:border-emerald-900/70", header: "bg-emerald-100/90 text-emerald-950 dark:bg-emerald-950/60 dark:text-emerald-200" },
+  ];
 
   const subtopics = useMemo(
     () => Array.from(new Set(formulas.map((f) => f.formula.subtopic).filter(Boolean))),
@@ -78,6 +87,17 @@ export function FormulaSheetPanel({
       );
     });
   }, [formulas, search, subtopicFilter, onlyBookmarked, interactionsByKey]);
+
+  const groupedBySubtopic = useMemo(() => {
+    const groups = new Map<string, NormalizedFormulaItem[]>();
+    for (const item of filtered) {
+      const key = item.formula.subtopic || "Core Formulas";
+      const bucket = groups.get(key) ?? [];
+      bucket.push(item);
+      groups.set(key, bucket);
+    }
+    return Array.from(groups.entries());
+  }, [filtered]);
 
   async function handleCopyFormula(key: string, latex: string) {
     try {
@@ -117,8 +137,22 @@ export function FormulaSheetPanel({
           <div className="flex flex-wrap items-center gap-2 print:hidden">
             <button
               type="button"
+              onClick={() =>
+                setSheetMode((m) => (m === "cheat_sheet" ? "cards" : "cheat_sheet"))
+              }
+              className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                sheetMode === "cheat_sheet"
+                  ? "border-[#0F294A] bg-[#0F294A] text-white"
+                  : "border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 text-[#0F294A] dark:text-slate-200"
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              {sheetMode === "cheat_sheet" ? "Standard Cards" : "Cheat Sheet Poster"}
+            </button>
+            <button
+              type="button"
               onClick={() => {
-                setPracticeMode((v) => !v);
+                setSheetMode((m) => (m === "recall" ? "cards" : "recall"));
                 setRevealedIds(new Set());
                 setQuizChoiceByKey({});
               }}
@@ -188,7 +222,60 @@ export function FormulaSheetPanel({
         </div>
       </div>
 
-      {/* Formula Entries */}
+      {/* Cheat Sheet Poster View (Boxed 2-Column Cheat Sheet Layout) OR Detailed Formula Entries */}
+      {sheetMode === "cheat_sheet" ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          {groupedBySubtopic.map(([subtopicTitle, items], groupIdx) => {
+            const pal = CHEAT_SHEET_PALETTES[groupIdx % CHEAT_SHEET_PALETTES.length];
+            return (
+              <section
+                key={subtopicTitle}
+                className={`rounded-xl border-2 ${pal.border} bg-white dark:bg-[#121C2B] overflow-hidden break-inside-avoid`}
+              >
+                <div className={`px-4 py-2.5 text-xs sm:text-sm font-extrabold uppercase tracking-wide ${pal.header}`}>
+                  {groupIdx + 1}. <MathText text={subtopicTitle} />
+                </div>
+                <div className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {items.map((item) => {
+                    const fm = item.formula;
+                    return (
+                      <div
+                        key={item.resourceKey}
+                        className="rounded-xl border border-slate-200 dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-950 p-3 flex flex-col justify-between gap-2"
+                      >
+                        <div className="flex items-start justify-between gap-1.5">
+                          <p className="text-[11px] font-bold text-[#0F294A] dark:text-white leading-snug">
+                            <MathText text={fm.formulaName} />
+                          </p>
+                          {fm.siUnit && (
+                            <span className="rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 dark:text-slate-300 shrink-0">
+                              <MathText text={fm.siUnit} />
+                            </span>
+                          )}
+                        </div>
+                        <div className="rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-2.5 py-2 text-center text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white overflow-x-auto">
+                          <MathText
+                            text={
+                              /(\$|\\\(|\\\[)/.test(fm.formulaLatex)
+                                ? fm.formulaLatex
+                                : `$$${fm.formulaLatex}$$`
+                            }
+                          />
+                        </div>
+                        {fm.examApplication && (
+                          <p className="text-[10.5px] text-slate-600 dark:text-slate-300 leading-snug">
+                            <MathText text={fm.examApplication} />
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      ) : (
       <div className="space-y-4">
         {filtered.map((item) => {
           const f = item.formula;
@@ -518,6 +605,7 @@ export function FormulaSheetPanel({
           );
         })}
       </div>
+      )}
     </section>
   );
 }

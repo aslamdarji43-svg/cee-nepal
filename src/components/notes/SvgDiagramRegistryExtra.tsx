@@ -1464,6 +1464,228 @@ export function renderExtraSvgDiagram(
       );
     }
 
+    case "mitosis_vs_meiosis": {
+      const parts: BuiltinPart[] = [
+        { id: "mitosis", label: "Mitosis (Equational: 2n → Two 2n Cells)", detail: "Occurs in somatic cells. Single nuclear division aligns sister chromatids individually at metaphase plate, separating chromatids in Anaphase to form 2 genetically identical 2n diploid cells." },
+        { id: "crossing_over", label: "Prophase I — Pachytene Crossing Over", detail: "Homologous chromosomes pair (synapsis) to form bivalents/tetrads; non-sister chromatids exchange segments via crossing over, generating genetic variation." },
+        { id: "meiosis_1", label: "Meiosis I (Reductional: 2n → Two n Cells)", detail: "Anaphase I separates homologous chromosomes (centromeres do NOT split), halving chromosome number from 2n to n." },
+        { id: "meiosis_2", label: "Meiosis II (Equational: Two n → Four n Gametes)", detail: "Resembles mitosis for haploid cells: sister chromatids split during Anaphase II, yielding 4 genetically non-identical haploid (n) gametes." },
+      ];
+      return (
+        <DiagramFrame title="Mitosis vs Meiosis: Chromosome Number & Division Stages" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 720 330" className="w-full h-auto max-h-80 text-slate-800 dark:text-slate-100">
+              {/* Left panel: Mitosis */}
+              <rect x="14" y="14" width="328" height="302" rx="14" fill="#EFF6FF" stroke="#2563EB" strokeWidth={activeId === "mitosis" ? "3.5" : "2"} />
+              <rect x="26" y="24" width="304" height="28" rx="8" fill="#1D4ED8" />
+              <text x="178" y="42" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#FFFFFF">MITOSIS (1 Division • Somatic Cells)</text>
+              {/* Prophase 2n */}
+              <circle cx="84" cy="96" r="28" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
+              <line x1="74" y1="88" x2="88" y2="104" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
+              <line x1="88" y1="88" x2="74" y2="104" stroke="#1D4ED8" strokeWidth="3" strokeLinecap="round" />
+              <text x="84" y="138" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#1E3A8A">Prophase (2n)</text>
+              {/* Metaphase */}
+              <line x1="118" y1="96" x2="152" y2="96" stroke="#2563EB" strokeWidth="2.5" />
+              <circle cx="184" cy="96" r="28" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
+              <line x1="184" y1="74" x2="184" y2="118" stroke="#93C5FD" strokeWidth="1.5" strokeDasharray="3,2" />
+              <line x1="178" y1="86" x2="190" y2="86" stroke="#DC2626" strokeWidth="3.5" strokeLinecap="round" />
+              <line x1="178" y1="106" x2="190" y2="106" stroke="#1D4ED8" strokeWidth="3.5" strokeLinecap="round" />
+              <text x="184" y="138" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#1E3A8A">Metaphase</text>
+              {/* Anaphase */}
+              <line x1="218" y1="96" x2="250" y2="96" stroke="#2563EB" strokeWidth="2.5" />
+              <circle cx="282" cy="96" r="28" fill="#FFFFFF" stroke="#2563EB" strokeWidth="2.5" />
+              <path d="M 267 88 L 274 96 L 267 104" fill="none" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
+              <path d="M 297 88 L 290 96 L 297 104" fill="none" stroke="#1D4ED8" strokeWidth="3" strokeLinecap="round" />
+              <text x="282" y="138" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#1E3A8A">Anaphase</text>
+              {/* Arrow down to Telophase / Daughter cells */}
+              <line x1="178" y1="152" x2="178" y2="182" stroke="#2563EB" strokeWidth="2.5" />
+              <circle cx="118" cy="222" r="30" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2.5" />
+              <circle cx="238" cy="222" r="30" fill="#DBEAFE" stroke="#1D4ED8" strokeWidth="2.5" />
+              <rect x="86" y="262" width="184" height="36" rx="8" fill="#1E40AF" />
+              <text x="178" y="284" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#FFFFFF">2 Identical Diploid Cells (2n, 2n)</text>
+              {show && (
+                <>
+                  <text x="118" y="226" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1E3A8A">2n (Clone)</text>
+                  <text x="238" y="226" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1E3A8A">2n (Clone)</text>
+                </>
+              )}
+
+              {/* Right panel: Meiosis I & II */}
+              <rect x="356" y="14" width="350" height="302" rx="14" fill="#F5F3FF" stroke="#7C3AED" strokeWidth={activeId === "meiosis_1" || activeId === "meiosis_2" || activeId === "crossing_over" ? "3.5" : "2"} />
+              <rect x="368" y="24" width="326" height="28" rx="8" fill="#6D28D9" />
+              <text x="531" y="42" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#FFFFFF">MEIOSIS (2 Divisions • Germ Cells)</text>
+              {/* Prophase I Crossing Over */}
+              <circle cx="426" cy="96" r="28" fill="#FFFFFF" stroke={activeId === "crossing_over" ? "#D97706" : "#7C3AED"} strokeWidth={activeId === "crossing_over" ? "3.5" : "2.5"} />
+              <line x1="416" y1="84" x2="436" y2="108" stroke="#DC2626" strokeWidth="3" strokeLinecap="round" />
+              <line x1="436" y1="84" x2="416" y2="108" stroke="#7C3AED" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="426" cy="96" r="4" fill="#F59E0B" />
+              <text x="426" y="138" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#5B21B6">Prophase I (Crossing Over)</text>
+              {/* Metaphase I / Anaphase I -> Two haploid cells */}
+              <line x1="460" y1="96" x2="496" y2="96" stroke="#7C3AED" strokeWidth="2.5" />
+              <circle cx="526" cy="96" r="26" fill="#EDE9FE" stroke="#6D28D9" strokeWidth="2.5" />
+              <circle cx="624" cy="96" r="26" fill="#EDE9FE" stroke="#6D28D9" strokeWidth="2.5" />
+              <line x1="556" y1="96" x2="594" y2="96" stroke="#7C3AED" strokeWidth="2" strokeDasharray="3,2" />
+              <text x="526" y="100" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#4C1D95">n</text>
+              <text x="624" y="100" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#4C1D95">n</text>
+              <text x="575" y="138" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#5B21B6">End of Meiosis I (Reductional: 2n → n)</text>
+              {/* Meiosis II arrows -> 4 Haploid cells */}
+              <line x1="526" y1="146" x2="472" y2="188" stroke="#7C3AED" strokeWidth="2" />
+              <line x1="526" y1="146" x2="532" y2="188" stroke="#7C3AED" strokeWidth="2" />
+              <line x1="624" y1="146" x2="592" y2="188" stroke="#7C3AED" strokeWidth="2" />
+              <line x1="624" y1="146" x2="652" y2="188" stroke="#7C3AED" strokeWidth="2" />
+              {[446, 512, 578, 644].map((cx, i) => (
+                <g key={i}>
+                  <circle cx={cx} cy="218" r="23" fill="#DDD6FE" stroke="#5B21B6" strokeWidth="2" />
+                  {show && (
+                    <text x={cx} y="222" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#4C1D95">n</text>
+                  )}
+                </g>
+              ))}
+              <rect x="378" y="262" width="306" height="36" rx="8" fill="#5B21B6" />
+              <text x="531" y="284" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#FFFFFF">4 Genetically Distinct Haploid Gametes (n)</text>
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "physics_mechanics_cheat_sheet": {
+      const parts: BuiltinPart[] = [
+        { id: "incline", label: "Inclined Plane FBD", detail: "Normal force N = mg cos θ perpendicular to plane; driving component mg sin θ pulls downslope while friction f = μN opposes motion." },
+        { id: "pulley", label: "Atwood Machine Pulley", detail: "For masses m₂ > m₁ over frictionless pulley: acceleration a = (m₂ - m₁)g / (m₁ + m₂) and tension T = 2m₁m₂g / (m₁ + m₂)." },
+        { id: "wave", label: "Transverse Wave (v = fλ)", detail: "Peak-to-peak distance is wavelength λ; amplitude A is max displacement from mean line." },
+        { id: "optics", label: "Snell's Refraction (n₁ sin θ₁ = n₂ sin θ₂)", detail: "Entering denser glass bends ray toward normal (θ₂ < θ₁); Mirror formula: 1/f = 1/u + 1/v." },
+      ];
+      return (
+        <DiagramFrame title="Physics Visual Cheat Sheet: Mechanics, Waves & Optics Schematics" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 700 280" className="w-full h-auto max-h-68 text-slate-800 dark:text-slate-100">
+              {/* Quadrant 1: Inclined Plane */}
+              <rect x="12" y="12" width="218" height="122" rx="10" fill="#FEF3C7" stroke="#D97706" strokeWidth={activeId === "incline" ? "3" : "1.5"} />
+              <polygon points="34,118 202,118 202,42" fill="#FDE68A" stroke="#92400E" strokeWidth="2" />
+              <rect x="124" y="64" width="26" height="18" transform="rotate(-24 137 73)" fill="#1E293B" rx="2" />
+              {show && (
+                <>
+                  <text x="24" y="30" fontSize="11" fontWeight="bold" fill="#92400E">1. Inclined Plane</text>
+                  <text x="64" y="72" fontSize="10" fontWeight="bold" fill="#0F172A">mg sin θ ↓</text>
+                  <text x="150" y="108" fontSize="10" fontWeight="bold" fill="#0F172A">mg cos θ</text>
+                </>
+              )}
+
+              {/* Quadrant 2: Atwood Pulley */}
+              <rect x="242" y="12" width="214" height="122" rx="10" fill="#DBEAFE" stroke="#2563EB" strokeWidth={activeId === "pulley" ? "3" : "1.5"} />
+              <line x1="312" y1="32" x2="386" y2="32" stroke="#1E293B" strokeWidth="3" />
+              <circle cx="349" cy="48" r="14" fill="#FFFFFF" stroke="#1D4ED8" strokeWidth="2.5" />
+              <line x1="335" y1="48" x2="335" y2="86" stroke="#475569" strokeWidth="2" />
+              <line x1="363" y1="48" x2="363" y2="104" stroke="#475569" strokeWidth="2" />
+              <rect x="323" y="86" width="24" height="22" rx="3" fill="#93C5FD" stroke="#1E40AF" strokeWidth="2" />
+              <rect x="351" y="104" width="24" height="22" rx="3" fill="#60A5FA" stroke="#1E40AF" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="252" y="30" fontSize="11" fontWeight="bold" fill="#1E3A8A">2. Pulley</text>
+                  <text x="335" y="101" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#0F172A">m₁</text>
+                  <text x="363" y="119" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#0F172A">m₂</text>
+                </>
+              )}
+
+              {/* Quadrant 3: Transverse Wave */}
+              <rect x="468" y="12" width="220" height="122" rx="10" fill="#F3E8FF" stroke="#7C3AED" strokeWidth={activeId === "wave" ? "3" : "1.5"} />
+              <line x1="484" y1="82" x2="672" y2="82" stroke="#64748B" strokeWidth="1.2" strokeDasharray="3,2" />
+              <path d="M 488 82 Q 514 34, 540 82 T 592 82 T 644 82" fill="none" stroke="#6D28D9" strokeWidth="3" />
+              {show && (
+                <>
+                  <text x="480" y="30" fontSize="11" fontWeight="bold" fill="#5B21B6">3. Wave (v = fλ)</text>
+                  <text x="514" y="48" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#5B21B6">Peak</text>
+                  <text x="618" y="48" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#5B21B6">λ</text>
+                  <text x="566" y="120" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#5B21B6">Trough</text>
+                </>
+              )}
+
+              {/* Bottom Wide: Refraction + Circuit */}
+              <rect x="12" y="146" width="676" height="122" rx="10" fill="#ECFDF5" stroke="#059669" strokeWidth={activeId === "optics" ? "3" : "1.5"} />
+              <rect x="48" y="196" width="240" height="58" rx="4" fill="#A7F3D0" stroke="#047857" strokeWidth="2" />
+              <line x1="168" y1="160" x2="168" y2="262" stroke="#334155" strokeWidth="1.5" strokeDasharray="4,3" />
+              <line x1="92" y1="164" x2="168" y2="196" stroke="#DC2626" strokeWidth="2.5" />
+              <line x1="168" y1="196" x2="210" y2="254" stroke="#DC2626" strokeWidth="2.5" />
+              <rect x="415" y="176" width="190" height="68" rx="6" fill="none" stroke="#0F172A" strokeWidth="2.2" />
+              <rect x="475" y="168" width="54" height="16" rx="3" fill="#FFFFFF" stroke="#0F172A" strokeWidth="2" />
+              {show && (
+                <>
+                  <text x="26" y="166" fontSize="11" fontWeight="bold" fill="#065F46">4. Optics: Snell&apos;s Law (n₁ sin θ₁ = n₂ sin θ₂)</text>
+                  <text x="150" y="182" fontSize="10" fontWeight="bold" fill="#0F172A">θ₁</text>
+                  <text x="174" y="232" fontSize="10" fontWeight="bold" fill="#0F172A">θ₂</text>
+                  <text x="382" y="166" fontSize="11" fontWeight="bold" fill="#065F46">5. Circuits: V = IR • R_series = ΣR</text>
+                  <text x="502" y="180" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#0F172A">R₁</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
+    case "motion_graphs_poster": {
+      const parts: BuiltinPart[] = [
+        { id: "dt_slope", label: "Distance–Time Graph (Slope = Speed)", detail: "Straight tilted line on d-t plot means constant speed; steeper slope means faster motion; flat horizontal line means stationary (v = 0)." },
+        { id: "vt_area", label: "Velocity–Time Graph (Area = Displacement)", detail: "Area shaded between the v-t curve and time axis equals net displacement (Δx); slope of v-t equals acceleration (a)." },
+        { id: "accel_curve", label: "Upward Curve on d-t (Constant +a)", detail: "Since s = ½at², uniform acceleration curves upward quadratically on a Distance–Time plot." },
+        { id: "braking", label: "Negative Slope on v-t (Braking / Deceleration)", detail: "A straight downward sloping v-t line shows uniform negative acceleration until the vehicle stops at v = 0." },
+      ];
+      return (
+        <DiagramFrame title="Motion Graphs Reference Poster: Slope vs Area Relationships" parts={parts}>
+          {(show, activeId) => (
+            <svg viewBox="0 0 700 280" className="w-full h-auto max-h-68 text-slate-800 dark:text-slate-100">
+              {/* Plot 1: Distance-Time Constant Speed */}
+              <rect x="16" y="14" width="212" height="250" rx="10" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth={activeId === "dt_slope" ? "3.5" : "2"} />
+              <line x1="48" y1="226" x2="208" y2="226" stroke="#1E293B" strokeWidth="2.5" />
+              <line x1="48" y1="226" x2="48" y2="62" stroke="#1E293B" strokeWidth="2.5" />
+              <line x1="48" y1="226" x2="198" y2="80" stroke="#1D4ED8" strokeWidth="3.5" />
+              <polygon points="104,172 152,172 152,126" fill="#C4B5FD" opacity="0.7" />
+              {show && (
+                <>
+                  <text x="122" y="38" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#1E3A8A">Distance–Time Graph</text>
+                  <text x="134" y="190" fontSize="10.5" fontWeight="bold" fill="#4C1D95">Slope = Speed</text>
+                  <text x="128" y="246" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#334155">Time (s) • Constant v</text>
+                </>
+              )}
+
+              {/* Plot 2: Velocity-Time Shaded Area */}
+              <rect x="242" y="14" width="216" height="250" rx="10" fill="#FFF7ED" stroke="#EA580C" strokeWidth={activeId === "vt_area" ? "3.5" : "2"} />
+              <line x1="274" y1="226" x2="438" y2="226" stroke="#1E293B" strokeWidth="2.5" />
+              <line x1="274" y1="226" x2="274" y2="62" stroke="#1E293B" strokeWidth="2.5" />
+              <rect x="274" y="114" width="154" height="112" fill="#FED7AA" opacity="0.75" />
+              <line x1="274" y1="114" x2="428" y2="114" stroke="#EA580C" strokeWidth="3.5" />
+              {show && (
+                <>
+                  <text x="350" y="38" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#9A3412">Velocity–Time Graph</text>
+                  <text x="351" y="172" textAnchor="middle" fontSize="10.5" fontWeight="bold" fill="#9A3412">Area = Displacement</text>
+                  <text x="350" y="246" textAnchor="middle" fontSize="10" fontWeight="bold" fill="#334155">Time (s) • a = 0</text>
+                </>
+              )}
+
+              {/* Plot 3: Accelerating Curve & Braking Line */}
+              <rect x="472" y="14" width="212" height="250" rx="10" fill="#ECFDF5" stroke="#059669" strokeWidth={activeId === "accel_curve" || activeId === "braking" ? "3.5" : "2"} />
+              {/* Mini top: d-t parabola */}
+              <line x1="504" y1="132" x2="656" y2="132" stroke="#1E293B" strokeWidth="2" />
+              <line x1="504" y1="132" x2="504" y2="62" stroke="#1E293B" strokeWidth="2" />
+              <path d="M 504 132 Q 594 128, 650 64" fill="none" stroke="#059669" strokeWidth="3" />
+              {/* Mini bottom: v-t braking */}
+              <line x1="504" y1="230" x2="656" y2="230" stroke="#1E293B" strokeWidth="2" />
+              <line x1="504" y1="230" x2="504" y2="162" stroke="#1E293B" strokeWidth="2" />
+              <line x1="504" y1="168" x2="646" y2="230" stroke="#D97706" strokeWidth="3" />
+              {show && (
+                <>
+                  <text x="578" y="38" textAnchor="middle" fontSize="11.5" fontWeight="bold" fill="#065F46">Accel &amp; Braking</text>
+                  <text x="580" y="146" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#047857">d-t Curve (+a: s ∝ t²)</text>
+                  <text x="580" y="248" textAnchor="middle" fontSize="9.5" fontWeight="bold" fill="#9A3412">v-t Braking (Slope −a)</text>
+                </>
+              )}
+            </svg>
+          )}
+        </DiagramFrame>
+      );
+    }
+
     default:
       return null;
   }
