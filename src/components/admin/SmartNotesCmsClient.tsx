@@ -154,6 +154,14 @@ const BLOCK_TEMPLATES: Record<SmartNoteBlock["type"], SmartNoteBlock> = {
     correctIndex: 0,
     explanation: "Concise explanation of why Option A is right.",
   },
+  timeline: {
+    type: "timeline",
+    title: "Scientific Discovery Timeline",
+    events: [
+      { eraOrYear: "1665", title: "Milestone Event", detail: "Key discovery or law established." },
+      { eraOrYear: "1838", title: "Follow-up Breakthrough", detail: "Subsequent refinement." },
+    ],
+  },
 };
 
 export function SmartNotesCmsClient({
@@ -893,7 +901,11 @@ export function SmartNotesCmsClient({
                     >
                       {VALID_REVIEW_STATUSES.map((st) => (
                         <option key={st} value={st}>
-                          {st}
+                          {st === "draft"
+                            ? "Draft"
+                            : st === "reviewed"
+                            ? "In Review / Approved"
+                            : "Published"}
                         </option>
                       ))}
                     </select>

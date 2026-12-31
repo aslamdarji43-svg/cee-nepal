@@ -155,3 +155,40 @@ test("JSON import validator rejects invalid blocks and accepts well-formed chapt
     assert.equal(good.data.sections[0].content_blocks.length, 2);
   }
 });
+
+test("timeline block validation accepts ordered milestones and rejects malformed events", () => {
+  const validTimeline = validateSmartNoteBlock(
+    {
+      type: "timeline",
+      title: "Discovery of DNA as Genetic Material",
+      caption: "Chronological landmarks asked in MECEE-BL Botany Genetics",
+      events: [
+        {
+          eraOrYear: "1928",
+          title: "Griffith Transformation",
+          detail: "Smooth heat-killed S strain transformed rough R strain into virulent form.",
+        },
+        {
+          eraOrYear: "1952",
+          title: "Hershey-Chase Blender Experiment",
+          detail: "Proved 32P-labelled DNA enters bacteria rather than 35S-labelled protein.",
+        },
+      ],
+    },
+    0
+  );
+  assert.equal(validTimeline.ok, true);
+  if (validTimeline.ok) {
+    assert.equal(validTimeline.block.events.length, 2);
+  }
+
+  const badTimeline = validateSmartNoteBlock(
+    {
+      type: "timeline",
+      title: "Empty Timeline",
+      events: [{ eraOrYear: "", title: "Missing stage", detail: "Detail" }],
+    },
+    0
+  );
+  assert.equal(badTimeline.ok, false);
+});

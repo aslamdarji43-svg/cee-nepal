@@ -110,6 +110,11 @@ export interface ChapterCoverageSummary {
   unverifiedCount: number;
   shortfall: number;
   readyForOfficialMock: boolean;
+  publishedLessonCount?: number;
+  draftLessonCount?: number;
+  smartNoteSectionsCount?: number;
+  smartNoteStatus?: string;
+  visualResourcesCount?: number;
   topics: TopicTreeNode[];
 }
 
@@ -694,7 +699,7 @@ export async function loadMecMicroSyllabusExplorer(options?: {
     };
   }
 
-  const [subjectsRes, chaptersRes, nodesRes, questionsRes] = await Promise.all([
+  const [subjectsRes, chaptersRes, nodesRes, questionsRes, topicsMetaRes, lessonsMetaRes, notesMetaRes, noteSectionsMetaRes, visualResMetaRes] = await Promise.all([
     supabase
       .from("subjects")
       .select("id, slug, title")
@@ -741,6 +746,21 @@ export async function loadMecMicroSyllabusExplorer(options?: {
             .order("id", { ascending: true })
             .range(from, to)
         ),
+    includeAdminAudit
+      ? supabase.from("topics").select("id, chapter_id")
+      : Promise.resolve({ data: [] }),
+    includeAdminAudit
+      ? supabase.from("lessons").select("id, topic_id, is_published")
+      : Promise.resolve({ data: [] }),
+    includeAdminAudit
+      ? supabase.from("chapter_smart_notes").select("chapter_id, review_status, is_published")
+      : Promise.resolve({ data: [] }),
+    includeAdminAudit
+      ? supabase.from("smart_note_sections").select("id, chapter_id, is_published")
+      : Promise.resolve({ data: [] }),
+    includeAdminAudit
+      ? supabase.from("chapter_visual_resources").select("id, chapter_id, is_published")
+      : Promise.resolve({ data: [] }),
   ]);
 
   const ceeSubjectsList = (subjectsRes.data ?? []) as Array<{
@@ -755,6 +775,39 @@ export async function loadMecMicroSyllabusExplorer(options?: {
   const chapterMap = new Map(ceeChapters.map((c) => [c.id, c]));
   const nodes = (nodesRes.data ?? []) as SyllabusMicroNodeRecord[];
   const questions = (questionsRes.data ?? []) as RawQuestionRow[];
+
+  // Build admin chapter-level curriculum coverage maps (lessons, Smart Notes, visual assets)
+  const topicToChapterId = new Map<string, string>();
+  for (const t of (topicsMetaRes.data ?? []) as Array<{ id: string; chapter_id: string }>) {
+    topicToChapterId.set(String(t.id), String(t.chapter_id));
+  }
+  const lessonCountsByChapter = new Map<string, { pub: number; draft: number }>();
+  for (const l of (lessonsMetaRes.data ?? []) as Array<{ topic_id: string; is_published: boolean }>) {
+    const chId = topicToChapterId.get(String(l.topic_id));
+    if (!chId) continue;
+    const prev = lessonCountsByChapter.get(chId) ?? { pub: 0, draft: 0 };
+    if (l.is_published) prev.pub += 1;
+    else prev.draft += 1;
+    lessonCountsByChapter.set(chId, prev);
+  }
+  const smartNoteStatusByChapter = new Map<string, string>();
+  for (const n of (notesMetaRes.data ?? []) as Array<{ chapter_id: string; review_status?: string; is_published?: boolean }>) {
+    smartNoteStatusByChapter.set(
+      String(n.chapter_id),
+      n.is_published ? "published" : String(n.review_status ?? "draft")
+    );
+  }
+  const noteSecCountByChapter = new Map<string, number>();
+  for (const ns of (noteSectionsMetaRes.data ?? []) as Array<{ chapter_id: string; is_published?: boolean }>) {
+    if (!ns.is_published) continue;
+    const chId = String(ns.chapter_id);
+    noteSecCountByChapter.set(chId, (noteSecCountByChapter.get(chId) ?? 0) + 1);
+  }
+  const visualResCountByChapter = new Map<string, number>();
+  for (const vr of (visualResMetaRes.data ?? []) as Array<{ chapter_id: string }>) {
+    const chId = String(vr.chapter_id);
+    visualResCountByChapter.set(chId, (visualResCountByChapter.get(chId) ?? 0) + 1);
+  }
 
   // Optional per-user mastery per micro-concept from completed attempts
   const userStatsByMicroConcept = new Map<
@@ -1079,6 +1132,7 @@ export async function loadMecMicroSyllabusExplorer(options?: {
       };
     });
 
+    const lessonCounts = lessonCountsByChapter.get(chap.id) ?? { pub: 0, draft: 0 };
     const summary: ChapterCoverageSummary = {
       id: chap.id,
       subjectId: chap.subject_id,
@@ -1095,6 +1149,11 @@ export async function loadMecMicroSyllabusExplorer(options?: {
       unverifiedCount: includeAdminAudit ? cs.unverified : 0,
       shortfall,
       readyForOfficialMock,
+      publishedLessonCount: lessonCounts.pub,
+      draftLessonCount: lessonCounts.draft,
+      smartNoteSectionsCount: noteSecCountByChapter.get(chap.id) ?? 0,
+      smartNoteStatus: smartNoteStatusByChapter.get(chap.id) ?? "none",
+      visualResourcesCount: visualResCountByChapter.get(chap.id) ?? 0,
       topics: builtTopics,
     };
 

@@ -1403,6 +1403,16 @@ export function CurriculumManager({
                         >
                           {lesson.is_published ? "Unpublish" : "Publish"}
                         </button>
+                        {activePathway && (
+                          <a
+                            href={`/pathways/${activePathway.slug}/lessons/${lesson.id}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[#155742] dark:text-emerald-300 hover:underline"
+                          >
+                            Preview ↗
+                          </a>
+                        )}
                         <button
                           type="button"
                           onClick={() => {

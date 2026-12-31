@@ -202,6 +202,19 @@ export interface KnowledgeCheckBlock {
   explanation: string;
 }
 
+export interface TimelineEventItem {
+  eraOrYear: string;
+  title: string;
+  detail: string;
+}
+
+export interface TimelineBlock {
+  type: "timeline";
+  title: string;
+  events: TimelineEventItem[];
+  caption?: string;
+}
+
 export type SmartNoteBlock =
   | BulletCardBlock
   | StepByStepBlock
@@ -214,7 +227,8 @@ export type SmartNoteBlock =
   | ExamFactBlock
   | MnemonicBlock
   | FlashcardBlock
-  | KnowledgeCheckBlock;
+  | KnowledgeCheckBlock
+  | TimelineBlock;
 
 export interface OnePageRevisionData {
   summaryBullets: string[];

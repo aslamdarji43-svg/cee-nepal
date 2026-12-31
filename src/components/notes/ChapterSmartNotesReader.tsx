@@ -71,8 +71,14 @@ type SmartNoteViewMode =
   | "mind_map"
   | "concept_cards"
   | "formula_sheet"
+  | "diagrams"
+  | "comparisons"
+  | "flowcharts"
   | "visual_lab"
   | "flashcards"
+  | "mnemonics"
+  | "facts"
+  | "traps"
   | "exam_focus"
   | "revision"
   | "practice";
@@ -83,8 +89,14 @@ const VALID_INITIAL_TABS = new Set<SmartNoteViewMode>([
   "mind_map",
   "concept_cards",
   "formula_sheet",
+  "diagrams",
+  "comparisons",
+  "flowcharts",
   "visual_lab",
   "flashcards",
+  "mnemonics",
+  "facts",
+  "traps",
   "exam_focus",
   "revision",
   "practice",
@@ -690,21 +702,8 @@ export function ChapterSmartNotesReader({
               </span>
             </div>
 
-            {/* Study Lens + Resource Tabs */}
+            {/* Smart Notes 2.0: 13 Dedicated Revision Tabs */}
             <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-slate-900 p-1 print:hidden">
-              <button
-                type="button"
-                onClick={() => setViewMode("revision")}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  viewMode === "revision"
-                    ? "bg-amber-600 text-white"
-                    : "text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-800"
-                }`}
-                title="Quick Revision: 1-page overview, formulas, definitions, traps"
-              >
-                <FileCheck2 className="h-3 w-3" />
-                Quick Revision
-              </button>
               <button
                 type="button"
                 onClick={() => setViewMode("focus")}
@@ -714,7 +713,7 @@ export function ChapterSmartNotesReader({
                     : "text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                 }`}
               >
-                Deep Notes
+                Chapter Summary
               </button>
               {viewMode === "focus" && (
                 <button
@@ -725,6 +724,19 @@ export function ChapterSmartNotesReader({
                   All ({sections.length})
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setViewMode("revision")}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "revision"
+                    ? "bg-amber-600 text-white"
+                    : "text-amber-800 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-slate-800"
+                }`}
+                title="One-page overview, formulas, definitions, traps"
+              >
+                <FileCheck2 className="h-3 w-3" />
+                1-Page Revision
+              </button>
               <button
                 type="button"
                 onClick={() => setViewMode("mind_map")}
@@ -748,7 +760,7 @@ export function ChapterSmartNotesReader({
                   }`}
                 >
                   <Sparkles className="h-3 w-3" />
-                  Concept Cards ({toolkit.conceptPostcards.length})
+                  Visual Postcards ({toolkit.conceptPostcards.length})
                 </button>
               )}
               {toolkit.hasFormulaSheet && (
@@ -762,21 +774,47 @@ export function ChapterSmartNotesReader({
                   }`}
                 >
                   <Sigma className="h-3 w-3" />
-                  Formulas ({toolkit.formulas.length})
+                  Formula Sheets ({toolkit.formulas.length})
                 </button>
               )}
-              {(visualLabItems.length > 0 || toolkit.hasDiagramsOrFlows) && (
+              {toolkit.diagrams.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setViewMode("visual_lab")}
+                  onClick={() => setViewMode("diagrams")}
                   className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                    viewMode === "visual_lab"
+                    viewMode === "diagrams"
                       ? "bg-[#1B6B52] text-white"
                       : "text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-800"
                   }`}
                 >
                   <ImageIcon className="h-3 w-3" />
-                  Diagrams &amp; Flow
+                  Diagrams ({toolkit.diagrams.length})
+                </button>
+              )}
+              {toolkit.comparisons.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("comparisons")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "comparisons"
+                      ? "bg-[#0F294A] text-white dark:bg-[#1B6B52]"
+                      : "text-[#0F294A] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  Comparisons ({toolkit.comparisons.length})
+                </button>
+              )}
+              {toolkit.flowcharts.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setViewMode("flowcharts")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                    viewMode === "flowcharts"
+                      ? "bg-[#0F294A] text-white dark:bg-[#1B6B52]"
+                      : "text-[#0F294A] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  Flowcharts ({toolkit.flowcharts.length})
                 </button>
               )}
               {toolkit.flashcards.length > 0 && (
@@ -790,14 +828,36 @@ export function ChapterSmartNotesReader({
                   }`}
                 >
                   <RotateCw className="h-3 w-3" />
-                  Active Recall ({toolkit.flashcards.length})
+                  Flashcards ({toolkit.flashcards.length})
                 </button>
               )}
               <button
                 type="button"
-                onClick={() => setViewMode("exam_focus")}
+                onClick={() => setViewMode("mnemonics")}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "mnemonics"
+                    ? "bg-sky-700 text-white"
+                    : "text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                Mnemonics
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("facts")}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                  viewMode === "facts"
+                    ? "bg-[#1B6B52] text-white"
+                    : "text-[#155742] dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                Important Facts
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode("traps")}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
-                  viewMode === "exam_focus"
+                  viewMode === "traps"
                     ? "bg-rose-700 text-white"
                     : "text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-slate-800"
                 }`}
@@ -815,7 +875,7 @@ export function ChapterSmartNotesReader({
                 }`}
               >
                 <FlaskConical className="h-3 w-3" />
-                MCQs ({mcqSummary.totalMcqs})
+                Practice ({mcqSummary.totalMcqs})
               </button>
             </div>
 
@@ -975,13 +1035,193 @@ export function ChapterSmartNotesReader({
             });
           }}
         />
-      ) : viewMode === "visual_lab" ? (
+      ) : viewMode === "visual_lab" ||
+        viewMode === "diagrams" ||
+        viewMode === "comparisons" ||
+        viewMode === "flowcharts" ? (
         <ComparisonAndFlowPanel
           diagrams={toolkit.diagrams}
           flowcharts={toolkit.flowcharts}
           comparisons={toolkit.comparisons}
+          filterSection={
+            viewMode === "diagrams" ||
+            viewMode === "comparisons" ||
+            viewMode === "flowcharts"
+              ? viewMode
+              : "all"
+          }
         />
-      ) : viewMode === "exam_focus" ? (
+      ) : viewMode === "mnemonics" ? (() => {
+        const blockMnemonics = sections.flatMap((sec) =>
+          sec.content_blocks
+            .map((blk, bIdx) => ({ blk, sec, key: `${sec.id}:${bIdx}` }))
+            .filter(({ blk }) => blk.type === "mnemonic")
+        );
+        const revMnemonics = onePage.mnemonics ?? [];
+        return (
+          <section className="space-y-4">
+            <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
+                  Mnemonics &amp; Memory Library — {chapter.title}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Scientifically accurate recall hooks mapped to chapter topics.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewMode("focus")}
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                Back to Summary
+              </button>
+            </div>
+
+            {blockMnemonics.length === 0 && revMnemonics.length === 0 ? (
+              <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-8 text-center text-sm text-slate-500">
+                No dedicated mnemonics are published for this chapter yet.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {revMnemonics.length > 0 && (
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {revMnemonics.map((m, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-sky-200 dark:border-sky-900 bg-sky-50/60 dark:bg-sky-950/25 p-4 space-y-1.5"
+                      >
+                        <p className="text-xs font-bold text-sky-900 dark:text-sky-200">{m.title}</p>
+                        <p className="text-sm font-extrabold text-[#1D4ED8] dark:text-blue-300">
+                          &ldquo;<MathText text={m.hook} />&rdquo;
+                        </p>
+                        <p className="text-xs text-slate-700 dark:text-slate-300">
+                          <MathText text={m.meaning} />
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {blockMnemonics.map(({ blk, key }) => (
+                  <NoteBlockRenderer
+                    key={key}
+                    block={blk}
+                    blockKey={key}
+                    isHighlighted={highlightedBlockSet.has(key)}
+                    onToggleHighlight={handleToggleHighlight}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })() : viewMode === "facts" ? (() => {
+        const factItems = sections.flatMap((sec) =>
+          sec.content_blocks
+            .map((blk, bIdx) => ({ blk, key: `${sec.id}:${bIdx}` }))
+            .filter(
+              ({ blk }) =>
+                blk.type === "exam_fact" &&
+                (blk.category === "fact" || blk.category === "value")
+            )
+        );
+        return (
+          <section className="space-y-4">
+            <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
+                  High-Yield MEC Facts &amp; Constants ({factItems.length})
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Direct factual takeaways and SI constants verified for {chapter.title}.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewMode("focus")}
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                Back to Summary
+              </button>
+            </div>
+            {factItems.length === 0 ? (
+              <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-8 text-center text-sm text-slate-500">
+                High-yield facts are summarized inside the Chapter Summary and 1-Page Revision tabs.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {factItems.map(({ blk, key }) => (
+                  <NoteBlockRenderer
+                    key={key}
+                    block={blk}
+                    blockKey={key}
+                    isHighlighted={highlightedBlockSet.has(key)}
+                    onToggleHighlight={handleToggleHighlight}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })() : viewMode === "traps" ? (() => {
+        const trapItems = sections.flatMap((sec) =>
+          sec.content_blocks
+            .map((blk, bIdx) => ({ blk, key: `${sec.id}:${bIdx}` }))
+            .filter(
+              ({ blk }) =>
+                blk.type === "exam_fact" &&
+                (blk.category === "trap" || blk.category === "confusion")
+            )
+        );
+        return (
+          <section className="space-y-4">
+            <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg font-bold text-[#0F294A] dark:text-white">
+                  Common Exam Traps &amp; Confusions ({trapItems.length})
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Distinctions where CEE candidates frequently lose negative marks.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewMode("exam_focus")}
+                className="text-xs font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+              >
+                Full Exam Focus View →
+              </button>
+            </div>
+            {trapItems.length === 0 ? (
+              <ExamFocusSection
+                chapterTitle={chapter.title}
+                chapterId={chapter.id}
+                sections={sections}
+                microNodes={microNodes}
+                highlightedBlockSet={highlightedBlockSet}
+                onToggleHighlight={handleToggleHighlight}
+                completedCheckSet={completedCheckSet}
+                weakCheckSet={weakCheckSet}
+                onCheckSolved={handleCheckSolved}
+                onSaveFlashcard={handleSaveFlashcard}
+                onBackToTopics={() => setViewMode("focus")}
+              />
+            ) : (
+              <div className="space-y-4">
+                {trapItems.map(({ blk, key }) => (
+                  <NoteBlockRenderer
+                    key={key}
+                    block={blk}
+                    blockKey={key}
+                    isHighlighted={highlightedBlockSet.has(key)}
+                    onToggleHighlight={handleToggleHighlight}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        );
+      })() : viewMode === "exam_focus" ? (
         <ExamFocusSection
           chapterTitle={chapter.title}
           chapterId={chapter.id}

@@ -51,6 +51,9 @@ export function FormulaSheetPanel({
   const [subtopicFilter, setSubtopicFilter] = useState("all");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [practiceMode, setPracticeMode] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<Set<string>>(() => new Set());
+  const [quizChoiceByKey, setQuizChoiceByKey] = useState<Record<string, number>>({});
 
   const subtopics = useMemo(
     () => Array.from(new Set(formulas.map((f) => f.formula.subtopic).filter(Boolean))),
@@ -112,6 +115,22 @@ export function FormulaSheetPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setPracticeMode((v) => !v);
+                setRevealedIds(new Set());
+                setQuizChoiceByKey({});
+              }}
+              className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                practiceMode
+                  ? "border-[#1B6B52] bg-[#1B6B52] text-white"
+                  : "border-[#C7E2D6] dark:border-emerald-800 bg-[#EDF6F2] dark:bg-[#0E2B22] text-[#155742] dark:text-emerald-300"
+              }`}
+            >
+              <Sigma className="h-3.5 w-3.5" />
+              {practiceMode ? "Exit Formula Recall" : "Formula Recall Mode"}
+            </button>
             {isAuthenticated && (
               <button
                 type="button"
@@ -206,7 +225,96 @@ export function FormulaSheetPanel({
                 </div>
               </div>
 
-              {/* Main Equation Box + Copy */}
+              {/* Main Equation Box + Copy OR Formula Recall Challenge */}
+              {practiceMode && !revealedIds.has(item.resourceKey) ? (() => {
+                const formulaIndex = filtered.findIndex(
+                  (x) => x.resourceKey === item.resourceKey
+                );
+                const distractors = filtered
+                  .filter((x) => x.resourceKey !== item.resourceKey)
+                  .slice(0, 3)
+                  .map((x) => ({
+                    label: x.formula.formulaName,
+                    latex: x.formula.formulaLatex,
+                    isTarget: false,
+                  }));
+                const choicePool = [
+                  {
+                    label: f.formulaName,
+                    latex: f.formulaLatex,
+                    isTarget: true,
+                  },
+                  ...distractors,
+                ];
+                // Deterministic cyclic rotation so correct option isn't always first
+                const shift = choicePool.length > 1 ? formulaIndex % choicePool.length : 0;
+                const rotated = [
+                  ...choicePool.slice(shift),
+                  ...choicePool.slice(0, shift),
+                ];
+                const pickedIdx = quizChoiceByKey[item.resourceKey];
+
+                return (
+                  <div className="rounded-xl border border-[#C7E2D6] dark:border-emerald-800 bg-[#EDF6F2]/50 dark:bg-[#0E2B22]/40 p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold text-[#155742] dark:text-emerald-300">
+                        {rotated.length >= 2
+                          ? `Select the matching equation for "${f.formulaName}":`
+                          : `Recall equation for "${f.formulaName}" before revealing:`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevealedIds((prev) => {
+                            const next = new Set(prev);
+                            next.add(item.resourceKey);
+                            return next;
+                          })
+                        }
+                        className="rounded-md border border-[#1B6B52] px-2.5 py-1 text-[11px] font-bold text-[#155742] dark:text-emerald-300 hover:bg-white dark:hover:bg-slate-900"
+                      >
+                        Reveal Formula
+                      </button>
+                    </div>
+                    {rotated.length >= 2 && (
+                      <div className="grid sm:grid-cols-2 gap-2">
+                        {rotated.map((opt, idx) => {
+                          const chosen = pickedIdx === idx;
+                          const showStatus = pickedIdx !== undefined;
+                          const cls = showStatus
+                            ? opt.isTarget
+                              ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60"
+                              : chosen
+                              ? "border-rose-400 bg-rose-50 dark:bg-rose-950/60"
+                              : "border-slate-200 dark:border-slate-800 opacity-75"
+                            : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0F294A]";
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() =>
+                                setQuizChoiceByKey((prev) => ({
+                                  ...prev,
+                                  [item.resourceKey]: idx,
+                                }))
+                              }
+                              className={`rounded-lg border p-2.5 text-center text-xs overflow-x-auto transition-colors ${cls}`}
+                            >
+                              <MathText
+                                text={
+                                  /(\$|\\\(|\\\[)/.test(opt.latex)
+                                    ? opt.latex
+                                    : `$${opt.latex}$`
+                                }
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })() : (
               <div className="relative rounded-xl border border-indigo-100 dark:border-indigo-900/60 bg-[#F8FAFF] dark:bg-slate-950 px-4 py-3.5 pr-20 sm:pr-24 text-center text-base sm:text-lg font-bold text-[#0F294A] dark:text-white overflow-x-auto">
                 <MathText
                   text={
@@ -234,6 +342,7 @@ export function FormulaSheetPanel({
                   )}
                 </button>
               </div>
+              )}
 
               {/* Variables Breakdown */}
               {f.variables.length > 0 && (

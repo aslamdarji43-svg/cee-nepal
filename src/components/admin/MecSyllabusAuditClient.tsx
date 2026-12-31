@@ -36,8 +36,8 @@ export function MecSyllabusAuditClient({
     null
   );
   const [activeTab, setActiveTab] = useState<
-    "audit" | "weights" | "gaps" | "duplicates" | "add_node"
-  >("audit");
+    "coverage" | "audit" | "weights" | "gaps" | "duplicates" | "add_node"
+  >("coverage");
 
   const allChapters = data.sections.flatMap((s) => s.chapters);
   const [selectedChapterId, setSelectedChapterId] = useState(
@@ -202,6 +202,7 @@ export function MecSyllabusAuditClient({
       {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {[
+          { id: "coverage", label: `32-Chapter Coverage Matrix (${allChapters.length})` },
           { id: "audit", label: "Syllabus Audit Report" },
           { id: "weights", label: "Chapter Weights (200 Qs)" },
           {
@@ -220,6 +221,7 @@ export function MecSyllabusAuditClient({
             onClick={() =>
               setActiveTab(
                 t.id as
+                  | "coverage"
                   | "audit"
                   | "weights"
                   | "gaps"
@@ -237,6 +239,117 @@ export function MecSyllabusAuditClient({
           </button>
         ))}
       </div>
+
+      {/* TAB 0: Persistent 32-Chapter Curriculum & Resource Coverage Matrix */}
+      {activeTab === "coverage" && (
+        <section className="rounded-2xl bg-white dark:bg-[#0D192B] border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-extrabold text-[#0B1F3A] dark:text-white flex items-center gap-2">
+                <Layers className="h-5 w-5 text-[#1B6B52] dark:text-emerald-400" />
+                Persistent MEC Curriculum Coverage Matrix (32 Chapters)
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Live database audit of MEC weightage, full lessons, Smart Notes, custom visual resources, and verified MCQs per chapter.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <Link
+                href="/admin/curriculum"
+                className="rounded-lg bg-[#0F294A] px-3 py-1.5 font-semibold text-white hover:bg-[#183B66]"
+              >
+                Open Lesson Editor
+              </Link>
+              <Link
+                href="/admin/notes"
+                className="rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 font-semibold text-slate-700 dark:text-slate-200"
+              >
+                Open Visual CMS
+              </Link>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <table className="min-w-full text-xs text-left">
+              <thead className="bg-[#0B1F3A] text-white">
+                <tr>
+                  <th className="px-3.5 py-2.5 font-bold">Subject</th>
+                  <th className="px-3.5 py-2.5 font-bold">MEC Chapter</th>
+                  <th className="px-3.5 py-2.5 font-bold text-right">Weight</th>
+                  <th className="px-3.5 py-2.5 font-bold text-right">Full Lessons</th>
+                  <th className="px-3.5 py-2.5 font-bold text-right">Smart Notes</th>
+                  <th className="px-3.5 py-2.5 font-bold text-right">Custom Visuals</th>
+                  <th className="px-3.5 py-2.5 font-bold text-right">MCQs</th>
+                  <th className="px-3.5 py-2.5 font-bold">Priority Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {data.sections.flatMap((sec) =>
+                  sec.chapters.map((ch) => {
+                    const pubL = ch.publishedLessonCount ?? 0;
+                    const draftL = ch.draftLessonCount ?? 0;
+                    const noteSecs = ch.smartNoteSectionsCount ?? 0;
+                    const visCnt = ch.visualResourcesCount ?? 0;
+                    const isComplete = pubL > 0 && noteSecs > 0 && ch.approvedEligibleCount >= ch.mecWeight;
+                    const isHighPriorityGap = pubL === 0 && ch.mecWeight >= 8;
+                    return (
+                      <tr key={ch.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/50">
+                        <td className="px-3.5 py-2.5 font-bold text-[#1D4ED8] dark:text-cyan-300 whitespace-nowrap">
+                          {sec.label}
+                        </td>
+                        <td className="px-3.5 py-2.5 font-semibold text-[#0B1F3A] dark:text-white">
+                          <Link href={`/dashboard/notes/${ch.slug}`} className="hover:underline">
+                            {ch.title}
+                          </Link>
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-bold tabular-nums">
+                          {ch.mecWeight} Qs
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right tabular-nums">
+                          <span className={pubL > 0 ? "font-bold text-emerald-700 dark:text-emerald-300" : "text-slate-400"}>
+                            {pubL} pub
+                          </span>
+                          {draftL > 0 ? ` (${draftL} draft)` : ""}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right tabular-nums">
+                          {noteSecs > 0 ? `${noteSecs} sec` : "0"} · {ch.smartNoteStatus ?? "none"}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right tabular-nums">
+                          {visCnt}
+                        </td>
+                        <td className="px-3.5 py-2.5 text-right font-bold tabular-nums">
+                          {ch.approvedEligibleCount}
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                              isComplete
+                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                                : isHighPriorityGap
+                                ? "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                                : pubL === 0
+                                ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                                : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                            }`}
+                          >
+                            {isComplete
+                              ? "Lesson + Notes Complete"
+                              : isHighPriorityGap
+                              ? "High-Weight: Needs Lesson"
+                              : pubL === 0
+                              ? "Needs Full Lesson"
+                              : "In Progress"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* TAB 1: Audit Report */}
       {activeTab === "audit" && (

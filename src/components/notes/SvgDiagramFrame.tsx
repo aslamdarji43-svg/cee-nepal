@@ -7,6 +7,7 @@ import {
   Compass,
   Eye,
   EyeOff,
+  HelpCircle,
   Maximize2,
   RotateCcw,
   X,
@@ -35,12 +36,41 @@ export function DiagramFrame({
   const [inlineZoom, setInlineZoom] = useState<number>(1);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [zoomScale, setZoomScale] = useState<number>(1.35);
+  const [quizMode, setQuizMode] = useState(false);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizChoice, setQuizChoice] = useState<string | null>(null);
+  const [quizCorrectCount, setQuizCorrectCount] = useState(0);
+  const [quizAnsweredCount, setQuizAnsweredCount] = useState(0);
 
   const activeIdx = Math.max(
     0,
     parts.findIndex((p) => p.id === activeId)
   );
   const activePart = parts[activeIdx] ?? parts[0] ?? null;
+
+  function toggleQuizMode() {
+    if (quizMode) {
+      setQuizMode(false);
+      setShowLabels(true);
+      setQuizChoice(null);
+    } else if (parts.length >= 2) {
+      setQuizMode(true);
+      setShowLabels(false);
+      setQuizIdx(0);
+      setQuizChoice(null);
+      setQuizCorrectCount(0);
+      setQuizAnsweredCount(0);
+      setActiveId(parts[0].id);
+    }
+  }
+
+  function advanceQuiz() {
+    if (parts.length === 0) return;
+    const nextIdx = (quizIdx + 1) % parts.length;
+    setQuizIdx(nextIdx);
+    setQuizChoice(null);
+    setActiveId(parts[nextIdx].id);
+  }
 
   function stepTour(delta: number) {
     if (parts.length === 0) return;
@@ -76,6 +106,20 @@ export function DiagramFrame({
             {showLabels ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
             {showLabels ? "Hide Labels" : "Show Labels"}
           </button>
+          {parts.length >= 2 && (
+            <button
+              type="button"
+              onClick={toggleQuizMode}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                quizMode
+                  ? "bg-amber-400 text-[#0B1D35]"
+                  : "bg-white/10 hover:bg-white/20 text-white"
+              }`}
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              {quizMode ? "Exit Diagram Quiz" : "Diagram Quiz"}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setInlineZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
@@ -124,6 +168,86 @@ export function DiagramFrame({
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {parts.length > 0 && (
           <div className="lg:col-span-5 xl:col-span-4 border-b lg:border-b-0 lg:border-r border-[#EAE7DF] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0E1726] p-4 flex flex-col justify-between gap-4">
+            {quizMode ? (() => {
+              const target = parts[quizIdx % parts.length];
+              const others = parts.filter((p) => p.id !== target.id).slice(0, 3);
+              const rawChoices = [target, ...others];
+              const shift = rawChoices.length > 1 ? quizIdx % rawChoices.length : 0;
+              const quizChoices = [
+                ...rawChoices.slice(shift),
+                ...rawChoices.slice(0, shift),
+              ];
+              const answered = quizChoice !== null;
+              const isCorrect = quizChoice === target.id;
+
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 tabular-nums">
+                      Diagram Challenge · {quizIdx + 1} / {parts.length}
+                    </span>
+                    <span className="rounded bg-white dark:bg-slate-900 border border-[#DFDBD2] dark:border-slate-700 px-2 py-0.5 text-[10px] font-bold tabular-nums">
+                      Score: {quizCorrectCount}/{quizAnsweredCount}
+                    </span>
+                  </div>
+
+                  <div className="rounded-lg border border-amber-200 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 p-3 text-xs text-[#0F294A] dark:text-amber-100 space-y-1">
+                    <p className="font-bold">Identify the highlighted part from its function:</p>
+                    <p className="leading-relaxed">{target.detail}</p>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {quizChoices.map((choice) => {
+                      const picked = quizChoice === choice.id;
+                      const rightChoice = choice.id === target.id;
+                      const cls = answered
+                        ? rightChoice
+                          ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-bold"
+                          : picked
+                          ? "border-rose-400 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200"
+                          : "border-[#DFDBD2] dark:border-slate-700 opacity-70"
+                        : "border-[#DFDBD2] dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-[#0F294A]";
+
+                      return (
+                        <button
+                          key={choice.id}
+                          type="button"
+                          disabled={answered}
+                          onClick={() => {
+                            setQuizChoice(choice.id);
+                            setQuizAnsweredCount((c) => c + 1);
+                            if (choice.id === target.id) {
+                              setQuizCorrectCount((c) => c + 1);
+                            }
+                          }}
+                          className={`w-full text-left rounded-lg border px-3 py-2 text-xs transition-colors ${cls}`}
+                        >
+                          {choice.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answered && (
+                    <div className="space-y-2 pt-1">
+                      <p className={`text-xs font-bold ${isCorrect ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"}`}>
+                        {isCorrect
+                          ? "Correct! Click Next Target to continue."
+                          : `Answer: ${target.label}`}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={advanceQuiz}
+                        className="w-full rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] py-2 text-xs font-semibold text-white hover:opacity-95"
+                      >
+                        Next Target →
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })() : (
+            <>
             <div className="space-y-3">
               {/* Tour Stop Stepper */}
               <div className="flex items-center justify-between gap-2">
@@ -199,8 +323,10 @@ export function DiagramFrame({
             </div>
 
             <p className="text-[10px] text-slate-500 dark:text-slate-400 pt-2 border-t border-[#EAE7DF] dark:border-slate-800">
-              Tip: Toggle &ldquo;Hide Labels&rdquo; to self-test recall before exams.
+              Tip: Toggle &ldquo;Hide Labels&rdquo; or run &ldquo;Diagram Quiz&rdquo; to self-test recall.
             </p>
+            </>
+            )}
           </div>
         )}
 

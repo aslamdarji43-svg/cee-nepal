@@ -7,8 +7,11 @@ import {
   Bookmark,
   Check,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   FlaskConical,
   Printer,
+  RotateCw,
   Share2,
   Sparkles,
 } from "lucide-react";
@@ -87,6 +90,9 @@ export function ConceptPostcardGrid({
   const [layoutFilter, setLayoutFilter] = useState<ConceptPostcardLayout | "all">("all");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [studyMode, setStudyMode] = useState<"grid" | "study">("grid");
+  const [studyIndex, setStudyIndex] = useState(0);
+  const [flippedKey, setFlippedKey] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
     return items.filter((item) => {
@@ -150,7 +156,36 @@ export function ConceptPostcardGrid({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-lg border border-[#E5E2DA] dark:border-slate-700 bg-[#FAF9F6] dark:bg-slate-900 p-0.5">
+            <button
+              type="button"
+              onClick={() => setStudyMode("grid")}
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                studyMode === "grid"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "text-slate-600 dark:text-slate-300"
+              }`}
+            >
+              Grid ({filtered.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStudyIndex(0);
+                setFlippedKey(null);
+                setStudyMode("study");
+              }}
+              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                studyMode === "study"
+                  ? "bg-[#0F294A] dark:bg-[#1B6B52] text-white"
+                  : "text-slate-600 dark:text-slate-300"
+              }`}
+            >
+              <RotateCw className="h-3 w-3" />
+              Study &amp; Flip
+            </button>
+          </div>
           {isAuthenticated && (
             <button
               type="button"
@@ -178,6 +213,145 @@ export function ConceptPostcardGrid({
         </div>
       </div>
 
+      {studyMode === "study" && filtered.length > 0 ? (() => {
+        const safeIdx = Math.min(studyIndex, filtered.length - 1);
+        const current = filtered[safeIdx];
+        const meta = LAYOUT_META[current.card.layout] ?? LAYOUT_META.concept;
+        const isFlipped = flippedKey === current.resourceKey;
+        const safeSvg = current.card.sanitizedSvg
+          ? sanitizeSvgMarkup(current.card.sanitizedSvg)
+          : null;
+
+        return (
+          <div className="max-w-2xl mx-auto space-y-4">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold text-[#0F294A] dark:text-white tabular-nums">
+                Postcard {safeIdx + 1} of {filtered.length}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={safeIdx === 0}
+                  onClick={() => {
+                    setFlippedKey(null);
+                    setStudyIndex((i) => Math.max(0, i - 1));
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-1 font-semibold disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  disabled={safeIdx >= filtered.length - 1}
+                  onClick={() => {
+                    setFlippedKey(null);
+                    setStudyIndex((i) => Math.min(filtered.length - 1, i + 1));
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-1 font-semibold disabled:opacity-40"
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+
+            <article className={`rounded-xl border bg-white dark:bg-[#121C2B] overflow-hidden shadow-sm ${meta.border}`}>
+              <div className={`px-4 py-3 flex items-center justify-between gap-2 ${meta.headerBg}`}>
+                <span className="text-[11px] font-bold uppercase tracking-wider">
+                  {meta.label} &bull; {isFlipped ? "Takeaways & Recall" : "Concept Visual Prompt"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFlippedKey(isFlipped ? null : current.resourceKey)}
+                  className="inline-flex items-center gap-1 rounded-md bg-white/90 dark:bg-slate-900/90 px-2.5 py-1 text-[11px] font-bold text-[#0F294A] dark:text-white border border-black/10"
+                >
+                  <RotateCw className="h-3 w-3" />
+                  {isFlipped ? "View Front" : "Flip Card"}
+                </button>
+              </div>
+
+              <div className="p-5 sm:p-6 space-y-4">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    {current.subtopic}
+                  </p>
+                  <h3 className="font-display text-lg sm:text-xl font-bold text-[#0F294A] dark:text-white mt-0.5">
+                    <MathText text={current.title} />
+                  </h3>
+                </div>
+
+                {!isFlipped ? (
+                  <div className="space-y-4">
+                    {current.card.definition && (
+                      <div className="rounded-lg bg-[#FAF9F6] dark:bg-slate-900 border border-[#ECEAE4] dark:border-slate-800 p-3.5 text-sm font-medium text-[#0F294A] dark:text-slate-100 leading-relaxed">
+                        <MathText text={current.card.definition} />
+                      </div>
+                    )}
+                    {current.card.formulaLatex && (
+                      <div className="rounded-lg bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 px-3 py-2.5 text-center text-base font-bold text-[#0F294A] dark:text-white overflow-x-auto">
+                        <MathText text={current.card.formulaLatex} />
+                      </div>
+                    )}
+                    {current.card.imageUrl && (
+                      <UploadedDiagramViewer title={current.title} imageUrl={current.card.imageUrl} />
+                    )}
+                    {current.card.diagramKey && (
+                      <BuiltinSvgDiagram diagramKey={current.card.diagramKey} />
+                    )}
+                    {safeSvg?.ok && safeSvg.sanitized && (
+                      <div
+                        className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white p-3 overflow-auto max-h-60"
+                        dangerouslySetInnerHTML={{ __html: safeSvg.sanitized }}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setFlippedKey(current.resourceKey)}
+                      className="w-full rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] py-2.5 text-xs font-semibold text-white hover:opacity-95"
+                    >
+                      Flip for Essential Facts, Mnemonic &amp; Exam Trap →
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {current.card.keyFacts.length > 0 && (
+                      <ul className="space-y-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+                        {current.card.keyFacts.map((fact, idx) => (
+                          <li key={idx} className="flex items-start gap-2 leading-relaxed">
+                            <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#1B6B52] shrink-0" />
+                            <span>
+                              <MathText text={fact} />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {current.card.examTrap && (
+                      <div className="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/25 px-3 py-2 text-xs text-amber-950 dark:text-amber-200 flex items-start gap-2">
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0 mt-0.5" />
+                        <div>
+                          <strong className="font-bold">CEE Trap:</strong>{" "}
+                          <MathText text={current.card.examTrap} />
+                        </div>
+                      </div>
+                    )}
+                    {current.card.memoryTrick && (
+                      <div className="rounded-lg border border-sky-200 dark:border-sky-900 bg-sky-50/60 dark:bg-sky-950/25 px-3 py-2 text-xs text-sky-900 dark:text-sky-200 flex items-start gap-2">
+                        <Sparkles className="h-3.5 w-3.5 text-sky-600 shrink-0 mt-0.5" />
+                        <div>
+                          <strong className="font-bold">Memory Trick:</strong>{" "}
+                          <MathText text={current.card.memoryTrick} />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </article>
+          </div>
+        );
+      })() : (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filtered.map((item) => {
           const meta = LAYOUT_META[item.card.layout] ?? LAYOUT_META.concept;
@@ -353,6 +527,7 @@ export function ConceptPostcardGrid({
           );
         })}
       </div>
+      )}
     </section>
   );
 }

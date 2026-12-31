@@ -101,6 +101,7 @@ export const VALID_BLOCK_TYPES = new Set<SmartNoteBlock["type"]>([
   "mnemonic",
   "flashcard",
   "knowledge_check",
+  "timeline",
 ]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -462,6 +463,35 @@ export function validateSmartNoteBlock(
           options,
           correctIndex,
           explanation,
+        },
+      };
+    }
+
+    case "timeline": {
+      const title = asNonEmptyString(raw.title);
+      const events = Array.isArray(raw.events)
+        ? raw.events
+            .filter(isRecord)
+            .map((ev) => ({
+              eraOrYear: asNonEmptyString(ev.eraOrYear),
+              title: asNonEmptyString(ev.title),
+              detail: asNonEmptyString(ev.detail),
+            }))
+            .filter((ev) => ev.eraOrYear && ev.title)
+        : [];
+      if (!title || events.length === 0) {
+        return {
+          ok: false,
+          error: `Block #${index + 1} (timeline) requires title and at least one event.`,
+        };
+      }
+      return {
+        ok: true,
+        block: {
+          type,
+          title,
+          events,
+          ...(asNonEmptyString(raw.caption) ? { caption: asNonEmptyString(raw.caption) } : {}),
         },
       };
     }

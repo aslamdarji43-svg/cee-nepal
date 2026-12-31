@@ -18,23 +18,35 @@ interface ComparisonAndFlowPanelProps {
   comparisons: NormalizedComparisonItem[];
   flowcharts: NormalizedFlowchartItem[];
   diagrams: NormalizedDiagramItem[];
+  filterSection?: "all" | "diagrams" | "flowcharts" | "comparisons";
 }
 
 export function ComparisonAndFlowPanel({
   comparisons,
   flowcharts,
   diagrams,
+  filterSection = "all",
 }: ComparisonAndFlowPanelProps) {
   const [mobileCardView, setMobileCardView] = useState(false);
+  const showDiagrams = filterSection === "all" || filterSection === "diagrams";
+  const showFlowcharts = filterSection === "all" || filterSection === "flowcharts";
+  const showComparisons = filterSection === "all" || filterSection === "comparisons";
 
-  if (
-    comparisons.length === 0 &&
-    flowcharts.length === 0 &&
-    diagrams.length === 0
-  ) {
+  const visibleCount =
+    (showDiagrams ? diagrams.length : 0) +
+    (showFlowcharts ? flowcharts.length : 0) +
+    (showComparisons ? comparisons.length : 0);
+
+  if (visibleCount === 0) {
     return (
       <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-8 text-center text-sm text-slate-500">
-        No diagrams, flowcharts, or comparison tables are published for this chapter yet.
+        {filterSection === "diagrams"
+          ? "No scientific diagrams are published for this chapter yet."
+          : filterSection === "flowcharts"
+          ? "No process flowcharts are published for this chapter yet."
+          : filterSection === "comparisons"
+          ? "No comparison tables are published for this chapter yet."
+          : "No diagrams, flowcharts, or comparison tables are published for this chapter yet."}
       </div>
     );
   }
@@ -42,7 +54,7 @@ export function ComparisonAndFlowPanel({
   return (
     <div className="space-y-6">
       {/* Interactive Scientific Diagrams */}
-      {diagrams.length > 0 && (
+      {showDiagrams && diagrams.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#155742] dark:text-emerald-400">
             <ImageIcon className="h-4 w-4" />
@@ -95,7 +107,7 @@ export function ComparisonAndFlowPanel({
       )}
 
       {/* Flowcharts & Process Diagrams */}
-      {flowcharts.length > 0 && (
+      {showFlowcharts && flowcharts.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F294A] dark:text-blue-300">
             <GitBranch className="h-4 w-4" />
@@ -170,7 +182,7 @@ export function ComparisonAndFlowPanel({
       )}
 
       {/* Structured Comparison Tables */}
-      {comparisons.length > 0 && (
+      {showComparisons && comparisons.length > 0 && (
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0F294A] dark:text-blue-300">
