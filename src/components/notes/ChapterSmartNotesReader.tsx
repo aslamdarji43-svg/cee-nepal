@@ -265,34 +265,6 @@ export function ChapterSmartNotesReader({
     [highlightedBlockKeys]
   );
 
-  const visualLabItems = useMemo(() => {
-    const items: {
-      sectionId: string;
-      sectionTitle: string;
-      blockKey: string;
-      block: SmartNoteSectionRecord["content_blocks"][number];
-    }[] = [];
-    for (const sec of sections) {
-      sec.content_blocks.forEach((blk, bIdx) => {
-        if (
-          blk.type === "diagram" ||
-          blk.type === "flowchart" ||
-          blk.type === "comparison_table" ||
-          blk.type === "chart" ||
-          blk.type === "reaction_pathway"
-        ) {
-          items.push({
-            sectionId: sec.id,
-            sectionTitle: sec.title,
-            blockKey: `${sec.id}:${bIdx}`,
-            block: blk,
-          });
-        }
-      });
-    }
-    return items;
-  }, [sections]);
-
   const totalKnowledgeChecks = useMemo(
     () =>
       sections.reduce(

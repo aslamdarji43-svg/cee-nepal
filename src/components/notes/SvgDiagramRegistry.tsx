@@ -439,8 +439,10 @@ export function BuiltinSvgDiagram({ diagramKey }: { diagramKey: SvgDiagramKey })
                   <text x="150" y="195" fontSize="13" fontWeight="bold" fill="#1E3A8A">Right Ventricle (Deoxy)</text>
                   <text x="355" y="102" fontSize="13" fontWeight="bold" fill="#991B1B">Left Atrium (Oxy)</text>
                   <text x="350" y="195" fontSize="13" fontWeight="bold" fill="#991B1B">Left Ventricle (Thickest)</text>
-                  <text x="180" y="137" fontSize="11" fontWeight="bold" fill="#1E40AF">Tricuspid ↓</text>
-                  <text x="380" y="137" fontSize="11" fontWeight="bold" fill="#991B1B">Mitral / Bicuspid ↓</text>
+                  <rect x="172" y="124" width="84" height="18" rx="5" fill="#EFF6FF" stroke="#1D4ED8" strokeWidth="1.2" />
+                  <text x="214" y="136.5" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#1E3A8A">Tricuspid ↓</text>
+                  <rect x="358" y="124" width="124" height="18" rx="5" fill="#FEF2F2" stroke="#DC2626" strokeWidth="1.2" />
+                  <text x="420" y="136.5" textAnchor="middle" fontSize="11" fontWeight="bold" fill="#991B1B">Mitral / Bicuspid ↓</text>
                 </>
               )}
             </svg>

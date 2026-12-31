@@ -440,15 +440,15 @@ export function StructuredLessonWorkspace({
         </div>
 
         {structured.summary_intro && (
-          <p className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-[76ch]">
-            {structured.summary_intro}
-          </p>
+          <div className="text-xs sm:text-sm text-slate-200 leading-relaxed max-w-[76ch]">
+            <MathText text={structured.summary_intro} />
+          </div>
         )}
 
         {structured.importance_note && (
           <div className="rounded-lg bg-white/10 border border-white/15 px-3.5 py-2 text-xs text-slate-100">
             <strong className="text-amber-200">MECEE-BL Weightage:</strong>{" "}
-            {structured.importance_note}
+            <MathText text={structured.importance_note} />
           </div>
         )}
 
@@ -473,7 +473,9 @@ export function StructuredLessonWorkspace({
                     <span className="h-5 w-5 rounded-md bg-[#5CC49E] text-[#0B1F3A] text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                       0{idx + 1}
                     </span>
-                    <span className="leading-snug">{obj}</span>
+                    <span className="leading-snug">
+                      <MathText text={obj} />
+                    </span>
                   </div>
                 ))}
               </div>
@@ -707,7 +709,9 @@ export function StructuredLessonWorkspace({
                     <span className="text-[10px] font-bold text-[#1B6B52] dark:text-emerald-400 tabular-nums mt-0.5 shrink-0">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="leading-snug line-clamp-2">{sec.title}</span>
+                    <span className="leading-snug line-clamp-2">
+                      <MathText text={sec.title} />
+                    </span>
                   </button>
                 );
               })}
@@ -760,11 +764,11 @@ export function StructuredLessonWorkspace({
                         )}
                       </div>
                       <h2 className="font-display text-lg sm:text-xl font-bold text-[#0F294A] dark:text-white tracking-tight">
-                        {sec.title}
+                        <MathText text={sec.title} />
                       </h2>
                       {sec.subtitle && (
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-[68ch] leading-relaxed">
-                          {sec.subtitle}
+                          <MathText text={sec.subtitle} />
                         </p>
                       )}
                     </div>
@@ -943,14 +947,14 @@ export function StructuredLessonWorkspace({
                       className="rounded-xl border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/30 p-3.5 space-y-1"
                     >
                       <p className="text-xs font-extrabold text-[#0B1F3A] dark:text-white">
-                        {f.title}
+                        <MathText text={f.title} />
                       </p>
                       <div className="text-sm text-[#1D4ED8] dark:text-cyan-300 overflow-x-auto">
                         <MathText text={f.latex} />
                       </div>
                       {f.unit && (
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {f.unit}
+                          <MathText text={f.unit} />
                         </p>
                       )}
                     </div>
@@ -966,13 +970,13 @@ export function StructuredLessonWorkspace({
                       className="rounded-xl border border-purple-200 dark:border-purple-900 bg-purple-50/50 dark:bg-purple-950/25 p-3.5 space-y-1"
                     >
                       <p className="text-xs font-extrabold text-purple-900 dark:text-purple-200">
-                        {m.title}
+                        <MathText text={m.title} />
                       </p>
                       <p className="text-xs font-bold text-[#1D4ED8] dark:text-cyan-300">
-                        {m.hook}
+                        <MathText text={m.hook} />
                       </p>
                       <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                        {m.meaning}
+                        <MathText text={m.meaning} />
                       </p>
                     </div>
                   ))}
@@ -1020,7 +1024,7 @@ export function StructuredLessonWorkspace({
                     className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950 p-3 space-y-1"
                   >
                     <p className="text-xs font-extrabold text-[#1D4ED8] dark:text-cyan-300">
-                      {kd.keyTerm}
+                      <MathText text={kd.keyTerm} />
                     </p>
                     <p className="text-xs text-slate-700 dark:text-slate-300">
                       <MathText text={kd.firstBullet} />

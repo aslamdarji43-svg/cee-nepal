@@ -146,7 +146,7 @@ function FormulaCardView({ block }: { block: FormulaCardBlock }) {
       </div>
 
       <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-        {block.title}
+        <MathText text={block.title} />
       </h4>
 
       <div className="rounded-xl bg-white dark:bg-slate-950 border border-indigo-100 dark:border-indigo-900/60 px-4 py-3 text-center text-base font-bold text-[#0B1F3A] dark:text-white overflow-x-auto">
@@ -526,7 +526,7 @@ export function NoteBlockRenderer({
           </div>
           {block.caption && (
             <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-              {block.caption}
+              <MathText text={block.caption} />
             </p>
           )}
         </div>
@@ -539,7 +539,7 @@ export function NoteBlockRenderer({
       return (
         <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 space-y-3 shadow-sm">
           <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-            {block.title}
+            <MathText text={block.title} />
           </h4>
           {block.imageUrl ? (
             <UploadedDiagramViewer
@@ -569,7 +569,7 @@ export function NoteBlockRenderer({
             Reaction Pathway &amp; Reagents
           </div>
           <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-            {block.title}
+            <MathText text={block.title} />
           </h4>
           <div className="space-y-2.5">
             {block.steps.map((step, i) => (
@@ -653,7 +653,7 @@ export function NoteBlockRenderer({
             Memory Hook / Mnemonic
           </div>
           <h4 className="text-sm font-extrabold text-[#0B1F3A] dark:text-white">
-            {block.title}
+            <MathText text={block.title} />
           </h4>
           <p className="text-sm font-extrabold text-[#1D4ED8] dark:text-blue-300">
             &ldquo;<MathText text={block.mnemonic} />&rdquo;
