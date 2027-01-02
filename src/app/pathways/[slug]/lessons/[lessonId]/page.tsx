@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -58,9 +59,16 @@ async function LessonDetailContent({
   params: Promise<{ slug: string; lessonId: string }>;
 }) {
   const { slug, lessonId } = await params;
-  const supabase = await createServerSupabaseClient();
-  const userResult = supabase ? await supabase.auth.getUser() : null;
-  const userId = userResult?.data.user?.id ?? null;
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  let userId: string | null = null;
+  if (hasAuthCookie) {
+    const supabase = await createServerSupabaseClient();
+    const userResult = supabase ? await supabase.auth.getUser() : null;
+    userId = userResult?.data.user?.id ?? null;
+  }
 
   const dataset = await loadCurriculumDataset(userId);
   const pathway = dataset.pathways.find((p) => p.slug === slug);

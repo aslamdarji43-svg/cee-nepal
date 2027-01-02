@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
@@ -7,22 +9,40 @@ import { SUPPORT_CONTACTS } from "@/data/support";
 import { SupportTicketForm } from "@/components/ui/SupportTicketForm";
 
 export const metadata = {
-  title: "Support, Feedback & Bug Reporting | CEE Nepal",
+  title: "Support, Feedback & Bug Reporting",
   description:
     "Contact official CEE Nepal support via WhatsApp or Email, or report MCQ, Smart Notes, CBT/OMR, and technical issues.",
 };
 
-export default async function FeedbackPage({
+async function FeedbackSupportFormSlot({
   searchParams,
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const supabase = await createServerSupabaseClient();
-  const [userRes, sp] = await Promise.all([
-    supabase ? supabase.auth.getUser() : Promise.resolve({ data: { user: null } }),
-    searchParams,
-  ]);
-  const isAuthenticated = Boolean(userRes.data.user);
+  const [cookieStore, sp] = await Promise.all([cookies(), searchParams]);
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  let isAuthenticated = false;
+  if (hasAuthCookie) {
+    const supabase = await createServerSupabaseClient();
+    const userRes = supabase ? await supabase.auth.getUser() : null;
+    isAuthenticated = Boolean(userRes?.data.user);
+  }
+
+  return (
+    <SupportTicketForm
+      isAuthenticated={isAuthenticated}
+      initialCategory={sp.category ?? "technical"}
+    />
+  );
+}
+
+export default function FeedbackPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#0B121D] text-slate-900 dark:text-slate-100">
@@ -73,10 +93,9 @@ export default async function FeedbackPage({
         </section>
 
         {/* Structured Bug, Content Correction & Suggestion Form */}
-        <SupportTicketForm
-          isAuthenticated={isAuthenticated}
-          initialCategory={sp.category ?? "technical"}
-        />
+        <Suspense fallback={<div className="h-64 rounded-lg border border-slate-200 bg-white dark:bg-slate-900" />}>
+          <FeedbackSupportFormSlot searchParams={searchParams} />
+        </Suspense>
 
         {/* Quick Beta QA Verification Guide */}
         <section className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-6 shadow-xs space-y-3">

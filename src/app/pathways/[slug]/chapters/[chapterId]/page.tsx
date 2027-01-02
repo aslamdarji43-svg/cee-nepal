@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -30,9 +31,16 @@ async function ChapterDetailContent({
   params: Promise<{ slug: string; chapterId: string }>;
 }) {
   const { slug, chapterId } = await params;
-  const supabase = await createServerSupabaseClient();
-  const userResult = supabase ? await supabase.auth.getUser() : null;
-  const userId = userResult?.data.user?.id ?? null;
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
+  let userId: string | null = null;
+  if (hasAuthCookie) {
+    const supabase = await createServerSupabaseClient();
+    const userResult = supabase ? await supabase.auth.getUser() : null;
+    userId = userResult?.data.user?.id ?? null;
+  }
 
   const [dataset, smartNoteSlugs] = await Promise.all([
     loadCurriculumDataset(userId),

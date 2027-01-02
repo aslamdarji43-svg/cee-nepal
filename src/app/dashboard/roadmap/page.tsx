@@ -14,7 +14,7 @@ import { loadStudentAnalyticsReport } from "@/lib/analytics/student";
 import { buildRankImprovementRoadmap } from "@/lib/learning/roadmap";
 
 export const metadata = {
-  title: "Rank Improvement Roadmap | CEE Nepal",
+  title: "Rank Improvement Roadmap",
   description:
     "Data-driven daily rank improvement roadmap based on MEC chapter weightage, live MCQ accuracy, weak topics, and D1-D30 revision.",
 };

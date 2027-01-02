@@ -1,5 +1,6 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { loadCurriculumDataset } from "@/lib/curriculum/repository";
+import { resolveQuestionNoteLinks } from "./note-links";
 import { summarizeMistakeEntries, type MistakeSummary } from "./engines";
 import type {
   MistakeNotebookEntry,
@@ -26,6 +27,8 @@ export interface HydratedMistakeEntry {
   chapterSlug: string | null;
   topicTitle: string | null;
   lessonHref: string | null;
+  matchedNoteHref: string | null;
+  matchedNoteTitle: string | null;
   hasRevisionCard: boolean;
 }
 
@@ -222,6 +225,8 @@ export async function loadMistakeNotebookData(
       question_style: string | null;
       subject_id: string | null;
       chapter_id: string | null;
+      topic_id: string | null;
+      micro_concept_id: string | null;
     }
   >();
   const optionsMap = new Map<
@@ -239,7 +244,7 @@ export async function loadMistakeNotebookData(
       supabase
         .from("questions")
         .select(
-          "id, question_text, image_url, difficulty, source, source_year, question_style, subject_id, chapter_id"
+          "id, question_text, image_url, difficulty, source, source_year, question_style, subject_id, chapter_id, topic_id, micro_concept_id"
         )
         .in("id", chunk),
       supabase
@@ -263,6 +268,8 @@ export async function loadMistakeNotebookData(
       question_style: string | null;
       subject_id: string | null;
       chapter_id: string | null;
+      topic_id: string | null;
+      micro_concept_id: string | null;
     }>) {
       questionMap.set(q.id, q);
     }
@@ -299,6 +306,20 @@ export async function loadMistakeNotebookData(
     { id: string; subjectId: string; title: string }
   >();
 
+  const noteLinksMap = await resolveQuestionNoteLinks(
+    supabase,
+    rawEntries.map((entry) => {
+      const q = questionMap.get(entry.question_id);
+      return {
+        questionId: entry.question_id,
+        chapterId: entry.chapter_id ?? q?.chapter_id ?? null,
+        topicId: entry.topic_id ?? q?.topic_id ?? null,
+        microConceptId: q?.micro_concept_id ?? null,
+        questionText: q?.question_text ?? "",
+      };
+    })
+  );
+
   for (const entry of rawEntries) {
     const q = questionMap.get(entry.question_id);
     if (!q) continue;
@@ -320,9 +341,10 @@ export async function loadMistakeNotebookData(
       });
     }
 
-    const lessonId =
+      const lessonId =
       (entry.topic_id ? firstLessonByTopic.get(entry.topic_id) : undefined) ??
       (entry.chapter_id ? firstLessonByChapter.get(entry.chapter_id) : undefined);
+    const matchedNote = noteLinksMap.get(entry.question_id);
 
     hydrated.push({
       entry,
@@ -343,6 +365,8 @@ export async function loadMistakeNotebookData(
       chapterSlug: chap?.slug ?? null,
       topicTitle: entry.topic_id ? topicMap.get(entry.topic_id) ?? null : null,
       lessonHref: lessonId ? `/pathways/${pSlug}/lessons/${lessonId}` : null,
+      matchedNoteHref: matchedNote?.href ?? null,
+      matchedNoteTitle: matchedNote?.sectionTitle ?? null,
       hasRevisionCard: cardQuestionIds.has(entry.question_id),
     });
   }

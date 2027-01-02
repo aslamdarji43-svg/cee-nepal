@@ -18,6 +18,7 @@ import {
   startAdaptivePracticeAction,
   type AdaptiveActionState,
 } from "@/app/dashboard/adaptive/actions";
+import { DiagnosticLaunchButton } from "@/components/learning/DiagnosticLaunchButton";
 import { MarkdownMath } from "@/components/math/MarkdownMath";
 import type { AdaptiveWorkspacePayload } from "@/lib/learning/adaptive";
 import type { AdaptiveLearningPlanRecord } from "@/types/database";
@@ -135,6 +136,27 @@ export function AdaptiveLearningClient({
               <p className="text-[11px] text-amber-100">Forgotten Concepts</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* 20-Question Placement Diagnostic */}
+      <section
+        id="diagnostic"
+        className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111C2E] p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
+        <div className="space-y-1 max-w-2xl">
+          <h2 className="text-base sm:text-lg font-bold text-[#0B1F3A] dark:text-white">
+            20-Question Placement Diagnostic (4Z · 4B · 5C · 5P · 2 MAT)
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Take a 20-minute baseline test matching MECEE-BL weights to pinpoint weak chapters, unlock direct links to matching Smart Note sections on missed questions, and tune your exam-date study plan.
+          </p>
+        </div>
+        <div className="shrink-0">
+          <DiagnosticLaunchButton
+            label="Start 20-Q Placement Diagnostic"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0B1F3A] dark:bg-[#1D4ED8] hover:opacity-95 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white transition-opacity disabled:opacity-60"
+          />
         </div>
       </section>
 

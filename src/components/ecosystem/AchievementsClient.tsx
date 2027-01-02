@@ -448,7 +448,7 @@ export function AchievementsClient({
                     <AnimatedProgressBar
                       percent={isUnlocked ? 100 : pct}
                       heightClass="h-2"
-                      barClassName={isUnlocked ? "bg-emerald-500" : "bg-gradient-to-r from-[#1D4ED8] to-[#06B6D4]"}
+                      barClassName={isUnlocked ? "bg-[#15803D]" : "bg-[#1D4ED8]"}
                     />
                   </div>
 

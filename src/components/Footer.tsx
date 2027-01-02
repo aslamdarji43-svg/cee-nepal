@@ -60,7 +60,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3.5">
+            <h3 className="text-xs font-semibold text-white mb-3.5">
               CEE Preparation
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -124,7 +124,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3.5">
+            <h3 className="text-xs font-semibold text-white mb-3.5">
               Community &amp; Portals
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm">
@@ -172,7 +172,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3.5">
+            <h3 className="text-xs font-semibold text-white mb-3.5">
               About &amp; Legal
             </h3>
             <ul className="space-y-2.5 text-xs sm:text-sm">

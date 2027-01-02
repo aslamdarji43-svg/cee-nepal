@@ -176,14 +176,21 @@ export function SampleMcqPlayground({
                     const isWrongPicked =
                       Boolean(result) && isPicked && !result.isCorrect;
 
-                    let cardClass =
-                      "border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 text-slate-800 dark:text-slate-200 hover:border-[#1D4ED8] hover:bg-blue-50/40 dark:hover:bg-blue-950/30";
+                    let rowClass =
+                      "border-slate-200 dark:border-slate-700 bg-[#FFFFFF] dark:bg-slate-950/60 text-[#0B1F3A] dark:text-slate-200 hover:border-[#1D4ED8] hover:bg-blue-50/40 dark:hover:bg-blue-950/30";
+                    let bubbleClass =
+                      "bg-white dark:bg-slate-900 border-2 border-[#C2416B] text-[#C2416B]";
                     if (isCorrectOpt) {
-                      cardClass =
-                        "border-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100";
+                      rowClass =
+                        "border-[#15803D] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100";
+                      bubbleClass = "bg-[#15803D] border-2 border-[#15803D] text-white";
                     } else if (isWrongPicked) {
-                      cardClass =
-                        "border-rose-400 bg-rose-50 dark:bg-rose-950/40 text-rose-950 dark:text-rose-100";
+                      rowClass =
+                        "border-[#B91C1C] bg-red-50 dark:bg-red-950/40 text-red-950 dark:text-red-100";
+                      bubbleClass = "bg-[#B91C1C] border-2 border-[#B91C1C] text-white";
+                    } else if (isPicked) {
+                      bubbleClass =
+                        "bg-[#0B1F3A] border-2 border-[#0B1F3A] text-white dark:bg-[#1D4ED8] dark:border-[#1D4ED8]";
                     }
 
                     return (
@@ -194,9 +201,11 @@ export function SampleMcqPlayground({
                         onClick={() =>
                           handleCheckOption(q.id, opt.option_label)
                         }
-                        className={`text-left rounded-xl border p-3.5 text-xs sm:text-sm transition-all flex items-start gap-2.5 disabled:cursor-default ${cardClass}`}
+                        className={`text-left rounded-lg border p-3.5 text-xs sm:text-sm transition-colors flex items-start gap-2.5 disabled:cursor-default ${rowClass}`}
                       >
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold text-[#0B1F3A] dark:text-white">
+                        <span
+                          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-bold text-xs ${bubbleClass}`}
+                        >
                           {opt.option_label}
                         </span>
                         <span className="flex-1 pt-0.5 leading-snug">
@@ -294,19 +303,19 @@ export function SampleMcqPlayground({
       {/* Gate Banner to full authenticated bank */}
       <div className="rounded-2xl bg-[#0B1F3A] text-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5 border border-slate-800">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-300 uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-300">
             <Lock className="h-3.5 w-3.5" />
             Full Entrance Preparation Inside
           </div>
-          <h3 className="text-lg sm:text-xl font-extrabold">
+          <h3 className="font-display text-lg sm:text-xl font-bold">
             Want to practice all{" "}
             {totalVerifiedCeeMcqs > 0
               ? `${totalVerifiedCeeMcqs.toLocaleString()} verified MCQs`
               : "verified CEE MCQs"}
-            , timed 200-Q CBT Mock Tests, and Mistake Notebook?
+            , timed 200-Q mock tests, and your Mistake Notebook?
           </h3>
           <p className="text-xs sm:text-sm text-slate-300">
-            Create your free verified student account using Gmail OTP or optional Mobile SMS OTP to unlock every MEC chapter, personalized analytics, and spaced revision flashcards.
+            Create your free verified student account using email or Google to unlock every MEC chapter, personalized analytics, and spaced revision flashcards.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">

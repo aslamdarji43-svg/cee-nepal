@@ -5,7 +5,7 @@ import { loadMecMicroSyllabusExplorer } from "@/lib/learning/mec-audit";
 import { MecSyllabusAuditClient } from "@/components/admin/MecSyllabusAuditClient";
 
 export const metadata = {
-  title: "Admin MEC Syllabus Audit & Blueprint | CEE Nepal",
+  title: "Admin MEC Syllabus Audit & Blueprint",
 };
 
 export default async function AdminSyllabusPage() {

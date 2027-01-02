@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { fetchAllRows } from "@/lib/supabase/paginate";
+import { resolveQuestionNoteLinks } from "@/lib/learning/note-links";
 import type {
   AttemptAnswerRecord,
   ExamAttemptRecord,
@@ -47,6 +48,8 @@ export interface AttemptReviewQuestion {
   difficulty: QuestionRecord["difficulty"];
   chapterId: string | null;
   chapterSlug: string | null;
+  matchedNoteHref: string | null;
+  matchedNoteTitle: string | null;
   source: string | null;
   sourceYear: number | null;
   isVerified: boolean;
@@ -386,6 +389,8 @@ export async function loadAttemptResults(
       | "difficulty"
       | "subject_id"
       | "chapter_id"
+      | "topic_id"
+      | "micro_concept_id"
       | "source"
       | "source_year"
       | "is_verified"
@@ -408,7 +413,7 @@ export async function loadAttemptResults(
       supabase
         .from("questions")
         .select(
-          "id, question_text, image_url, difficulty, subject_id, chapter_id, source, source_year, is_verified, question_style"
+          "id, question_text, image_url, difficulty, subject_id, chapter_id, topic_id, micro_concept_id, source, source_year, is_verified, question_style"
         )
         .in("id", chunk),
       supabase
@@ -433,6 +438,8 @@ export async function loadAttemptResults(
           | "difficulty"
           | "subject_id"
           | "chapter_id"
+          | "topic_id"
+          | "micro_concept_id"
           | "source"
           | "source_year"
           | "is_verified"
@@ -469,6 +476,20 @@ export async function loadAttemptResults(
       s.question_id as string,
       s,
     ])
+  );
+
+  const noteLinksMap = await resolveQuestionNoteLinks(
+    supabase,
+    answers.map((ans) => {
+      const q = questionMap.get(ans.question_id);
+      return {
+        questionId: ans.question_id,
+        chapterId: q?.chapter_id ?? null,
+        topicId: q?.topic_id ?? null,
+        microConceptId: q?.micro_concept_id ?? null,
+        questionText: q?.question_text ?? "",
+      };
+    })
   );
 
   const subjectAgg = new Map<
@@ -518,6 +539,8 @@ export async function loadAttemptResults(
         chapterAgg.set(q.chapter_id, chapB);
       }
 
+      const matchedNote = noteLinksMap.get(ans.question_id);
+
       return {
         answerId: ans.id,
         questionId: ans.question_id,
@@ -527,6 +550,8 @@ export async function loadAttemptResults(
         difficulty: q.difficulty,
         chapterId: q.chapter_id ?? null,
         chapterSlug: q.chapter_id ? (chapterSlugMap.get(q.chapter_id) ?? null) : null,
+        matchedNoteHref: matchedNote?.href ?? null,
+        matchedNoteTitle: matchedNote?.sectionTitle ?? null,
         source: q.source ?? null,
         sourceYear: q.source_year ?? null,
         isVerified: q.is_verified !== false,

@@ -26,6 +26,7 @@ import {
   togglePlanTaskCompleteAction,
   type PlannerActionState,
 } from "@/app/dashboard/planner/actions";
+import { computeExamDatePacingSummary } from "@/lib/learning/engines";
 import type { SmartPlannerPayload } from "@/lib/learning/planner";
 import type {
   StudyPlanTaskRecord,
@@ -500,6 +501,49 @@ export function SmartPlannerClient({ data }: { data: SmartPlannerPayload }) {
             {genState.error ?? genState.success ?? feedback}
           </p>
         )}
+
+        {(() => {
+          const incompleteCount = Math.max(
+            0,
+            data.chapterCompletionList.length - completedChaptersCount
+          );
+          const pacing = computeExamDatePacingSummary({
+            daysUntilExam: data.daysUntilExam,
+            incompleteChaptersCount: incompleteCount,
+          });
+          if (!pacing) return null;
+
+          return (
+            <div className="border-t border-slate-200 dark:border-slate-800 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+              <div className="border-l-2 border-[#0B1F3A] dark:border-blue-400 pl-3">
+                <p className="text-slate-500 dark:text-slate-400">Exam Countdown</p>
+                <p className="font-bold text-[#0B1F3A] dark:text-white mt-0.5">
+                  {pacing.daysUntilExam} days left ({data.settings.target_exam_date})
+                </p>
+              </div>
+              <div className="border-l-2 border-[#1D4ED8] pl-3">
+                <p className="text-slate-500 dark:text-slate-400">
+                  {pacing.inFinalRevisionWindow
+                    ? "Final 14-Day Mock Window"
+                    : "Syllabus Completion Window"}
+                </p>
+                <p className="font-bold text-[#0B1F3A] dark:text-white mt-0.5">
+                  {pacing.inFinalRevisionWindow
+                    ? `Active now (${pacing.mockWindowDays}d mocks + revision)`
+                    : `${pacing.contentDaysRemaining} content days (last 14d reserved for mocks)`}
+                </p>
+              </div>
+              <div className="border-l-2 border-[#15803D] pl-3">
+                <p className="text-slate-500 dark:text-slate-400">Required Pace</p>
+                <p className="font-bold text-[#0B1F3A] dark:text-white mt-0.5">
+                  {pacing.incompleteChaptersCount === 0
+                    ? "All chapters completed"
+                    : `${pacing.recommendedChaptersPerWeek} chapters/week (${pacing.incompleteChaptersCount} remaining)`}
+                </p>
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       {/* Date Selector & Daily Agenda */}

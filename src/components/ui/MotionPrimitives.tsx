@@ -89,8 +89,8 @@ export function AnimatedCounter({
 
 export function AnimatedProgressBar({
   percent,
-  barClassName = "bg-[#1B6B52]",
-  trackClassName = "bg-[#ECEAE4] dark:bg-slate-800",
+  barClassName = "bg-[#1D4ED8]",
+  trackClassName = "bg-slate-200 dark:bg-slate-800",
   heightClass = "h-2",
 }: {
   percent: number;
@@ -98,23 +98,19 @@ export function AnimatedProgressBar({
   trackClassName?: string;
   heightClass?: string;
 }) {
-  const reduced = useReducedMotion();
   const clamped = Math.max(0, Math.min(100, percent));
 
   return (
     <div
-      className={`w-full rounded-full overflow-hidden ${trackClassName} ${heightClass}`}
+      className={`w-full rounded-sm overflow-hidden ${trackClassName} ${heightClass}`}
       role="progressbar"
       aria-valuenow={Math.round(clamped)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <m.div
-        className={`h-full rounded-full ${barClassName}`}
-        initial={reduced ? { width: `${clamped}%` } : { width: "0%" }}
-        whileInView={{ width: `${clamped}%` }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.65, ease: EASE_OUT }}
+      <div
+        className={`h-full rounded-sm ${barClassName}`}
+        style={{ width: `${clamped}%` }}
       />
     </div>
   );
@@ -126,7 +122,7 @@ export function CircularProgressRing({
   strokeWidth = 7,
   label,
   sublabel,
-  accentColor = "#1B6B52",
+  accentColor = "#1D4ED8",
 }: {
   percent: number;
   size?: number;
@@ -135,7 +131,6 @@ export function CircularProgressRing({
   sublabel?: string;
   accentColor?: string;
 }) {
-  const reduced = useReducedMotion();
   const clamped = Math.max(0, Math.min(100, percent));
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -156,7 +151,7 @@ export function CircularProgressRing({
           strokeWidth={strokeWidth}
           className="text-slate-200 dark:text-slate-800"
         />
-        <m.circle
+        <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
@@ -165,22 +160,15 @@ export function CircularProgressRing({
           strokeWidth={strokeWidth}
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={
-            reduced
-              ? { strokeDashoffset: targetOffset }
-              : { strokeDashoffset: circumference }
-          }
-          whileInView={{ strokeDashoffset: targetOffset }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.75, ease: EASE_OUT }}
+          strokeDashoffset={targetOffset}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
-        <span className="text-xs sm:text-sm font-bold text-[#0F294A] dark:text-white tabular-nums">
+        <span className="text-xs sm:text-sm font-bold text-[#0B1F3A] dark:text-white tabular-nums">
           {label ?? `${Math.round(clamped)}%`}
         </span>
         {sublabel && (
-          <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">
             {sublabel}
           </span>
         )}

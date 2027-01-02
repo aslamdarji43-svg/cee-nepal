@@ -244,7 +244,7 @@ export function LeaderboardClient({
       )}
 
       {/* Logged-in Student Rank & Gap Card */}
-      <div className="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-gradient-to-r from-blue-50 via-white to-slate-50 dark:from-slate-900 dark:via-slate-900 dark:to-blue-950/40 p-5 shadow-sm">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5">
         {currentUserEntry ? (
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -324,9 +324,9 @@ export function LeaderboardClient({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {topThree.map((student, idx) => {
             const accents = [
-              "border-amber-300 bg-gradient-to-b from-amber-50/90 to-white dark:from-amber-950/30 dark:to-slate-900 dark:border-amber-700",
-              "border-slate-300 bg-gradient-to-b from-slate-50 to-white dark:from-slate-800/70 dark:to-slate-900 dark:border-slate-700",
-              "border-orange-200 bg-gradient-to-b from-orange-50/70 to-white dark:from-orange-950/20 dark:to-slate-900 dark:border-orange-800",
+              "border-amber-400 bg-amber-50/40 dark:bg-amber-950/20 dark:border-amber-700",
+              "border-slate-300 bg-slate-50/60 dark:bg-slate-800/60 dark:border-slate-700",
+              "border-orange-300 bg-orange-50/40 dark:bg-orange-950/20 dark:border-orange-800",
             ];
             return (
               <InteractiveCard key={student.user_id}>

@@ -11,7 +11,7 @@ export async function generateMetadata({
 }) {
   const { chapterId } = await params;
   return {
-    title: `${chapterId.replace(/-/g, " ")} Smart Notes | CEE Nepal`,
+    title: `${chapterId.replace(/-/g, " ")} Smart Notes`,
   };
 }
 
@@ -20,12 +20,12 @@ export default async function ChapterSmartNotesPage({
   searchParams,
 }: {
   params: Promise<{ chapterId: string }>;
-  searchParams?: Promise<{ tab?: string }>;
+  searchParams?: Promise<{ tab?: string; section?: string }>;
 }) {
   const [{ userId, profile }, { chapterId }, sp] = await Promise.all([
     requireAuthenticatedProfile("/dashboard/notes"),
     params,
-    searchParams ?? Promise.resolve({ tab: undefined }),
+    searchParams ?? Promise.resolve({ tab: undefined, section: undefined }),
   ]);
 
   const detail = await loadChapterSmartNoteDetail({
@@ -58,6 +58,7 @@ export default async function ChapterSmartNotesPage({
       data={detail}
       visualToolkit={visualToolkit}
       initialTab={sp?.tab}
+      initialSectionId={sp?.section}
     />
   );
 }

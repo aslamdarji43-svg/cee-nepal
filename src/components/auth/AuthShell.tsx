@@ -11,13 +11,13 @@ interface AuthShellProps {
 
 export function AuthShell({ title, subtitle, children }: AuthShellProps) {
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#FAF9F6] dark:bg-[#0B121D] transition-colors">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#FFFFFF] dark:bg-[#0B1320] transition-colors">
       {/* Left Institutional Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#0F294A] text-white p-10 border-r border-[#183B66]">
+      <aside className="hidden lg:flex lg:col-span-5 flex-col justify-between bg-[#0B1F3A] text-white p-10 border-r border-[#163257]">
         <div>
           <BrandLogo variant="light" />
           <div className="mt-12 space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
+            <span className="inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/15 px-3 py-1 text-xs font-medium text-blue-100">
               <BookOpen className="h-3.5 w-3.5" />
               CEE Nepal Student Portal
             </span>

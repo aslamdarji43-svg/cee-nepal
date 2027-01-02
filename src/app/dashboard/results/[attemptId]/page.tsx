@@ -588,6 +588,18 @@ export default async function AttemptResultDetailPage({
                       <span>Explanation &amp; Option Analysis</span>
                     </span>
                     <div className="flex flex-wrap items-center gap-2">
+                      {q.matchedNoteHref && (
+                        <Link
+                          href={q.matchedNoteHref}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold hover:underline border ${
+                            isIncorrect
+                              ? "border-[#1D4ED8] bg-[#1D4ED8] text-white"
+                              : "border-blue-300 dark:border-blue-700 bg-white dark:bg-slate-900 text-[#1D4ED8] dark:text-blue-300"
+                          }`}
+                        >
+                          Read Note: {q.matchedNoteTitle ?? "Matching Section"} →
+                        </Link>
+                      )}
                       {q.chapterId && lessonHrefByChapter.get(q.chapterId) && (
                         <Link
                           href={`/pathways/${pathwaySlug}/lessons/${lessonHrefByChapter.get(q.chapterId)!.lessonId}`}

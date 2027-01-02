@@ -3,58 +3,63 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #faf9f6;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #0b1f3a;
   --surface: #ffffff;
-  --surface-muted: #f3f1ec;
-  --border-subtle: #e5e2da;
-  --navy-950: #0b1d35;
-  --navy-900: #0f294a;
-  --navy-800: #183b66;
-  --green-700: #155742;
-  --green-600: #1b6b52;
-  --green-50: #edf6f2;
-  --blue-600: #1d4e89;
-  --blue-500: #2563eb;
-  --cyan-500: #1b6b52;
-  --cyan-400: #2a8c6d;
-  --blue-50: #eef3f9;
-  --shadow-card: 0 1px 2px rgba(15, 41, 74, 0.04);
-  --shadow-card-hover: 0 2px 8px rgba(15, 41, 74, 0.08);
+  --surface-muted: #f8fafc;
+  --border-subtle: #dbe2ea;
+  --navy-950: #0b1f3a;
+  --navy-900: #0b1f3a;
+  --navy-800: #163257;
+  --pen-blue: #1d4ed8;
+  --omr-rose: #c2416b;
+  --correct-green: #15803d;
+  --wrong-red: #b91c1c;
+  --green-700: #15803d;
+  --green-600: #15803d;
+  --green-50: #f0fdf4;
+  --blue-600: #1d4ed8;
+  --blue-500: #1d4ed8;
+  --cyan-500: #1d4ed8;
+  --cyan-400: #1d4ed8;
+  --blue-50: #eff6ff;
+  --shadow-card: none;
+  --shadow-card-hover: none;
 }
 
 html.dark {
   color-scheme: dark;
-  --background: #0b121d;
+  --background: #0b1320;
   --foreground: #e6edf5;
-  --surface: #121c2b;
-  --surface-muted: #182436;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-card-hover: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --surface: #111c2e;
+  --surface-muted: #162338;
+  --border-subtle: rgba(148, 163, 184, 0.22);
+  --shadow-card: none;
+  --shadow-card-hover: none;
 }
 
 html.dark body {
-  background-color: #0b121d;
+  background-color: #0b1320;
   color: #e6edf5;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-source-serif), Georgia, Cambria, "Times New Roman", serif;
+  --font-notes: var(--font-source-serif), Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Accessible keyboard focus ring & crisp interactive transitions */
+/* Accessible keyboard focus ring */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #1d4ed8;
   outline-offset: 2px;
 }
 
 html.dark :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline-color: #34d399;
+  outline-color: #60a5fa;
 }
 
 /* Scrollbar polish inside diagram studio & exam palettes */

@@ -1084,3 +1084,44 @@ export function buildPersonalizedStudyPlan(params: {
 
   return tasks;
 }
+
+export interface ExamDatePacingSummary {
+  daysUntilExam: number;
+  contentDaysRemaining: number;
+  mockWindowDays: number;
+  inFinalRevisionWindow: boolean;
+  incompleteChaptersCount: number;
+  recommendedChaptersPerWeek: number;
+}
+
+/**
+ * Reserves the final 14 days before a student's target exam date for 200-Q mocks
+ * and revision, computing weekly syllabus completion targets for the remaining chapters.
+ */
+export function computeExamDatePacingSummary(params: {
+  daysUntilExam: number | null;
+  incompleteChaptersCount: number;
+}): ExamDatePacingSummary | null {
+  const { daysUntilExam, incompleteChaptersCount } = params;
+  if (daysUntilExam === null || daysUntilExam <= 0) return null;
+
+  const mockWindowDays = Math.min(14, daysUntilExam);
+  const contentDaysRemaining = Math.max(0, daysUntilExam - 14);
+  const inFinalRevisionWindow = contentDaysRemaining === 0;
+  const contentWeeks = Math.max(1, contentDaysRemaining / 7);
+  const recommendedChaptersPerWeek =
+    incompleteChaptersCount === 0
+      ? 0
+      : inFinalRevisionWindow
+      ? incompleteChaptersCount
+      : Math.ceil(incompleteChaptersCount / contentWeeks);
+
+  return {
+    daysUntilExam,
+    contentDaysRemaining,
+    mockWindowDays,
+    inFinalRevisionWindow,
+    incompleteChaptersCount,
+    recommendedChaptersPerWeek,
+  };
+}

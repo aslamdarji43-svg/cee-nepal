@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpenCheck, Scale, ShieldAlert } from "lucide-react";
 
 export const metadata = {
-  title: "Terms of Use | CEE Nepal",
+  title: "Terms of Use",
   description:
     "Terms governing use of CEE Nepal, educational content disclaimers (non-affiliation with MEC/NEB/CTEVT), academic integrity, intellectual property, and account rules.",
 };

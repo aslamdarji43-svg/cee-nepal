@@ -240,6 +240,16 @@ function MistakeCard({ item }: { item: HydratedMistakeEntry }) {
             </button>
           )}
 
+          {item.matchedNoteHref && (
+            <Link
+              href={item.matchedNoteHref}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#1D4ED8]/30 bg-blue-50/70 dark:bg-blue-950/30 px-2.5 py-1.5 text-xs font-semibold text-[#1D4ED8] dark:text-blue-300 hover:underline"
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Note: {item.matchedNoteTitle ?? "Matching Section"}
+            </Link>
+          )}
+
           {item.lessonHref && (
             <Link
               href={item.lessonHref}

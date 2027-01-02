@@ -3,7 +3,7 @@ import { loadMecMicroSyllabusExplorer } from "@/lib/learning/mec-audit";
 import { MecSyllabusExplorerClient } from "@/components/learning/MecSyllabusExplorerClient";
 
 export const metadata = {
-  title: "MEC Micro-Syllabus & Weightage | CEE Nepal",
+  title: "MEC Micro-Syllabus & Weightage",
 };
 
 export default async function MecSyllabusExplorerPage() {

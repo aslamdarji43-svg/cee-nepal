@@ -14,7 +14,7 @@ import type {
 } from "@/types/smart-notes";
 
 export const metadata = {
-  title: "Interactive Diagram Learning | CEE Nepal",
+  title: "Interactive Diagram Learning",
   description:
     "Explore clickable, labelled MECEE-BL diagrams across Physics, Chemistry, Botany, Zoology, and MAT with zoom viewer and concept checks.",
 };

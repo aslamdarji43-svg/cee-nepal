@@ -3,7 +3,7 @@ import { loadSmartNotesHubData } from "@/lib/learning/smart-notes";
 import { SmartNotesHubClient } from "@/components/notes/SmartNotesHubClient";
 
 export const metadata = {
-  title: "Smart Notes & Visual Learning | CEE Nepal",
+  title: "Smart Notes & Visual Learning",
   description:
     "Interactive MEC-aligned chapter notes, diagrams, comparison tables, flowcharts, and one-page revision sheets.",
 };

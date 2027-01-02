@@ -438,6 +438,42 @@ export interface FreeSampleLearningBundle {
   sampleMcqs: PublicSampleMcqItem[];
 }
 
+export async function loadHeroSampleMcq(): Promise<PublicSampleMcqItem | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("cee-sample", "questions");
+
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) return null;
+
+  const { data } = await supabase.rpc("get_public_sample_mcqs", { p_limit: 12 });
+  const rows = (data ?? []) as Array<Record<string, unknown>>;
+  if (rows.length === 0) return null;
+
+  const preferred =
+    rows.find((r) => String(r.id) === "1b405766-19de-4183-8dbd-4c8f4fdd8269") ??
+    rows[0];
+
+  return {
+    id: String(preferred.id),
+    question_text: String(preferred.question_text),
+    difficulty:
+      preferred.difficulty === "easy" || preferred.difficulty === "hard"
+        ? preferred.difficulty
+        : "medium",
+    source: String(preferred.source ?? ""),
+    source_year:
+      preferred.source_year === null ? null : Number(preferred.source_year),
+    cognitive_level: String(preferred.cognitive_level ?? "understanding"),
+    subject_title: String(preferred.subject_title ?? "Botany"),
+    chapter_title: String(preferred.chapter_title ?? "Cell Biology"),
+    mec_section: String(preferred.mec_section ?? "CEE"),
+    options: Array.isArray(preferred.options)
+      ? (preferred.options as PublicSampleMcqOption[])
+      : [],
+  };
+}
+
 export async function loadFreeSampleLearningBundle(): Promise<FreeSampleLearningBundle> {
   "use cache";
   cacheLife("minutes");

@@ -124,7 +124,7 @@ function FormulaCardView({ block }: { block: FormulaCardBlock }) {
   const [revealed, setRevealed] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-gradient-to-br from-indigo-50/70 to-white dark:from-indigo-950/30 dark:to-slate-900 p-4 sm:p-5 space-y-3">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-4 sm:p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
           <Sigma className="h-3.5 w-3.5" />

@@ -128,7 +128,7 @@ function NavbarInner() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#FAF9F6] dark:bg-[#0B121D] border-b border-[#E5E2DA] dark:border-slate-800 transition-colors">
+    <header className="sticky top-0 z-40 w-full bg-[#FFFFFF] dark:bg-[#0B1320] border-b border-slate-200 dark:border-slate-800 transition-colors">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
         <BrandLogo />
 
@@ -203,7 +203,7 @@ function NavbarInner() {
                 role="menu"
                 className="absolute right-0 mt-2 w-72 rounded-xl border border-[#E5E2DA] dark:border-slate-700 bg-white dark:bg-[#121C2B] p-1.5 shadow-md z-50"
               >
-                <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="px-3 py-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   Tools &amp; Other Pathways
                 </p>
                 {MORE_LEARNING_LINKS.map((sub) => (
@@ -308,7 +308,7 @@ function NavbarInner() {
             </div>
 
             <div className="pt-2 border-t border-[#E5E2DA] dark:border-slate-800 space-y-1.5">
-              <p className="px-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <p className="px-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Tools &amp; Other Pathways
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">

@@ -109,6 +109,7 @@ interface ChapterSmartNotesReaderProps {
   data: ChapterSmartNoteDetailData;
   visualToolkit?: UnifiedChapterVisualToolkit;
   initialTab?: string;
+  initialSectionId?: string;
 }
 
 const SECTION_TYPE_META: Record<
@@ -156,6 +157,7 @@ export function ChapterSmartNotesReader({
   data,
   visualToolkit: providedToolkit,
   initialTab,
+  initialSectionId,
 }: ChapterSmartNotesReaderProps) {
   const {
     chapter,
@@ -195,16 +197,27 @@ export function ChapterSmartNotesReader({
     Record<string, StudentVisualInteractionRecord>
   >(() => toolkit.interactionsByKey);
 
+  const matchedInitialIdx = initialSectionId
+    ? sections.findIndex((s) => s.id === initialSectionId)
+    : -1;
   const foundLastIdx = progress?.last_section_id
     ? sections.findIndex((s) => s.id === progress.last_section_id)
     : -1;
   const [activeIndex, setActiveIndex] = useState(
-    foundLastIdx >= 0 ? foundLastIdx : 0
+    matchedInitialIdx >= 0 ? matchedInitialIdx : foundLastIdx >= 0 ? foundLastIdx : 0
   );
   const [viewMode, setViewMode] = useState<SmartNoteViewMode>(() => {
     const candidate = (initialTab ?? "").toLowerCase() as SmartNoteViewMode;
     return VALID_INITIAL_TABS.has(candidate) ? candidate : "focus";
   });
+
+  useEffect(() => {
+    if (!initialSectionId) return;
+    const el = document.getElementById(`section-${initialSectionId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [initialSectionId]);
   const [collapsedSectionIds, setCollapsedSectionIds] = useState<Set<string>>(
     () => new Set()
   );
@@ -1418,7 +1431,8 @@ export function ChapterSmartNotesReader({
                 return (
                   <article
                     key={sec.id}
-                    className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-7 shadow-sm space-y-5"
+                    id={`section-${sec.id}`}
+                    className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] p-5 sm:p-7 shadow-sm space-y-5 scroll-mt-20"
                   >
                     {/* Section Header */}
                     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 pb-4 border-b border-[#EAE7DF] dark:border-slate-800">

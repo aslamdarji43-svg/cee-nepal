@@ -15,7 +15,7 @@ export function BrandLogo({
     variant === "light" ? "text-white" : "text-[#0F294A] dark:text-white";
   const subColor =
     variant === "light"
-      ? "text-emerald-300/90"
+      ? "text-blue-200/90"
       : "text-slate-500 dark:text-slate-400";
   const boxSize = size === "sm" ? "h-8 w-8" : "h-9 w-9";
 
@@ -55,7 +55,7 @@ export function BrandLogo({
           CEE Nepal
         </span>
         <span
-          className={`text-[10px] font-semibold uppercase tracking-wider mt-0.5 ${subColor}`}
+          className={`text-[11px] font-medium mt-0.5 ${subColor}`}
         >
           MECEE-BL Study Portal
         </span>

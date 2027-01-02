@@ -6,7 +6,7 @@ import { loadAdminVisualStudioData } from "@/lib/learning/visual-admin";
 import { AdminNotesStudioTabs } from "@/components/admin/AdminNotesStudioTabs";
 
 export const metadata = {
-  title: "Admin Visual Learning & Smart Notes CMS | CEE Nepal",
+  title: "Admin Visual Learning & Smart Notes CMS",
 };
 
 export default async function AdminSmartNotesPage() {

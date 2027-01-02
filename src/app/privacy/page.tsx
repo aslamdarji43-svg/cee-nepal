@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, Database, Lock, ShieldCheck, Trash2 } from "lucide-react";
 
 export const metadata = {
-  title: "Privacy Policy | CEE Nepal",
+  title: "Privacy Policy",
   description:
     "How CEE Nepal collects, processes, protects, retains, and allows deletion of student learning data across Supabase, Vercel, Google OAuth, and optional AI features.",
 };

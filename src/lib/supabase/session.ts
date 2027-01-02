@@ -25,8 +25,18 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
-  // Fast path: anonymous visitors on public routes have no Supabase session cookies
-  // to refresh, avoiding an unnecessary remote Auth verification call on every request.
+  // Public routes never depend on middleware session verification, so skip
+  // remote Supabase Auth checks and render public pages immediately.
+  const requiresSessionCheck =
+    matchesPrefix(pathname, PROTECTED_PREFIXES) ||
+    AUTH_PAGES.includes(pathname) ||
+    pathname === "/verify-email";
+  if (!requiresSessionCheck) {
+    return NextResponse.next({ request });
+  }
+
+  // Fast path: anonymous visitors without Supabase session cookies have no
+  // session to refresh before redirecting or rendering auth forms.
   const hasAuthCookie = request.cookies
     .getAll()
     .some((cookie) => cookie.name.startsWith("sb-"));

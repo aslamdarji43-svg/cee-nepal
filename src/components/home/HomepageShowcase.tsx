@@ -1,518 +1,369 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import {
+  AlertCircle,
   ArrowRight,
-  Atom,
-  BookOpen,
-  Brain,
-  ClipboardCheck,
-  FlaskConical,
-  HeartPulse,
-  Leaf,
-  Timer,
+  CheckCircle2,
+  Loader2,
+  XCircle,
 } from "lucide-react";
-import { AnimatedCounter, CircularProgressRing } from "@/components/ui/MotionPrimitives";
+import { MathText } from "@/components/math/MathText";
 import { MEC_PROGRAM_GROUPS, getMecProgramGroupSpec } from "@/data/mec-syllabus";
-import type { CeePublicHomepageData } from "@/lib/curriculum/public-cee";
+import type {
+  CeePublicHomepageData,
+  PublicSampleMcqItem,
+} from "@/lib/curriculum/public-cee";
 import type { CeeProgramGroup } from "@/types/database";
 
-const SUBJECT_VISUALS: Record<
+const OFFICIAL_SUBJECT_QS: Record<
   CeePublicHomepageData["subjects"][number]["key"],
-  {
-    icon: typeof Atom;
-    weightBadge: string;
-    topRule: string;
-    iconBg: string;
-  }
+  number
 > = {
-  physics: {
-    icon: Atom,
-    weightBadge: "50 Qs",
-    topRule: "bg-[#0F294A]",
-    iconBg:
-      "bg-[#EEF3F9] text-[#0F294A] dark:bg-slate-800 dark:text-slate-200",
-  },
-  chemistry: {
-    icon: FlaskConical,
-    weightBadge: "50 Qs",
-    topRule: "bg-[#1D4E89]",
-    iconBg:
-      "bg-[#EEF3F9] text-[#1D4E89] dark:bg-slate-800 dark:text-slate-200",
-  },
-  botany: {
-    icon: Leaf,
-    weightBadge: "40 Qs",
-    topRule: "bg-[#1B6B52]",
-    iconBg:
-      "bg-[#EDF6F2] text-[#155742] dark:bg-[#0E2B22] dark:text-emerald-300",
-  },
-  zoology: {
-    icon: HeartPulse,
-    weightBadge: "40 Qs",
-    topRule: "bg-[#8B3A3A]",
-    iconBg:
-      "bg-[#F9EFEF] text-[#7A2E2E] dark:bg-rose-950/50 dark:text-rose-200",
-  },
-  mat: {
-    icon: Brain,
-    weightBadge: "20 Qs",
-    topRule: "bg-[#8A5A19]",
-    iconBg:
-      "bg-[#FBF5EA] text-[#7A4E12] dark:bg-amber-950/50 dark:text-amber-200",
-  },
+  physics: 50,
+  chemistry: 50,
+  botany: 40,
+  zoology: 40,
+  mat: 20,
 };
 
-const SUBJECT_SHARE_PCT: Record<CeePublicHomepageData["subjects"][number]["key"], number> = {
-  physics: 25,
-  chemistry: 25,
-  botany: 20,
-  zoology: 20,
-  mat: 10,
-};
-
-export function HeroEntrance({
-  children,
-}: {
-  children: ReactNode;
-  delay?: number;
-}) {
-  return <div>{children}</div>;
+interface CheckedAnswer {
+  questionId: string;
+  isCorrect: boolean;
+  correctLabel: string;
+  explanation: string;
 }
 
-export function HeroStudyPreviewCard() {
-  const [activeTab, setActiveTab] = useState<"blueprint" | "notes" | "mcq">(
-    "blueprint"
+const FALLBACK_HERO_QUESTION: PublicSampleMcqItem = {
+  id: "1b405766-19de-4183-8dbd-4c8f4fdd8269",
+  question_text:
+    "Who modified the classical Cell Theory in 1855 with the statement 'Omnis cellula-e cellula' (all cells arise from pre-existing cells)?",
+  difficulty: "easy",
+  source: "Original CEE Nepal Botany Lesson Practice",
+  source_year: null,
+  cognitive_level: "recall",
+  subject_title: "Botany",
+  chapter_title: "Cell Biology",
+  mec_section: "Botany",
+  options: [
+    { option_label: "A", option_text: "Rudolf Virchow" },
+    { option_label: "B", option_text: "Robert Hooke" },
+    { option_label: "C", option_text: "Matthias Schleiden" },
+    { option_label: "D", option_text: "Antonie van Leeuwenhoek" },
+  ],
+};
+
+export function HeroOmrQuestionCard({
+  question,
+}: {
+  question: PublicSampleMcqItem | null;
+}) {
+  const item = question ?? FALLBACK_HERO_QUESTION;
+  const [selected, setSelected] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [result, setResult] = useState<CheckedAnswer | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSelectBubble(label: string) {
+    if (checking) return;
+    setSelected(label);
+    setError(null);
+    setChecking(true);
+
+    try {
+      const res = await fetch("/api/public/sample-mcq/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: item.id, selectedLabel: label }),
+      });
+      const data = (await res.json()) as CheckedAnswer & { error?: string };
+      if (!res.ok || !data.correctLabel) {
+        setError(data.error ?? "Unable to check your answer right now.");
+        return;
+      }
+      setResult(data);
+    } catch {
+      setError("Network error while checking this answer.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  return (
+    <div className="border border-slate-300 dark:border-slate-700 bg-[#FFFFFF] dark:bg-[#111C2E]">
+      {/* Exam Sheet Header Strip */}
+      <div className="border-b border-slate-200 dark:border-slate-700 px-5 py-3 flex flex-wrap items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900">
+        <div className="flex items-center gap-2 text-xs font-semibold text-[#0B1F3A] dark:text-slate-100">
+          <span className="inline-block h-2 w-2 rounded-full bg-[#C2416B]" />
+          <span>OMR Practice Check</span>
+          <span className="text-slate-400">·</span>
+          <span className="text-slate-600 dark:text-slate-300">
+            {item.subject_title}
+            {item.chapter_title ? ` (${item.chapter_title})` : ""}
+          </span>
+        </div>
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums">
+          +1 / −0.25 mark
+        </span>
+      </div>
+
+      {/* Question Stem & OMR Bubbles */}
+      <div className="p-5 sm:p-6 space-y-4">
+        <div className="font-display text-base sm:text-lg font-semibold text-[#0B1F3A] dark:text-white leading-snug">
+          <MathText text={item.question_text} />
+        </div>
+
+        <div className="divide-y divide-slate-200 dark:divide-slate-800 border-y border-slate-200 dark:border-slate-800">
+          {item.options.map((opt) => {
+            const isPicked = selected === opt.option_label;
+            const isCorrectOpt = result?.correctLabel === opt.option_label;
+            const isWrongPicked =
+              Boolean(result) && isPicked && !result?.isCorrect;
+
+            let bubbleStyle =
+              "border-[#C2416B] text-[#C2416B] bg-[#FFFFFF] dark:bg-slate-950";
+            let rowStyle =
+              "hover:bg-slate-50 dark:hover:bg-slate-800/60 text-[#0B1F3A] dark:text-slate-100";
+
+            if (isCorrectOpt) {
+              bubbleStyle =
+                "border-[#15803D] bg-[#15803D] text-white";
+              rowStyle =
+                "bg-emerald-50/70 dark:bg-emerald-950/30 text-[#0B1F3A] dark:text-white";
+            } else if (isWrongPicked) {
+              bubbleStyle =
+                "border-[#B91C1C] bg-[#B91C1C] text-white";
+              rowStyle =
+                "bg-red-50/70 dark:bg-red-950/30 text-[#0B1F3A] dark:text-white";
+            } else if (isPicked) {
+              bubbleStyle =
+                "border-[#0B1F3A] bg-[#0B1F3A] text-white dark:border-[#1D4ED8] dark:bg-[#1D4ED8]";
+            }
+
+            return (
+              <button
+                key={opt.option_label}
+                type="button"
+                disabled={checking}
+                onClick={() => handleSelectBubble(opt.option_label)}
+                className={`w-full text-left py-2.5 px-2 flex items-center gap-3 transition-colors ${rowStyle}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-7 w-7 rounded-full border-2 text-xs font-bold flex items-center justify-center shrink-0 tabular-nums transition-colors ${bubbleStyle}`}
+                >
+                  {opt.option_label}
+                </span>
+                <span className="flex-1 text-sm leading-snug">
+                  <MathText text={opt.option_text} />
+                </span>
+                {checking && isPicked && (
+                  <Loader2 className="h-4 w-4 animate-spin text-[#1D4ED8] shrink-0" />
+                )}
+                {isCorrectOpt && (
+                  <CheckCircle2 className="h-4 w-4 text-[#15803D] dark:text-emerald-400 shrink-0" />
+                )}
+                {isWrongPicked && (
+                  <XCircle className="h-4 w-4 text-[#B91C1C] dark:text-red-400 shrink-0" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {error && (
+          <div className="border-l-2 border-[#B91C1C] bg-red-50 dark:bg-red-950/30 px-3 py-2 text-xs text-[#B91C1C] dark:text-red-300 flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {result ? (
+          <div
+            className={`border-l-2 pl-3.5 py-1 space-y-1.5 text-xs sm:text-sm ${
+              result.isCorrect
+                ? "border-[#15803D]"
+                : "border-[#B91C1C]"
+            }`}
+          >
+            <p
+              className={`font-semibold ${
+                result.isCorrect
+                  ? "text-[#15803D] dark:text-emerald-400"
+                  : "text-[#B91C1C] dark:text-red-400"
+              }`}
+            >
+              {result.isCorrect
+                ? `Correct. Answer is ${result.correctLabel}.`
+                : `Not quite. You selected ${selected}; correct answer is ${result.correctLabel}.`}
+            </p>
+            {result.explanation && (
+              <div className="text-slate-700 dark:text-slate-300 leading-relaxed">
+                <MathText text={result.explanation} />
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Select an OMR bubble to check the answer and view its explanation.
+          </p>
+        )}
+
+        <div className="pt-2 flex items-center justify-between gap-2 text-xs border-t border-slate-200 dark:border-slate-800">
+          <span className="text-slate-500 dark:text-slate-400">
+            {item.source_year
+              ? `${item.source} (${item.source_year})`
+              : item.source}
+          </span>
+          <Link
+            href="/sample#sample-mcqs"
+            className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
+          >
+            Try more sample questions
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
+    </div>
   );
+}
+
+export function CeeSubjectsWeightageTable({
+  data,
+  totalTopics,
+}: {
+  data: CeePublicHomepageData;
+  totalTopics: number;
+}) {
   const [selectedGroup, setSelectedGroup] =
     useState<CeeProgramGroup>("group_1_mbbs");
   const activeGroupSpec = getMecProgramGroupSpec(selectedGroup);
 
   return (
-    <div className="rounded-xl border border-[#DFDBD2] dark:border-slate-800 bg-white dark:bg-[#121C2B] shadow-sm overflow-hidden">
-      {/* Window Header */}
-      <div className="bg-[#0F294A] text-white px-4 py-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <BookOpen className="h-4 w-4 text-[#7CD4B2] shrink-0" />
-          <span className="text-xs font-semibold truncate">
-            MECEE-BL Study Preview
-          </span>
+    <div className="space-y-6">
+      {/* Group Selector + Single Summary Line */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div
+          className="inline-flex flex-wrap border border-slate-300 dark:border-slate-700 divide-x divide-slate-300 dark:divide-slate-700"
+          role="tablist"
+          aria-label="Exam program group"
+        >
+          {MEC_PROGRAM_GROUPS.map((grp) => (
+            <button
+              key={grp.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedGroup === grp.id}
+              onClick={() => setSelectedGroup(grp.id)}
+              className={`px-3 py-1.5 text-xs font-semibold transition-colors ${
+                selectedGroup === grp.id
+                  ? "bg-[#0B1F3A] text-white dark:bg-[#1D4ED8]"
+                  : "bg-[#FFFFFF] dark:bg-[#111C2E] text-[#0B1F3A] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+              }`}
+            >
+              {grp.code}
+            </button>
+          ))}
         </div>
-        <span className="text-[11px] font-medium text-slate-300 shrink-0">
-          Official Structure
-        </span>
+
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+          {data.totalCeeChapters} chapters · {totalTopics} curriculum topics · 180 minutes · +1 / −0.25
+        </p>
       </div>
 
-      {/* Preview Mode Tabs */}
-      <div className="border-b border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-[#0E1724] grid grid-cols-3 px-2 pt-1.5">
-        <button
-          type="button"
-          onClick={() => setActiveTab("blueprint")}
-          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center ${
-            activeTab === "blueprint"
-              ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
-          }`}
-        >
-          Blueprint (200)
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("notes")}
-          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center ${
-            activeTab === "notes"
-              ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
-          }`}
-        >
-          Dashboard
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("mcq")}
-          className={`px-2 py-2 text-[11px] sm:text-xs font-semibold border-b-2 transition-colors text-center ${
-            activeTab === "mcq"
-              ? "border-[#0F294A] dark:border-emerald-400 text-[#0F294A] dark:text-white"
-              : "border-transparent text-slate-500 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white"
-          }`}
-        >
-          Sample MCQ
-        </button>
-      </div>
+      {/* Group Breakdown Strip when switching Groups I–IV */}
+      {selectedGroup !== "group_1_mbbs" && (
+        <div className="border-l-2 border-[#1D4ED8] pl-4 py-1 text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-1">
+          <p className="font-semibold text-[#0B1F3A] dark:text-white">
+            {activeGroupSpec.code}: {activeGroupSpec.shortLabel}
+          </p>
+          <p>
+            {activeGroupSpec.distribution
+              .map((d) => `${d.label}: ${d.questions} Qs`)
+              .join(" · ")}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {activeGroupSpec.readinessNote}
+          </p>
+        </div>
+      )}
 
-      {/* Tab Body */}
-      <div className="p-5 space-y-4">
-        {activeTab === "blueprint" && (
-          <div className="space-y-3.5">
-            {/* Program Group Switcher (MEC Revised 2026) */}
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900 p-1">
-              {MEC_PROGRAM_GROUPS.map((grp) => (
-                <button
-                  key={grp.id}
-                  type="button"
-                  onClick={() => setSelectedGroup(grp.id)}
-                  className={`flex-1 rounded-md px-2 py-1 text-[11px] font-semibold transition-colors whitespace-nowrap ${
-                    selectedGroup === grp.id
-                      ? "bg-[#0F294A] text-white dark:bg-[#1B6B52]"
-                      : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800"
-                  }`}
-                >
-                  {grp.code}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
-              <span className="font-semibold text-[#0F294A] dark:text-white">
-                {activeGroupSpec.code}: {activeGroupSpec.shortLabel}
-              </span>
-              <span className="font-semibold text-[#155742] dark:text-emerald-300">
-                180 min · +1 / −0.25
-              </span>
-            </div>
-
-            <div className="flex h-2 w-full rounded-sm overflow-hidden bg-slate-100 dark:bg-slate-800 gap-0.5">
-              {activeGroupSpec.distribution.map((row) => (
-                <div
-                  key={row.label}
-                  className={row.color}
-                  style={{ width: `${row.pct}%` }}
-                  title={`${row.label}: ${row.questions} Questions`}
-                />
-              ))}
-            </div>
-
-            <div className="divide-y divide-[#ECEAE4] dark:divide-slate-800 border-y border-[#ECEAE4] dark:border-slate-800 text-xs">
-              {activeGroupSpec.distribution.map((row) => (
-                <div
-                  key={row.label}
-                  className="py-2 flex items-center justify-between gap-2"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span
-                      className={`h-2.5 w-2.5 rounded-xs ${row.color} shrink-0`}
-                    />
-                    <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
-                      {row.label}
-                    </span>
-                    {row.bankStatus === "specialty_pending" && (
-                      <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-500 shrink-0">
-                        PCL Bank Pending
-                      </span>
-                    )}
-                  </div>
-                  <span className="font-semibold text-[#0F294A] dark:text-white tabular-nums shrink-0">
-                    {row.questions} Qs
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-              {activeGroupSpec.readinessNote}
-            </p>
-
-            <div className="flex items-center justify-between pt-1 text-xs">
-              <Link
-                href="/dashboard/simulator"
-                className="inline-flex items-center gap-1 font-semibold text-[#1D4E89] dark:text-emerald-300 hover:underline"
+      {/* Ruled Question-Paper Subject Weightage Table */}
+      <div className="border border-slate-300 dark:border-slate-700 bg-[#FFFFFF] dark:bg-[#111C2E] overflow-x-auto">
+        <table className="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr className="bg-[#0B1F3A] text-white text-xs">
+              <th className="py-3 px-4 font-semibold">Subject</th>
+              <th className="py-3 px-4 font-semibold">Exam Questions</th>
+              <th className="py-3 px-4 font-semibold">Chapters</th>
+              <th className="py-3 px-4 font-semibold">Practice Bank</th>
+              <th className="py-3 px-4 font-semibold text-right">Study</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            {data.subjects.map((subj) => (
+              <tr
+                key={subj.key}
+                className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
               >
-                <Timer className="h-3.5 w-3.5" />
-                Open 200-Q Mock Simulator
-              </Link>
-              <Link
-                href="/dashboard/syllabus"
-                className="text-slate-600 dark:text-slate-400 hover:text-[#0F294A] dark:hover:text-white font-medium"
-              >
-                View 442 Micro-Concepts →
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {activeTab === "notes" && (
-          <div className="space-y-3.5 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-bold text-[#0F294A] dark:text-white text-sm">
-                Student Progress &amp; Smart Notes View
-              </span>
-              <span className="rounded-md bg-[#EDF6F2] dark:bg-[#0E2B22] px-2 py-0.5 text-[10px] font-semibold text-[#155742] dark:text-emerald-300">
-                Illustrative Preview
-              </span>
-            </div>
-
-            <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 bg-[#FAF9F6] dark:bg-slate-900/70 p-3 flex items-center gap-3.5">
-              <CircularProgressRing
-                percent={68}
-                size={56}
-                strokeWidth={5}
-                accentColor="#1B6B52"
-                label="68%"
-                sublabel="Demo"
-              />
-              <div className="flex-1 space-y-1.5 min-w-0">
-                <p className="font-bold text-[#0F294A] dark:text-white truncate">
-                  Illustrative Layout (Live After Sign-In)
-                </p>
-                <p className="text-[11px] text-slate-600 dark:text-slate-300">
-                  Tracks real lesson completion, 84-day heatmap, D1–D30 recall,
-                  and subject accuracy once you sign in.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
-              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 p-2">
-                <p className="font-bold text-[#0F294A] dark:text-white">
-                  32 Ch
-                </p>
-                <p className="text-[10px] text-slate-500">Smart Notes</p>
-              </div>
-              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 p-2">
-                <p className="font-bold text-[#1B6B52] dark:text-emerald-300">
-                  84-Day
-                </p>
-                <p className="text-[10px] text-slate-500">Heatmap</p>
-              </div>
-              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 p-2">
-                <p className="font-bold text-[#1D4E89] dark:text-sky-300">
-                  D1–D30
-                </p>
-                <p className="text-[10px] text-slate-500">Spaced Recall</p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <Link
-                href="/sample"
-                className="inline-flex items-center gap-1 font-semibold text-[#1B6B52] dark:text-emerald-300 hover:underline"
-              >
-                Open Sample Cell Biology Lesson &amp; Diagrams →
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {activeTab === "mcq" && (
-          <div className="space-y-3 text-xs">
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-semibold text-[#1D4E89] dark:text-emerald-300">
-                Sample Question · Botany
-              </span>
-              <span className="text-slate-500 dark:text-slate-400">
-                Keys verified server-side
-              </span>
-            </div>
-            <p className="font-semibold text-sm text-[#0F294A] dark:text-white leading-snug">
-              Who modified the classical Cell Theory in 1855 with the statement
-              &ldquo;Omnis cellula-e cellula&rdquo;?
-            </p>
-            <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-700 dark:text-slate-300">
-              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
-                A. Rudolf Virchow
-              </div>
-              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
-                B. Robert Hooke
-              </div>
-              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
-                C. Matthias Schleiden
-              </div>
-              <div className="rounded-lg border border-[#E5E2DA] dark:border-slate-800 px-2.5 py-2">
-                D. Antonie van Leeuwenhoek
-              </div>
-            </div>
-            <div className="pt-1 flex items-center justify-between">
-              <Link
-                href="/sample#sample-mcqs"
-                className="inline-flex items-center gap-1 font-semibold text-[#1B6B52] dark:text-emerald-300 hover:underline"
-              >
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                Answer 8 Sample MCQs &amp; View Option Rationales →
-              </Link>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export function LiveTelemetryStrip({
-  totalChapters,
-  totalTopics = 112,
-  totalMicroConcepts = 442,
-  totalMcqs,
-  verifiedPyqs = 0,
-  originalMcqs = 0,
-  smartNotesCount = 32,
-  ceeLessonsCount = 0,
-  platformLessonsCount = 0,
-}: {
-  totalChapters: number;
-  totalTopics?: number;
-  totalMicroConcepts?: number;
-  totalMcqs: number;
-  verifiedPyqs?: number;
-  originalMcqs?: number;
-  smartNotesCount?: number;
-  ceeLessonsCount?: number;
-  platformLessonsCount?: number;
-}) {
-  return (
-    <div className="rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE4] dark:divide-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-      <div className="p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          MEC Syllabus Coverage
-        </p>
-        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
-          <AnimatedCounter value={totalChapters} /> Chapters
-        </p>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          {totalTopics} topics &bull; {totalMicroConcepts} micro-concepts
-        </p>
-      </div>
-
-      <div className="p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          CEE Question Bank
-        </p>
-        <p className="font-display text-2xl font-bold text-[#1B6B52] dark:text-emerald-300 mt-1 tabular-nums">
-          <AnimatedCounter value={totalMcqs} /> MCQs
-        </p>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          {verifiedPyqs > 0
-            ? `${verifiedPyqs.toLocaleString()} PYQs · ${originalMcqs} original MCQs`
-            : "Includes CEE 2021–2026 & IOM PYQs"}
-        </p>
-      </div>
-
-      <div className="p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Exam Simulation Format
-        </p>
-        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
-          <AnimatedCounter value={200} suffix=" Questions" />
-        </p>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          Groups I–IV &bull; 180 min &bull; +1 / −0.25 scheme
-        </p>
-      </div>
-
-      <div className="p-4 sm:p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Smart Notes &amp; Lessons
-        </p>
-        <p className="font-display text-2xl font-bold text-[#0F294A] dark:text-white mt-1 tabular-nums">
-          <AnimatedCounter value={smartNotesCount} suffix=" Smart Notes" />
-        </p>
-        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-          {ceeLessonsCount} CEE lessons ({platformLessonsCount} total incl. NEB/PRC)
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export function CeeSubjectsAnimatedGrid({
-  data,
-}: {
-  data: CeePublicHomepageData;
-}) {
-  const primaryTier = data.subjects.slice(0, 2); // Physics (50 Qs) & Chemistry (50 Qs)
-  const secondaryTier = data.subjects.slice(2); // Botany (40 Qs), Zoology (40 Qs), MAT (20 Qs)
-
-  function renderSubjectCard(
-    subj: CeePublicHomepageData["subjects"][number],
-    featured: boolean
-  ) {
-    const meta = SUBJECT_VISUALS[subj.key];
-    const Icon = meta.icon;
-
-    return (
-      <article
-        key={subj.key}
-        className={`h-full rounded-xl border border-[#E5E2DA] dark:border-slate-800 bg-white dark:bg-[#121C2B] overflow-hidden hover:border-[#0F294A]/40 dark:hover:border-slate-600 transition-colors flex flex-col justify-between`}
-      >
-        <div>
-          <div className={`h-1 w-full ${meta.topRule}`} />
-          <div className={featured ? "p-5 sm:p-6" : "p-5"}>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <div
-                  className={`h-9 w-9 rounded-lg flex items-center justify-center ${meta.iconBg}`}
-                >
-                  <Icon className="h-4 w-4" />
-                </div>
-                <div>
-                  <h3 className="font-display text-base font-bold text-[#0F294A] dark:text-white leading-tight">
+                <td className="py-3.5 px-4">
+                  <Link
+                    href={subj.href}
+                    className="font-display font-semibold text-[#0B1F3A] dark:text-white hover:text-[#1D4ED8] dark:hover:text-blue-400"
+                  >
                     {subj.title}
-                  </h3>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    {SUBJECT_SHARE_PCT[subj.key]}% of MECEE-BL paper
+                  </Link>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 max-w-md">
+                    {subj.description}
                   </p>
-                </div>
-              </div>
-              <span className="rounded-md bg-[#F3F1EC] dark:bg-slate-800 px-2.5 py-1 text-xs font-bold text-[#0F294A] dark:text-slate-200 tabular-nums shrink-0">
-                {meta.weightBadge}
-              </span>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-3.5 leading-relaxed">
-              {subj.description}
-            </p>
-            <div className="mt-3.5 h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-              <div
-                className={`h-full rounded-full ${meta.topRule}`}
-                style={{ width: `${SUBJECT_SHARE_PCT[subj.key] * 3}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="px-5 pb-4 pt-3 border-t border-[#ECEAE4] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-400">
-            <span>
-              <strong className="text-[#0F294A] dark:text-white tabular-nums">
-                {subj.chaptersCount}
-              </strong>{" "}
-              Chapters
-            </span>
-            <span>
-              <strong className="text-[#1B6B52] dark:text-emerald-300 tabular-nums">
-                {subj.mcqCount}
-              </strong>{" "}
-              MCQs
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href={subj.href}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#0F294A] dark:bg-[#1B6B52] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
-            >
-              Open Subject
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-            <Link
-              href="/dashboard/notes"
-              className="rounded-lg border border-[#E5E2DA] dark:border-slate-700 px-2.5 py-1.5 text-[11px] font-semibold text-[#0F294A] dark:text-slate-200 hover:bg-[#FAF9F6] dark:hover:bg-slate-800 transition-colors"
-            >
-              Notes
-            </Link>
-          </div>
-        </div>
-      </article>
-    );
-  }
-
-  return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {primaryTier.map((subj) => renderSubjectCard(subj, true))}
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {secondaryTier.map((subj) => renderSubjectCard(subj, false))}
+                </td>
+                <td className="py-3.5 px-4 font-semibold text-[#0B1F3A] dark:text-slate-100 tabular-nums whitespace-nowrap">
+                  {OFFICIAL_SUBJECT_QS[subj.key]} Qs
+                </td>
+                <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                  {subj.chaptersCount}
+                </td>
+                <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300 tabular-nums whitespace-nowrap">
+                  {subj.mcqCount.toLocaleString()} MCQs
+                </td>
+                <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                  <Link
+                    href={subj.href}
+                    className="text-xs font-semibold text-[#1D4ED8] dark:text-blue-400 hover:underline"
+                  >
+                    Open
+                  </Link>
+                  <span className="mx-2 text-slate-300 dark:text-slate-600">|</span>
+                  <Link
+                    href="/dashboard/notes"
+                    className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-[#0B1F3A] dark:hover:text-white hover:underline"
+                  >
+                    Notes
+                  </Link>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className="border-t-2 border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-xs font-semibold text-[#0B1F3A] dark:text-slate-200">
+              <td className="py-2.5 px-4">Full Paper Total</td>
+              <td className="py-2.5 px-4 tabular-nums">200 Qs</td>
+              <td className="py-2.5 px-4 tabular-nums">{data.totalCeeChapters}</td>
+              <td className="py-2.5 px-4 tabular-nums">
+                {data.totalPublishedMcqs.toLocaleString()} MCQs
+              </td>
+              <td className="py-2.5 px-4 text-right">
+                <Link
+                  href="/pathways/cee-mecee-bl"
+                  className="text-[#1D4ED8] dark:text-blue-400 hover:underline"
+                >
+                  All Chapters →
+                </Link>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
     </div>
   );

@@ -122,15 +122,17 @@ export function ChapterMasteryHeatmap({
         <span className="font-semibold text-slate-600 dark:text-slate-300">
           Mastery Scale:
         </span>
-        <div className="flex items-center gap-2 flex-1 max-w-xs">
-          <span className="text-[10px] font-bold text-rose-700 dark:text-rose-300 shrink-0">
+        <div className="flex items-center gap-1.5 flex-1 max-w-xs">
+          <span className="text-[10px] font-bold text-[#B91C1C] dark:text-rose-300 shrink-0">
             Needs Support
           </span>
-          <div
-            aria-hidden="true"
-            className="h-2 flex-1 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 via-blue-500 to-emerald-500"
-          />
-          <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+          <div aria-hidden="true" className="grid grid-cols-4 gap-1 flex-1 h-2">
+            <span className="rounded-xs bg-[#B91C1C]" />
+            <span className="rounded-xs bg-amber-500" />
+            <span className="rounded-xs bg-[#1D4ED8]" />
+            <span className="rounded-xs bg-[#15803D]" />
+          </div>
+          <span className="text-[10px] font-bold text-[#15803D] dark:text-emerald-300 shrink-0">
             Mastered
           </span>
         </div>

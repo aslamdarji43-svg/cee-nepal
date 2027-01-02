@@ -5,7 +5,7 @@ import { loadPracticeCatalog } from "@/lib/exams/repository";
 import { OmrPracticeLauncherClient } from "@/components/practice/OmrPracticeLauncherClient";
 
 export const metadata = {
-  title: "OMR Practice Mode | CEE Nepal",
+  title: "OMR Practice Mode",
   description:
     "Practice CEE questions using a realistic circular bubble OMR sheet with marking-error detection and automatic mistake tracking.",
 };

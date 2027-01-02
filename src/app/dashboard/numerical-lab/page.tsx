@@ -11,7 +11,7 @@ import {
 import type { FormulaCardBlock, StepByStepBlock } from "@/types/smart-notes";
 
 export const metadata = {
-  title: "Numerical Laboratory | CEE Nepal",
+  title: "Numerical Laboratory",
   description:
     "Physics & Chemistry step-by-step solved numericals with formula hints and live verified numerical MCQ drills.",
 };

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -34,9 +35,16 @@ async function TopicDetailContent({
   params: Promise<{ slug: string; topicId: string }>;
 }) {
   const { slug, topicId } = await params;
+  const cookieStore = await cookies();
+  const hasAuthCookie = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-"));
   const supabase = await createServerSupabaseClient();
-  const userResult = supabase ? await supabase.auth.getUser() : null;
-  const userId = userResult?.data.user?.id ?? null;
+  let userId: string | null = null;
+  if (hasAuthCookie && supabase) {
+    const userResult = await supabase.auth.getUser();
+    userId = userResult?.data.user?.id ?? null;
+  }
 
   const [dataset, smartNoteSlugs] = await Promise.all([
     loadCurriculumDataset(userId),

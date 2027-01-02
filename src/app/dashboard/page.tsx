@@ -50,6 +50,7 @@ import { LazyPerformanceCharts } from "@/components/analytics/LazyPerformanceCha
 import { ChapterMasteryHeatmap } from "@/components/analytics/ChapterMasteryHeatmap";
 import { SupportContactStrip } from "@/components/ui/SupportContactStrip";
 import { DailyMissionBoard } from "@/components/dashboard/DailyMissionBoard";
+import { DiagnosticLaunchButton } from "@/components/learning/DiagnosticLaunchButton";
 import { AvatarBadge } from "@/components/dashboard/AvatarBadge";
 import { ensureTodayMissionTasksForUser } from "@/lib/learning/planner";
 import type { LeaderboardEntry, StudyGoalRecord } from "@/types/database";
@@ -503,6 +504,7 @@ export default async function DashboardPage({
                   <Timer className="h-4 w-4" />
                   Mock Test
                 </Link>
+                <DiagnosticLaunchButton label="20-Q Diagnostic" />
               </div>
             </div>
 

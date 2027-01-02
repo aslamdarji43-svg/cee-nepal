@@ -12,9 +12,9 @@ import {
 } from "@/lib/curriculum/public-cee";
 
 export const metadata: Metadata = {
-  title: "Free Sample Notes & MCQs | CEE Nepal",
+  title: "Free Sample Notes & MCQs",
   description:
-    "Explore CEE Nepal free without signing up: study visual Botany Smart Notes with interactive SVG diagrams and solve sample MCQs with step-by-step option explanations.",
+    "Explore CEE Nepal free without signing up: study visual Botany Smart Notes with labelled diagrams and solve sample MCQs with step-by-step explanations.",
 };
 
 async function SamplePageContent() {
@@ -72,7 +72,7 @@ async function SamplePageContent() {
 
 export default function FreeSamplePage() {
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#0B121D] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#FFFFFF] dark:bg-[#0B1320] text-[#0B1F3A] dark:text-slate-100">
       <Navbar />
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <Suspense
