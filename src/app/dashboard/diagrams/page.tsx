@@ -1,6 +1,7 @@
 import { requireAuthenticatedProfile } from "@/lib/auth/guards";
 import { ALL_MEC_CHAPTER_SMART_NOTES } from "@/data/mec-smart-notes";
 import { MEC_SYLLABUS_BLUEPRINT } from "@/data/mec-syllabus";
+import { TEXTBOOK_VISUAL_DIAGRAMS } from "@/data/textbook-diagrams";
 import {
   DiagramExplorerClient,
   type DiagramExplorerItem,
@@ -69,6 +70,23 @@ export default async function InteractiveDiagramsPage() {
         });
       });
     }
+  }
+
+  for (const tb of TEXTBOOK_VISUAL_DIAGRAMS) {
+    items.push({
+      id: tb.id,
+      title: tb.title,
+      caption: tb.caption,
+      imageUrl: tb.imageUrl,
+      hotspots: tb.hotspots,
+      sourceLabel: tb.sourceBook,
+      lessonSlug: tb.lessonSlug,
+      mecSection: tb.mecSection,
+      chapterSlug: tb.chapterSlug,
+      chapterTitle: tb.chapterTitle,
+      topicTitle: tb.topicTitle,
+      relatedCheck: tb.relatedCheck,
+    });
   }
 
   return <DiagramExplorerClient items={items} />;

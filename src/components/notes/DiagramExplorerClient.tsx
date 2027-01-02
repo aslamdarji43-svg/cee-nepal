@@ -13,15 +13,27 @@ import {
   XCircle,
 } from "lucide-react";
 import { MathText } from "@/components/math/MathText";
-import { BuiltinSvgDiagram } from "@/components/notes/SvgDiagramRegistry";
+import {
+  BuiltinSvgDiagram,
+  UploadedDiagramViewer,
+} from "@/components/notes/SvgDiagramRegistry";
 import { ReportContentErrorButton } from "@/components/ui/ReportContentErrorButton";
-import type { KnowledgeCheckBlock, MecSection, SvgDiagramKey } from "@/types/smart-notes";
+import type {
+  DiagramHotspot,
+  KnowledgeCheckBlock,
+  MecSection,
+  SvgDiagramKey,
+} from "@/types/smart-notes";
 
 export interface DiagramExplorerItem {
   id: string;
   title: string;
   caption?: string;
-  diagramKey: SvgDiagramKey;
+  diagramKey?: SvgDiagramKey;
+  imageUrl?: string;
+  hotspots?: DiagramHotspot[];
+  sourceLabel?: string;
+  lessonSlug?: string;
   mecSection: MecSection;
   chapterSlug: string;
   chapterTitle: string;
@@ -161,10 +173,23 @@ export function DiagramExplorerClient({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {item.sourceLabel && (
+                      <span className="rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        {item.sourceLabel}
+                      </span>
+                    )}
                     <ReportContentErrorButton
                       resourceLabel={`Diagram: ${item.title}`}
-                      contextRef={`diagram:${item.diagramKey}:${item.chapterSlug}`}
+                      contextRef={`diagram:${item.diagramKey ?? item.id}:${item.chapterSlug}`}
                     />
+                    {item.lessonSlug && (
+                      <Link
+                        href={`/pathways/cee-mecee-bl/lessons/${item.lessonSlug}`}
+                        className="inline-flex items-center gap-1 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-bold text-[#0B1F3A] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                      >
+                        Open Lesson
+                      </Link>
+                    )}
                     <Link
                       href={`/dashboard/notes/${item.chapterSlug}`}
                       className="inline-flex items-center gap-1 rounded-xl bg-[#0B1F3A] dark:bg-[#1D4ED8] px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
@@ -177,7 +202,15 @@ export function DiagramExplorerClient({
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
                   <div className={check ? "lg:col-span-7" : "lg:col-span-12"}>
-                    <BuiltinSvgDiagram diagramKey={item.diagramKey} />
+                    {item.imageUrl ? (
+                      <UploadedDiagramViewer
+                        title={item.title}
+                        imageUrl={item.imageUrl}
+                        hotspots={item.hotspots}
+                      />
+                    ) : item.diagramKey ? (
+                      <BuiltinSvgDiagram diagramKey={item.diagramKey} />
+                    ) : null}
                   </div>
 
                   {check && (
